@@ -388,7 +388,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 #boxin.keeping .slot:not(.kp){opacity:.6;filter:brightness(.7) saturate(.8)}
 .csl{margin:10px 0 2px}.csl .top{display:flex;justify-content:space-between;align-items:baseline}.csl .top>b{font-family:var(--disp);font-size:20px}
 .csl input[type=range]{width:100%;accent-color:#ff2e4d;margin:10px 0 0;height:28px}
-.csl .marks{position:relative;height:30px;margin:0 9px}.csl .marks span{position:absolute;transform:translateX(-50%);text-align:center;font-size:10px;font-weight:700;color:var(--mute);line-height:1.25;white-space:nowrap}.csl .marks span i{display:block;width:2px;height:6px;margin:0 auto 2px;background:rgba(255,255,255,.3)}
+.csl .ends{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin:0 2px 6px}.csl .marks{position:relative;height:46px;margin:0 9px}.csl .marks span{position:absolute;transform:translateX(-50%);text-align:center;font-size:10px;font-weight:700;color:var(--mute);line-height:1.25;white-space:nowrap}.csl .marks span small{display:block;font-weight:600;font-size:9px;color:#ffc83a;opacity:.9}.csl .marks span i{display:block;width:2px;height:6px;margin:0 auto 2px;background:rgba(255,255,255,.3)}
 .bc3{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}.bc3>div{flex:1}.bc3 b{display:block;font-family:var(--disp);font-size:26px;line-height:1.1}.bc3 span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700}
 .beerhold{flex:none;position:relative;width:104px;height:124px;border-radius:26px;border:1px dashed rgba(255,255,255,.28);background:rgba(255,255,255,.05);display:grid;place-items:center;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;padding:0}
 .beerhold em{position:absolute;bottom:5px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--mute)}.beerhold.holding{border-color:#ffc83a;box-shadow:0 0 24px rgba(255,200,60,.45);transform:scale(1.04)}.beerhold svg{margin-top:-8px;pointer-events:none}
@@ -1024,7 +1024,7 @@ function countCtl(s,isHost){
   const nm=x=>Math.abs(x-0.45)<.026?'Easy':Math.abs(x-0.75)<.026?'Standard':Math.abs(x-1.25)<.026?'Hard':x<0.45?'Faster than easy':x>1.25?'Harder than hard':x<0.75?'Easier':x<1.25?'Harder':'';
   return `<div class="csl"><div class="top"><div><b>Count speed</b><div class="muted" id="cslh">${nm(v)} · 1 beer ≈ ${Math.round(SEC_PER_BEER/v)} counts</div></div><b id="cslv">${v.toFixed(2)}s</b></div>
     <input id="csl" type="range" min="0.3" max="2" step="0.05" value="${v}" ${isHost?'':'disabled'} aria-label="Seconds per count">
-    <div class="marks"><span style="left:${pos(0.3)}"><i></i>0.3s</span><span style="left:${pos(0.45)}"><i></i>Easy<br>0.45s</span><span style="left:${pos(0.75)}"><i></i>Standard<br>0.75s</span><span style="left:${pos(1.25)}"><i></i>Hard<br>1.25s</span><span style="left:${pos(2)}"><i></i>2s</span></div>
+    <div class="marks">${[[0.45,'Easy<br>0.45s'],[0.75,'Standard<br>0.75s'],[1.25,'Hard<br>1.25s']].map(([x,l])=>`<span style="left:${pos(x)}"><i></i>${l}<small>${Math.round(SEC_PER_BEER/x)}/beer</small></span>`).join('')}</div><div class="ends"><span>0.3s fastest</span><span>slowest 2s</span></div>
     <div class="muted" style="font-size:12px">${isHost?'Seconds per number when someone has to drink.':'Set by the host.'} Beers are scaled to the speed: 100 counts at 0.5 s = 50 counts at 1 s.</div></div>`;
 }
 function vLobby(){
