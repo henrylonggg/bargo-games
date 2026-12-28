@@ -44,6 +44,7 @@ input{font:inherit;color:var(--ink)}
 #app{position:relative;max-width:430px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #app.shake{animation:shake .45s cubic-bezier(.36,.07,.19,.97)}
 @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.scr>*{flex-shrink:0}
 .scr{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;padding:20px 18px 24px;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .scr::-webkit-scrollbar{display:none}
 .enter>*{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
@@ -102,10 +103,10 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .hello .t{font-size:12px;color:var(--mute)}
 .hello b{font-size:17px}
 .hero{position:relative;overflow:hidden;padding:20px 20px 18px;background:radial-gradient(120% 90% at 85% 0%,rgba(255,46,77,.42),rgba(255,46,77,0) 60%),linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03))}
-.hero .fan{position:absolute;right:-26px;top:-6px;height:130px;width:170px;margin:0;opacity:.95;pointer-events:none}
+.hero .fan{position:relative;right:auto;top:auto;height:124px;width:200px;margin:0 auto 6px;opacity:.95;pointer-events:none}
 .hero .mc{width:74px}
-.hero h2{margin:12px 0 8px;font-size:30px;line-height:1.05;max-width:200px}
-.hero p{margin:0 0 16px;color:var(--mute);font-size:14px;line-height:1.5;max-width:230px}
+.hero h2{margin:8px 0 8px;font-size:30px;line-height:1.05;text-align:center}
+.hero p{margin:0 0 18px;color:var(--mute);font-size:14px;line-height:1.5;text-align:center}
 .chip{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:99px;padding:6px 11px;font-size:12px;color:var(--mute);white-space:nowrap}
 .chip b{color:var(--ink);font-variant-numeric:tabular-nums}
 .or{display:flex;align-items:center;gap:12px;margin:14px 0 10px;color:var(--mute);font-size:11px;letter-spacing:.2em;font-weight:800}
@@ -176,15 +177,15 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .pip{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.28);transition:all .25s}
 .pip.f{background:linear-gradient(#ff6a3d,#ff2e4d);border-color:transparent;box-shadow:0 0 12px rgba(255,46,77,.9);transform:scale(1.1)}
 .pips em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--gold);margin-left:4px}
-.pstrip{display:flex;gap:8px;padding:8px 12px 0;overflow-x:auto;scrollbar-width:none;cursor:pointer}
+.pstrip{display:flex;flex-direction:column;gap:6px;padding:8px 12px 0;scrollbar-width:none}
 .pstrip::-webkit-scrollbar{display:none}
-.pc{display:flex;align-items:center;gap:9px;padding:7px 12px 7px 7px;border-radius:20px;background:var(--s1);border:1px solid var(--line);flex:1 0 auto;min-width:0;opacity:.62;transition:opacity .3s,border-color .3s,box-shadow .3s}
+.pc{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 6px;border-radius:18px;background:var(--s1);border:1px solid var(--line);flex:none;width:100%;min-width:0;cursor:pointer;opacity:.62;transition:opacity .3s,border-color .3s,box-shadow .3s}
 .pc.act{opacity:1;border-color:rgba(255,255,255,.55);box-shadow:0 0 22px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04))}
 .pcav{position:relative;flex:none}
 .turnpip{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid #0a0205;animation:blink 1.4s infinite}
 .pcinfo{display:flex;flex-direction:column;line-height:1.2;min-width:0;flex:1}
-.pcinfo b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
-.pcinfo span{font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;display:flex;gap:8px}
+.pcinfo b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pcinfo span{font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:2px 8px}
 .pcinfo .ac,.pcinfo .cn{font-style:normal;color:#fff;opacity:.85}.pcinfo .cn{font-weight:700;opacity:.65}.pcinfo .ok{font-style:normal;color:var(--green)}.pcinfo .no{font-style:normal;color:#ff6b83}
 .pcbeer{display:flex;align-items:center;gap:5px;font-family:var(--disp);font-weight:800;font-size:14px;margin-left:auto;padding-left:6px;font-variant-numeric:tabular-nums}
 .lbr{text-align:right;line-height:1.3;flex:none}
@@ -391,7 +392,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .csl .ends{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin:0 2px 6px}.csl .marks{position:relative;height:46px;margin:0 9px}.csl .marks span{position:absolute;transform:translateX(-50%);text-align:center;font-size:10px;font-weight:700;color:var(--mute);line-height:1.25;white-space:nowrap}.csl .marks span small{display:block;font-weight:600;font-size:9px;color:#ffc83a;opacity:.9}.csl .marks span i{display:block;width:2px;height:6px;margin:0 auto 2px;background:rgba(255,255,255,.3)}
 .bc3{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}.bc3>div{flex:1}.bc3 b{display:block;font-family:var(--disp);font-size:26px;line-height:1.1}.bc3 span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700}
 .beerhold{flex:none;position:relative;width:104px;height:124px;border-radius:26px;border:1px dashed rgba(255,255,255,.28);background:rgba(255,255,255,.05);display:grid;place-items:center;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;padding:0}
-.beerhold em{position:absolute;bottom:5px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--mute)}.beerhold.holding{border-color:#ffc83a;box-shadow:0 0 24px rgba(255,200,60,.45);transform:scale(1.04)}.beerhold svg{margin-top:-8px;pointer-events:none}
+.beerhold em{position:absolute;bottom:5px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--mute)}.beerhold.ro{cursor:default;border-style:solid;border-color:rgba(255,255,255,.12)}.beerhold.ro svg{margin-top:0}.beerhold.holding{border-color:#ffc83a;box-shadow:0 0 24px rgba(255,200,60,.45);transform:scale(1.04)}.beerhold svg{margin-top:-8px;pointer-events:none}
 .bcdiff{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:12px;padding:8px;border-radius:14px;background:var(--s1);border:1px solid var(--line)}.bcdiff b{font-family:var(--disp);font-size:22px}.bcdiff span{font-size:12px;color:var(--mute)}
 .bcdiff.up b,.dif.up{color:#21e29a}.bcdiff.dn b,.dif.dn{color:#ff4d68}.bcdiff.up{border-color:rgba(33,226,154,.45)}.bcdiff.dn{border-color:rgba(255,77,104,.45)}
 .cbadge.bz{background:linear-gradient(135deg,rgba(255,200,150,.16),rgba(150,90,40,.14));border-color:rgba(230,160,100,.65);box-shadow:0 0 12px rgba(205,127,50,.4),inset 0 0 8px rgba(255,200,150,.12)}
@@ -926,17 +927,18 @@ function tabbar(){
 }
 const beerDiff = st => (st.beers||0) - st.count/COUNTS_PER_BEER;
 const diffB = st => { const d=beerDiff(st), c=d>0.005?'up':d<-0.005?'dn':'';  return `<b class="dif ${c}">${d>0.005?'+':d<-0.005?'−':''}${Math.abs(d).toFixed(2)}</b>`; };
-function beerCard(st){
+function beerCard(st,ro){
   const est=st.count/COUNTS_PER_BEER, act=st.beers||0, d=beerDiff(st), c=d>0.005?'up':d<-0.005?'dn':'';
   const glassSvg=`<svg viewBox="0 0 24 28" width="84" height="98"><defs><clipPath id="bhclip"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z"/></clipPath><linearGradient id="bhg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#e08a00"/></linearGradient></defs>
     <g clip-path="url(#bhclip)"><rect id="bhfill" x="0" y="26" width="24" height="28" fill="url(#bhg)"/><rect x="5" y="4" width="2" height="20" fill="#fff" opacity=".18"/></g>
     <path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
   return `<div class="glass p beercard"><div class="eyebrow" style="margin-bottom:10px">Beers · estimate vs actually drank</div>
     <div class="bc3"><div><b>${est.toFixed(2)}</b><span>≈ Estimated</span></div>
-      <button class="beerhold" id="beerhold" aria-label="Hold until the glass fills to log a beer you drank. Tap to remove one.">${glassSvg}<em id="bhlab">HOLD</em></button>
+      ${ro?`<div class="beerhold ro">${glassSvg.replace(/bhclip|bhg|bhfill/g,m=>m+'x')}</div>`:`<button class="beerhold" id="beerhold" aria-label="Hold until the glass fills to log a beer you drank. Tap to remove one.">${glassSvg}<em id="bhlab">HOLD</em></button>`}
       <div><b>${act.toFixed(2)}</b><span>Actually drank</span></div></div>
     <div class="bcdiff ${c}"><b>${d>0.005?'+':d<-0.005?'−':''}${Math.abs(d).toFixed(2)}</b><span>vs estimate${c==='up'?' · you drank more':c==='dn'?' · you drank less':''}</span></div>
-    <p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">Hold the glass and let go at the level you really drank: halfway up logs 0.50, full logs 1.00. Tap once to undo your last entry. Rankings use these real beers, not the estimate.</p></div>`;
+    ${ro?'<p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">You can look but not change this — only they can log their own beers.</p>':''}
+    ${ro?'':`<p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">Hold the glass and let go at the level you really drank: halfway up logs 0.50, full logs 1.00. Tap once to undo your last entry. Rankings use these real beers, not the estimate.</p>`}</div>`;
 }
 function statGrid(st){
   const av=avgBeers(st);
@@ -1049,7 +1051,7 @@ function vLobby(){
     <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
 }
 function playerChips(g){
-  return `<div class="pstrip" data-act="beersheet" role="button" aria-label="Log your beers">${g.players.map((p,i)=>`<div class="pc ${i===g.turn?'act':''}${p.left?' left':''}" ${p.left?'title="Left the game"':''}>
+  return `<div class="pstrip">${g.players.map((p,i)=>`<div class="pc ${i===g.turn?'act':''}${p.left?' left':''}" data-act="beerof" data-n="${esc(p.name)}" role="button" aria-label="Beers for ${esc(p.name)}" ${p.left?'title="Left the game"':''}>
     <div class="pcav">${avatar(p.name,'sm')}${i===g.turn?'<span class="turnpip"></span>':''}</div>
     <div class="pcinfo"><b>${esc(p.name)}${crown(p.name)}${p.left?' · left':''}</b><span><i class="ok">✓${p.correct}</i><i class="no">✗${p.wrong}</i><i class="ac">${accuracy(p)}</i><i class="cn">${Math.round(p.nums!=null?p.nums:p.count)} counts</i></span></div>
     <div class="pcbeer">${glass(p.count,15)}${fmtBeers(p.count)}</div></div>`).join('')}</div>`;
@@ -1117,7 +1119,9 @@ function vOver(){
 /* ============================ RENDER ============================ */
 function render(){
   const s=screen(); ui.enter = (ui.last!==s+(s==='home'?ui.tab:'')); ui.last=s+(s==='home'?ui.tab:'');
+  const oldScr=$('#app .scr'), keepTop=(oldScr&&!ui.enter)?oldScr.scrollTop:0;
   $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver})[s]();
+  if(keepTop){ const ns=$('#app .scr'); if(ns) ns.scrollTop=keepTop; }
   if(s==='game') layoutBox();
   if(s==='home'&&ui.tab==='stats') loadGlobal();
   countUp(); syncWatch();
@@ -1391,6 +1395,14 @@ const ACTIONS = {
     if(!r.ok){ toast(r.error||'Can’t pass'); return softRender(); }
     ui.seenEv=Math.max(ui.seenEv,r.ev.seq); applyRoom(r.room);
     SFX.pass(); buzz(18); toast(r.ev.to===profile.username?'Your turn':'Turn → '+r.ev.to); ui.selected=null; render();
+  },
+  beerof(d){
+    const n=d.n, me=n===profile.username;
+    if(me) return ACTIONS.beersheet();
+    const u=dbUser(n), st=u&&u.stats;
+    modal(`<h2 class="d">@${esc(n)}’s beers</h2>
+      ${st?beerCard(Object.assign({beers:0},st),true):`<div class="glass p"><div class="muted">${u&&u.private?'This player’s profile is private, so their beers are hidden.':'No beer data for this seat.'}</div></div>`}
+      <button class="btn" data-act="closemodal">Close</button>`);
   },
   beersheet(){
     modal(`<h2 class="d">Log your beers</h2>
