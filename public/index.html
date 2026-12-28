@@ -330,8 +330,8 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 @keyframes turnin{from{opacity:.4;transform:translateX(-14px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.tier{display:inline-flex;align-items:center;gap:5px;margin-top:3px;padding:2px 9px 2px 4px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--tc);background:var(--tb);border:1px solid var(--tl);text-transform:uppercase;cursor:pointer}
-.tier svg{display:block}.tier.none{color:var(--mute);background:transparent;border-style:dashed;border-color:var(--line);padding-left:9px}
+.tier{display:inline-flex;align-items:center;gap:4px;margin-top:2px;padding:1px 7px 1px 3px;border-radius:99px;font-size:8px;font-weight:800;letter-spacing:.1em;line-height:1.4;color:var(--tc);background:var(--tb);border:1px solid var(--tl);text-transform:uppercase;cursor:pointer}
+.tier svg{display:block}.tier.none{color:var(--mute);background:transparent;border-style:dashed;border-color:var(--line);padding-left:7px}
 .bdg{display:block;margin:0 auto;filter:drop-shadow(0 8px 18px var(--tg))}
 .bdg.big{animation:bglow 3s ease-in-out infinite}
 @keyframes bglow{50%{filter:drop-shadow(0 8px 30px var(--tg)) brightness(1.12)}}
@@ -371,10 +371,10 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .pc.left{opacity:.42;filter:grayscale(.6)}
 
 /* creator crown + install screen */
-.trow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px}.trow .tier{margin-top:0}
-.cbadge{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
+.trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}.trow .tier{margin-top:0}
+.cbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:8px;font-weight:800;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
 .cbadge .crown{margin:0;width:15px;height:13px}
-.cbadge b{background:linear-gradient(100deg,#8e9bb0 0%,#f4f8ff 22%,#ffffff 32%,#b9c6dc 46%,#7f8ca3 58%,#f4f8ff 74%,#ffffff 82%,#8e9bb0 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:plat 3s linear infinite;font-weight:800}
+div.cbadge b{font-size:8px;letter-spacing:.14em;line-height:1.4;display:inline;background:linear-gradient(100deg,#8e9bb0 0%,#f4f8ff 22%,#ffffff 32%,#b9c6dc 46%,#7f8ca3 58%,#f4f8ff 74%,#ffffff 82%,#8e9bb0 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:plat 3s linear infinite;font-weight:800}
 .cbadge::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-120%);animation:platsh 3.6s ease-in-out infinite}
 @keyframes plat{from{background-position:0% 0}to{background-position:-240% 0}}
 @keyframes platsh{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
@@ -741,7 +741,7 @@ function tierPill(st,name){
   const T=effTier(st,name), cur=T.cur, cb=isCreatorName(name)?creatorBadge():'';
   let pill='';
   if(!cur) pill = T.none ? '' : `<div class="tier none" data-act="badge" data-n="${esc(name)}">Unranked</div>`;
-  else { const t=cur.t; pill=`<div class="tier" data-act="badge" data-n="${esc(name)}" style="--tc:${t.c[0]};--tb:${t.c[1]}26;--tl:${t.c[1]}88">${badgeSvg(cur,18)}${cur.label}</div>`; }
+  else { const t=cur.t; pill=`<div class="tier" data-act="badge" data-n="${esc(name)}" style="--tc:${t.c[0]};--tb:${t.c[1]}26;--tl:${t.c[1]}88">${badgeSvg(cur,13)}${cur.label}</div>`; }
   return `<div class="trow">${cb}${pill}</div>`;
 }
 function shade(hex,amt){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=(n>>8)&255,b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(amt<0?v*(1+amt):v+(255-v)*amt))); return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join(''); }
