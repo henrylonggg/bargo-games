@@ -420,6 +420,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .mepanel .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .mepanel .mg div{text-align:center;padding:4px 0;border-radius:10px;background:rgba(0,0,0,.25)}
 .mepanel .mg b{display:block;font-family:var(--disp);font-size:14px;line-height:1.1}.mepanel .mg span{font-size:7px;letter-spacing:.08em;text-transform:uppercase;color:#a8c9bb;font-weight:700}
+.mepanel .mb{display:inline-flex;align-items:center;gap:4px}
 /* creator crown + install screen */
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}.trow .tier{margin-top:0}
 .cbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:8px;font-weight:800;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
@@ -1080,7 +1081,7 @@ function ringRow(g){
   const chips=g.players.map((p,i)=>{ const a=-i*step, me=p.name===profile.username;
     return `<div class="rp" style="transform:rotate(${a}deg) translateY(-${R}px)"><div class="rpi" data-a="${a}" style="transform:rotate(${-(a+from)}deg)"><div class="rc ${i===g.turn?'act':''} ${me?'me':''} ${p.left?'left':''}" data-act="ringp" data-n="${esc(p.name)}" role="button" aria-label="${esc(p.name)}${i===g.turn?' (up now)':''}">${esc(p.name)}</div></div></div>`; }).join('');
   const m=g.players.find(p=>p.name===profile.username);
-  const panel=m?`<div class="mepanel" data-act="beersheet" role="button" aria-label="Your stats — tap to log beers"><div class="mt"><span>YOU · THIS GAME</span><span>🍺 ${fmtBeers(m.count)}</span></div>
+  const panel=m?`<div class="mepanel" data-act="beersheet" role="button" aria-label="Your stats — tap to log beers"><div class="mt"><span>YOU · THIS GAME</span><span class="mb">${glass(m.count,13)}${fmtBeers(m.count)}</span></div>
     <div class="mg"><div><b>${m.correct}</b><span>Correct</span></div><div><b>${m.wrong}</b><span>Wrong</span></div><div><b>${accuracy(m).replace('.0%','%')}</b><span>Accuracy</span></div>
     <div><b>${Math.round(m.nums!=null?m.nums:m.count)}</b><span>Counts</span></div><div><b>${m.longest}</b><span>Best streak</span></div><div><b>${m.hints?m.hints:'—'}</b><span>Hints</span></div></div></div>`:'';
   return `<div class="rrow"><div class="ringbox"><div class="spin">↻</div><div class="ring" id="ring" data-rot="${rg.rot}" style="transform:rotate(${from}deg)">${chips}</div></div>${panel}</div>`;
@@ -1200,7 +1201,7 @@ function countUp(){
   const refresh=()=>{ const c=document.querySelector('.beercard'); if(c) c.outerHTML=beerCard(profile.stats); };
   async function beerOp(op,amt){
     const r=await api('POST','/beer',{op,amt});
-    if(r&&r.me){ applyMe(r.me); toast(op==='add'?'🍺 +'+amt.toFixed(2)+' beer logged':'Undid your last entry'); } else if(r&&r.error) toast(r.error);
+    if(r&&r.me){ applyMe(r.me); toast(op==='add'?'+'+amt.toFixed(2)+' beer logged':'Undid your last entry'); } else if(r&&r.error) toast(r.error);
     refresh();
   }
   document.addEventListener('pointerdown',e=>{
