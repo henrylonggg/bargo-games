@@ -110,7 +110,9 @@ function leaveRoom(u) {
       gp.left = true; text = '@' + u.username + ' left the game';
       if (g.players[g.turn] === gp) {                       // it was their turn (maybe mid-count): finish it for them and move on
         if (g.phase === 'count') Engine.resolveCount(g);
-        g.streak = 0; Engine.nextTurn(g); evOf(g, { kind: 'kept' }, u.username);
+        if (g.phase === 'keep') Engine.keep(g, Engine.shuffleIds(g.piles.map(p => p.id)).slice(0, g.keepN));   // they left mid-choice: keep a random set for them
+        if (!g.over) { g.streak = 0; Engine.nextTurn(g); }
+        evOf(g, { kind: 'kept' }, u.username);
       }
       creditProgress(r);
     }
@@ -136,7 +138,7 @@ function creditProgress(r) {            // fractional-game credit + finished-gam
 function evOf(g, ev, actorName) {
   g.evSeq = (g.evSeq || 0) + 1;
   const o = { seq: g.evSeq, actor: actorName, kind: ev.kind };
-  for (const k of ['slotId', 'card', 'top', 'streak', 'n', 'size', 'tie', 'from', 'to']) if (ev[k] !== undefined && k !== 'to') o[k] = ev[k];
+  for (const k of ['slotId', 'card', 'top', 'streak', 'run', 'n', 'size', 'tie', 'from', 'to', 'piles', 'deck', 'kept', 'keep', 'over']) if (ev[k] !== undefined && k !== 'to') o[k] = ev[k];
   if (ev.kind === 'shrink') o.to = ev.to;
   if (ev.passed) { o.passed = true; o.to = ev.to; }
   g.ev = o; return o;
@@ -266,9 +268,16 @@ async function api(req, res, url) {
     if (hinted && ev.kind !== 'shrink' && ev.kind !== 'over') actor.hints++;
     if (!g.solo && au && !(seat && seat.test)) {
       if (hinted && (ev.kind === 'correct' || ev.kind === 'wrong')) au.stats.hintGuesses++;
-      if (ev.kind === 'correct') { au.stats.correct++; au.stats.longest = Math.max(au.stats.longest, ev.streak); }
+      if (ev.kind === 'correct') { au.stats.correct++; au.stats.longest = Math.max(au.stats.longest, ev.run || ev.streak); }
       if (ev.kind === 'wrong') { au.stats.wrong++; au.stats.count += ev.n; }
     }
+    creditProgress(r); const out = evOf(g, ev, actor.name); touch(r);
+    return send(res, 200, { room: roomView(r), ev: out, stats: me.stats });
+  }
+  if (p === '/room/keep') {
+    if (!g || g.phase !== 'keep' || !canAct(r, me)) return fail(res, 403, 'Not your choice to make.');
+    const actor = g.players[g.turn]; const ev = Engine.keep(g, Array.isArray(b.ids) ? b.ids : []);
+    if (ev.kind === 'error') return fail(res, 400, 'Pick exactly ' + g.keepN + ' pile' + (g.keepN === 1 ? '' : 's') + '.');
     creditProgress(r); const out = evOf(g, ev, actor.name); touch(r);
     return send(res, 200, { room: roomView(r), ev: out, stats: me.stats });
   }
