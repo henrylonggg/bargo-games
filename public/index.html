@@ -389,6 +389,11 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .csl{margin:10px 0 2px}.csl .top{display:flex;justify-content:space-between;align-items:baseline}.csl .top>b{font-family:var(--disp);font-size:20px}
 .csl input[type=range]{width:100%;accent-color:#ff2e4d;margin:10px 0 0;height:28px}
 .csl .marks{position:relative;height:30px;margin:0 9px}.csl .marks span{position:absolute;transform:translateX(-50%);text-align:center;font-size:10px;font-weight:700;color:var(--mute);line-height:1.25;white-space:nowrap}.csl .marks span i{display:block;width:2px;height:6px;margin:0 auto 2px;background:rgba(255,255,255,.3)}
+.bc3{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}.bc3>div{flex:1}.bc3 b{display:block;font-family:var(--disp);font-size:26px;line-height:1.1}.bc3 span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.beerhold{flex:none;position:relative;width:104px;height:124px;border-radius:26px;border:1px dashed rgba(255,255,255,.28);background:rgba(255,255,255,.05);display:grid;place-items:center;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;padding:0}
+.beerhold em{position:absolute;bottom:5px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--mute)}.beerhold.holding{border-color:#ffc83a;box-shadow:0 0 24px rgba(255,200,60,.45);transform:scale(1.04)}.beerhold svg{margin-top:-8px;pointer-events:none}
+.bcdiff{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:12px;padding:8px;border-radius:14px;background:var(--s1);border:1px solid var(--line)}.bcdiff b{font-family:var(--disp);font-size:22px}.bcdiff span{font-size:12px;color:var(--mute)}
+.bcdiff.up b,.dif.up{color:#21e29a}.bcdiff.dn b,.dif.dn{color:#ff4d68}.bcdiff.up{border-color:rgba(33,226,154,.45)}.bcdiff.dn{border-color:rgba(255,77,104,.45)}
 /* creator crown + install screen */
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}.trow .tier{margin-top:0}
 .cbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:8px;font-weight:800;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
@@ -593,7 +598,7 @@ const fmtBeers = c => (c/COUNTS_PER_BEER).toFixed(2);
 /* ---------- server connection: accounts, friends, rooms and the game rules all live on the Bargo server ---------- */
 const API_BASE = ((document.querySelector('meta[name="bargo-api"]')||{}).content||'').replace(/\/$/,'');
 const LS_TOKEN='bargo.token.v1', LS_DEVICE='bargo.device.v1', LS_PREFS='bargo.prefs.v1';
-const blankStats = () => ({games:0,gamesFrac:0,correct:0,wrong:0,count:0,longest:0,hintGuesses:0});
+const blankStats = () => ({games:0,gamesFrac:0,correct:0,wrong:0,count:0,longest:0,hintGuesses:0,beers:0});
 const ukey = n => String(n||'').toLowerCase();
 function loadJSON(k,d){ try{ const v=JSON.parse(store.get(k)); return v||d; }catch(e){ return d; } }
 let device = loadJSON(LS_DEVICE,{ageOk:false}), token = store.get(LS_TOKEN)||null;
@@ -914,12 +919,28 @@ function tabbar(){
   const t=(k,l)=>`<button class="${ui.tab===k?'on':''}" data-act="tab" data-k="${k}" aria-label="${l}">${ICON[k]}${l}${bd[k]?`<span class="nbdg">${bd[k]}</span>`:''}</button>`;
   return `<div class="tabbar">${t('play','PLAY')}${t('stats','STATS')}${t('friends','FRIENDS')}</div>`;
 }
+const beerDiff = st => (st.beers||0) - st.count/COUNTS_PER_BEER;
+const diffB = st => { const d=beerDiff(st), c=d>0.005?'up':d<-0.005?'dn':'';  return `<b class="dif ${c}">${d>0.005?'+':d<-0.005?'−':''}${Math.abs(d).toFixed(2)}</b>`; };
+function beerCard(st){
+  const est=st.count/COUNTS_PER_BEER, act=st.beers||0, d=beerDiff(st), c=d>0.005?'up':d<-0.005?'dn':'';
+  const glassSvg=`<svg viewBox="0 0 24 28" width="84" height="98"><defs><clipPath id="bhclip"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z"/></clipPath><linearGradient id="bhg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#e08a00"/></linearGradient></defs>
+    <g clip-path="url(#bhclip)"><rect id="bhfill" x="0" y="26" width="24" height="28" fill="url(#bhg)"/><rect x="5" y="4" width="2" height="20" fill="#fff" opacity=".18"/></g>
+    <path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
+  return `<div class="glass p beercard"><div class="eyebrow" style="margin-bottom:10px">Beers · estimate vs actually drank</div>
+    <div class="bc3"><div><b>${est.toFixed(2)}</b><span>≈ Estimated</span></div>
+      <button class="beerhold" id="beerhold" aria-label="Hold until the glass fills to log a beer you drank. Tap to remove one.">${glassSvg}<em>HOLD</em></button>
+      <div><b>${act}</b><span>Actually drank</span></div></div>
+    <div class="bcdiff ${c}"><b>${d>0.005?'+':d<-0.005?'−':''}${Math.abs(d).toFixed(2)}</b><span>vs estimate${c==='up'?' · you drank more':c==='dn'?' · you drank less':''}</span></div>
+    <p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">Hold the glass until it’s full to log a beer you really finished. Tap it once to take one away. Your ranking uses these real beers, not the estimate.</p></div>`;
+}
 function statGrid(st){
   const av=avgBeers(st);
   return `<div class="statgrid">
     <div class="stat">${accB(st)}<span>Accuracy</span></div>
     <div class="stat">${av===null?'<b>—</b>':nb(av,2)}<span>Avg beers / game</span></div>
     <div class="stat">${nb(st.count/COUNTS_PER_BEER,2)}<span>≈ Beers total</span></div>
+    <div class="stat">${nb(st.beers||0,0)}<span>Beers drank</span></div>
+    <div class="stat">${diffB(st)}<span>vs estimate</span></div>
     <div class="stat">${nb(gf(st),2)}<span>Total games</span></div>
     <div class="stat">${nb(st.correct,0)}<span>Total correct</span></div>
     <div class="stat">${nb(st.wrong,0)}<span>Total wrong</span></div>
@@ -931,7 +952,7 @@ function statGrid(st){
 const GCATS={
   acc:{label:'Accuracy',unit:'accuracy',min:10,val:st=>st.correct/(st.correct+st.wrong),show:st=>accuracy(st),ok:st=>(st.correct+st.wrong)>=10,note:'Needs at least 10 guesses to qualify.'},
   streak:{label:'Best streak',unit:'best streak',val:st=>st.longest||0,show:st=>String(st.longest||0),ok:st=>(st.longest||0)>0,note:''},
-  drank:{label:'Total drank',unit:'beers drank',val:st=>st.count||0,show:st=>fmtBeers(st.count||0),ok:st=>(st.count||0)>0,note:''}
+  drank:{label:'Total drank',unit:'beers drank',val:st=>st.beers||0,show:st=>String(st.beers||0),ok:st=>(st.beers||0)>0,note:'Ranked by beers players logged as actually drunk, not the estimate.'}
 };
 function gRank(rows,cat,name){
   const c=GCATS[cat], list=rows.filter(r=>r.stats&&c.ok(r.stats)).map(r=>({r,v:c.val(r.stats)})).sort((a,b)=>b.v-a.v||a.r.username.localeCompare(b.r.username));
@@ -982,6 +1003,7 @@ function vHome(){
     const tot=st.correct+st.wrong, pct= tot? st.correct/tot : 0, C=2*Math.PI*74;
     body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
     <div class="glass p"><div class="ringwrap"><svg viewBox="0 0 170 170"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ff2e4d"/></linearGradient></defs><circle cx="85" cy="85" r="74" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14"/><circle class="draw" cx="85" cy="85" r="74" fill="none" stroke="url(#sg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="--c:${C}"/></svg><div class="c">${accB(st)}<span>ACCURACY</span></div></div></div>
+    ${beerCard(st)}
     ${statGrid(st)}
     ${globalHtml()}`;
   } else {
@@ -1111,6 +1133,31 @@ function countUp(){
     (function f(t){ const k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3); el.textContent=(to*e).toFixed(dec)+suf; if(k<1) requestAnimationFrame(f); })(t0);
   });
 }
+
+/* ---- beer log: hold the glass until it fills to add a real beer; a quick tap removes one ---- */
+(function(){
+  let hold=null; const HOLD_MS=1300, TAP_MS=250;
+  const setFill=f=>{ const r=document.getElementById('bhfill'); if(r) r.setAttribute('y',(26-23*f).toFixed(2)); };
+  async function beerOp(op){
+    const r=await api('POST','/beer',{op});
+    if(r&&r.me){ applyMe(r.me); toast(op==='add'?'🍺 Beer logged':'Removed one beer'); } else if(r&&r.error) toast(r.error);
+    render();
+  }
+  document.addEventListener('pointerdown',e=>{
+    const b=e.target.closest&&e.target.closest('#beerhold'); if(!b||hold) return; e.preventDefault();
+    try{ b.setPointerCapture(e.pointerId); }catch(_){}
+    SFX.init(); const h=hold={t0:performance.now(),raf:0,done:false}; ui.busy=true; b.classList.add('holding'); buzz(8);
+    const step=t=>{ if(hold!==h) return; const f=Math.min(1,(t-h.t0)/HOLD_MS); setFill(f);
+      if(f>=1){ h.done=true; hold=null; ui.busy=false; SFX.done&&SFX.done(); buzz([30,30,80]); beerOp('add'); return; }
+      h.raf=requestAnimationFrame(step); };
+    h.raf=requestAnimationFrame(step);
+  });
+  const release=()=>{ const h=hold; if(!h) return; cancelAnimationFrame(h.raf); hold=null; ui.busy=false;
+    const dt=performance.now()-h.t0; setFill(0); const b=document.getElementById('beerhold'); if(b) b.classList.remove('holding');
+    if(dt<TAP_MS) beerOp('remove'); };            // released before it filled: nothing is added (only a quick tap removes one)
+  document.addEventListener('pointerup',release); document.addEventListener('pointercancel',release);
+  document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('#beerhold')) e.preventDefault(); });
+})();
 
 /* ============================ ACTIONS ============================ */
 function setErr(t){ ui.err=t; const e=$('#err'); if(e) e.textContent=t; }

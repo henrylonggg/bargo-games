@@ -15,6 +15,7 @@ const NAME_RE = /^[A-Za-z0-9_]{3,16}$/, CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ234
 const MAX_SEATS = 4;
 
 let DB = { users: {}, tokens: {}, rooms: {} };
+const lastBeer = {};
 const fails = {};                       // login throttling (in memory)
 const key = n => String(n || '').toLowerCase();
 const uid = () => crypto.randomBytes(5).toString('hex');
@@ -58,7 +59,7 @@ async function flush() {
 process.on('SIGTERM', async () => { await flush(); process.exit(0); });
 
 /* ---------- helpers ---------- */
-const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count: 0, longest: 0, hintGuesses: 0 });
+const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count: 0, longest: 0, hintGuesses: 0, beers: 0 });   // beers = beers the player says they actually drank
 // What other people may see of an account. Private accounts never show stats (and never appear in search).
 const isCreator = u => key(u.username) === 'henry';
 const cosm = u => ({ creator: isCreator(u), badgePick: isCreator(u) && Number.isInteger(u.badgePick) ? u.badgePick : null });
@@ -191,6 +192,15 @@ async function api(req, res, url) {
     if (typeof b.private === 'boolean') me.private = b.private;
     // Only the creator account may hand-pick which badge is shown (null = automatic, -1 = none, 0..14 = a specific tier).
     if (isCreator(me) && 'badgePick' in b) me.badgePick = (b.badgePick === null) ? null : (Number.isInteger(b.badgePick) && b.badgePick >= -1 && b.badgePick <= 14 ? b.badgePick : me.badgePick);
+    save(); return send(res, 200, { me: meView(me) });
+  }
+  if (p === '/beer') {            // manual beer log: 'add' (the client makes you hold the glass until it fills) or 'remove' (tap)
+    const now = Date.now(); me.stats.beers = Math.max(0, Math.floor(+me.stats.beers || 0));
+    if (b.op === 'add') {
+      if (now - (lastBeer[me.username] || 0) < 1000) return fail(res, 429, 'Slow down — one beer at a time.');
+      lastBeer[me.username] = now; me.stats.beers = Math.min(100000, me.stats.beers + 1);
+    } else if (b.op === 'remove') me.stats.beers = Math.max(0, me.stats.beers - 1);
+    else return fail(res, 400, 'Bad request');
     save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/stats/reset') { me.stats = blankStats(); save(); return send(res, 200, { me: meView(me) }); }
