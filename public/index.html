@@ -372,7 +372,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 
 /* creator crown + install screen */
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px}.trow .tier{margin-top:0}
-.cbadge{display:inline-flex;align-items:center;gap:5px;padding:2px 10px 2px 6px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
+.cbadge{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
 .cbadge .crown{margin:0;width:15px;height:13px}
 .cbadge b{background:linear-gradient(100deg,#8e9bb0 0%,#f4f8ff 22%,#ffffff 32%,#b9c6dc 46%,#7f8ca3 58%,#f4f8ff 74%,#ffffff 82%,#8e9bb0 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:plat 3s linear infinite;font-weight:800}
 .cbadge::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-120%);animation:platsh 3.6s ease-in-out infinite}
@@ -736,13 +736,13 @@ function effTier(st,name){
   return tierOf(st);
 }
 const isCreatorName = n => { const u=dbUser(n); return !!(u&&u.creator) || ukey(n)===CREATOR; };
-const creatorBadge = () => `<div class="cbadge" title="Creator of Bargo">${CROWN_SVG}<b>Creator</b></div>`;
+const creatorBadge = () => `<div class="cbadge" title="Creator of Bargo"><b>Creator</b></div>`;
 function tierPill(st,name){
   const T=effTier(st,name), cur=T.cur, cb=isCreatorName(name)?creatorBadge():'';
   let pill='';
   if(!cur) pill = T.none ? '' : `<div class="tier none" data-act="badge" data-n="${esc(name)}">Unranked</div>`;
   else { const t=cur.t; pill=`<div class="tier" data-act="badge" data-n="${esc(name)}" style="--tc:${t.c[0]};--tb:${t.c[1]}26;--tl:${t.c[1]}88">${badgeSvg(cur,18)}${cur.label}</div>`; }
-  return `<div class="trow">${pill}${cb}</div>`;
+  return `<div class="trow">${cb}${pill}</div>`;
 }
 function shade(hex,amt){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=(n>>8)&255,b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(amt<0?v*(1+amt):v+(255-v)*amt))); return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join(''); }
 const AVA_COLORS = ['#ff2e4d','#ff6a3d','#ffb21f','#a3e635','#21e29a','#22d3ee','#38bdf8','#6366f1','#a855f7','#ec4899','#94a3b8','#f5f5f4'];
@@ -754,7 +754,7 @@ const avaStyle = n => {
 
 const CREATOR='henry';
 const CROWN_SVG='<svg class="crown" viewBox="0 0 24 20" aria-label="Creator of Bargo" role="img"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".55" stop-color="#ffc83a"/><stop offset="1" stop-color="#c88a10"/></linearGradient></defs><path d="M2 17L1 5l5.5 5L12 2l5.5 8L23 5l-1 12z" fill="url(#cg)" stroke="#7a4f00" stroke-width="1" stroke-linejoin="round"/><rect x="2" y="17" width="20" height="2.4" rx="1" fill="#c88a10" stroke="#7a4f00" stroke-width=".8"/><circle cx="1.6" cy="4.6" r="1.5" fill="#fff1a8"/><circle cx="12" cy="2" r="1.6" fill="#ff3a57"/><circle cx="22.4" cy="4.6" r="1.5" fill="#fff1a8"/></svg>';
-const crown = n => ukey(n)===CREATOR ? CROWN_SVG : '';
+const crown = n => '';
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
 const isStandalone = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
