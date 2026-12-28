@@ -69,7 +69,7 @@ const pub = (u, viewer) => (u.private && u !== viewer)
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, ...cosm(u),
-    ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
+    ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
 function newToken(u) { const t = crypto.randomBytes(24).toString('hex'); DB.tokens[t] = u.username; return t; }
@@ -142,11 +142,18 @@ function canAct(r, u) {
   const actor = g.players[g.turn], seat = r.players.find(p => p.id === actor.id);
   return actor.name === u.username || !!(seat && seat.test && r.host === u.username);
 }
+function entry(u, r) {                 // this player's log row for the game in room r (created on first activity)
+  const g = r.game; g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
+  if (!Array.isArray(u.glog)) u.glog = [];
+  let e = u.glog.find(x => x.id === g.gid);
+  if (!e) { e = { id: g.gid, ts: Date.now(), players: g.players.map(p => p.name), correct: 0, wrong: 0, count: 0, longest: 0, hints: 0, frac: 0, counted: false, beers: 0 }; u.glog.unshift(e); if (u.glog.length > 40) u.glog.length = 40; }
+  return e;
+}
 function creditProgress(r) {            // fractional-game credit + finished-game count, for every real player
   const g = r.game; if (!g || g.solo) return;
   const f = Engine.progress(g), d = f - (g.credited || 0), real = r.players.filter(p => !p.test).map(p => user(p.name)).filter(Boolean);
-  if (d > 1e-6) { real.forEach(u => { u.stats.gamesFrac = (u.stats.gamesFrac || 0) + d; }); g.credited = f; }
-  if (g.over && !g.counted) { g.counted = true; real.forEach(u => { u.stats.games++; }); }
+  if (d > 1e-6) { real.forEach(u => { u.stats.gamesFrac = (u.stats.gamesFrac || 0) + d; entry(u, r).frac += d; }); g.credited = f; }
+  if (g.over && !g.counted) { g.counted = true; real.forEach(u => { u.stats.games++; entry(u, r).counted = true; }); }
 }
 function evOf(g, ev, actorName) {
   g.evSeq = (g.evSeq || 0) + 1;
@@ -204,16 +211,29 @@ async function api(req, res, url) {
       if (!(amt >= 0.01)) return fail(res, 400, 'Hold a little longer.');
       if (now - (lastBeer[me.username] || 0) < 400) return fail(res, 429, 'Slow down.');
       lastBeer[me.username] = now; me.stats.beers = Math.min(100000, r2(me.stats.beers + amt)); me.beerLog.push(amt); if (me.beerLog.length > 30) me.beerLog.shift();
-      if (gpOf(me)) gpOf(me).beers = r2((gpOf(me).beers || 0) + amt);                 // also counts toward the game they're in
+      if (gpOf(me)) { gpOf(me).beers = r2((gpOf(me).beers || 0) + amt); const rr0 = DB.rooms[me.room]; if (rr0 && !rr0.game.solo) { const e0 = entry(me, rr0); e0.beers = r2(e0.beers + amt); } }                 // also counts toward the game they're in
     } else if (b.op === 'remove') {
       const last = me.beerLog.length ? me.beerLog.pop() : Math.min(1, me.stats.beers);       // older totals with no log: take off up to one beer
       me.stats.beers = Math.max(0, r2(me.stats.beers - last));
-      if (gpOf(me)) gpOf(me).beers = Math.max(0, r2((gpOf(me).beers || 0) - last));
+      if (gpOf(me)) { gpOf(me).beers = Math.max(0, r2((gpOf(me).beers || 0) - last)); const rr0 = DB.rooms[me.room]; if (rr0 && !rr0.game.solo) { const e0 = entry(me, rr0); e0.beers = Math.max(0, r2(e0.beers - last)); } }
     } else return fail(res, 400, 'Bad request');
     const rr = me.room && DB.rooms[me.room]; if (rr) touch(rr);
     save(); return send(res, 200, { me: meView(me) });
   }
-  if (p === '/stats/reset') { me.stats = blankStats(); save(); return send(res, 200, { me: meView(me) }); }
+  if (p === '/game/remove') {                 // take one logged game back out of this player's stats
+    const i = (me.glog || []).findIndex(x => x.id === String(b.id)); if (i < 0) return fail(res, 404, 'Game not found.');
+    const rm = me.glog[i], cur = me.room && DB.rooms[me.room] && DB.rooms[me.room].game;
+    if (cur && !cur.over && cur.gid === rm.id) return fail(res, 400, 'Finish or leave the game first.');
+    const st = me.stats, r2 = v => Math.round(v * 100) / 100, wasMax = rm.longest >= st.longest;
+    st.correct = Math.max(0, st.correct - rm.correct); st.wrong = Math.max(0, st.wrong - rm.wrong); st.count = Math.max(0, st.count - rm.count);
+    st.hintGuesses = Math.max(0, (st.hintGuesses || 0) - (rm.hints || 0)); st.gamesFrac = Math.max(0, (st.gamesFrac || 0) - rm.frac);
+    if (rm.counted) st.games = Math.max(0, st.games - 1);
+    st.beers = Math.max(0, r2(st.beers - rm.beers));
+    me.glog.splice(i, 1);
+    if (wasMax) st.longest = me.glog.reduce((m, x) => Math.max(m, x.longest), 0);
+    save(); return send(res, 200, { me: meView(me) });
+  }
+  if (p === '/stats/reset') { me.stats = blankStats(); me.glog = []; save(); return send(res, 200, { me: meView(me) }); }
   if (p === '/account/delete') {
     if (String(b.confirm || '').trim() !== me.username) return fail(res, 400, 'Type your username exactly to confirm.');
     if (me.room) leaveRoom(me);
@@ -298,9 +318,10 @@ async function api(req, res, url) {
     if (ev.kind === 'error') return fail(res, 400, 'Invalid guess');
     if (hinted && ev.kind !== 'shrink' && ev.kind !== 'over') actor.hints++;
     if (!g.solo && au && !(seat && seat.test)) {
-      if (hinted && (ev.kind === 'correct' || ev.kind === 'wrong')) au.stats.hintGuesses++;
-      if (ev.kind === 'correct') { au.stats.correct++; au.stats.longest = Math.max(au.stats.longest, ev.run || ev.streak); }
-      if (ev.kind === 'wrong') { au.stats.wrong++; au.stats.count += (ev.eq !== undefined ? ev.eq : ev.n); }
+      const en = entry(au, r);
+      if (hinted && (ev.kind === 'correct' || ev.kind === 'wrong')) { au.stats.hintGuesses++; en.hints++; }
+      if (ev.kind === 'correct') { au.stats.correct++; en.correct++; au.stats.longest = Math.max(au.stats.longest, ev.run || ev.streak); en.longest = Math.max(en.longest, ev.run || ev.streak); }
+      if (ev.kind === 'wrong') { const q = (ev.eq !== undefined ? ev.eq : ev.n); au.stats.wrong++; en.wrong++; au.stats.count += q; en.count += q; }
     }
     creditProgress(r); const out = evOf(g, ev, actor.name); touch(r);
     return send(res, 200, { room: roomView(r), ev: out, stats: me.stats });

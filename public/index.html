@@ -423,6 +423,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .mepanel .mb{display:inline-flex;align-items:center;gap:4px}
 .mepanel .dif{color:#9db3aa}.mepanel .dif.up{color:#fff}.mepanel .dif.dn{color:#ff6b83}
 .sym{font-size:15px!important;letter-spacing:0!important;line-height:1;font-weight:800}.sym.ok{color:#21e29a!important}.sym.no{color:#ff6b83!important}
+.gl2{padding:14px;margin-bottom:12px}.glrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.glrow:first-of-type{margin-top:8px}.glrow .gm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.glrow .gm b{font-size:13px}.glrow .gm i{font-style:normal;color:var(--gold);font-size:10px}.glrow .gm span{font-size:11px;color:var(--mute)}.glrow em{font-style:normal}.glrow .x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font-size:14px;flex:none}
 /* creator crown + install screen */
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}.trow .tier{margin-top:0}
 .cbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:8px;font-weight:800;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
@@ -644,8 +645,8 @@ const saveProfile = () => store.set(LS_PREFS, JSON.stringify({sound:profile.soun
 const saveSession = () => {};
 const NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
 function applyMe(m){
-  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.creator,m.badgePick,m.tag,m.tagged]);
-  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.friends=m.friends.map(f=>f.username);
+  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.creator,m.badgePick,m.tag,m.tagged,m.glog]);
+  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.friends=m.friends.map(f=>f.username);
   profile.incoming=[]; profile.outgoing=[]; profile.invites=[]; profile.room=m.room;
   remember({username:m.username,avaColor:m.avaColor,stats:m.stats,private:!!m.private,creator:!!m.creator,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
   const changed = sig!==ui.meSig; ui.meSig=sig; return changed;
@@ -994,6 +995,12 @@ function gRank(rows,cat,name){
   let rk=0; list.forEach((x,i)=>{ x.rk = (i&&Math.abs(x.v-list[i-1].v)<1e-9) ? rk : (rk=i+1); });
   return {list, mine:list.find(x=>ukey(x.r.username)===ukey(name))||null};
 }
+function gameLogHtml(){
+  const L=profile.glog||[]; if(!L.length) return `<div class="glass gl2"><div class="eyebrow">Game log</div><div class="muted" style="margin-top6px">Games you play with 2+ players show up here, so you can take one back out of your stats.</div></div>`.replace('margin-top6px','margin-top:6px');
+  const ago=t=>{ const d=Math.floor((Date.now()-t)/864e5); return d<=0?'Today':d===1?'Yesterday':new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'}); };
+  return `<div class="glass gl2"><div class="eyebrow">Game log · tap ✕ to remove a game from your stats</div>${L.map(e=>{ const tot=e.correct+e.wrong, acc=tot?Math.round(e.correct/tot*100)+'%':'—', est=e.count/COUNTS_PER_BEER, df=e.beers-est;
+    return `<div class="glrow"><div class="gm"><b>${ago(e.ts)} · ${esc(e.players.filter(n=>n!==profile.username).map(n=>'@'+n).join(', ')||'—')}${e.counted?'':' <i>(unfinished)</i>'}</b><span><em class="sym ok">✓</em> ${e.correct} <em class="sym no">✗</em> ${e.wrong} · ${acc} · streak ${e.longest} · ${est.toFixed(2)} est · ${e.beers.toFixed(2)} drank</span></div><button class="x" data-act="gamerm" data-id="${esc(e.id)}" aria-label="Remove this game from my stats">✕</button></div>`; }).join('')}</div>`;
+}
 function globalHtml(){
   const G=ui.gl; if(!G||!G.rows) return '<div class="glass p gl"><div class="eyebrow">Global leaderboard</div><p class="muted" style="margin:8px 0 0">Loading rankings…</p></div>';
   const rows=G.rows.slice(); const mine=rows.find(r=>ukey(r.username)===ukey(profile.username));
@@ -1039,6 +1046,7 @@ function vHome(){
     body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
     <div class="glass p"><div class="ringwrap"><svg viewBox="0 0 170 170"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ff2e4d"/></linearGradient></defs><circle cx="85" cy="85" r="74" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14"/><circle class="draw" cx="85" cy="85" r="74" fill="none" stroke="url(#sg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="--c:${C}"/></svg><div class="c">${accB(st)}<span>ACCURACY</span></div></div></div>
     ${statGrid(st)}
+    ${gameLogHtml()}
     ${globalHtml()}`;
   } else {
     const me={name:profile.username,stats:st,me:true};
@@ -1554,6 +1562,8 @@ const ACTIONS = {
     resetClient(); render(); toast('Account deleted — @'+n+' is free again');
   },
   logout(){ modal(); signOut(); },
+  gamerm(d){ modal(`<h2 class="d">Remove this game?</h2><div class="muted">Its guesses, counts, streak, beers and game credit come out of your stats. This can’t be undone.</div><button class="btn" data-act="dogamerm" data-id="${esc(d.id)}">Remove from stats</button><button class="btn ghost" data-act="closemodal">Cancel</button>`); },
+  async dogamerm(d){ const r=await api('POST','/game/remove',{id:d.id}); if(r.me){ applyMe(r.me); toast('Game removed from your stats'); } else toast(r.error||'Couldn’t remove that game'); modal(); render(); },
   resetstats(){ modal(`<h2 class="d">Reset stats?</h2><div class="muted">This clears your accuracy, counts and streaks on this device.</div><button class="btn" data-act="doreset">Reset</button><button class="btn ghost" data-act="closemodal">Cancel</button>`); },
   async doreset(){ const r=await api('POST','/stats/reset'); if(r.me) applyMe(r.me); modal(); render(); },
   async fadd(d){ const r=await friendOp('add',d.n); if(r.me){ SFX.join(); buzz(10); toast('Added @'+d.n); } render(); },
