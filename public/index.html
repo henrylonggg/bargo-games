@@ -185,7 +185,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .pcinfo{display:flex;flex-direction:column;line-height:1.2;min-width:0;flex:1}
 .pcinfo b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
 .pcinfo span{font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;display:flex;gap:8px}
-.pcinfo .ok{font-style:normal;color:var(--green)}.pcinfo .no{font-style:normal;color:#ff6b83}
+.pcinfo .ac,.pcinfo .cn{font-style:normal;color:#fff;opacity:.85}.pcinfo .cn{font-weight:700;opacity:.65}.pcinfo .ok{font-style:normal;color:var(--green)}.pcinfo .no{font-style:normal;color:#ff6b83}
 .pcbeer{display:flex;align-items:center;gap:5px;font-family:var(--disp);font-weight:800;font-size:14px;margin-left:auto;padding-left:6px;font-variant-numeric:tabular-nums}
 .lbr{text-align:right;line-height:1.3;flex:none}
 .lbr .muted{font-size:11px;white-space:nowrap}
@@ -448,7 +448,7 @@ const Engine = {
     for(let i=0;i<9;i++) piles.push({id:i, cards:[deck.pop()]});
     const s = {
       deck, discard:[], piles, nextId:9,
-      players: players.map(p=>({id:p.id, name:p.name, me:!!p.me, count:0, correct:0, wrong:0, longest:0, hints:0, run:0})),
+      players: players.map(p=>({id:p.id, name:p.name, me:!!p.me, count:0, nums:0, correct:0, wrong:0, longest:0, hints:0, run:0})),
       turn:0, streak:0, phase:'guess', pending:null, over:false,
       opts:{ reshuffle: !opts || opts.reshuffle !== false, hints: !!(opts && opts.hints), countSec: Engine.clampSec(opts && opts.countSec) }
     };
@@ -556,7 +556,7 @@ const Engine = {
     const size = pile.cards.length, tie = card.r===top.r;
     const n = tie ? size*2 : size;                 // a tie is a loss AND doubles the count
     const eq = Math.round(n*((s.opts.countSec||0.75)/0.75)*1000)/1000;   // counts normalised to the standard 0.75 s pace, so beers = eq/(50/0.75) whatever the speed
-    actor.wrong++; actor.count += eq; s.streak = 0; actor.run = 0;
+    actor.wrong++; actor.count += eq; actor.nums = (actor.nums||0) + n; s.streak = 0; actor.run = 0;
     s.phase = 'count'; s.pending = {slotId, n, size, tie};
     return {kind:'wrong', slotId, card, top, n, size, tie, eq};
   },
@@ -1049,9 +1049,9 @@ function vLobby(){
     <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
 }
 function playerChips(g){
-  return `<div class="pstrip" data-act="gamestats" role="button" aria-label="Open game stats">${g.players.map((p,i)=>`<div class="pc ${i===g.turn?'act':''}${p.left?' left':''}" ${p.left?'title="Left the game"':''}>
+  return `<div class="pstrip" data-act="beersheet" role="button" aria-label="Log your beers">${g.players.map((p,i)=>`<div class="pc ${i===g.turn?'act':''}${p.left?' left':''}" ${p.left?'title="Left the game"':''}>
     <div class="pcav">${avatar(p.name,'sm')}${i===g.turn?'<span class="turnpip"></span>':''}</div>
-    <div class="pcinfo"><b>${esc(p.name)}${crown(p.name)}${p.left?' · left':''}</b><span><i class="ok">✓${p.correct}</i><i class="no">✗${p.wrong}</i></span></div>
+    <div class="pcinfo"><b>${esc(p.name)}${crown(p.name)}${p.left?' · left':''}</b><span><i class="ok">✓${p.correct}</i><i class="no">✗${p.wrong}</i><i class="ac">${accuracy(p)}</i><i class="cn">${Math.round(p.nums!=null?p.nums:p.count)} counts</i></span></div>
     <div class="pcbeer">${glass(p.count,15)}${fmtBeers(p.count)}</div></div>`).join('')}</div>`;
 }
 function vGame(){
@@ -1107,7 +1107,7 @@ function vOver(){
     <div class="brand"><div class="eyebrow">Game over</div><h2 class="d" style="margin:0;font-size:32px;line-height:1.1;text-shadow:0 0 36px rgba(255,46,77,.7)">Box empty</h2>
       <div class="tag">${g.players.length>1?`<b style="color:#fff">${esc(win.name)}</b> drank the least.`:'Nice run. Here\'s the damage.'}</div></div>
     ${g.players.map(p=>`<div class="glass pcard"><div class="row">${avatar(p.name,'lg')}<div class="grow"><b style="font-size:18px">${esc(p.name)}${crown(p.name)}</b>${p.left?'<div class="muted">Left the game · stats kept</div>':''}${g.players.length>1&&p===win?'<div class="crown">★ LEAST DRINKS</div>':''}</div></div>
-      <div class="row" style="align-items:flex-end;gap:14px"><div class="big" data-count="${p.count/COUNTS_PER_BEER}" data-dec="2">${(p.count/COUNTS_PER_BEER).toFixed(2)}</div><div class="muted" style="padding-bottom:8px">≈ beers<br>${Math.round(p.count)} counts</div></div>
+      <div class="row" style="align-items:flex-end;gap:14px"><div class="big" data-count="${p.count/COUNTS_PER_BEER}" data-dec="2">${(p.count/COUNTS_PER_BEER).toFixed(2)}</div><div class="muted" style="padding-bottom:8px">≈ beers<br>${Math.round(p.nums!=null?p.nums:p.count)} counts</div></div>
       <div class="statgrid" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>${p.correct}</b><span>Correct</span></div><div class="stat"><b>${p.wrong}</b><span>Wrong</span></div><div class="stat"><b>${accuracy(p)}</b><span>Accuracy</span></div></div></div>`).join('')}
     ${g.solo?'<div class="glass p" style="text-align:center"><b style="color:var(--gold)">Solo game</b><div class="muted">Not saved to your stats or badge progress. Play with 2+ players to make it count.</div></div>':''}
     <div class="muted" style="text-align:center">Beer estimate: 1 beer = 50 seconds of counting (about 67 counts at the standard 0.75 s; other speeds are scaled to match). For fun only — not a measure of intoxication. Water is a valid move.</div>
@@ -1391,6 +1391,12 @@ const ACTIONS = {
     if(!r.ok){ toast(r.error||'Can’t pass'); return softRender(); }
     ui.seenEv=Math.max(ui.seenEv,r.ev.seq); applyRoom(r.room);
     SFX.pass(); buzz(18); toast(r.ev.to===profile.username?'Your turn':'Turn → '+r.ev.to); ui.selected=null; render();
+  },
+  beersheet(){
+    modal(`<h2 class="d">Log your beers</h2>
+      <div class="muted">Your real beers for the night. This is separate from the game’s estimate.</div>
+      ${beerCard(profile.stats)}
+      <button class="btn" data-act="closemodal">Close</button>`);
   },
   gamestats(){
     const g=session.game; if(!g) return;

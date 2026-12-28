@@ -13,7 +13,7 @@ const Engine = {
     for(let i=0;i<9;i++) piles.push({id:i, cards:[deck.pop()]});
     const s = {
       deck, discard:[], piles, nextId:9,
-      players: players.map(p=>({id:p.id, name:p.name, me:!!p.me, count:0, correct:0, wrong:0, longest:0, hints:0, run:0})),
+      players: players.map(p=>({id:p.id, name:p.name, me:!!p.me, count:0, nums:0, correct:0, wrong:0, longest:0, hints:0, run:0})),
       turn:0, streak:0, phase:'guess', pending:null, over:false,
       opts:{ reshuffle: !opts || opts.reshuffle !== false, hints: !!(opts && opts.hints), countSec: Engine.clampSec(opts && opts.countSec) }
     };
@@ -121,7 +121,7 @@ const Engine = {
     const size = pile.cards.length, tie = card.r===top.r;
     const n = tie ? size*2 : size;                 // a tie is a loss AND doubles the count
     const eq = Math.round(n*((s.opts.countSec||0.75)/0.75)*1000)/1000;   // counts normalised to the standard 0.75 s pace, so beers = eq/(50/0.75) whatever the speed
-    actor.wrong++; actor.count += eq; s.streak = 0; actor.run = 0;
+    actor.wrong++; actor.count += eq; actor.nums = (actor.nums||0) + n; s.streak = 0; actor.run = 0;
     s.phase = 'count'; s.pending = {slotId, n, size, tie};
     return {kind:'wrong', slotId, card, top, n, size, tie, eq};
   },
