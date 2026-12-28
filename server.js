@@ -62,13 +62,14 @@ process.on('SIGTERM', async () => { await flush(); process.exit(0); });
 const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count: 0, longest: 0, hintGuesses: 0, beers: 0 });   // beers = beers the player says they actually drank
 // What other people may see of an account. Private accounts never show stats (and never appear in search).
 const isCreator = u => key(u.username) === 'henry';
-const cosm = u => ({ creator: isCreator(u), badgePick: isCreator(u) && Number.isInteger(u.badgePick) ? u.badgePick : null });
+const cosm = u => ({ creator: isCreator(u), badgePick: isCreator(u) && Number.isInteger(u.badgePick) ? u.badgePick : null, tag: (!isCreator(u) && u.tag) ? String(u.tag) : null });
 const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats }, cosm(u));
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
-  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, ...cosm(u), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
+  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, ...cosm(u),
+    ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
 function newToken(u) { const t = crypto.randomBytes(24).toString('hex'); DB.tokens[t] = u.username; return t; }
@@ -201,6 +202,14 @@ async function api(req, res, url) {
       lastBeer[me.username] = now; me.stats.beers = Math.min(100000, me.stats.beers + 1);
     } else if (b.op === 'remove') me.stats.beers = Math.max(0, me.stats.beers - 1);
     else return fail(res, 400, 'Bad request');
+    save(); return send(res, 200, { me: meView(me) });
+  }
+  if (p === '/tag') {             // only the creator account can hand out custom tags (shown as a bronze pill)
+    if (!isCreator(me)) return fail(res, 403, 'Only the creator can give tags.');
+    const t = user(b.u); if (!t) return fail(res, 404, 'No player with that username.');
+    if (isCreator(t)) return fail(res, 400, 'That’s you.');
+    const text = String(b.text || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16);
+    if (text) t.tag = text; else delete t.tag;
     save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/stats/reset') { me.stats = blankStats(); save(); return send(res, 200, { me: meView(me) }); }

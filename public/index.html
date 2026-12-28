@@ -394,6 +394,9 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .beerhold em{position:absolute;bottom:5px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--mute)}.beerhold.holding{border-color:#ffc83a;box-shadow:0 0 24px rgba(255,200,60,.45);transform:scale(1.04)}.beerhold svg{margin-top:-8px;pointer-events:none}
 .bcdiff{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:12px;padding:8px;border-radius:14px;background:var(--s1);border:1px solid var(--line)}.bcdiff b{font-family:var(--disp);font-size:22px}.bcdiff span{font-size:12px;color:var(--mute)}
 .bcdiff.up b,.dif.up{color:#21e29a}.bcdiff.dn b,.dif.dn{color:#ff4d68}.bcdiff.up{border-color:rgba(33,226,154,.45)}.bcdiff.dn{border-color:rgba(255,77,104,.45)}
+.cbadge.bz{background:linear-gradient(135deg,rgba(255,200,150,.16),rgba(150,90,40,.14));border-color:rgba(230,160,100,.65);box-shadow:0 0 12px rgba(205,127,50,.4),inset 0 0 8px rgba(255,200,150,.12)}
+.cbadge.bz b{background:linear-gradient(100deg,#7a4318 0%,#ffd7b0 22%,#fff1e0 32%,#cd7f32 46%,#8a4f1c 58%,#ffd7b0 74%,#fff1e0 82%,#7a4318 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:plat 3s linear infinite}
+.tagrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--s1);border:1px solid var(--line);margin-top:6px}.tagrow .grow{flex:1;min-width:0}
 /* creator crown + install screen */
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}.trow .tier{margin-top:0}
 .cbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:8px;font-weight:800;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
@@ -615,10 +618,10 @@ const saveProfile = () => store.set(LS_PREFS, JSON.stringify({sound:profile.soun
 const saveSession = () => {};
 const NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
 function applyMe(m){
-  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick]),m.room,m.avaColor,m.private,m.creator,m.badgePick]);
-  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.creator=!!m.creator; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.friends=m.friends.map(f=>f.username);
+  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.creator,m.badgePick,m.tag,m.tagged]);
+  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.friends=m.friends.map(f=>f.username);
   profile.incoming=[]; profile.outgoing=[]; profile.invites=[]; profile.room=m.room;
-  remember({username:m.username,avaColor:m.avaColor,stats:m.stats,private:!!m.private,creator:!!m.creator,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
+  remember({username:m.username,avaColor:m.avaColor,stats:m.stats,private:!!m.private,creator:!!m.creator,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
   const changed = sig!==ui.meSig; ui.meSig=sig; return changed;
 }
 async function api(method,path,body){
@@ -789,14 +792,15 @@ function effTier(st,name){
   return tierOf(st);
 }
 const isCreatorName = n => { const u=dbUser(n); return !!(u&&u.creator) || ukey(n)===CREATOR; };
+const tagBadge = t => `<div class="cbadge bz" title="Tag from the creator"><b>${esc(t)}</b></div>`;
 const creatorBadge = () => `<div class="cbadge" title="Creator of Bargo"><b>Creator</b></div>`;
 function badgesFor(name){
   const u=dbUser(name), st=(name===profile.username?profile.stats:(u&&u.stats))||null;
-  if(!st && u && u.private && !isCreatorName(name)) return '';
+  if(!st && u && u.private && !isCreatorName(name) && !u.tag) return '';
   return tierPill(st,name);
 }
 function tierPill(st,name){
-  const T=effTier(st,name), cur=T.cur, cb=isCreatorName(name)?creatorBadge():'';
+  const T=effTier(st,name), cur=T.cur, u0=dbUser(name), cb=(isCreatorName(name)?creatorBadge():'')+((u0&&u0.tag&&!isCreatorName(name))?tagBadge(u0.tag):'');
   let pill='';
   if(!cur) pill = T.none ? '' : `<div class="tier none" data-act="badge" data-n="${esc(name)}">Unranked</div>`;
   else { const t=cur.t; pill=`<div class="tier" data-act="badge" data-n="${esc(name)}" style="--tc:${t.c[0]};--tb:${t.c[1]}26;--tl:${t.c[1]}88">${badgeSvg(cur,13)}${cur.label}</div>`; }
@@ -1214,7 +1218,7 @@ function ctl(g){                                    // can this device act for t
 function applyRoom(r){
   if(!r){ session=null; return; }
   if(session&&session.code===r.code&&r.v<session.v) return;
-  r.players.forEach(p=>{ p.me=p.name===profile.username; if(!p.test){ const o={username:p.name,avaColor:p.avaColor,creator:!!p.creator,badgePick:Number.isInteger(p.badgePick)?p.badgePick:null,private:!!p.private}; if(p.name!==profile.username&&p.stats) o.stats=p.stats; remember(o); } });
+  r.players.forEach(p=>{ p.me=p.name===profile.username; if(!p.test){ const o={username:p.name,avaColor:p.avaColor,creator:!!p.creator,tag:p.tag||null,badgePick:Number.isInteger(p.badgePick)?p.badgePick:null,private:!!p.private}; if(p.name!==profile.username&&p.stats) o.stats=p.stats; remember(o); } });
   if(r.game) r.game.players.forEach(p=>{ p.me=p.name===profile.username; });
   if(r.game && ui.selected!==null && !r.game.piles.some(x=>x.id===ui.selected)) ui.selected=null;
   session=r;
@@ -1411,9 +1415,23 @@ const ACTIONS = {
       ${profile.creator?`<div class="eyebrow" style="margin-top:6px">Creator badge · show whichever you want</div>
       <div class="bpick"><div class="half"><button class="${profile.badgePick==null?'on':''}" data-act="pickbadge" data-i="auto">Automatic (earned)</button><button class="${profile.badgePick===-1?'on':''}" data-act="pickbadge" data-i="-1">No rank badge</button></div>
       ${LADDER.map((e,i)=>`<button class="${profile.badgePick===i?'on':''}" data-act="pickbadge" data-i="${i}" aria-label="${e.label}">${badgeSvg(e,34)}<span>${e.label}</span></button>`).join('')}</div>`:''}
+      ${profile.creator?`<div class="eyebrow" style="margin-top:10px">Give a player a tag</div>
+      <input id="tagu" class="field" maxlength="16" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Their username" aria-label="Username to tag">
+      <input id="tagt" class="field" maxlength="16" autocomplete="off" placeholder="Tag text, e.g. LEGEND" aria-label="Tag text">
+      <div class="err" id="tagerr"></div>
+      <button class="btn" data-act="givetag">Give tag</button>
+      ${(profile.tagged||[]).map(x=>`<div class="tagrow"><b class="grow">@${esc(x.username)}</b>${tagBadge(x.tag)}<button class="btn ghost sm mini2" data-act="rmtag" data-n="${esc(x.username)}">Remove</button></div>`).join('')}`:''}
       <button class="btn" data-act="badge" data-n="${esc(profile.username)}">View my badge</button>
       <button class="btn ghost" data-act="closemodal">Done</button>`);
   },
+  async givetag(){
+    const u=($('#tagu')||{}).value||'', t=($('#tagt')||{}).value||'', e=$('#tagerr');
+    if(!u.trim()) { if(e) e.textContent='Enter the player’s username.'; return; }
+    if(!t.trim()) { if(e) e.textContent='Enter the tag text.'; return; }
+    const r=await api('POST','/tag',{u:u.trim(),text:t});
+    if(r&&r.me){ applyMe(r.me); toast('Tag given to @'+u.trim()); ACTIONS.profile(); render(); } else if(e) e.textContent=(r&&r.error)||'Couldn’t give that tag.';
+  },
+  async rmtag(d){ const r=await api('POST','/tag',{u:d.n,text:''}); if(r&&r.me){ applyMe(r.me); toast('Tag removed'); ACTIONS.profile(); render(); } else toast((r&&r.error)||'Couldn’t remove it'); },
   async pickbadge(d){
     const v=d.i==='auto'?null:parseInt(d.i,10);
     profile.badgePick=v; remember({username:profile.username,badgePick:v}); SFX.select&&SFX.select(); buzz(10); render(); ACTIONS.profile();
