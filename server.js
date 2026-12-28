@@ -195,21 +195,18 @@ async function api(req, res, url) {
     if (isCreator(me) && 'badgePick' in b) me.badgePick = (b.badgePick === null) ? null : (Number.isInteger(b.badgePick) && b.badgePick >= -1 && b.badgePick <= 14 ? b.badgePick : me.badgePick);
     save(); return send(res, 200, { me: meView(me) });
   }
-  if (p === '/beer') {            // manual beer log: 'add' (the client makes you hold the glass until it fills) or 'remove' (tap)
-    const now = Date.now(); me.stats.beers = Math.max(0, Math.floor(+me.stats.beers || 0));
+  if (p === '/beer') {            // manual beer log. 'add' takes an amount 0.01–1 (hold the glass: halfway = 0.5); 'remove' undoes the last entry
+    const now = Date.now(), r2 = v => Math.round(v * 100) / 100; me.stats.beers = Math.max(0, r2(+me.stats.beers || 0));
+    if (!Array.isArray(me.beerLog)) me.beerLog = [];
     if (b.op === 'add') {
-      if (now - (lastBeer[me.username] || 0) < 1000) return fail(res, 429, 'Slow down — one beer at a time.');
-      lastBeer[me.username] = now; me.stats.beers = Math.min(100000, me.stats.beers + 1);
-    } else if (b.op === 'remove') me.stats.beers = Math.max(0, me.stats.beers - 1);
-    else return fail(res, 400, 'Bad request');
-    save(); return send(res, 200, { me: meView(me) });
-  }
-  if (p === '/tag') {             // only the creator account can hand out custom tags (shown as a bronze pill)
-    if (!isCreator(me)) return fail(res, 403, 'Only the creator can give tags.');
-    const t = user(b.u); if (!t) return fail(res, 404, 'No player with that username.');
-    if (isCreator(t)) return fail(res, 400, 'That’s you.');
-    const text = String(b.text || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16);
-    if (text) t.tag = text; else delete t.tag;
+      const amt = r2(Math.max(0, Math.min(1, +b.amt)));
+      if (!(amt >= 0.01)) return fail(res, 400, 'Hold a little longer.');
+      if (now - (lastBeer[me.username] || 0) < 400) return fail(res, 429, 'Slow down.');
+      lastBeer[me.username] = now; me.stats.beers = Math.min(100000, r2(me.stats.beers + amt)); me.beerLog.push(amt); if (me.beerLog.length > 30) me.beerLog.shift();
+    } else if (b.op === 'remove') {
+      const last = me.beerLog.length ? me.beerLog.pop() : Math.min(1, me.stats.beers);       // older totals with no log: take off up to one beer
+      me.stats.beers = Math.max(0, r2(me.stats.beers - last));
+    } else return fail(res, 400, 'Bad request');
     save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/stats/reset') { me.stats = blankStats(); save(); return send(res, 200, { me: meView(me) }); }

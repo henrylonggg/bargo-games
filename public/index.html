@@ -933,10 +933,10 @@ function beerCard(st){
     <path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
   return `<div class="glass p beercard"><div class="eyebrow" style="margin-bottom:10px">Beers · estimate vs actually drank</div>
     <div class="bc3"><div><b>${est.toFixed(2)}</b><span>≈ Estimated</span></div>
-      <button class="beerhold" id="beerhold" aria-label="Hold until the glass fills to log a beer you drank. Tap to remove one.">${glassSvg}<em>HOLD</em></button>
-      <div><b>${act}</b><span>Actually drank</span></div></div>
+      <button class="beerhold" id="beerhold" aria-label="Hold until the glass fills to log a beer you drank. Tap to remove one.">${glassSvg}<em id="bhlab">HOLD</em></button>
+      <div><b>${act.toFixed(2)}</b><span>Actually drank</span></div></div>
     <div class="bcdiff ${c}"><b>${d>0.005?'+':d<-0.005?'−':''}${Math.abs(d).toFixed(2)}</b><span>vs estimate${c==='up'?' · you drank more':c==='dn'?' · you drank less':''}</span></div>
-    <p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">Hold the glass until it’s full to log a beer you really finished. Tap it once to take one away. Your ranking uses these real beers, not the estimate.</p></div>`;
+    <p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">Hold the glass and let go at the level you really drank: halfway up logs 0.50, full logs 1.00. Tap once to undo your last entry. Rankings use these real beers, not the estimate.</p></div>`;
 }
 function statGrid(st){
   const av=avgBeers(st);
@@ -944,7 +944,7 @@ function statGrid(st){
     <div class="stat">${accB(st)}<span>Accuracy</span></div>
     <div class="stat">${av===null?'<b>—</b>':nb(av,2)}<span>Avg beers / game</span></div>
     <div class="stat">${nb(st.count/COUNTS_PER_BEER,2)}<span>≈ Beers total</span></div>
-    <div class="stat">${nb(st.beers||0,0)}<span>Beers drank</span></div>
+    <div class="stat">${nb(st.beers||0,2)}<span>Beers drank</span></div>
     <div class="stat">${diffB(st)}<span>vs estimate</span></div>
     <div class="stat">${nb(gf(st),2)}<span>Total games</span></div>
     <div class="stat">${nb(st.correct,0)}<span>Total correct</span></div>
@@ -957,7 +957,7 @@ function statGrid(st){
 const GCATS={
   acc:{label:'Accuracy',unit:'accuracy',min:10,val:st=>st.correct/(st.correct+st.wrong),show:st=>accuracy(st),ok:st=>(st.correct+st.wrong)>=10,note:'Needs at least 10 guesses to qualify.'},
   streak:{label:'Best streak',unit:'best streak',val:st=>st.longest||0,show:st=>String(st.longest||0),ok:st=>(st.longest||0)>0,note:''},
-  drank:{label:'Total drank',unit:'beers drank',val:st=>st.beers||0,show:st=>String(st.beers||0),ok:st=>(st.beers||0)>0,note:'Ranked by beers players logged as actually drunk, not the estimate.'}
+  drank:{label:'Total drank',unit:'beers drank',val:st=>st.beers||0,show:st=>(st.beers||0).toFixed(2),ok:st=>(st.beers||0)>0,note:'Ranked by beers players logged as actually drunk, not the estimate.'}
 };
 function gRank(rows,cat,name){
   const c=GCATS[cat], list=rows.filter(r=>r.stats&&c.ok(r.stats)).map(r=>({r,v:c.val(r.stats)})).sort((a,b)=>b.v-a.v||a.r.username.localeCompare(b.r.username));
@@ -1008,7 +1008,6 @@ function vHome(){
     const tot=st.correct+st.wrong, pct= tot? st.correct/tot : 0, C=2*Math.PI*74;
     body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
     <div class="glass p"><div class="ringwrap"><svg viewBox="0 0 170 170"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ff2e4d"/></linearGradient></defs><circle cx="85" cy="85" r="74" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14"/><circle class="draw" cx="85" cy="85" r="74" fill="none" stroke="url(#sg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="--c:${C}"/></svg><div class="c">${accB(st)}<span>ACCURACY</span></div></div></div>
-    ${beerCard(st)}
     ${statGrid(st)}
     ${globalHtml()}`;
   } else {
@@ -1139,27 +1138,29 @@ function countUp(){
   });
 }
 
-/* ---- beer log: hold the glass until it fills to add a real beer; a quick tap removes one ---- */
+/* ---- beer log: hold the glass and release at the level you drank (halfway = 0.50, full = 1.00); a quick tap undoes the last entry ---- */
 (function(){
   let hold=null; const HOLD_MS=1300, TAP_MS=250;
-  const setFill=f=>{ const r=document.getElementById('bhfill'); if(r) r.setAttribute('y',(26-23*f).toFixed(2)); };
-  async function beerOp(op){
-    const r=await api('POST','/beer',{op});
-    if(r&&r.me){ applyMe(r.me); toast(op==='add'?'🍺 Beer logged':'Removed one beer'); } else if(r&&r.error) toast(r.error);
-    render();
+  const setFill=f=>{ const r=document.getElementById('bhfill'); if(r) r.setAttribute('y',(26-23*f).toFixed(2)); const l=document.getElementById('bhlab'); if(l) l.textContent=f>0?f.toFixed(2):'HOLD'; };
+  const refresh=()=>{ const c=document.querySelector('.beercard'); if(c) c.outerHTML=beerCard(profile.stats); };
+  async function beerOp(op,amt){
+    const r=await api('POST','/beer',{op,amt});
+    if(r&&r.me){ applyMe(r.me); toast(op==='add'?'🍺 +'+amt.toFixed(2)+' beer logged':'Undid your last entry'); } else if(r&&r.error) toast(r.error);
+    refresh();
   }
   document.addEventListener('pointerdown',e=>{
     const b=e.target.closest&&e.target.closest('#beerhold'); if(!b||hold) return; e.preventDefault();
     try{ b.setPointerCapture(e.pointerId); }catch(_){}
-    SFX.init(); const h=hold={t0:performance.now(),raf:0,done:false}; ui.busy=true; b.classList.add('holding'); buzz(8);
-    const step=t=>{ if(hold!==h) return; const f=Math.min(1,(t-h.t0)/HOLD_MS); setFill(f);
-      if(f>=1){ h.done=true; hold=null; ui.busy=false; SFX.done&&SFX.done(); buzz([30,30,80]); beerOp('add'); return; }
+    SFX.init(); const h=hold={t0:performance.now(),raf:0,f:0}; ui.holding=true; b.classList.add('holding'); buzz(8);
+    const step=t=>{ if(hold!==h) return; const f=Math.min(1,(t-h.t0)/HOLD_MS); h.f=f; setFill(f);
+      if(f>=1){ hold=null; ui.holding=false; SFX.done&&SFX.done(); buzz([30,30,80]); const bb=document.getElementById('beerhold'); if(bb) bb.classList.remove('holding'); beerOp('add',1); return; }
       h.raf=requestAnimationFrame(step); };
     h.raf=requestAnimationFrame(step);
   });
-  const release=()=>{ const h=hold; if(!h) return; cancelAnimationFrame(h.raf); hold=null; ui.busy=false;
-    const dt=performance.now()-h.t0; setFill(0); const b=document.getElementById('beerhold'); if(b) b.classList.remove('holding');
-    if(dt<TAP_MS) beerOp('remove'); };            // released before it filled: nothing is added (only a quick tap removes one)
+  const release=()=>{ const h=hold; if(!h) return; cancelAnimationFrame(h.raf); hold=null; ui.holding=false;
+    const dt=performance.now()-h.t0, amt=Math.round(Math.min(1,dt/HOLD_MS)*100)/100; setFill(0);
+    const b=document.getElementById('beerhold'); if(b) b.classList.remove('holding');
+    if(dt<TAP_MS) beerOp('remove'); else if(amt>=0.05){ buzz(14); beerOp('add',amt); } };      // let go part-way: that fraction of a beer is logged
   document.addEventListener('pointerup',release); document.addEventListener('pointercancel',release);
   document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('#beerhold')) e.preventDefault(); });
 })();
@@ -1224,7 +1225,7 @@ function applyRoom(r){
   session=r;
 }
 function softRender(){
-  if(ui.busy) return;
+  if(ui.busy||ui.holding) return;
   const a=document.activeElement; if(a&&a.tagName==='INPUT'){ ui.dirty=true; return; }
   render();
 }
@@ -1399,6 +1400,7 @@ const ACTIONS = {
       <div class="gsbar"><i style="width:${pr}%"></i></div>
       ${g.players.map((p,i)=>`<div class="glass p gsrow"><div class="gsh">${avatar(p.name)}<div><b>${esc(p.name)}</b>${badgesFor(p.name)}${p.left?'<div class="muted">Left the game · stats kept</div>':''}</div><div class="bg2">${glass(p.count,22)}${fmtBeers(p.count)}</div></div>
         <div class="statgrid" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>${p.correct}</b><span>Correct</span></div><div class="stat"><b>${p.wrong}</b><span>Wrong</span></div><div class="stat"><b>${accuracy(p)}</b><span>Accuracy</span></div><div class="stat"><b>${p.count}</b><span>Counts</span></div><div class="stat"><b>${p.longest}</b><span>Best streak</span></div><div class="stat"><b>${g.opts.hints?p.hints:'—'}</b><span>Hint guesses</span></div></div></div>`).join('')}
+      ${beerCard(profile.stats)}
       <button class="btn" data-act="closemodal">Close</button>`);
   },
   menu(){ if(ui.busy) return; settingsSheet(true); },
