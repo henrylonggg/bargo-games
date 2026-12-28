@@ -396,7 +396,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .beerhold{flex:none;position:relative;width:104px;height:124px;border-radius:26px;border:1px dashed rgba(255,255,255,.28);background:rgba(255,255,255,.05);display:grid;place-items:center;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;padding:0}
 .beerhold em{position:absolute;bottom:5px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--mute)}.beerhold.ro{cursor:default;border-style:solid;border-color:rgba(255,255,255,.12)}.beerhold.ro svg{margin-top:0}.beerhold.holding{border-color:#ffc83a;box-shadow:0 0 24px rgba(255,200,60,.45);transform:scale(1.04)}.beerhold svg{margin-top:-8px;pointer-events:none}
 .bcdiff{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:12px;padding:8px;border-radius:14px;background:var(--s1);border:1px solid var(--line)}.bcdiff b{font-family:var(--disp);font-size:22px}.bcdiff span{font-size:12px;color:var(--mute)}
-.bcdiff.up b,.dif.up{color:#21e29a}.bcdiff.dn b,.dif.dn{color:#ff4d68}.bcdiff.up{border-color:rgba(33,226,154,.45)}.bcdiff.dn{border-color:rgba(255,77,104,.45)}
+.dif{color:var(--mute)}.bcdiff b{color:var(--mute)}.bcdiff.up b,.dif.up{color:#fff}.bcdiff.dn b,.dif.dn{color:#ff4d68}.bcdiff.up{border-color:rgba(255,255,255,.35)}.bcdiff.dn{border-color:rgba(255,77,104,.45)}
 .cbadge.bz{background:linear-gradient(135deg,rgba(255,200,150,.16),rgba(150,90,40,.14));border-color:rgba(230,160,100,.65);box-shadow:0 0 12px rgba(205,127,50,.4),inset 0 0 8px rgba(255,200,150,.12)}
 .cbadge.bz b{background:linear-gradient(100deg,#7a4318 0%,#ffd7b0 22%,#fff1e0 32%,#cd7f32 46%,#8a4f1c 58%,#ffd7b0 74%,#fff1e0 82%,#7a4318 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:plat 3s linear infinite}
 .tagrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--s1);border:1px solid var(--line);margin-top:6px}.tagrow .grow{flex:1;min-width:0}
@@ -421,7 +421,8 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .mepanel .mg div{text-align:center;padding:4px 0;border-radius:10px;background:rgba(0,0,0,.25)}
 .mepanel .mg b{display:block;font-family:var(--disp);font-size:14px;line-height:1.1}.mepanel .mg span{font-size:7px;letter-spacing:.08em;text-transform:uppercase;color:#a8c9bb;font-weight:700}
 .mepanel .mb{display:inline-flex;align-items:center;gap:4px}
-.mepanel .dif.up{color:#8bffd0}.mepanel .dif.dn{color:#ff6b83}
+.mepanel .dif{color:#9db3aa}.mepanel .dif.up{color:#fff}.mepanel .dif.dn{color:#ff6b83}
+.sym{font-size:15px!important;letter-spacing:0!important;line-height:1;font-weight:800}.sym.ok{color:#21e29a!important}.sym.no{color:#ff6b83!important}
 /* creator crown + install screen */
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}.trow .tier{margin-top:0}
 .cbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:8px;font-weight:800;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
@@ -949,21 +950,23 @@ function tabbar(){
   const t=(k,l)=>`<button class="${ui.tab===k?'on':''}" data-act="tab" data-k="${k}" aria-label="${l}">${ICON[k]}${l}${bd[k]?`<span class="nbdg">${bd[k]}</span>`:''}</button>`;
   return `<div class="tabbar">${t('play','PLAY')}${t('stats','STATS')}${t('friends','FRIENDS')}</div>`;
 }
+const gdiff = p => (p.beers||0) - p.count/COUNTS_PER_BEER;      // beers logged this game minus this game's estimate
 const fmtDiff = d => (d>0.005?'+':d<-0.005?'−':'')+Math.abs(d).toFixed(2);
 const beerDiff = st => (st.beers||0) - st.count/COUNTS_PER_BEER;
 const diffB = st => { const d=beerDiff(st), c=d>0.005?'up':d<-0.005?'dn':'';  return `<b class="dif ${c}">${d>0.005?'+':d<-0.005?'−':''}${Math.abs(d).toFixed(2)}</b>`; };
-function beerCard(st,ro){
-  const est=st.count/COUNTS_PER_BEER, act=st.beers||0, d=beerDiff(st), c=d>0.005?'up':d<-0.005?'dn':'';
+const gpOf=name=>{ const g=session&&session.game; return g?g.players.find(p=>p.name===name)||null:null; };
+function beerCard(st,ro,gp){
+  const est=(gp?gp.count:st.count)/COUNTS_PER_BEER, act=gp?(gp.beers||0):(st.beers||0), d=act-est, c=d>0.005?'up':d<-0.005?'dn':'';
   const glassSvg=`<svg viewBox="0 0 24 28" width="84" height="98"><defs><clipPath id="bhclip"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z"/></clipPath><linearGradient id="bhg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#e08a00"/></linearGradient></defs>
     <g clip-path="url(#bhclip)"><rect id="bhfill" x="0" y="26" width="24" height="28" fill="url(#bhg)"/><rect x="5" y="4" width="2" height="20" fill="#fff" opacity=".18"/></g>
     <path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
-  return `<div class="glass p beercard" ${ro?'':'data-own="1"'}><div class="eyebrow" style="margin-bottom:10px">Beers · estimate vs actually drank</div>
+  return `<div class="glass p beercard" ${ro?'':'data-own="1"'}><div class="eyebrow" style="margin-bottom:10px">${gp?'This game':'Beers'} · estimate vs actually drank</div>
     <div class="bc3"><div><b>${est.toFixed(2)}</b><span>≈ Estimated</span></div>
       ${ro?`<div class="beerhold ro">${glassSvg.replace(/bhclip|bhg|bhfill/g,m=>m+'x')}</div>`:`<button class="beerhold" id="beerhold" aria-label="Hold until the glass fills to log a beer you drank. Tap to remove one.">${glassSvg}<em id="bhlab">HOLD</em></button>`}
       <div><b>${act.toFixed(2)}</b><span>Actually drank</span></div></div>
     <div class="bcdiff ${c}"><b>${d>0.005?'+':d<-0.005?'−':''}${Math.abs(d).toFixed(2)}</b><span>vs estimate${c==='up'?' · you drank more':c==='dn'?' · you drank less':''}</span></div>
     ${ro?'<p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">You can look but not change this — only they can log their own beers.</p>':''}
-    ${ro?'':`<p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">Hold the glass and let go at the level you really drank: halfway up logs 0.50, full logs 1.00. Tap once to undo your last entry. Rankings use these real beers, not the estimate.</p>`}</div>`;
+    ${ro?'':`<p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">Hold the glass and let go at the level you really drank: halfway up logs 0.50, full logs 1.00. Tap once to undo your last entry. Your overall ranking uses all the beers you log.</p>`}</div>`;
 }
 function statGrid(st){
   const av=avgBeers(st);
@@ -1084,8 +1087,8 @@ function ringRow(g){
     return `<div class="rp" style="transform:rotate(${a}deg) translateY(-${R}px)"><div class="rpi" data-a="${a}" style="transform:rotate(${-(a+from)}deg)"><div class="rc ${i===g.turn?'act':''} ${me?'me':''} ${p.left?'left':''}" data-act="ringp" data-n="${esc(p.name)}" role="button" aria-label="${esc(p.name)}${i===g.turn?' (up now)':''}">${esc(p.name)}</div></div></div>`; }).join('');
   const m=g.players.find(p=>p.name===profile.username);
   const panel=m?`<div class="mepanel" data-act="beersheet" role="button" aria-label="Your stats — tap to log beers"><div class="mt"><span>YOU · THIS GAME</span><span class="mb">${glass(m.count,13)}${fmtBeers(m.count)}</span></div>
-    <div class="mg"><div><b>${m.correct}</b><span>Correct</span></div><div><b>${m.wrong}</b><span>Wrong</span></div><div><b>${accuracy(m).replace('.0%','%')}</b><span>Accuracy</span></div>
-    <div><b>${Math.round(m.nums!=null?m.nums:m.count)}</b><span>Counts</span></div><div><b>${m.longest}</b><span>Best streak</span></div><div><b class="dif ${beerDiff(profile.stats)>0.005?'up':beerDiff(profile.stats)<-0.005?'dn':''}">${fmtDiff(beerDiff(profile.stats))}</b><span>vs estimate</span></div></div></div>`:'';
+    <div class="mg"><div><b>${m.correct}</b><span class="sym ok">✓</span></div><div><b>${m.wrong}</b><span class="sym no">✗</span></div><div><b>${accuracy(m).replace('.0%','%')}</b><span>Accuracy</span></div>
+    <div><b>${Math.round(m.nums!=null?m.nums:m.count)}</b><span>Counts</span></div><div><b>${m.longest}</b><span>Best streak</span></div><div><b class="dif ${gdiff(m)>0.005?'up':gdiff(m)<-0.005?'dn':''}">${fmtDiff(gdiff(m))}</b><span>vs estimate</span></div></div></div>`:'';
   return `<div class="rrow"><div class="ringbox"><div class="spin">↻</div><div class="ring" id="ring" data-rot="${rg.rot}" style="transform:rotate(${from}deg)">${chips}</div></div>${panel}</div>`;
 }
 function spinRing(){
@@ -1099,9 +1102,9 @@ function playerSheet(name){
   const u=dbUser(name), st=u&&u.stats;
   modal(`<h2 class="d">@${esc(name)}</h2>
     <div class="glass p gsrow"><div class="gsh">${avatar(name)}<div><b>${esc(name)}</b>${badgesFor(name)}${p.left?'<div class="muted">Left the game · stats kept</div>':''}</div><div class="bg2">${glass(p.count,22)}${fmtBeers(p.count)}</div></div>
-      <div class="statgrid" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>${p.correct}</b><span>Correct</span></div><div class="stat"><b>${p.wrong}</b><span>Wrong</span></div><div class="stat"><b>${accuracy(p)}</b><span>Accuracy</span></div>
-      <div class="stat"><b>${Math.round(p.nums!=null?p.nums:p.count)}</b><span>Counts</span></div><div class="stat"><b>${p.longest}</b><span>Best streak</span></div><div class="stat">${st?diffB(Object.assign({beers:0},st)):'<b>—</b>'}<span>vs estimate</span></div></div></div>
-    ${st?beerCard(Object.assign({beers:0},st),true):`<div class="glass p"><div class="muted">${u&&u.private?'This player’s profile is private, so their overall beers are hidden.':'No beer data for this seat.'}</div></div>`}
+      <div class="statgrid" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>${p.correct}</b><span class="sym ok">✓</span></div><div class="stat"><b>${p.wrong}</b><span class="sym no">✗</span></div><div class="stat"><b>${accuracy(p)}</b><span>Accuracy</span></div>
+      <div class="stat"><b>${Math.round(p.nums!=null?p.nums:p.count)}</b><span>Counts</span></div><div class="stat"><b>${p.longest}</b><span>Best streak</span></div><div class="stat"><b class="dif ${gdiff(p)>0.005?'up':gdiff(p)<-0.005?'dn':''}">${fmtDiff(gdiff(p))}</b><span>vs estimate</span></div></div></div>
+    ${st?beerCard(Object.assign({beers:0},st),true,gpOf(typeof n!=='undefined'?n:name)):`<div class="glass p"><div class="muted">${u&&u.private?'This player’s profile is private, so their overall beers are hidden.':'No beer data for this seat.'}</div></div>`}
     <button class="btn" data-act="closemodal">Close</button>`);
 }
 function playerChips(g){
@@ -1164,7 +1167,7 @@ function vOver(){
       <div class="tag">${g.players.length>1?`<b style="color:#fff">${esc(win.name)}</b> drank the least.`:'Nice run. Here\'s the damage.'}</div></div>
     ${g.players.map(p=>`<div class="glass pcard"><div class="row">${avatar(p.name,'lg')}<div class="grow"><b style="font-size:18px">${esc(p.name)}${crown(p.name)}</b>${p.left?'<div class="muted">Left the game · stats kept</div>':''}${g.players.length>1&&p===win?'<div class="crown">★ LEAST DRINKS</div>':''}</div></div>
       <div class="row" style="align-items:flex-end;gap:14px"><div class="big" data-count="${p.count/COUNTS_PER_BEER}" data-dec="2">${(p.count/COUNTS_PER_BEER).toFixed(2)}</div><div class="muted" style="padding-bottom:8px">≈ beers<br>${Math.round(p.nums!=null?p.nums:p.count)} counts</div></div>
-      <div class="statgrid" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>${p.correct}</b><span>Correct</span></div><div class="stat"><b>${p.wrong}</b><span>Wrong</span></div><div class="stat"><b>${accuracy(p)}</b><span>Accuracy</span></div></div></div>`).join('')}
+      <div class="statgrid" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>${p.correct}</b><span class="sym ok">✓</span></div><div class="stat"><b>${p.wrong}</b><span class="sym no">✗</span></div><div class="stat"><b>${accuracy(p)}</b><span>Accuracy</span></div></div></div>`).join('')}
     ${g.solo?'<div class="glass p" style="text-align:center"><b style="color:var(--gold)">Solo game</b><div class="muted">Not saved to your stats or badge progress. Play with 2+ players to make it count.</div></div>':''}
     <div class="muted" style="text-align:center">Beer estimate: 1 beer = 50 seconds of counting (about 67 counts at the standard 0.75 s; other speeds are scaled to match). For fun only — not a measure of intoxication. Water is a valid move.</div>
     ${session.host===profile.username?'<button class="btn" data-act="again">Play Again</button>':`<button class="btn" disabled>Waiting for @${esc(session.host)}…</button>`}<button class="btn ghost" data-act="leave">Back to Home</button></div>`;
@@ -1200,7 +1203,7 @@ function countUp(){
 (function(){
   let hold=null; const HOLD_MS=1300, TAP_MS=250;
   const setFill=f=>{ const r=document.getElementById('bhfill'); if(r) r.setAttribute('y',(26-23*f).toFixed(2)); const l=document.getElementById('bhlab'); if(l) l.textContent=f>0?f.toFixed(2):'HOLD'; };
-  const refresh=()=>{ const c=document.querySelector('.beercard'); if(c) c.outerHTML=beerCard(profile.stats); };
+  const refresh=()=>{ const c=document.querySelector('.beercard'); if(c) c.outerHTML=beerCard(profile.stats,false,gpOf(profile.username)); };
   async function beerOp(op,amt){
     const r=await api('POST','/beer',{op,amt});
     if(r&&r.me){ applyMe(r.me); toast(op==='add'?'+'+amt.toFixed(2)+' beer logged':'Undid your last entry'); } else if(r&&r.error) toast(r.error);
@@ -1282,7 +1285,7 @@ function applyRoom(r){
   if(r.game && ui.selected!==null && !r.game.piles.some(x=>x.id===ui.selected)) ui.selected=null;
   session=r;
 }
-function refreshOwnBeerCard(){ const c=document.querySelector('.beercard[data-own]'); if(c&&!ui.holding) c.outerHTML=beerCard(profile.stats); }
+function refreshOwnBeerCard(){ const c=document.querySelector('.beercard[data-own]'); if(c&&!ui.holding) c.outerHTML=beerCard(profile.stats,false,gpOf(profile.username)); }
 function softRender(){
   refreshOwnBeerCard();
   if(ui.busy||ui.holding) return;
@@ -1457,14 +1460,14 @@ const ACTIONS = {
     if(me) return ACTIONS.beersheet();
     const u=dbUser(n), st=u&&u.stats;
     modal(`<h2 class="d">@${esc(n)}’s beers</h2>
-      ${st?beerCard(Object.assign({beers:0},st),true):`<div class="glass p"><div class="muted">${u&&u.private?'This player’s profile is private, so their beers are hidden.':'No beer data for this seat.'}</div></div>`}
+      ${st?beerCard(Object.assign({beers:0},st),true,gpOf(typeof n!=='undefined'?n:name)):`<div class="glass p"><div class="muted">${u&&u.private?'This player’s profile is private, so their beers are hidden.':'No beer data for this seat.'}</div></div>`}
       <button class="btn" data-act="closemodal">Close</button>`);
   },
   ringp(d){ if(d.n===profile.username) return ACTIONS.beersheet(); playerSheet(d.n); },
   beersheet(){
     modal(`<h2 class="d">Log your beers</h2>
       <div class="muted">Your real beers for the night. This is separate from the game’s estimate.</div>
-      ${beerCard(profile.stats)}
+      ${beerCard(profile.stats,false,gpOf(profile.username))}
       <button class="btn" data-act="closemodal">Close</button>`);
   },
   gamestats(){
@@ -1474,8 +1477,8 @@ const ACTIONS = {
       <div class="muted">${pr}% complete · <b style="color:#fff">${rem}</b> cards left to finish · deck ${g.deck.length}${g.opts.hints?' · hints on':''}</div>
       <div class="gsbar"><i style="width:${pr}%"></i></div>
       ${g.players.map((p,i)=>`<div class="glass p gsrow"><div class="gsh">${avatar(p.name)}<div><b>${esc(p.name)}</b>${badgesFor(p.name)}${p.left?'<div class="muted">Left the game · stats kept</div>':''}</div><div class="bg2">${glass(p.count,22)}${fmtBeers(p.count)}</div></div>
-        <div class="statgrid" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>${p.correct}</b><span>Correct</span></div><div class="stat"><b>${p.wrong}</b><span>Wrong</span></div><div class="stat"><b>${accuracy(p)}</b><span>Accuracy</span></div><div class="stat"><b>${p.count}</b><span>Counts</span></div><div class="stat"><b>${p.longest}</b><span>Best streak</span></div><div class="stat"><b>${g.opts.hints?p.hints:'—'}</b><span>Hint guesses</span></div></div></div>`).join('')}
-      ${beerCard(profile.stats)}
+        <div class="statgrid" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>${p.correct}</b><span class="sym ok">✓</span></div><div class="stat"><b>${p.wrong}</b><span class="sym no">✗</span></div><div class="stat"><b>${accuracy(p)}</b><span>Accuracy</span></div><div class="stat"><b>${p.count}</b><span>Counts</span></div><div class="stat"><b>${p.longest}</b><span>Best streak</span></div><div class="stat"><b>${g.opts.hints?p.hints:'—'}</b><span>Hint guesses</span></div></div></div>`).join('')}
+      ${beerCard(profile.stats,false,gpOf(profile.username))}
       <button class="btn" data-act="closemodal">Close</button>`);
   },
   menu(){ if(ui.busy) return; settingsSheet(true); },

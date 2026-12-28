@@ -135,6 +135,7 @@ function leaveRoom(u) {
   if (r.host === u.username) r.host = real[0].name;         // (lobby or finished game) hand the host role on
   touch(r);
 }
+function gpOf(u) { const r = u.room && DB.rooms[u.room], g = r && r.game; return (g && !g.over) ? g.players.find(p => p.name === u.username) || null : null; }
 function seatOf(r, u) { return r.players.find(p => p.name === u.username); }
 function canAct(r, u) {
   const g = r.game; if (!g || g.over) return false;
@@ -203,10 +204,13 @@ async function api(req, res, url) {
       if (!(amt >= 0.01)) return fail(res, 400, 'Hold a little longer.');
       if (now - (lastBeer[me.username] || 0) < 400) return fail(res, 429, 'Slow down.');
       lastBeer[me.username] = now; me.stats.beers = Math.min(100000, r2(me.stats.beers + amt)); me.beerLog.push(amt); if (me.beerLog.length > 30) me.beerLog.shift();
+      if (gpOf(me)) gpOf(me).beers = r2((gpOf(me).beers || 0) + amt);                 // also counts toward the game they're in
     } else if (b.op === 'remove') {
       const last = me.beerLog.length ? me.beerLog.pop() : Math.min(1, me.stats.beers);       // older totals with no log: take off up to one beer
       me.stats.beers = Math.max(0, r2(me.stats.beers - last));
+      if (gpOf(me)) gpOf(me).beers = Math.max(0, r2((gpOf(me).beers || 0) - last));
     } else return fail(res, 400, 'Bad request');
+    const rr = me.room && DB.rooms[me.room]; if (rr) touch(rr);
     save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/stats/reset') { me.stats = blankStats(); save(); return send(res, 200, { me: meView(me) }); }
