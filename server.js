@@ -21,18 +21,28 @@ const uid = () => crypto.randomBytes(5).toString('hex');
 const user = n => DB.users[key(n)] || null;
 
 /* ---------- persistence ---------- */
+async function upstash(cmd) {
+  const r = await fetch(UP_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + UP_TOKEN }, body: JSON.stringify(cmd) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error('upstash ' + r.status + ' ' + (j.error || ''));
+  return j.result;
+}
 async function load() {
-  try {
-    let raw = null;
-    if (UP_URL) {
-      const r = await fetch(UP_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + UP_TOKEN }, body: JSON.stringify(['GET', 'bargo:data']) });
-      raw = (await r.json()).result;
-    } else {
-      const f = path.join(DATA_DIR, 'bargo-data.json'); if (fs.existsSync(f)) raw = fs.readFileSync(f, 'utf8');
-    }
-    if (raw) { const d = JSON.parse(raw); DB = Object.assign({ users: {}, tokens: {}, rooms: {} }, d); }
-    console.log('loaded', Object.keys(DB.users).length, 'users,', Object.keys(DB.rooms).length, 'rooms');
-  } catch (e) { console.error('load failed (starting empty):', e.message); }
+  let raw = null;
+  if (UP_URL) {
+    // Never start empty when the database is configured: a failed read followed by a save would wipe every account.
+    let err = null;
+    for (let i = 0; i < 6; i++) { try { raw = await upstash(['GET', 'bargo:data']); err = null; break; } catch (e) { err = e; await new Promise(r => setTimeout(r, 1000 * (i + 1))); } }
+    if (err) { console.error('FATAL: could not read the Upstash database, refusing to start empty:', err.message); process.exit(1); }
+  } else {
+    try { const f = path.join(DATA_DIR, 'bargo-data.json'); if (fs.existsSync(f)) raw = fs.readFileSync(f, 'utf8'); } catch (e) { console.error('file read failed:', e.message); }
+    if (process.env.RENDER) console.warn('WARNING: no Upstash configured — accounts and stats are lost on every redeploy. Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN.');
+  }
+  if (raw) {
+    const d = JSON.parse(raw); DB = Object.assign({ users: {}, tokens: {}, rooms: {} }, d);
+    if (UP_URL && Object.keys(DB.users).length) { try { await upstash(['SET', 'bargo:backup', raw]); } catch (e) { console.error('backup failed:', e.message); } }   // copy of the data as it was at boot
+  }
+  console.log('loaded', Object.keys(DB.users).length, 'users,', Object.keys(DB.rooms).length, 'rooms', UP_URL ? '(Upstash)' : '(file)');
 }
 let saveTimer = null, saving = false, dirty = false;
 function save() { dirty = true; if (saveTimer) return; saveTimer = setTimeout(flush, 600); }
@@ -40,7 +50,7 @@ async function flush() {
   saveTimer = null; if (saving) { save(); return; } if (!dirty) return; dirty = false; saving = true;
   const raw = JSON.stringify(DB);
   try {
-    if (UP_URL) await fetch(UP_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + UP_TOKEN }, body: JSON.stringify(['SET', 'bargo:data', raw]) });
+    if (UP_URL) await upstash(['SET', 'bargo:data', raw]);
     else { fs.mkdirSync(DATA_DIR, { recursive: true }); const f = path.join(DATA_DIR, 'bargo-data.json'); fs.writeFileSync(f + '.tmp', raw); fs.renameSync(f + '.tmp', f); }
   } catch (e) { console.error('save failed:', e.message); dirty = true; }
   saving = false;
@@ -295,7 +305,7 @@ const PUB = path.join(__dirname, 'public');
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
-    if (url.pathname === '/health') return send(res, 200, { ok: true, users: Object.keys(DB.users).length, rooms: Object.keys(DB.rooms).length });
+    if (url.pathname === '/health') return send(res, 200, { ok: true, storage: UP_URL ? 'upstash' : 'file', persistent: !!UP_URL, users: Object.keys(DB.users).length, rooms: Object.keys(DB.rooms).length });
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
     const f = path.join(PUB, url.pathname === '/' ? 'index.html' : path.normalize(url.pathname).replace(/^(\.\.[/\\])+/, ''));
     if (!f.startsWith(PUB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('Not found'); }

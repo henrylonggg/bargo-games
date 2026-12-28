@@ -38,3 +38,12 @@ Fix it for free with Upstash Redis:
 - Updating the game: replace `public/index.html` (or any file) in GitHub; Render redeploys itself.
 - Other hosts that run Node work too (Railway, Fly.io, a VPS): `node server.js`, set `PORT`.
 - Health check: `/health`.
+
+
+## Keeping your data when you edit the game
+Every push to GitHub makes Render redeploy, which wipes the server's disk. Accounts, passcodes, stats, friends and
+badges are only kept across edits if the Upstash database is connected (env vars `UPSTASH_REDIS_REST_URL` and
+`UPSTASH_REDIS_REST_TOKEN` in Render). Check `https://YOUR-SITE.onrender.com/health` — it must say `"storage":"upstash"`.
+- The server refuses to start (instead of starting empty) if it can't read the database.
+- A copy of the data as it was at boot is kept under the key `bargo:backup`.
+- When changing the code, only ever ADD fields to saved user data — never rename or remove them.
