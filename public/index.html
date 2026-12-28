@@ -369,6 +369,14 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .frow .grow b{font-weight:700}.fres{margin-top:10px}
 .btn.sm.mini2{padding:8px 12px;min-height:0}
 .pc.left{opacity:.42;filter:grayscale(.6)}
+
+/* creator crown + install screen */
+.crown{display:inline-block;width:1.15em;height:1em;vertical-align:-.12em;margin-left:.3em;filter:drop-shadow(0 0 5px rgba(255,200,60,.65))}
+.a2h .step{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
+.a2h .step i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;background:linear-gradient(180deg,#ff3a57,#a5102a);color:#fff}
+.a2h .step div{font-size:14px;line-height:1.45;color:#e8d9dc}
+.a2h .step b{color:#fff}
+.a2h .shi{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.2em}
 </style>
 </head>
 <body>
@@ -720,6 +728,16 @@ const avaStyle = n => {
   const u=dbUser(n), col=u&&u.avaColor;
   if(col) return `background:linear-gradient(145deg,${shade(col,.12)},${shade(col,-.42)})`;
   let h=0; for(const c of n) h=(h*31+c.charCodeAt(0))>>>0; return `background:linear-gradient(145deg,${AVA[h%AVA.length].split(',').join(',')})`; };
+
+const CREATOR='henry';
+const CROWN_SVG='<svg class="crown" viewBox="0 0 24 20" aria-label="Creator of Bargo" role="img"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".55" stop-color="#ffc83a"/><stop offset="1" stop-color="#c88a10"/></linearGradient></defs><path d="M2 17L1 5l5.5 5L12 2l5.5 8L23 5l-1 12z" fill="url(#cg)" stroke="#7a4f00" stroke-width="1" stroke-linejoin="round"/><rect x="2" y="17" width="20" height="2.4" rx="1" fill="#c88a10" stroke="#7a4f00" stroke-width=".8"/><circle cx="1.6" cy="4.6" r="1.5" fill="#fff1a8"/><circle cx="12" cy="2" r="1.6" fill="#ff3a57"/><circle cx="22.4" cy="4.6" r="1.5" fill="#fff1a8"/></svg>';
+const crown = n => ukey(n)===CREATOR ? CROWN_SVG : '';
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+const isStandalone = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredInstall=e; });
+window.addEventListener('appinstalled', ()=>{ device.a2hs=true; saveDevice(); });
 const avatar = (n,c) => `<div class="ava ${c||''}" style="${avaStyle(n)}">${esc((n[0]||'?'))}</div>`;
 function glass(count,size){
   const per=count%COUNTS_PER_BEER, f=(count>0&&per===0)?1:per/COUNTS_PER_BEER, id='g'+Math.random().toString(36).slice(2,7), top=26-23*f;
@@ -744,6 +762,7 @@ function modal(html){ const m=$('#modal'); if(!html){ m.className=''; m.innerHTM
 /* ============================ VIEWS ============================ */
 function screen(){
   if(!device.ageOk) return 'age';
+  if(ui.forceA2hs || (!device.a2hs && (IS_IOS||IS_ANDROID) && !isStandalone())) return 'a2hs';
   if(!profile.username) return 'auth';
   if(session){ if(session.game && session.game.over) return 'over'; if(session.game) return 'game'; return 'lobby'; }
   return 'home';
@@ -753,6 +772,28 @@ const fanCards = (r) => `<div class="fan">
   <div class="mc" style="--r:-4deg">${cardSvg({r:12,s:'H'})}</div>
   <div class="mc" style="--r:17deg;--y:4px">${cardSvg({r:14,s:'S'})}</div></div>`;
 
+function vA2hs(){
+  const shi='<svg class="shi" viewBox="0 0 24 24" fill="none" stroke="#4aa3ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 002 2h10a2 2 0 002-2v-8"/></svg>';
+  const steps = IS_IOS ? [
+    ['Tap the <b>Share</b> button '+shi+' at the bottom of Safari (or top of the screen).'],
+    ['Scroll down and tap <b>Add to Home Screen</b>.'],
+    ['Tap <b>Add</b>. Open <b>Bargo</b> from your Home Screen from now on.']
+  ] : [
+    ['Tap the <b>⋮ menu</b> in the top-right of Chrome.'],
+    ['Tap <b>Install app</b> (or <b>Add to Home screen</b>).'],
+    ['Tap <b>Install</b>. Open <b>Bargo</b> from your Home Screen from now on.']
+  ];
+  return `<div class="scr enter a2h">
+    <div class="brand"><div class="wordmark">BARGO</div><div class="tag">Play it like a real app</div></div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Add Bargo to your Home Screen</div>
+      <p class="muted" style="margin:0 0 14px">Full screen, no browser bars, and you can open it in one tap — much better for game night.</p>
+      ${steps.map((s,i)=>`<div class="step"><i>${i+1}</i><div>${s[0]}</div></div>`).join('')}
+      ${IS_IOS?'<p class="muted" style="margin:6px 0 0;font-size:12px">On iPhone this works from Safari. If you opened Bargo inside another app, tap ••• and choose “Open in Safari” first.</p>':''}
+    </div>
+    ${(!IS_IOS && deferredInstall)?'<button class="btn" data-act="a2hsinstall">Install Bargo</button>':''}
+    <button class="btn ${(!IS_IOS && deferredInstall)?'ghost':''}" data-act="a2hsdone">I’ve added it — continue</button>
+    <button class="btn ghost" data-act="a2hsdone">Maybe later</button></div>`;
+}
 function vAge(){
   return `<div class="scr enter">
     <div class="brand"><div class="wordmark">BARGO</div><div class="tag">Card games for the bar, the couch<br>and the group chat.</div></div>
@@ -817,7 +858,7 @@ function vHome(){
   let body='';
   const st=profile.stats;
   if(ui.tab==='play'){
-    body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Welcome back</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
+    body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Welcome back</div><b>@${esc(profile.username)}${crown(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
     <div class="glass hero">
       ${fanCards()}
             <h2 class="d">Death<br>box</h2>
@@ -832,7 +873,7 @@ function vHome(){
     <p class="muted" style="text-align:center;margin:0">Solo games are just for fun — stats and badges count when you play with 2+ players.</p>`;
   } else if(ui.tab==='stats'){
     const tot=st.correct+st.wrong, pct= tot? st.correct/tot : 0, C=2*Math.PI*74;
-    body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
+    body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}${crown(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
     <div class="glass p"><div class="ringwrap"><svg viewBox="0 0 170 170"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ff2e4d"/></linearGradient></defs><circle cx="85" cy="85" r="74" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14"/><circle class="draw" cx="85" cy="85" r="74" fill="none" stroke="url(#sg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="--c:${C}"/></svg><div class="c">${accB(st)}<span>ACCURACY</span></div></div></div>
     ${statGrid(st)}`;
   } else {
@@ -842,7 +883,7 @@ function vHome(){
     <div class="glass p"><div class="eyebrow" style="margin-bottom:10px">Add friends by username</div><input id="fsearch" class="field" maxlength="16" value="${esc(ui.fq||'')}" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Search usernames" aria-label="Search usernames"><div class="fres" id="fres">${searchHtml()}</div></div>
     <div><div class="eyebrow" style="margin:0 2px 10px">Leaderboard · accuracy</div>${all.map((f,i)=>{
       const open=ui.friendOpen===f.name&&f.stats;
-      return `<div class="lb ${f.me?'me':''}" ${f.stats?`data-act="friend" data-n="${esc(f.name)}"`:''}><div class="rk">${f.stats?i+1:'–'}</div>${avatar(f.name)}<div class="grow"><div class="nm">@${esc(f.name)}${f.me?' · you':''}</div>${f.stats?tierPill(f.stats,f.name)+`<div class="muted">≈ ${fmtBeers(f.stats.count)} beers total</div>`:'<div class="muted">🔒 Private profile — stats hidden</div>'}</div>${f.stats?`<div class="lbr"><div class="d" style="font-size:15px">${accuracy(f.stats)}</div><div class="muted">${avgBeers(f.stats)===null?'—':avgBeers(f.stats).toFixed(2)} beers / game</div><div class="muted">${gf(f.stats).toFixed(2)} games</div></div>`:`<button class="btn ghost sm mini2" data-act="unfriend" data-n="${esc(f.name)}">Remove</button>`}${open?`<div style="width:100%;margin-top:6px">${statGrid(f.stats)}${f.me?'':`<button class="btn ghost sm" style="width:100%;margin-top:8px" data-act="unfriend" data-n="${esc(f.name)}">Remove friend</button>`}</div>`:''}</div>`;}).join('')}</div>
+      return `<div class="lb ${f.me?'me':''}" ${f.stats?`data-act="friend" data-n="${esc(f.name)}"`:''}><div class="rk">${f.stats?i+1:'–'}</div>${avatar(f.name)}<div class="grow"><div class="nm">@${esc(f.name)}${crown(f.name)}${f.me?' · you':''}</div>${f.stats?tierPill(f.stats,f.name)+`<div class="muted">≈ ${fmtBeers(f.stats.count)} beers total</div>`:'<div class="muted">🔒 Private profile — stats hidden</div>'}</div>${f.stats?`<div class="lbr"><div class="d" style="font-size:15px">${accuracy(f.stats)}</div><div class="muted">${avgBeers(f.stats)===null?'—':avgBeers(f.stats).toFixed(2)} beers / game</div><div class="muted">${gf(f.stats).toFixed(2)} games</div></div>`:`<button class="btn ghost sm mini2" data-act="unfriend" data-n="${esc(f.name)}">Remove</button>`}${open?`<div style="width:100%;margin-top:6px">${statGrid(f.stats)}${f.me?'':`<button class="btn ghost sm" style="width:100%;margin-top:8px" data-act="unfriend" data-n="${esc(f.name)}">Remove friend</button>`}</div>`:''}</div>`;}).join('')}</div>
     <p class="muted">Friends you add show up here with their live stats. To play together, everyone joins with the room’s 4-character access code.</p>`;
   }
   return `<div class="scr ${ui.enter?'enter':''}">${body}</div>${tabbar()}`;
@@ -854,7 +895,7 @@ function vLobby(){
     <div class="glass p" style="text-align:center"><div class="eyebrow">Room code</div>
       <div class="codetiles" aria-label="Room code ${esc(s.code)}">${s.code.split('').map(c=>`<div class="ct">${esc(c)}</div>`).join('')}</div>
       <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
-    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${p.test?`<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">TEST</span>${isHost?`<button class="ico" data-act="rmseat" data-id="${p.id}" style="width:32px;height:32px;margin-left:auto" aria-label="Remove seat">✕</button>`:''}`:'<span class="live" aria-label="online"></span>'}</div>`).join('')}</div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}${crown(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${p.test?`<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">TEST</span>${isHost?`<button class="ico" data-act="rmseat" data-id="${p.id}" style="width:32px;height:32px;margin-left:auto" aria-label="Remove seat">✕</button>`:''}`:'<span class="live" aria-label="online"></span>'}</div>`).join('')}</div>
       ${n<4&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">Room rules · set by the host</div>
       <div class="toggle"><div><b>Reshuffle on Shrink</b><div class="muted">${s.opts.reshuffle?'ON · When the deck runs out, everything is reshuffled and the box shrinks 3×3 → 2×2 → 2×1 → 1×1.':'OFF · No reshuffle. Once the deck is out, boxes disappear one by one until none are left.'}</div></div><button class="sw ${s.opts.reshuffle?'on':''}" ${isHost?'data-act="opt"':'disabled style="opacity:.55"'} aria-label="Reshuffle on shrink"></button></div>
@@ -867,7 +908,7 @@ function vLobby(){
 function playerChips(g){
   return `<div class="pstrip" data-act="gamestats" role="button" aria-label="Open game stats">${g.players.map((p,i)=>`<div class="pc ${i===g.turn?'act':''}${p.left?' left':''}" ${p.left?'title="Left the game"':''}>
     <div class="pcav">${avatar(p.name,'sm')}${i===g.turn?'<span class="turnpip"></span>':''}</div>
-    <div class="pcinfo"><b>${esc(p.name)}${p.left?' · left':''}</b><span><i class="ok">✓${p.correct}</i><i class="no">✗${p.wrong}</i></span></div>
+    <div class="pcinfo"><b>${esc(p.name)}${crown(p.name)}${p.left?' · left':''}</b><span><i class="ok">✓${p.correct}</i><i class="no">✗${p.wrong}</i></span></div>
     <div class="pcbeer">${glass(p.count,15)}${fmtBeers(p.count)}</div></div>`).join('')}</div>`;
 }
 function vGame(){
@@ -901,7 +942,7 @@ function vGame(){
       <div class="room"><span>ROOM</span><b>${esc(session.code)}</b></div>
       <div class="deck"><div class="dl"><span>DECK <b>${g.deck.length}</b></span><span>TO FINISH <b>${rem}</b></span></div>${g.solo?'<div style="text-align:center;font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--gold);margin-top:3px">SOLO · STATS NOT SAVED</div>':''}<div class="bar"><i style="width:${prog*100}%"></i></div></div>
       <button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
-    <div class="turnbar ${mine?'mine':''}">${avatar(act.name,'sm')}<div class="who"><small>${mine?(act.name===profile.username?'YOUR TURN':'TEST SEAT'):'THEIR TURN'}</small><b>${esc(act.name)}</b></div>
+    <div class="turnbar ${mine?'mine':''}">${avatar(act.name,'sm')}<div class="who"><small>${mine?(act.name===profile.username?'YOUR TURN':'TEST SEAT'):'THEIR TURN'}</small><b>${esc(act.name)}${crown(act.name)}</b></div>
       <div class="pips" aria-label="Streak ${g.streak} of ${min}">${pips}</div></div>
     ${playerChips(g)}
     <div id="box"><div id="boxin" class="${sel?'hasSel':''}">${slots}</div></div>
@@ -917,7 +958,7 @@ function vOver(){
   return `<div class="scr enter">
     <div class="brand"><div class="eyebrow">Game over</div><h2 class="d" style="margin:0;font-size:32px;line-height:1.1;text-shadow:0 0 36px rgba(255,46,77,.7)">Box empty</h2>
       <div class="tag">${g.players.length>1?`<b style="color:#fff">${esc(win.name)}</b> drank the least.`:'Nice run. Here\'s the damage.'}</div></div>
-    ${g.players.map(p=>`<div class="glass pcard"><div class="row">${avatar(p.name,'lg')}<div class="grow"><b style="font-size:18px">${esc(p.name)}</b>${p.left?'<div class="muted">Left the game · stats kept</div>':''}${g.players.length>1&&p===win?'<div class="crown">★ LEAST DRINKS</div>':''}</div></div>
+    ${g.players.map(p=>`<div class="glass pcard"><div class="row">${avatar(p.name,'lg')}<div class="grow"><b style="font-size:18px">${esc(p.name)}${crown(p.name)}</b>${p.left?'<div class="muted">Left the game · stats kept</div>':''}${g.players.length>1&&p===win?'<div class="crown">★ LEAST DRINKS</div>':''}</div></div>
       <div class="row" style="align-items:flex-end;gap:14px"><div class="big" data-count="${p.count/COUNTS_PER_BEER}" data-dec="2">${(p.count/COUNTS_PER_BEER).toFixed(2)}</div><div class="muted" style="padding-bottom:8px">≈ beers<br>${p.count} counts</div></div>
       <div class="statgrid" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>${p.correct}</b><span>Correct</span></div><div class="stat"><b>${p.wrong}</b><span>Wrong</span></div><div class="stat"><b>${accuracy(p)}</b><span>Accuracy</span></div></div></div>`).join('')}
     ${g.solo?'<div class="glass p" style="text-align:center"><b style="color:var(--gold)">Solo game</b><div class="muted">Not saved to your stats or badge progress. Play with 2+ players to make it count.</div></div>':''}
@@ -928,7 +969,7 @@ function vOver(){
 /* ============================ RENDER ============================ */
 function render(){
   const s=screen(); ui.enter = (ui.last!==s+(s==='home'?ui.tab:'')); ui.last=s+(s==='home'?ui.tab:'');
-  $('#app').innerHTML = ({age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver})[s]();
+  $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver})[s]();
   if(s==='game') layoutBox();
   countUp(); syncWatch();
 }
@@ -956,6 +997,7 @@ function settingsSheet(inGame){
   modal(`<h2 class="d">${inGame?'Paused':'Settings'}</h2>
     <div class="toggle"><b>Sound effects</b><button class="sw ${profile.sound?'on':''}" data-act="sfxtoggle" data-k="sound" aria-label="Sound effects"></button></div>
     <div class="toggle"><b>Haptics</b><button class="sw ${profile.haptics?'on':''}" data-act="sfxtoggle" data-k="haptics" aria-label="Haptics"></button></div>
+    ${(IS_IOS||IS_ANDROID)&&!isStandalone()?'<button class="btn ghost" data-act="showa2hs">Add to Home Screen</button>':''}
     <hr class="sep">
     ${inGame?`<div class="muted">${session&&session.host===profile.username?'You’re the host — if you leave, the game ends for everyone.':'If you leave, the game goes on without you and your stats from it are kept.'}</div><button class="btn" data-act="closemodal">Resume</button><button class="btn ghost" data-act="leave">Leave game</button>`:`<button class="btn ghost" data-act="profile">Customize profile &amp; badge</button><button class="btn ghost" data-act="resetstats">Reset my stats</button><button class="btn ghost" data-act="logout">Log out</button><button class="btn danger" data-act="delacct">Delete account</button><button class="btn" data-act="closemodal">Done</button>`}`);
 }
@@ -1079,11 +1121,14 @@ function searchHtml(){
   if(!q) return '<div class="muted">Search a username and tap Add to put them on your list. You can view their stats any time.</div>';
   if(ui.fresQ!==q&&!ui.fres.length) return '<div class="muted">Searching…</div>';
   if(!ui.fres.length) return '<div class="muted">No one found for “'+esc(q)+'”.</div>';
-  return ui.fres.map(u=>`<div class="frow">${avatar(u.username)}<div class="grow"><b>@${esc(u.username)}</b></div>${relBtn(u.username)}</div>`).join('');
+  return ui.fres.map(u=>`<div class="frow">${avatar(u.username)}<div class="grow"><b>@${esc(u.username)}${crown(u.username)}</b></div>${relBtn(u.username)}</div>`).join('');
 }
 async function roomOp(path,body){ const r=await mutate(()=>api('POST','/room/'+path,body||{})); if(r.room) applyRoom(r.room); else if(r.error) toast(r.error); return r; }
 async function friendOp(op,n){ const r=await mutate(()=>api('POST','/friend/'+op,{u:n})); if(r.me) applyMe(r.me); else if(r.error) toast(r.error); return r; }
 const ACTIONS = {
+  a2hsdone(){ device.a2hs=true; ui.forceA2hs=false; saveDevice(); SFX.join&&SFX.join(); render(); },
+  async a2hsinstall(){ if(!deferredInstall) return; try{ deferredInstall.prompt(); await deferredInstall.userChoice; }catch(e){} deferredInstall=null; device.a2hs=true; saveDevice(); render(); },
+  showa2hs(){ modal(); ui.forceA2hs=true; render(); },
   age(){
     const d=$('#dob').value, ack=$('#ack').checked;
     if(!d) return setErr('Enter your date of birth.');
@@ -1163,7 +1208,7 @@ const ACTIONS = {
     modal(`<h2 class="d">This game</h2>
       <div class="muted">${pr}% complete · <b style="color:#fff">${rem}</b> cards left to finish · deck ${g.deck.length}${g.opts.hints?' · hints on':''}</div>
       <div class="gsbar"><i style="width:${pr}%"></i></div>
-      ${g.players.map((p,i)=>`<div class="glass p gsrow"><div class="gsh">${avatar(p.name)}<div><b>${esc(p.name)}</b>${p.left?'<div class="muted">Left the game · stats kept</div>':i===g.turn?'<div class="crown" style="color:var(--green)">● PLAYING NOW</div>':`<div class="muted">Turn ${i+1} of ${g.players.length}</div>`}</div><div class="bg2">${glass(p.count,22)}${fmtBeers(p.count)}</div></div>
+      ${g.players.map((p,i)=>`<div class="glass p gsrow"><div class="gsh">${avatar(p.name)}<div><b>${esc(p.name)}${crown(p.name)}</b>${p.left?'<div class="muted">Left the game · stats kept</div>':i===g.turn?'<div class="crown" style="color:var(--green)">● PLAYING NOW</div>':`<div class="muted">Turn ${i+1} of ${g.players.length}</div>`}</div><div class="bg2">${glass(p.count,22)}${fmtBeers(p.count)}</div></div>
         <div class="statgrid" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>${p.correct}</b><span>Correct</span></div><div class="stat"><b>${p.wrong}</b><span>Wrong</span></div><div class="stat"><b>${accuracy(p)}</b><span>Accuracy</span></div><div class="stat"><b>${p.count}</b><span>Counts</span></div><div class="stat"><b>${p.longest}</b><span>Best streak</span></div><div class="stat"><b>${g.opts.hints?p.hints:'—'}</b><span>Hint guesses</span></div></div></div>`).join('')}
       <button class="btn" data-act="closemodal">Close</button>`);
   },
