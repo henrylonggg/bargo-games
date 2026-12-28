@@ -198,8 +198,8 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .gsrow{display:flex;flex-direction:column;gap:12px;padding:14px}
 .gsh{display:flex;align-items:center;gap:12px}
 .gsh .bg2{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:var(--disp);font-weight:800;font-size:22px}
-#box{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 10px}
-#boxin{display:flex;flex-wrap:wrap;gap:12px 10px;justify-content:center;align-content:center;width:calc(var(--cols,3)*var(--cw,100px) + (var(--cols,3) - 1)*10px + 4px)}
+#box{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:2px 4px}
+#boxin{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;align-content:center;width:calc(var(--cols,3)*var(--cw,100px) + (var(--cols,3) - 1)*10px + 4px)}
 .slot{position:relative;width:var(--cw);padding-bottom:10px;transition:transform .2s cubic-bezier(.3,1.4,.5,1),opacity .2s,filter .2s;cursor:pointer}
 .slot .stack{position:relative;width:100%;aspect-ratio:5/7;border-radius:9%/6.4%;background:var(--card)}
 .slot.dealin{animation:dealin .55s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*65ms)}
@@ -231,7 +231,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .odds .lbl{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
 .odds .lbl .t{color:var(--gold)}
 .odds .none{font-size:12px;color:var(--mute);line-height:1.3}
-.passrow{height:54px;display:flex;align-items:center}
+.passrow{height:26px;display:flex;align-items:center}
 .passbtn{width:100%;animation:popin .4s cubic-bezier(.2,1.3,.4,1)}
 .passbtn::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:shine 2.4s ease-in-out infinite}
 @keyframes shine{0%,50%{left:-80px}100%{left:120%}}
@@ -1155,7 +1155,7 @@ function vGame(){
     <div id="box"><div id="boxin" class="${keeping?'keeping':sel?'hasSel':''}">${slots}</div></div>
     <div class="dock">
       ${hintsOn?`<div class="hintrow"><div class="odds">${odds}</div><span class="pill gold" title="Set by the room host">💡 HOST HINTS</span></div>`:''}
-      ${keeping?(mine?`<div class="keepbar"><b>DECK EMPTY — choose ${g.keepN} pile${g.keepN===1?'':'s'} to keep</b><span>The other piles are shuffled into the new deck. Piles you keep stay exactly as they are.</span><button class="btn" data-act="keepgo" ${ks.length===g.keepN&&!ui.busy?'':'disabled'}>Keep ${ks.length} of ${g.keepN} · Shuffle the rest</button></div>`:`<div class="keepbar"><b>DECK EMPTY</b><span>@${esc(act.name)} is choosing which ${g.keepN} pile${g.keepN===1?'':'s'} stay…</span></div>`):`<div class="passrow"><div class="passhint">${!mine?`Waiting for ${esc(act.name)}…`:`${min-g.streak} more correct in a row to end your turn`}</div></div>
+      ${keeping?(mine?`<div class="keepbar"><b>DECK EMPTY — choose ${g.keepN} pile${g.keepN===1?'':'s'} to keep</b><span>The other piles are shuffled into the new deck. Piles you keep stay exactly as they are.</span><button class="btn" data-act="keepgo" ${ks.length===g.keepN&&!ui.busy?'':'disabled'}>Keep ${ks.length} of ${g.keepN} · Shuffle the rest</button></div>`:`<div class="keepbar"><b>DECK EMPTY</b><span>@${esc(act.name)} is choosing which ${g.keepN} pile${g.keepN===1?'':'s'} stay…</span></div>`):`${!mine?`<div class="passrow"><div class="passhint">Waiting for ${esc(act.name)}…</div></div>`:''}
       <div class="hl"><button class="lo" data-act="guess" data-d="lower" ${dis} aria-label="Lower">${ICON.down}<span class="w">LOWER</span><small>${hint?pc(hint.lower):''}</small></button>
       <button class="hi" data-act="guess" data-d="higher" ${dis} aria-label="Higher">${ICON.up}<span class="w">HIGHER</span><small>${hint?pc(hint.higher):''}</small></button></div>`}
     </div></div>`;
@@ -1186,8 +1186,8 @@ function render(){
 function layoutBox(){
   const box=$('#box'), inn=$('#boxin'); if(!box||!inn) return;
   const n=session.game.piles.length, cols=n<=1?1:n<=4?2:3, rows=Math.ceil(n/cols);
-  const W=box.clientWidth-24, H=box.clientHeight-10, gx=10, gy=12;
-  const cw=Math.max(40,Math.min(150,(W-gx*(cols-1))/cols,((H-gy*(rows-1))/rows-18)*5/7));
+  const W=box.clientWidth-10, H=box.clientHeight-6, gx=10, gy=8;
+  const cw=Math.max(40,Math.min(190,(W-gx*(cols-1))/cols,((H-gy*(rows-1))/rows-14)*5/7));
   inn.style.setProperty('--cw',cw+'px'); inn.style.setProperty('--cols',cols);
 }
 window.addEventListener('resize',()=>{ if(screen()==='game') layoutBox(); });
