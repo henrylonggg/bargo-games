@@ -50,10 +50,14 @@ process.on('SIGTERM', async () => { await flush(); process.exit(0); });
 /* ---------- helpers ---------- */
 const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count: 0, longest: 0, hintGuesses: 0 });
 // What other people may see of an account. Private accounts never show stats (and never appear in search).
-const pub = (u, viewer) => (u.private && u !== viewer) ? { username: u.username, avaColor: u.avaColor || null, private: true, stats: null } : { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats };
+const isCreator = u => key(u.username) === 'henry';
+const cosm = u => ({ creator: isCreator(u), badgePick: isCreator(u) && Number.isInteger(u.badgePick) ? u.badgePick : null });
+const pub = (u, viewer) => (u.private && u !== viewer)
+  ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
+  : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats }, cosm(u));
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
-  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
+  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, ...cosm(u), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
 function newToken(u) { const t = crypto.randomBytes(24).toString('hex'); DB.tokens[t] = u.username; return t; }
@@ -171,6 +175,8 @@ async function api(req, res, url) {
   if (p === '/profile') {
     if (/^#[0-9a-fA-F]{6}$/.test(b.avaColor || '')) me.avaColor = b.avaColor;
     if (typeof b.private === 'boolean') me.private = b.private;
+    // Only the creator account may hand-pick which badge is shown (null = automatic, -1 = none, 0..14 = a specific tier).
+    if (isCreator(me) && 'badgePick' in b) me.badgePick = (b.badgePick === null) ? null : (Number.isInteger(b.badgePick) && b.badgePick >= -1 && b.badgePick <= 14 ? b.badgePick : me.badgePick);
     save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/stats/reset') { me.stats = blankStats(); save(); return send(res, 200, { me: meView(me) }); }

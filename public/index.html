@@ -371,6 +371,18 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .pc.left{opacity:.42;filter:grayscale(.6)}
 
 /* creator crown + install screen */
+.trow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px}.trow .tier{margin-top:0}
+.cbadge{display:inline-flex;align-items:center;gap:5px;padding:2px 10px 2px 6px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
+.cbadge .crown{margin:0;width:15px;height:13px}
+.cbadge b{background:linear-gradient(100deg,#8e9bb0 0%,#f4f8ff 22%,#ffffff 32%,#b9c6dc 46%,#7f8ca3 58%,#f4f8ff 74%,#ffffff 82%,#8e9bb0 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:plat 3s linear infinite;font-weight:800}
+.cbadge::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-120%);animation:platsh 3.6s ease-in-out infinite}
+@keyframes plat{from{background-position:0% 0}to{background-position:-240% 0}}
+@keyframes platsh{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.bpick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.bpick button{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:6px 2px 2px;color:#fff;display:grid;place-items:center;font-size:9px;gap:1px;cursor:pointer}
+.bpick button.on{border-color:#e6efff;box-shadow:0 0 12px rgba(200,220,255,.45);background:rgba(255,255,255,.12)}
+.bpick .wide{grid-column:span 5;padding:9px;font-size:12px;font-weight:700}
+.bpick .half{grid-column:span 5;display:flex;gap:6px;padding:0;border:0;background:none}.bpick .half button{flex:1;padding:9px;font-size:12px;font-weight:700}
 .crown{display:inline-block;width:1.15em;height:1em;vertical-align:-.12em;margin-left:.3em;filter:drop-shadow(0 0 5px rgba(255,200,60,.65))}
 .a2h .step{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
 .a2h .step i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;background:linear-gradient(180deg,#ff3a57,#a5102a);color:#fff}
@@ -550,10 +562,10 @@ const saveProfile = () => store.set(LS_PREFS, JSON.stringify({sound:profile.soun
 const saveSession = () => {};
 const NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
 function applyMe(m){
-  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private]),m.room,m.avaColor,m.private]);
-  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.stats=m.stats; profile.friends=m.friends.map(f=>f.username);
+  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick]),m.room,m.avaColor,m.private,m.creator,m.badgePick]);
+  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.creator=!!m.creator; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.friends=m.friends.map(f=>f.username);
   profile.incoming=[]; profile.outgoing=[]; profile.invites=[]; profile.room=m.room;
-  remember({username:m.username,avaColor:m.avaColor,stats:m.stats,private:!!m.private}); m.friends.forEach(remember);
+  remember({username:m.username,avaColor:m.avaColor,stats:m.stats,private:!!m.private,creator:!!m.creator,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
   const changed = sig!==ui.meSig; ui.meSig=sig; return changed;
 }
 async function api(method,path,body){
@@ -715,11 +727,22 @@ function badgeSvg(e,size,cls){
     <text x="50" y="${fs>30?82:80}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="url(#${id}n)" style="font-family:var(--disp);letter-spacing:.02em" stroke="#12060a" stroke-opacity=".5" stroke-width=".8" paint-order="stroke">${num}</text>
     ${crown?crn:''}</svg>`;
 }
+function effTier(st,name){
+  const u=dbUser(name);
+  if(u&&u.creator&&Number.isInteger(u.badgePick)){
+    if(u.badgePick<0) return {none:true,forced:true,cur:null,nxt:null,g:0};
+    const cur=LADDER[u.badgePick]; return {forced:true,cur,nxt:LADDER[u.badgePick+1]||null,g:cur.min};
+  }
+  return tierOf(st);
+}
+const isCreatorName = n => { const u=dbUser(n); return !!(u&&u.creator) || ukey(n)===CREATOR; };
+const creatorBadge = () => `<div class="cbadge" title="Creator of Bargo">${CROWN_SVG}<b>Creator</b></div>`;
 function tierPill(st,name){
-  const {cur}=tierOf(st);
-  if(!cur) return `<div class="tier none" data-act="badge" data-n="${esc(name)}">Unranked</div>`;
-  const t=cur.t;
-  return `<div class="tier" data-act="badge" data-n="${esc(name)}" style="--tc:${t.c[0]};--tb:${t.c[1]}26;--tl:${t.c[1]}88">${badgeSvg(cur,18)}${cur.label}</div>`;
+  const T=effTier(st,name), cur=T.cur, cb=isCreatorName(name)?creatorBadge():'';
+  let pill='';
+  if(!cur) pill = T.none ? '' : `<div class="tier none" data-act="badge" data-n="${esc(name)}">Unranked</div>`;
+  else { const t=cur.t; pill=`<div class="tier" data-act="badge" data-n="${esc(name)}" style="--tc:${t.c[0]};--tb:${t.c[1]}26;--tl:${t.c[1]}88">${badgeSvg(cur,18)}${cur.label}</div>`; }
+  return `<div class="trow">${pill}${cb}</div>`;
 }
 function shade(hex,amt){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=(n>>8)&255,b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(amt<0?v*(1+amt):v+(255-v)*amt))); return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join(''); }
 const AVA_COLORS = ['#ff2e4d','#ff6a3d','#ffb21f','#a3e635','#21e29a','#22d3ee','#38bdf8','#6366f1','#a855f7','#ec4899','#94a3b8','#f5f5f4'];
@@ -858,7 +881,7 @@ function vHome(){
   let body='';
   const st=profile.stats;
   if(ui.tab==='play'){
-    body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Welcome back</div><b>@${esc(profile.username)}${crown(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
+    body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Welcome back</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
     <div class="glass hero">
       ${fanCards()}
             <h2 class="d">Death<br>box</h2>
@@ -873,7 +896,7 @@ function vHome(){
     <p class="muted" style="text-align:center;margin:0">Solo games are just for fun — stats and badges count when you play with 2+ players.</p>`;
   } else if(ui.tab==='stats'){
     const tot=st.correct+st.wrong, pct= tot? st.correct/tot : 0, C=2*Math.PI*74;
-    body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}${crown(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
+    body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
     <div class="glass p"><div class="ringwrap"><svg viewBox="0 0 170 170"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ff2e4d"/></linearGradient></defs><circle cx="85" cy="85" r="74" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14"/><circle class="draw" cx="85" cy="85" r="74" fill="none" stroke="url(#sg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="--c:${C}"/></svg><div class="c">${accB(st)}<span>ACCURACY</span></div></div></div>
     ${statGrid(st)}`;
   } else {
@@ -883,7 +906,7 @@ function vHome(){
     <div class="glass p"><div class="eyebrow" style="margin-bottom:10px">Add friends by username</div><input id="fsearch" class="field" maxlength="16" value="${esc(ui.fq||'')}" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Search usernames" aria-label="Search usernames"><div class="fres" id="fres">${searchHtml()}</div></div>
     <div><div class="eyebrow" style="margin:0 2px 10px">Leaderboard · accuracy</div>${all.map((f,i)=>{
       const open=ui.friendOpen===f.name&&f.stats;
-      return `<div class="lb ${f.me?'me':''}" ${f.stats?`data-act="friend" data-n="${esc(f.name)}"`:''}><div class="rk">${f.stats?i+1:'–'}</div>${avatar(f.name)}<div class="grow"><div class="nm">@${esc(f.name)}${crown(f.name)}${f.me?' · you':''}</div>${f.stats?tierPill(f.stats,f.name)+`<div class="muted">≈ ${fmtBeers(f.stats.count)} beers total</div>`:'<div class="muted">🔒 Private profile — stats hidden</div>'}</div>${f.stats?`<div class="lbr"><div class="d" style="font-size:15px">${accuracy(f.stats)}</div><div class="muted">${avgBeers(f.stats)===null?'—':avgBeers(f.stats).toFixed(2)} beers / game</div><div class="muted">${gf(f.stats).toFixed(2)} games</div></div>`:`<button class="btn ghost sm mini2" data-act="unfriend" data-n="${esc(f.name)}">Remove</button>`}${open?`<div style="width:100%;margin-top:6px">${statGrid(f.stats)}${f.me?'':`<button class="btn ghost sm" style="width:100%;margin-top:8px" data-act="unfriend" data-n="${esc(f.name)}">Remove friend</button>`}</div>`:''}</div>`;}).join('')}</div>
+      return `<div class="lb ${f.me?'me':''}" ${f.stats?`data-act="friend" data-n="${esc(f.name)}"`:''}><div class="rk">${f.stats?i+1:'–'}</div>${avatar(f.name)}<div class="grow"><div class="nm">@${esc(f.name)}${f.me?' · you':''}</div>${f.stats?tierPill(f.stats,f.name)+`<div class="muted">≈ ${fmtBeers(f.stats.count)} beers total</div>`:'<div class="muted">🔒 Private profile — stats hidden</div>'}</div>${f.stats?`<div class="lbr"><div class="d" style="font-size:15px">${accuracy(f.stats)}</div><div class="muted">${avgBeers(f.stats)===null?'—':avgBeers(f.stats).toFixed(2)} beers / game</div><div class="muted">${gf(f.stats).toFixed(2)} games</div></div>`:`<button class="btn ghost sm mini2" data-act="unfriend" data-n="${esc(f.name)}">Remove</button>`}${open?`<div style="width:100%;margin-top:6px">${statGrid(f.stats)}${f.me?'':`<button class="btn ghost sm" style="width:100%;margin-top:8px" data-act="unfriend" data-n="${esc(f.name)}">Remove friend</button>`}</div>`:''}</div>`;}).join('')}</div>
     <p class="muted">Friends you add show up here with their live stats. To play together, everyone joins with the room’s 4-character access code.</p>`;
   }
   return `<div class="scr ${ui.enter?'enter':''}">${body}</div>${tabbar()}`;
@@ -1222,8 +1245,16 @@ const ACTIONS = {
       <div class="swatches">${AVA_COLORS.map(c=>`<button class="sw2 ${profile.avaColor===c?'on':''}" data-act="avacolor" data-c="${c}" style="background:linear-gradient(145deg,${shade(c,.12)},${shade(c,-.42)})" aria-label="Color ${c}"></button>`).join('')}</div>
       <label class="colorpick"><input type="color" id="avacustom" value="${col}" aria-label="Custom color"><span class="muted">Pick any custom color</span></label>
       <div class="toggle"><div><b>Public profile</b><div class="muted">${profile.private?'OFF · Private: you don’t show up in search and nobody can see your stats.':'ON · Anyone can find you by username and see your stats.'}</div></div><button class="sw ${profile.private?'':'on'}" data-act="privtoggle" aria-label="Public profile"></button></div>
+      ${profile.creator?`<div class="eyebrow" style="margin-top:6px">Creator badge · show whichever you want</div>
+      <div class="bpick"><div class="half"><button class="${profile.badgePick==null?'on':''}" data-act="pickbadge" data-i="auto">Automatic (earned)</button><button class="${profile.badgePick===-1?'on':''}" data-act="pickbadge" data-i="-1">No rank badge</button></div>
+      ${LADDER.map((e,i)=>`<button class="${profile.badgePick===i?'on':''}" data-act="pickbadge" data-i="${i}" aria-label="${e.label}">${badgeSvg(e,34)}<span>${e.label}</span></button>`).join('')}</div>`:''}
       <button class="btn" data-act="badge" data-n="${esc(profile.username)}">View my badge</button>
       <button class="btn ghost" data-act="closemodal">Done</button>`);
+  },
+  async pickbadge(d){
+    const v=d.i==='auto'?null:parseInt(d.i,10);
+    profile.badgePick=v; remember({username:profile.username,badgePick:v}); SFX.select&&SFX.select(); buzz(10); render(); ACTIONS.profile();
+    const r=await api('POST','/profile',{badgePick:v}); if(r.me){ applyMe(r.me); render(); ACTIONS.profile(); }
   },
   async privtoggle(){
     profile.private=!profile.private; remember({username:profile.username,private:profile.private}); SFX.toggle(!profile.private); buzz(10); ACTIONS.profile();
@@ -1236,14 +1267,14 @@ const ACTIONS = {
   badge(d){
     const me=d.n===profile.username, uu=dbUser(d.n), st=uu&&uu.stats;
     if(!st) return toast('That profile is private');
-    const {cur,nxt,g}=tierOf(st), gt=gf(st);
+    const T=effTier(st,d.n), {cur,nxt,g}=T, gt=gf(st);
     const head = cur ? `<div class="bdgwrap" style="--t1:${cur.t.n[0]};--t2:${cur.t.n[1]}">${badgeSvg(cur,150,'big')}</div><div class="tname" style="--t1:${cur.t.n[0]};--t2:${cur.t.n[1]}">${cur.label}</div>`
                       : `<div class="bdgwrap" style="opacity:.45;filter:grayscale(1)">${badgeSvg(LADDER[0],130)}</div><div class="tname" style="--t1:#bbb;--t2:#777">Unranked</div>`;
     const pct = nxt ? Math.max(0,Math.min(1,(gt-(cur?cur.min:0))/(nxt.min-(cur?cur.min:0)))) : 1;
-    const prog = nxt ? `<div class="muted" style="text-align:center"><b style="color:#fff">${gt.toFixed(2)}</b> games played · <b style="color:#fff">${Math.max(0,nxt.min-gt).toFixed(2)}</b> more to <b style="color:#fff">${nxt.label}</b></div><div class="bar" style="height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden"><i style="display:block;height:100%;width:${(pct*100).toFixed(1)}%;border-radius:9px;background:linear-gradient(90deg,${(nxt.t.c[1])},${nxt.t.n[0]})"></i></div>`
+    const prog = T.forced ? `<div class="muted" style="text-align:center">Badge chosen by the creator of Bargo</div>` : nxt ? `<div class="muted" style="text-align:center"><b style="color:#fff">${gt.toFixed(2)}</b> games played · <b style="color:#fff">${Math.max(0,nxt.min-gt).toFixed(2)}</b> more to <b style="color:#fff">${nxt.label}</b></div><div class="bar" style="height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden"><i style="display:block;height:100%;width:${(pct*100).toFixed(1)}%;border-radius:9px;background:linear-gradient(90deg,${(nxt.t.c[1])},${nxt.t.n[0]})"></i></div>`
                      : `<div class="muted" style="text-align:center"><b style="color:#fff">${gt.toFixed(2)}</b> games played · highest tier reached</div>`;
     const ladder = TIERS.map(t=>`<div class="lrow" style="--tg:${t.g}"><div class="ln" style="color:${t.c[1]}">${t.name}</div><div class="lb3">${t.lv.map((min,i)=>{ const e={t,roman:ROMAN[i],min,label:t.name+' '+ROMAN[i]}; const un=g>=min, isCur=cur&&cur.t===t&&cur.min===min; return `<div class="${un?'':'lock'} ${isCur?'cur':''}">${badgeSvg(e,34)}${min}+</div>`; }).join('')}</div></div>`).join('');
-    modal(`<h2 class="d" style="text-align:center">${me?'Your badge':'@'+esc(d.n)+"'s badge"}</h2>${head}${prog}
+    modal(`<h2 class="d" style="text-align:center">${me?'Your badge':'@'+esc(d.n)+"'s badge"}</h2>${isCreatorName(d.n)?'<div style="display:flex;justify-content:center;margin-bottom:6px">'+creatorBadge()+'</div>':''}${head}${prog}
       <div class="eyebrow" style="margin-top:6px">All tiers · games played</div><div class="ladder">${ladder}</div>
       <button class="btn" data-act="closemodal">Close</button>`);
   },
