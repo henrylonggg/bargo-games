@@ -254,12 +254,12 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .cnt .rwrap{position:relative;width:260px;height:260px;margin:0 auto}
 .cnt svg{width:260px;height:260px;transform:rotate(-90deg)}
 .cnt .bg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:12}
-.cnt .pr{fill:none;stroke:url(#rg);stroke-width:12;stroke-linecap:round;animation:ringfill .75s linear forwards;filter:drop-shadow(0 0 12px var(--c2,#ff2e4d))}
+.cnt .pr{fill:none;stroke:url(#rg);stroke-width:12;stroke-linecap:round;animation:ringfill var(--ct,.75s) linear forwards;filter:drop-shadow(0 0 12px var(--c2,#ff2e4d))}
 .cnt .pr.full{animation:none;stroke-dashoffset:0!important}
 @keyframes ringfill{to{stroke-dashoffset:0}}
-.cnt .num{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:120px;color:#fff;line-height:1;text-shadow:0 0 44px var(--c2,#ff2e4d);animation:numpop .75s ease-out}
+.cnt .num{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:120px;color:#fff;line-height:1;text-shadow:0 0 44px var(--c2,#ff2e4d);animation:numpop var(--ct,.75s) ease-out}
 @keyframes numpop{0%{transform:scale(1.5);opacity:.2}25%{transform:scale(1);opacity:1}}
-.cnt .pulse{position:absolute;inset:14px;border-radius:50%;border:3px solid var(--c2,#ff6a3d);animation:ping .75s ease-out}
+.cnt .pulse{position:absolute;inset:14px;border-radius:50%;border:3px solid var(--c2,#ff6a3d);animation:ping var(--ct,.75s) ease-out}
 @keyframes ping{from{transform:scale(.8);opacity:1}to{transform:scale(1.22);opacity:0}}
 .cnt .of{margin-top:14px;color:#ffd6d0;font-size:14px;font-weight:600}
 .cnt .of small{display:block;color:var(--mute);margin-top:4px;font-weight:500}
@@ -315,7 +315,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .legend .y{background:#ffd23f}.legend .r{background:#ff2e4d}.legend .b{background:#3aa0ff}
 .gate .btn{width:100%}
 .burst{position:absolute;inset:0;pointer-events:none}
-.burst i{position:absolute;left:50%;top:50%;width:4px;height:26px;margin:-13px 0 0 -2px;border-radius:3px;background:linear-gradient(#fff,var(--c2));opacity:0;animation:burst .75s ease-out forwards}
+.burst i{position:absolute;left:50%;top:50%;width:4px;height:26px;margin:-13px 0 0 -2px;border-radius:3px;background:linear-gradient(#fff,var(--c2));opacity:0;animation:burst var(--ct,.75s) ease-out forwards}
 @keyframes burst{0%{opacity:1;transform:rotate(var(--a)) translateY(-120px)}100%{opacity:0;transform:rotate(var(--a)) translateY(-215px) scaleY(.4)}}
 @keyframes shimmer{to{background-position:-260% 0}}
 .fan{animation:floaty 6s ease-in-out infinite}
@@ -386,6 +386,9 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .slot .ktag.k{background:#21e29a;color:#04210f;box-shadow:0 0 12px rgba(33,226,154,.7)}.slot .ktag.s{background:rgba(255,255,255,.14);color:#e8d9dc}
 .slot.kp{transform:scale(1.05);z-index:2}.slot.kp .stack::after{content:"";position:absolute;inset:-5px;border-radius:inherit;border:3px solid #21e29a;box-shadow:0 0 24px 2px rgba(33,226,154,.55);pointer-events:none}
 #boxin.keeping .slot:not(.kp){opacity:.6;filter:brightness(.7) saturate(.8)}
+.csl{margin:10px 0 2px}.csl .top{display:flex;justify-content:space-between;align-items:baseline}.csl .top>b{font-family:var(--disp);font-size:20px}
+.csl input[type=range]{width:100%;accent-color:#ff2e4d;margin:10px 0 0;height:28px}
+.csl .marks{position:relative;height:30px;margin:0 9px}.csl .marks span{position:absolute;transform:translateX(-50%);text-align:center;font-size:10px;font-weight:700;color:var(--mute);line-height:1.25;white-space:nowrap}.csl .marks span i{display:block;width:2px;height:6px;margin:0 auto 2px;background:rgba(255,255,255,.3)}
 /* creator crown + install screen */
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}.trow .tier{margin-top:0}
 .cbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:8px;font-weight:800;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
@@ -439,11 +442,13 @@ const Engine = {
       deck, discard:[], piles, nextId:9,
       players: players.map(p=>({id:p.id, name:p.name, me:!!p.me, count:0, correct:0, wrong:0, longest:0, hints:0, run:0})),
       turn:0, streak:0, phase:'guess', pending:null, over:false,
-      opts:{ reshuffle: !opts || opts.reshuffle !== false, hints: !!(opts && opts.hints) }
+      opts:{ reshuffle: !opts || opts.reshuffle !== false, hints: !!(opts && opts.hints), countSec: Engine.clampSec(opts && opts.countSec) }
     };
     s.total = Engine.remaining(s); s.rem = s.total; s.keepN = 0;
     return s;
   },
+  // Seconds per number in the penalty count: 0.3 – 2.0, standard 0.75. 1 beer = 60 s of counting (80 x 0.75 s).
+  clampSec(v){ v=+v; if(!isFinite(v)||v<=0) return 0.75; return Math.round(Math.max(0.3,Math.min(2,v))*20)/20; },
   minToPass(s){ return Math.min(MIN_GUESSES, s.piles.length); },
   // Next player who is still in the game (players who left keep their seat and stats but are skipped).
   nextTurn(s){ const n=s.players.length; for(let i=1;i<=n;i++){ const j=(s.turn+i)%n; if(!s.players[j].left){ s.turn=j; return; } } },
@@ -542,9 +547,10 @@ const Engine = {
     }
     const size = pile.cards.length, tie = card.r===top.r;
     const n = tie ? size*2 : size;                 // a tie is a loss AND doubles the count
-    actor.wrong++; actor.count += n; s.streak = 0; actor.run = 0;
+    const eq = Math.round(n*((s.opts.countSec||0.75)/0.75)*1000)/1000;   // counts normalised to the standard 0.75 s pace, so beers = eq/80 whatever the speed
+    actor.wrong++; actor.count += eq; s.streak = 0; actor.run = 0;
     s.phase = 'count'; s.pending = {slotId, n, size, tie};
-    return {kind:'wrong', slotId, card, top, n, size, tie};
+    return {kind:'wrong', slotId, card, top, n, size, tie, eq};
   },
 
   // Called after the count has finished playing. The pile is NOT cleared: piles keep growing
@@ -568,6 +574,7 @@ if(typeof module!=='undefined') module.exports = {Engine, makeDeck, shuffle, RL}
 /* ---------- config ---------- */
 const MIN_PLAYERS = 1;            // solo allowed; solo games never touch stats (g.solo)
 const COUNT_MS = 750;             // exact tick length of the penalty count
+const countSecOf = g => (g&&g.opts&&+g.opts.countSec)||0.75;
 const COUNTS_PER_BEER = 80;       // 1 beer = 80 counts (80 x 0.75s)
 
 /* ---------- storage (falls back to memory if blocked) ---------- */
@@ -990,6 +997,14 @@ function vHome(){
   }
   return `<div class="scr ${ui.enter?'enter':''}">${body}</div>${tabbar()}`;
 }
+function countCtl(s,isHost){
+  const v=countSecOf(s), pos=x=>((x-0.3)/1.7*100).toFixed(2)+'%';
+  const nm=x=>Math.abs(x-0.45)<.026?'Easy':Math.abs(x-0.75)<.026?'Standard':Math.abs(x-1.25)<.026?'Hard':x<0.45?'Faster than easy':x>1.25?'Harder than hard':x<0.75?'Easier':x<1.25?'Harder':'';
+  return `<div class="csl"><div class="top"><div><b>Count speed</b><div class="muted" id="cslh">${nm(v)} · 1 beer ≈ ${Math.round(60/v)} counts</div></div><b id="cslv">${v.toFixed(2)}s</b></div>
+    <input id="csl" type="range" min="0.3" max="2" step="0.05" value="${v}" ${isHost?'':'disabled'} aria-label="Seconds per count">
+    <div class="marks"><span style="left:${pos(0.3)}"><i></i>0.3s</span><span style="left:${pos(0.45)}"><i></i>Easy<br>0.45s</span><span style="left:${pos(0.75)}"><i></i>Standard<br>0.75s</span><span style="left:${pos(1.25)}"><i></i>Hard<br>1.25s</span><span style="left:${pos(2)}"><i></i>2s</span></div>
+    <div class="muted" style="font-size:12px">${isHost?'Seconds per number when someone has to drink.':'Set by the host.'} Beers are scaled to the speed: 100 counts at 0.5 s = 50 counts at 1 s.</div></div>`;
+}
 function vLobby(){
   const s=session, n=s.players.length, can=n>=MIN_PLAYERS, isHost=s.host===profile.username;
   return `<div class="scr enter">
@@ -1002,6 +1017,7 @@ function vLobby(){
     <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">Room rules · set by the host</div>
       <div class="toggle"><div><b>Reshuffle on Shrink</b><div class="muted">${s.opts.reshuffle?'ON · When the deck runs out, whoever is up picks 4 piles to keep (then 1). The other piles are shuffled into a new deck. 3×3 → 2×2 → 1×1.':'OFF · No reshuffle. Once the deck is out, boxes disappear one by one until none are left.'}</div></div><button class="sw ${s.opts.reshuffle?'on':''}" ${isHost?'data-act="opt"':'disabled style="opacity:.55"'} aria-label="Reshuffle on shrink"></button></div>
       <hr class="sep">
+      ${countCtl(s,isHost)}
       <div class="toggle"><div><b>Hints</b><div class="muted">${s.opts.hints?'ON · Everyone sees live odds for the pile they select, and nobody can turn it off.':'OFF · No hints for anyone in this room.'}</div></div><button class="sw ${s.opts.hints?'on':''}" ${isHost?'data-act="opthints"':'disabled style="opacity:.55"'} aria-label="Hints"></button></div></div>
     ${n<2&&isHost?'<div class="muted" style="text-align:center">Solo game: just for fun — it won’t count toward your stats or badge. Add a friend to play for stats.</div>':''}
     ${isHost?`<button class="btn cta" data-act="start" ${can?'':'disabled'}>${can?(n<2?'Start Solo Game':'Start Game'):'Add a player'}</button>`:`<button class="btn cta" disabled>Waiting for @${esc(s.host)} to start…</button>`}
@@ -1066,10 +1082,10 @@ function vOver(){
     <div class="brand"><div class="eyebrow">Game over</div><h2 class="d" style="margin:0;font-size:32px;line-height:1.1;text-shadow:0 0 36px rgba(255,46,77,.7)">Box empty</h2>
       <div class="tag">${g.players.length>1?`<b style="color:#fff">${esc(win.name)}</b> drank the least.`:'Nice run. Here\'s the damage.'}</div></div>
     ${g.players.map(p=>`<div class="glass pcard"><div class="row">${avatar(p.name,'lg')}<div class="grow"><b style="font-size:18px">${esc(p.name)}${crown(p.name)}</b>${p.left?'<div class="muted">Left the game · stats kept</div>':''}${g.players.length>1&&p===win?'<div class="crown">★ LEAST DRINKS</div>':''}</div></div>
-      <div class="row" style="align-items:flex-end;gap:14px"><div class="big" data-count="${p.count/COUNTS_PER_BEER}" data-dec="2">${(p.count/COUNTS_PER_BEER).toFixed(2)}</div><div class="muted" style="padding-bottom:8px">≈ beers<br>${p.count} counts</div></div>
+      <div class="row" style="align-items:flex-end;gap:14px"><div class="big" data-count="${p.count/COUNTS_PER_BEER}" data-dec="2">${(p.count/COUNTS_PER_BEER).toFixed(2)}</div><div class="muted" style="padding-bottom:8px">≈ beers<br>${Math.round(p.count)} counts</div></div>
       <div class="statgrid" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>${p.correct}</b><span>Correct</span></div><div class="stat"><b>${p.wrong}</b><span>Wrong</span></div><div class="stat"><b>${accuracy(p)}</b><span>Accuracy</span></div></div></div>`).join('')}
     ${g.solo?'<div class="glass p" style="text-align:center"><b style="color:var(--gold)">Solo game</b><div class="muted">Not saved to your stats or badge progress. Play with 2+ players to make it count.</div></div>':''}
-    <div class="muted" style="text-align:center">Beer estimate: 80 counts × 0.75 s = 1 beer. For fun only — not a measure of intoxication. Water is a valid move.</div>
+    <div class="muted" style="text-align:center">Beer estimate: 1 beer ≈ 60 s of counting (80 counts at the standard 0.75 s; other speeds are scaled to match). For fun only — not a measure of intoxication. Water is a valid move.</div>
     ${session.host===profile.username?'<button class="btn" data-act="again">Play Again</button>':`<button class="btn" disabled>Waiting for @${esc(session.host)}…</button>`}<button class="btn ghost" data-act="leave">Back to Home</button></div>`;
 }
 
@@ -1406,6 +1422,8 @@ function dispatch(e){
 }
 $('#app').addEventListener('click',dispatch);
 $('#modal').addEventListener('input',e=>{ if(e.target.id==='avacustom'){ profile.avaColor=e.target.value; remember({username:profile.username,avaColor:e.target.value}); const pv=$('#pavprev'); if(pv) pv.setAttribute('style','width:64px;height:64px;font-size:28px;'+avaStyle(profile.username)); } });
+document.addEventListener('input',e=>{ if(e.target&&e.target.id==='csl'){ const v=+e.target.value, nm=x=>Math.abs(x-0.45)<.026?'Easy':Math.abs(x-0.75)<.026?'Standard':Math.abs(x-1.25)<.026?'Hard':x<0.45?'Faster than easy':x>1.25?'Harder than hard':x<0.75?'Easier':'Harder'; $('#cslv').textContent=v.toFixed(2)+'s'; $('#cslh').textContent=nm(v)+' · 1 beer ≈ '+Math.round(60/v)+' counts'; } });
+document.addEventListener('change',e=>{ if(e.target&&e.target.id==='csl'){ e.target.blur(); roomOp('opts',{countSec:+e.target.value}).then(()=>render()); } });
 $('#modal').addEventListener('change',e=>{ if(e.target.id==='avacustom'){ ACTIONS.avacolor({c:e.target.value}); } });
 $('#modal').addEventListener('click',e=>{ if(e.target.id==='modal'){ modal(); return; } dispatch(e); });
 document.addEventListener('pointerdown',()=>SFX.init(),{once:true,passive:true});
@@ -1468,7 +1486,7 @@ function countGate(player,p){
       <div class="eyebrow" style="color:#ffb3bd">${p.tie?'TIE — DOUBLE TROUBLE':'WRONG GUESS'}</div>
       <h2 class="d gname">${esc(player.name)}<br>drinks</h2>
       <div class="gnum"><b>${p.n}</b><span>${p.n===1?'count':'counts'}</span></div>
-      <div class="gsub">${p.tie?`${p.size} cards in the pile × 2`:`${p.size} ${p.size===1?'card':'cards'} in the pile`} · 0.75 s a count</div>
+      <div class="gsub">${p.tie?`${p.size} cards in the pile × 2`:`${p.size} ${p.size===1?'card':'cards'} in the pile`} · ${countSecOf(session&&session.game)} s a count</div>
       ${segBar(p.n,0)}
       <div class="legend"><span><i class="y"></i>Count</span><span><i class="r"></i>Almost</span><span><i class="b"></i>Last one</span></div>
       <button class="btn cta" data-act="startcount">START COUNT</button></div>`;
@@ -1476,7 +1494,8 @@ function countGate(player,p){
   });
 }
 async function runCount(player, n, dbl){
-  const ov=$('#ov'), C=2*Math.PI*112, t0=performance.now();
+  const ov=$('#ov'), C=2*Math.PI*112, t0=performance.now(), sec=countSecOf(session&&session.game), MS=sec*1000;
+  ov.style.setProperty('--ct',sec+'s');
   for(let i=1;i<=n;i++){
     const z=zoneOf(i,n), fs=i>=100?70:i>=10?100:120, left=n-i;
     ov.className='on '+z;
@@ -1485,7 +1504,7 @@ async function runCount(player, n, dbl){
       ${segBar(n,i)}
       <div class="of">${left===0?'LAST ONE!':left+' to go'}<small>${i} of ${n}${dbl?` · ${dbl} cards × 2`:''} · ≈ ${fmtBeers(player.count)} beers this game</small></div></div>`;
     if(i===n){ SFX.final(); buzz([40,30,90]); } else { SFX.tick(z); buzz(z==='red'?[18,20,18]:10); }
-    await sleepUntil(t0+i*COUNT_MS);       // exactly 750 ms per number, drift-free
+    await sleepUntil(t0+i*MS);       // exact tick length (host setting, default 750 ms), drift-free
   }
   ov.className='on blue';
   ov.innerHTML=`<div class="cnt blue"><div class="rwrap">${ringSvg('full',`stroke-dasharray:${C};stroke-dashoffset:0`)}<div class="num" style="font-size:90px">✓</div></div><div class="of">COUNT COMPLETE<small>The pile stays — it only resets when the box shrinks</small></div></div>`;

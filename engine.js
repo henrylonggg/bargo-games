@@ -15,11 +15,13 @@ const Engine = {
       deck, discard:[], piles, nextId:9,
       players: players.map(p=>({id:p.id, name:p.name, me:!!p.me, count:0, correct:0, wrong:0, longest:0, hints:0, run:0})),
       turn:0, streak:0, phase:'guess', pending:null, over:false,
-      opts:{ reshuffle: !opts || opts.reshuffle !== false, hints: !!(opts && opts.hints) }
+      opts:{ reshuffle: !opts || opts.reshuffle !== false, hints: !!(opts && opts.hints), countSec: Engine.clampSec(opts && opts.countSec) }
     };
     s.total = Engine.remaining(s); s.rem = s.total; s.keepN = 0;
     return s;
   },
+  // Seconds per number in the penalty count: 0.3 – 2.0, standard 0.75. 1 beer = 60 s of counting (80 x 0.75 s).
+  clampSec(v){ v=+v; if(!isFinite(v)||v<=0) return 0.75; return Math.round(Math.max(0.3,Math.min(2,v))*20)/20; },
   minToPass(s){ return Math.min(MIN_GUESSES, s.piles.length); },
   // Next player who is still in the game (players who left keep their seat and stats but are skipped).
   nextTurn(s){ const n=s.players.length; for(let i=1;i<=n;i++){ const j=(s.turn+i)%n; if(!s.players[j].left){ s.turn=j; return; } } },
@@ -118,9 +120,10 @@ const Engine = {
     }
     const size = pile.cards.length, tie = card.r===top.r;
     const n = tie ? size*2 : size;                 // a tie is a loss AND doubles the count
-    actor.wrong++; actor.count += n; s.streak = 0; actor.run = 0;
+    const eq = Math.round(n*((s.opts.countSec||0.75)/0.75)*1000)/1000;   // counts normalised to the standard 0.75 s pace, so beers = eq/80 whatever the speed
+    actor.wrong++; actor.count += eq; s.streak = 0; actor.run = 0;
     s.phase = 'count'; s.pending = {slotId, n, size, tie};
-    return {kind:'wrong', slotId, card, top, n, size, tie};
+    return {kind:'wrong', slotId, card, top, n, size, tie, eq};
   },
 
   // Called after the count has finished playing. The pile is NOT cleared: piles keep growing
