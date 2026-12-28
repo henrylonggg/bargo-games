@@ -85,7 +85,9 @@ function roomView(r) {
     game.deck = deck.map(c => ({ r: c.r })).sort((a, b) => a.r - b.r);      // composition only (for hints) — never the order
   }
   return { code: r.code, v: r.v, host: r.host, opts: r.opts, game, notice: r.notice || null,
-    players: r.players.map(p => ({ id: p.id, name: p.name, test: !!p.test, avaColor: p.test ? null : ((user(p.name) || {}).avaColor || null) })) };
+    players: r.players.map(p => { const u = p.test ? null : user(p.name);
+      return { id: p.id, name: p.name, test: !!p.test, avaColor: u ? (u.avaColor || null) : null,
+        private: !!(u && u.private), stats: (u && !u.private) ? u.stats : null, ...(u ? cosm(u) : { creator: false, badgePick: null }) }; }) };
 }
 function deleteRoom(code) {
   const r = DB.rooms[code]; if (!r) return;
@@ -193,6 +195,12 @@ async function api(req, res, url) {
     const r = Object.values(DB.users).filter(u => u !== me && !u.private && u.username.toLowerCase().includes(s))
       .sort((x, y) => (y.username.toLowerCase().startsWith(s) - x.username.toLowerCase().startsWith(s)) || x.username.localeCompare(y.username)).slice(0, 8).map(x => pub(x, me));
     return send(res, 200, { results: r });
+  }
+
+  /* global leaderboard: every public profile that has played (private accounts are never listed) */
+  if (p === '/leaderboard') {
+    const rows = Object.values(DB.users).filter(u => !u.private && u.stats && (u.stats.correct + u.stats.wrong) > 0).map(u => pub(u, me));
+    return send(res, 200, { rows, total: rows.length, mePrivate: !!me.private });
   }
 
   /* friends: one-way list — add someone by username and you can view their stats. No requests, no notifications. */

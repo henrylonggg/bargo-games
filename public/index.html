@@ -370,6 +370,17 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .btn.sm.mini2{padding:8px 12px;min-height:0}
 .pc.left{opacity:.42;filter:grayscale(.6)}
 
+
+.gl .seg2{display:flex;gap:6px;margin:0 0 10px}
+.gl .seg2 button{flex:1;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mute);font-weight:800;font-size:11px;letter-spacing:.04em;cursor:pointer}
+.gl .seg2 button.on{color:#fff;border-color:rgba(255,46,77,.7);background:linear-gradient(180deg,rgba(255,46,77,.35),rgba(255,46,77,.1))}
+.gl .yr{display:flex;gap:8px;margin:0 0 10px}.gl .yr div{flex:1;text-align:center;padding:8px 2px;border-radius:14px;background:var(--s1);border:1px solid var(--line)}
+.gl .yr b{display:block;font-family:var(--disp);font-size:17px}.gl .yr span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.lb.g1{border-color:rgba(255,200,60,.75);background:linear-gradient(90deg,rgba(255,200,60,.22),rgba(255,200,60,.04));box-shadow:0 0 18px rgba(255,200,60,.25)}
+.lb.g2{border-color:rgba(205,216,230,.65);background:linear-gradient(90deg,rgba(205,216,230,.18),rgba(205,216,230,.03))}
+.lb.g3{border-color:rgba(205,127,50,.65);background:linear-gradient(90deg,rgba(205,127,50,.2),rgba(205,127,50,.03))}
+.lb.g1 .rk{color:#ffc83a}.lb.g2 .rk{color:#d6dfeb}.lb.g3 .rk{color:#e39a55}
+.lb .gv{margin-left:auto;text-align:right;font-family:var(--disp);font-weight:800;font-size:18px}.lb .gv small{display:block;font-family:inherit;font-size:9px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
 /* creator crown + install screen */
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}.trow .tier{margin-top:0}
 .cbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:8px;font-weight:800;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
@@ -737,6 +748,11 @@ function effTier(st,name){
 }
 const isCreatorName = n => { const u=dbUser(n); return !!(u&&u.creator) || ukey(n)===CREATOR; };
 const creatorBadge = () => `<div class="cbadge" title="Creator of Bargo"><b>Creator</b></div>`;
+function badgesFor(name){
+  const u=dbUser(name), st=(name===profile.username?profile.stats:(u&&u.stats))||null;
+  if(!st && u && u.private && !isCreatorName(name)) return '';
+  return tierPill(st,name);
+}
 function tierPill(st,name){
   const T=effTier(st,name), cur=T.cur, cb=isCreatorName(name)?creatorBadge():'';
   let pill='';
@@ -877,6 +893,39 @@ function statGrid(st){
     <div class="stat">${nb(st.hintGuesses,0)}<span>Guesses w/ hints</span></div>
     <div class="stat">${nb(st.games,0)}<span>Games finished</span></div></div>`;
 }
+const GCATS={
+  acc:{label:'Accuracy',unit:'accuracy',min:10,val:st=>st.correct/(st.correct+st.wrong),show:st=>accuracy(st),ok:st=>(st.correct+st.wrong)>=10,note:'Needs at least 10 guesses to qualify.'},
+  streak:{label:'Best streak',unit:'best streak',val:st=>st.longest||0,show:st=>String(st.longest||0),ok:st=>(st.longest||0)>0,note:''},
+  drank:{label:'Total drank',unit:'beers drank',val:st=>st.count||0,show:st=>fmtBeers(st.count||0),ok:st=>(st.count||0)>0,note:''}
+};
+function gRank(rows,cat,name){
+  const c=GCATS[cat], list=rows.filter(r=>r.stats&&c.ok(r.stats)).map(r=>({r,v:c.val(r.stats)})).sort((a,b)=>b.v-a.v||a.r.username.localeCompare(b.r.username));
+  let rk=0; list.forEach((x,i)=>{ x.rk = (i&&Math.abs(x.v-list[i-1].v)<1e-9) ? rk : (rk=i+1); });
+  return {list, mine:list.find(x=>ukey(x.r.username)===ukey(name))||null};
+}
+function globalHtml(){
+  const G=ui.gl; if(!G||!G.rows) return '<div class="glass p gl"><div class="eyebrow">Global leaderboard</div><p class="muted" style="margin:8px 0 0">Loading rankings…</p></div>';
+  const rows=G.rows.slice(); const mine=rows.find(r=>ukey(r.username)===ukey(profile.username));
+  if(!mine && !profile.private && profile.stats && (profile.stats.correct+profile.stats.wrong)>0) rows.push({username:profile.username,stats:profile.stats});
+  const cat=ui.gcat||'acc', c=GCATS[cat], R=gRank(rows,cat,profile.username);
+  const tiles=Object.keys(GCATS).map(k=>{ const m=gRank(rows,k,profile.username).mine; return `<div><b>${m?'#'+m.rk:'—'}</b><span>${GCATS[k].label}</span></div>`; }).join('');
+  const top=R.list.slice(0,10), inTop=R.mine&&R.mine.rk<=10&&top.some(x=>x===R.mine);
+  const row=x=>{ const u=x.r, me=ukey(u.username)===ukey(profile.username); remember(u.stats?u:{username:u.username});
+    return `<div class="lb ${me?'me':''} ${x.rk<=3?'g'+x.rk:''}"><div class="rk">${x.rk}</div>${avatar(u.username)}<div class="grow"><div class="nm">@${esc(u.username)}${me?' · you':''}</div>${tierPill(u.stats,u.username)}</div><div class="gv">${c.show(u.stats)}<small>${c.unit}</small></div></div>`; };
+  return `<div class="gl"><div class="eyebrow" style="margin:0 2px 10px">Global leaderboard · ${R.list.length} ranked player${R.list.length===1?'':'s'}</div>
+    <div class="yr">${tiles}</div>
+    <div class="seg2">${Object.keys(GCATS).map(k=>`<button class="${k===cat?'on':''}" data-act="gcat" data-k="${k}">${GCATS[k].label}</button>`).join('')}</div>
+    ${top.length?top.map(row).join(''):'<p class="muted">No one is ranked in this category yet — play a game with friends!</p>'}
+    ${(R.mine&&!inTop)?'<div class="muted" style="text-align:center;margin:2px 0 8px">· · ·</div>'+row(R.mine):''}
+    ${(!R.mine)?`<p class="muted" style="margin:4px 2px">${profile.private?'Your profile is private, so you aren’t ranked. Switch to public in your profile to join the leaderboard.':(c.note||'Play a game with 2+ players to get ranked.')}</p>`:(c.note?`<p class="muted" style="margin:4px 2px;font-size:12px">${c.note}</p>`:'')}
+    <p class="muted" style="margin:4px 2px;font-size:12px">Ranks use every public profile. Private profiles are never listed.</p></div>`;
+}
+async function loadGlobal(force){
+  const G=ui.gl||(ui.gl={rows:null,at:0,busy:false});
+  if(G.busy||(!force&&Date.now()-G.at<15000)) return; G.busy=true;
+  const r=await api('GET','/leaderboard'); G.busy=false; G.at=Date.now();
+  if(r&&r.rows){ G.rows=r.rows; r.rows.forEach(remember); if(screen()==='home'&&ui.tab==='stats') softRender(); }
+}
 function vHome(){
   let body='';
   const st=profile.stats;
@@ -898,7 +947,8 @@ function vHome(){
     const tot=st.correct+st.wrong, pct= tot? st.correct/tot : 0, C=2*Math.PI*74;
     body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
     <div class="glass p"><div class="ringwrap"><svg viewBox="0 0 170 170"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ff2e4d"/></linearGradient></defs><circle cx="85" cy="85" r="74" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14"/><circle class="draw" cx="85" cy="85" r="74" fill="none" stroke="url(#sg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="--c:${C}"/></svg><div class="c">${accB(st)}<span>ACCURACY</span></div></div></div>
-    ${statGrid(st)}`;
+    ${statGrid(st)}
+    ${globalHtml()}`;
   } else {
     const me={name:profile.username,stats:st,me:true};
     const all=[me,...friendObjs()].sort((a,b)=>accNum(b.stats)-accNum(a.stats));
@@ -994,6 +1044,7 @@ function render(){
   const s=screen(); ui.enter = (ui.last!==s+(s==='home'?ui.tab:'')); ui.last=s+(s==='home'?ui.tab:'');
   $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver})[s]();
   if(s==='game') layoutBox();
+  if(s==='home'&&ui.tab==='stats') loadGlobal();
   countUp(); syncWatch();
 }
 function layoutBox(){
@@ -1066,7 +1117,7 @@ function ctl(g){                                    // can this device act for t
 function applyRoom(r){
   if(!r){ session=null; return; }
   if(session&&session.code===r.code&&r.v<session.v) return;
-  r.players.forEach(p=>{ p.me=p.name===profile.username; if(!p.test) remember({username:p.name,avaColor:p.avaColor}); });
+  r.players.forEach(p=>{ p.me=p.name===profile.username; if(!p.test){ const o={username:p.name,avaColor:p.avaColor,creator:!!p.creator,badgePick:Number.isInteger(p.badgePick)?p.badgePick:null,private:!!p.private}; if(p.name!==profile.username&&p.stats) o.stats=p.stats; remember(o); } });
   if(r.game) r.game.players.forEach(p=>{ p.me=p.name===profile.username; });
   if(r.game && ui.selected!==null && !r.game.piles.some(x=>x.id===ui.selected)) ui.selected=null;
   session=r;
@@ -1231,12 +1282,13 @@ const ACTIONS = {
     modal(`<h2 class="d">This game</h2>
       <div class="muted">${pr}% complete · <b style="color:#fff">${rem}</b> cards left to finish · deck ${g.deck.length}${g.opts.hints?' · hints on':''}</div>
       <div class="gsbar"><i style="width:${pr}%"></i></div>
-      ${g.players.map((p,i)=>`<div class="glass p gsrow"><div class="gsh">${avatar(p.name)}<div><b>${esc(p.name)}${crown(p.name)}</b>${p.left?'<div class="muted">Left the game · stats kept</div>':i===g.turn?'<div class="crown" style="color:var(--green)">● PLAYING NOW</div>':`<div class="muted">Turn ${i+1} of ${g.players.length}</div>`}</div><div class="bg2">${glass(p.count,22)}${fmtBeers(p.count)}</div></div>
+      ${g.players.map((p,i)=>`<div class="glass p gsrow"><div class="gsh">${avatar(p.name)}<div><b>${esc(p.name)}</b>${badgesFor(p.name)}${p.left?'<div class="muted">Left the game · stats kept</div>':''}</div><div class="bg2">${glass(p.count,22)}${fmtBeers(p.count)}</div></div>
         <div class="statgrid" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>${p.correct}</b><span>Correct</span></div><div class="stat"><b>${p.wrong}</b><span>Wrong</span></div><div class="stat"><b>${accuracy(p)}</b><span>Accuracy</span></div><div class="stat"><b>${p.count}</b><span>Counts</span></div><div class="stat"><b>${p.longest}</b><span>Best streak</span></div><div class="stat"><b>${g.opts.hints?p.hints:'—'}</b><span>Hint guesses</span></div></div></div>`).join('')}
       <button class="btn" data-act="closemodal">Close</button>`);
   },
   menu(){ if(ui.busy) return; settingsSheet(true); },
   closemodal(){ modal(); },
+  gcat(d){ ui.gcat=d.k; SFX.select&&SFX.select(); render(); },
   profile(){
     const st=profile.stats, {cur,nxt,g}=tierOf(st), col=profile.avaColor||'#ff2e4d';
     modal(`<h2 class="d">Your profile</h2>
