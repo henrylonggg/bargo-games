@@ -420,6 +420,16 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .mepanel .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .mepanel .mg div{text-align:center;padding:4px 0;border-radius:10px;background:rgba(0,0,0,.25)}
 .mepanel .mg b{display:block;font-family:var(--disp);font-size:14px;line-height:1.1}.mepanel .mg span{font-size:7px;letter-spacing:.08em;text-transform:uppercase;color:#a8c9bb;font-weight:700}
+
+.pstack{display:flex;flex-direction:column;gap:6px;padding:8px 12px 0}
+.pstack .pc{opacity:.78}.pstack .pc.act{opacity:1;border-color:#ff6a7d;background:linear-gradient(90deg,rgba(255,46,77,.28),rgba(255,46,77,.06));box-shadow:0 0 16px rgba(255,46,77,.35)}
+.pstack .pc.left{opacity:.35}
+.pc .ord{width:14px;text-align:center;font-size:11px;font-weight:800;color:var(--mute)}
+.pc .pcr{margin-left:auto;display:flex;gap:12px;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.mepanel{flex:none;width:100%;padding:8px 10px 10px}
+.mepanel.up{border-color:#9bffd6;box-shadow:0 0 22px rgba(33,226,154,.55);animation:mepulse 1.2s ease-in-out infinite}
+.mepanel.left{opacity:.4}
+.mepanel .mg{grid-template-columns:repeat(6,1fr)}
 /* creator crown + install screen */
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}.trow .tier{margin-top:0}
 .cbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:8px;font-weight:800;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
@@ -1072,24 +1082,20 @@ function vLobby(){
     ${isHost?`<button class="btn cta" data-act="start" ${can?'':'disabled'}>${can?(n<2?'Start Solo Game':'Start Game'):'Add a player'}</button>`:`<button class="btn cta" disabled>Waiting for @${esc(s.host)} to start…</button>`}
     <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
 }
-function ringRow(g){
-  const n=g.players.length, step=360/n, key=session.code;
-  const rg=(ui.rg&&ui.rg.key===key&&ui.rg.n===n)?ui.rg:(ui.rg={key,n,turn:g.turn,rot:g.turn*step,shown:g.turn*step});
-  if(g.turn!==rg.turn){ rg.rot += ((g.turn-rg.turn+n)%n)*step; rg.turn=g.turn; }       // always rotates clockwise
-  const from=rg.shown, R=46;
-  const chips=g.players.map((p,i)=>{ const a=-i*step, me=p.name===profile.username;
-    return `<div class="rp" style="transform:rotate(${a}deg) translateY(-${R}px)"><div class="rpi" data-a="${a}" style="transform:rotate(${-(a+from)}deg)"><div class="rc ${i===g.turn?'act':''} ${me?'me':''} ${p.left?'left':''}" data-act="ringp" data-n="${esc(p.name)}" role="button" aria-label="${esc(p.name)}${i===g.turn?' (up now)':''}">${esc(p.name)}</div></div></div>`; }).join('');
-  const m=g.players.find(p=>p.name===profile.username);
-  const panel=m?`<div class="mepanel" data-act="beersheet" role="button" aria-label="Your stats — tap to log beers"><div class="mt"><span>YOU · THIS GAME</span><span>🍺 ${fmtBeers(m.count)}</span></div>
-    <div class="mg"><div><b>${m.correct}</b><span>Correct</span></div><div><b>${m.wrong}</b><span>Wrong</span></div><div><b>${accuracy(m).replace('.0%','%')}</b><span>Accuracy</span></div>
-    <div><b>${Math.round(m.nums!=null?m.nums:m.count)}</b><span>Counts</span></div><div><b>${m.longest}</b><span>Best streak</span></div><div><b>${m.hints?m.hints:'—'}</b><span>Hints</span></div></div></div>`:'';
-  return `<div class="rrow"><div class="ringbox"><div class="spin">↻</div><div class="ring" id="ring" data-rot="${rg.rot}" style="transform:rotate(${from}deg)">${chips}</div></div>${panel}</div>`;
-}
-function spinRing(){
-  const r=document.getElementById('ring'); if(!r||!ui.rg) return; const to=+r.dataset.rot;
-  if(ui.rg.shown===to) return;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{ const rr=document.getElementById('ring'); if(!rr) return; rr.style.transform=`rotate(${to}deg)`;
-    rr.querySelectorAll('.rpi').forEach(e=>{ e.style.transform=`rotate(${-(+e.dataset.a+to)}deg)`; }); ui.rg.shown=to; }));
+function stackRows(g){
+  const rows=g.players.map((p,i)=>{
+    const act=i===g.turn, me=p.name===profile.username;
+    if(me){
+      return `<div class="mepanel ${act?'up':''} ${p.left?'left':''}" data-act="beersheet" role="button" aria-label="Your stats — tap to log beers">
+        <div class="mt"><span>${i+1} · YOU · @${esc(p.name)}${act?' · YOUR TURN':''}</span><span>🍺 ${(profile.stats.beers||0).toFixed(2)}</span></div>
+        <div class="mg"><div><b>${p.correct}</b><span>Correct</span></div><div><b>${p.wrong}</b><span>Wrong</span></div><div><b>${accuracy(p).replace('.0%','%')}</b><span>Accuracy</span></div>
+        <div><b>${Math.round(p.nums!=null?p.nums:p.count)}</b><span>Counts</span></div><div><b>${p.longest}</b><span>Streak</span></div><div><b>${fmtBeers(p.count)}</b><span>≈ Beers</span></div></div></div>`;
+    }
+    const u=dbUser(p.name), st=u&&u.stats, beers=st?(st.beers||0).toFixed(2):(u&&u.private?'🔒':'—');
+    return `<div class="pc ${act?'act':''}${p.left?' left':''}" data-act="ringp" data-n="${esc(p.name)}" role="button" aria-label="${esc(p.name)} — tap for stats"><div class="ord">${i+1}</div><div class="pcav">${avatar(p.name,'sm')}${act?'<span class="turnpip"></span>':''}</div>
+      <div class="pcinfo"><b>${esc(p.name)}</b></div><div class="pcr"><span>🍺 ${beers}</span><span>${accuracy(p)}</span></div></div>`;
+  });
+  return `<div class="pstack">${rows.join('')}</div>`;
 }
 function playerSheet(name){
   const g=session.game, p=g.players.find(x=>x.name===name); if(!p) return;
@@ -1145,7 +1151,7 @@ function vGame(){
       <button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
     <div class="turnbar ${mine?'mine':''}">${avatar(act.name,'sm')}<div class="who"><small>${mine?(act.name===profile.username?'YOUR TURN':'TEST SEAT'):'THEIR TURN'}</small><b>${esc(act.name)}${crown(act.name)}</b></div>
       <div class="pips" aria-label="Streak ${g.streak} of ${min}">${pips}</div></div>
-    ${ringRow(g)}
+    ${stackRows(g)}
     <div id="box"><div id="boxin" class="${keeping?'keeping':sel?'hasSel':''}">${slots}</div></div>
     <div class="dock">
       ${hintsOn?`<div class="hintrow"><div class="odds">${odds}</div><span class="pill gold" title="Set by the room host">💡 HOST HINTS</span></div>`:''}
@@ -1173,7 +1179,7 @@ function render(){
   const oldScr=$('#app .scr'), keepTop=(oldScr&&!ui.enter)?oldScr.scrollTop:0;
   $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver})[s]();
   if(keepTop){ const ns=$('#app .scr'); if(ns) ns.scrollTop=keepTop; }
-  if(s==='game'){ layoutBox(); spinRing(); }
+  if(s==='game') layoutBox();
   if(s==='home'&&ui.tab==='stats') loadGlobal();
   countUp(); syncWatch();
 }
