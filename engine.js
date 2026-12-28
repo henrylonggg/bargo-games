@@ -1,0 +1,113 @@
+'use strict';
+const RL = {2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9',10:'10',11:'J',12:'Q',13:'K',14:'A'};
+const SIZES = [9, 4, 2, 1];          // box sizes when "Reshuffle on Shrink" is ON: 3x3 -> 2x2 -> 2x1 -> 1x1
+const MIN_GUESSES = 3;
+
+function makeDeck(){ const d=[]; for(const s of 'SHDC') for(let r=2;r<=14;r++) d.push({r,s}); return d; }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+const Engine = {
+  create(players, opts){
+    const deck = shuffle(makeDeck());
+    const piles = [];
+    for(let i=0;i<9;i++) piles.push({id:i, cards:[deck.pop()]});
+    const s = {
+      deck, discard:[], piles, nextId:9,
+      players: players.map(p=>({id:p.id, name:p.name, me:!!p.me, count:0, correct:0, wrong:0, longest:0, hints:0})),
+      turn:0, streak:0, phase:'guess', pending:null, over:false,
+      opts:{ reshuffle: !opts || opts.reshuffle !== false, hints: !!(opts && opts.hints) }
+    };
+    s.total = Engine.remaining(s);
+    return s;
+  },
+  minToPass(s){ return Math.min(MIN_GUESSES, s.piles.length); },
+  // Next player who is still in the game (players who left keep their seat and stats but are skipped).
+  nextTurn(s){ const n=s.players.length; for(let i=1;i<=n;i++){ const j=(s.turn+i)%n; if(!s.players[j].left){ s.turn=j; return; } } },
+  canPass(s){ return !s.over && s.phase==='guess' && s.streak >= Engine.minToPass(s); },
+  // Cards (draws) still needed before the game can end. Drives "cards left to finish"
+  // and the fractional-game credit on profiles. Monotonic: only ever goes down.
+  remaining(s){
+    if(s.over) return 0;
+    let r = s.deck.length;
+    if(s.opts.reshuffle){ for(let to=Engine.nextSize(s.piles.length); to>0; to=Engine.nextSize(to)) r += 52 - to; }
+    else r += s.piles.length;
+    return r;
+  },
+  progress(s){ if(s.over) return 1; const t = s.total || Engine.remaining(s); return Math.max(0, Math.min(1, 1 - Engine.remaining(s)/t)); },
+  nextSize(n){ const x = SIZES.find(v=>v<n); return x===undefined ? 0 : x; },
+
+  // Probability for the next draw vs the top card of a pile. Uses ONLY public info:
+  // the composition of the draw deck (every other card has been seen face-up).
+  hint(s, slotId){
+    const pile = s.piles.find(p=>p.id===slotId);
+    if(!pile || s.deck.length===0) return null;
+    const top = pile.cards[pile.cards.length-1];
+    let hi=0, lo=0, tie=0;
+    for(const c of s.deck){ if(c.r>top.r) hi++; else if(c.r<top.r) lo++; else tie++; }
+    const n = s.deck.length;
+    return { higher:hi/n*100, lower:lo/n*100, tie:tie/n*100, n, top };
+  },
+
+  _rebuild(s, size){
+    const pool = shuffle([...s.deck, ...s.discard, ...s.piles.flatMap(p=>p.cards)]);
+    s.piles = [];
+    for(let i=0;i<size;i++) s.piles.push({id:s.nextId++, cards:[pool.pop()]});
+    s.deck = pool; s.discard = [];
+  },
+  _end(s){ s.over = true; s.phase = 'over'; return {kind:'over'}; },
+
+  // Deck is empty and a card is needed -> the box shrinks.
+  _shrinkOnGuess(s, pile){
+    const from = s.piles.length;
+    if(s.opts.reshuffle){
+      const to = Engine.nextSize(from);
+      if(!to) return Engine._end(s);
+      Engine._rebuild(s, to);
+      return {kind:'shrink', from, to};
+    }
+    if(from <= 1) return Engine._end(s);
+    s.discard.push(...pile.cards);
+    s.piles.splice(s.piles.indexOf(pile),1);
+    return {kind:'shrink', from, to:from-1};
+  },
+
+  guess(s, slotId, dir){
+    if(s.over || s.phase!=='guess') return {kind:'error'};
+    if(dir!=='higher' && dir!=='lower') return {kind:'error'};
+    const pile = s.piles.find(p=>p.id===slotId);
+    if(!pile) return {kind:'error'};
+    if(s.deck.length===0) return Engine._shrinkOnGuess(s, pile);
+    const actor = s.players[s.turn];
+    const top = pile.cards[pile.cards.length-1];
+    const card = s.deck.pop();
+    pile.cards.push(card);
+    const ok = dir==='higher' ? card.r>top.r : card.r<top.r;   // tie => loss (double count)
+    if(ok){
+      s.streak++; actor.correct++; actor.longest = Math.max(actor.longest, s.streak);
+      const out = {kind:'correct', slotId, card, top, streak:s.streak};
+      if(s.streak >= Engine.minToPass(s)){            // required streak reached: the turn passes automatically
+        out.passed = true; s.streak = 0; Engine.nextTurn(s); out.to = s.players[s.turn].name;
+      }
+      return out;
+    }
+    const size = pile.cards.length, tie = card.r===top.r;
+    const n = tie ? size*2 : size;                 // a tie is a loss AND doubles the count
+    actor.wrong++; actor.count += n; s.streak = 0;
+    s.phase = 'count'; s.pending = {slotId, n, size, tie};
+    return {kind:'wrong', slotId, card, top, n, size, tie};
+  },
+
+  // Called after the count has finished playing. The pile is NOT cleared: piles keep growing
+  // until the draw deck is empty, and only then does the box shrink (see _shrinkOnGuess).
+  resolveCount(s){
+    s.pending = null; s.phase = 'guess'; s.streak = 0;
+    return {kind:'kept'};
+  },
+
+  pass(s){
+    if(!Engine.canPass(s)) return {kind:'error'};
+    s.streak = 0; Engine.nextTurn(s);
+    return {kind:'pass', to:s.players[s.turn]};
+  }
+};
+if(typeof module!=='undefined') module.exports = {Engine, makeDeck, shuffle, RL};

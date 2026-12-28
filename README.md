@@ -1,0 +1,40 @@
+# Bargo server
+
+One Node.js app (no dependencies) that serves the game **and** runs the backend:
+accounts (username + 6-digit passcode), friends, private/public profiles, rooms joined by
+4-character access code, and the Deathbox rules (so nobody can cheat from their phone).
+
+    public/index.html   the game (mobile web app)
+    server.js           API + static hosting
+    engine.js           the Deathbox rules (server-authoritative)
+
+## Run it on your computer
+    node server.js          # then open http://localhost:3000   (needs Node 18+)
+
+## Put it online (about 10 minutes, free)
+
+### 1. Put the code on GitHub
+1. github.com -> **New repository** -> name it `bargo` (private is fine) -> Create.
+2. On the repo page click **uploading an existing file**, drag in everything from this folder
+   (`public`, `server.js`, `engine.js`, `package.json`, `render.yaml`, `.gitignore`, `README.md`), and **Commit**.
+
+### 2. Create the server on Render
+1. render.com -> sign up with GitHub -> **New +** -> **Web Service** -> pick your `bargo` repo.
+2. Settings: **Runtime** Node - **Build command** `echo ok` - **Start command** `node server.js` - **Instance type** Free.
+3. Click **Create Web Service**. After ~2 minutes you get a link like `https://bargo.onrender.com`.
+   That one link is the whole app: open it on any phone.
+
+### 3. Keep accounts when the server restarts (important)
+Render's free plan wipes its disk on every restart/redeploy, which would delete all accounts.
+Fix it for free with Upstash Redis:
+1. console.upstash.com -> sign up -> **Create database** (Redis, any region, free plan).
+2. On the database page copy **UPSTASH_REDIS_REST_URL** and **UPSTASH_REDIS_REST_TOKEN** (the REST tab).
+3. In Render -> your service -> **Environment** -> add those two variables with the same names -> Save.
+   The service restarts and the logs say `Upstash storage`.
+(Alternative: Render paid plan + a Disk mounted at `/var/data`, and set `DATA_DIR=/var/data`.)
+
+### Good to know
+- Free Render services sleep after ~15 min idle; the first visit afterwards takes ~30-60 s to wake.
+- Updating the game: replace `public/index.html` (or any file) in GitHub; Render redeploys itself.
+- Other hosts that run Node work too (Railway, Fly.io, a VPS): `node server.js`, set `PORT`.
+- Health check: `/health`.

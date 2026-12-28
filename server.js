@@ -1,0 +1,284 @@
+'use strict';
+/* Bargo server — zero dependencies (Node 18+).
+   - serves the game page from ./public
+   - JSON API under /api (accounts, friends, invites, rooms)
+   - runs the Deathbox engine itself, so players can't cheat
+   Storage: a JSON file (DATA_DIR) by default, or Upstash Redis (UPSTASH_REDIS_REST_URL/TOKEN) so data
+   survives restarts on hosts with no persistent disk (e.g. Render free). */
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const { Engine } = require('./engine.js');
+
+const PORT = +process.env.PORT || 3000;
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const UP_URL = process.env.UPSTASH_REDIS_REST_URL, UP_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+const NAME_RE = /^[A-Za-z0-9_]{3,16}$/, CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const MAX_SEATS = 4;
+
+let DB = { users: {}, tokens: {}, rooms: {} };
+const fails = {};                       // login throttling (in memory)
+const key = n => String(n || '').toLowerCase();
+const uid = () => crypto.randomBytes(5).toString('hex');
+const user = n => DB.users[key(n)] || null;
+
+/* ---------- persistence ---------- */
+async function load() {
+  try {
+    let raw = null;
+    if (UP_URL) {
+      const r = await fetch(UP_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + UP_TOKEN }, body: JSON.stringify(['GET', 'bargo:data']) });
+      raw = (await r.json()).result;
+    } else {
+      const f = path.join(DATA_DIR, 'bargo-data.json'); if (fs.existsSync(f)) raw = fs.readFileSync(f, 'utf8');
+    }
+    if (raw) { const d = JSON.parse(raw); DB = Object.assign({ users: {}, tokens: {}, rooms: {} }, d); }
+    console.log('loaded', Object.keys(DB.users).length, 'users,', Object.keys(DB.rooms).length, 'rooms');
+  } catch (e) { console.error('load failed (starting empty):', e.message); }
+}
+let saveTimer = null, saving = false, dirty = false;
+function save() { dirty = true; if (saveTimer) return; saveTimer = setTimeout(flush, 600); }
+async function flush() {
+  saveTimer = null; if (saving) { save(); return; } if (!dirty) return; dirty = false; saving = true;
+  const raw = JSON.stringify(DB);
+  try {
+    if (UP_URL) await fetch(UP_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + UP_TOKEN }, body: JSON.stringify(['SET', 'bargo:data', raw]) });
+    else { fs.mkdirSync(DATA_DIR, { recursive: true }); const f = path.join(DATA_DIR, 'bargo-data.json'); fs.writeFileSync(f + '.tmp', raw); fs.renameSync(f + '.tmp', f); }
+  } catch (e) { console.error('save failed:', e.message); dirty = true; }
+  saving = false;
+}
+process.on('SIGTERM', async () => { await flush(); process.exit(0); });
+
+/* ---------- helpers ---------- */
+const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count: 0, longest: 0, hintGuesses: 0 });
+// What other people may see of an account. Private accounts never show stats (and never appear in search).
+const pub = (u, viewer) => (u.private && u !== viewer) ? { username: u.username, avaColor: u.avaColor || null, private: true, stats: null } : { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats };
+function meView(u) {
+  const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
+  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
+}
+function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
+function newToken(u) { const t = crypto.randomBytes(24).toString('hex'); DB.tokens[t] = u.username; return t; }
+const drop = (arr, n) => arr.filter(x => key(x) !== key(n));
+const has = (arr, n) => arr.some(x => key(x) === key(n));
+
+function send(res, code, obj) {
+  res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
+  res.end(JSON.stringify(obj));
+}
+const fail = (res, code, msg) => send(res, code, { error: msg });
+function readBody(req) {
+  return new Promise((ok, no) => { let b = ''; req.on('data', c => { b += c; if (b.length > 100000) { no(new Error('too big')); req.destroy(); } });
+    req.on('end', () => { try { ok(b ? JSON.parse(b) : {}); } catch (e) { no(e); } }); });
+}
+
+/* ---------- rooms ---------- */
+function genCode() { for (;;) { let c = ''; for (let i = 0; i < 4; i++) c += CODE_CHARS[crypto.randomInt(CODE_CHARS.length)]; if (!DB.rooms[c]) return c; } }
+const touch = r => { r.v++; r.touched = Date.now(); save(); };
+function roomView(r) {
+  const g = r.game; let game = null;
+  if (g) {
+    const { deck, discard, ...rest } = g;
+    game = JSON.parse(JSON.stringify(rest));
+    game.deck = deck.map(c => ({ r: c.r })).sort((a, b) => a.r - b.r);      // composition only (for hints) — never the order
+  }
+  return { code: r.code, v: r.v, host: r.host, opts: r.opts, game, notice: r.notice || null,
+    players: r.players.map(p => ({ id: p.id, name: p.name, test: !!p.test, avaColor: p.test ? null : ((user(p.name) || {}).avaColor || null) })) };
+}
+function deleteRoom(code) {
+  const r = DB.rooms[code]; if (!r) return;
+  delete DB.rooms[code];
+  Object.values(DB.users).forEach(u => { if (u.room === code) u.room = null; });
+  save();
+}
+function leaveRoom(u) {
+  const r = u.room && DB.rooms[u.room]; u.room = null; save(); if (!r) return;
+  const g = r.game, playing = !!g && !g.over;
+  if (playing && r.host === u.username) {                  // the host leaving a running game ends it for everyone
+    r.players.filter(p => !p.test && p.name !== u.username).forEach(p => { const o = user(p.name); if (o) o.notice = '@' + u.username + ' (the host) left — the game ended'; });
+    return deleteRoom(r.code);
+  }
+  r.players = r.players.filter(p => p.name !== u.username);
+  let text = null;
+  if (playing) {                                            // anyone else: the game goes on without them, their stats stay on the board
+    const gp = g.players.find(p => p.name === u.username);
+    if (gp) {
+      gp.left = true; text = '@' + u.username + ' left the game';
+      if (g.players[g.turn] === gp) {                       // it was their turn (maybe mid-count): finish it for them and move on
+        if (g.phase === 'count') Engine.resolveCount(g);
+        g.streak = 0; Engine.nextTurn(g); evOf(g, { kind: 'kept' }, u.username);
+      }
+      creditProgress(r);
+    }
+  }
+  const real = r.players.filter(p => !p.test);
+  if (!real.length) return deleteRoom(r.code);
+  if (text) r.notice = { seq: ((r.notice || {}).seq || 0) + 1, text };
+  if (r.host === u.username) r.host = real[0].name;         // (lobby or finished game) hand the host role on
+  touch(r);
+}
+function seatOf(r, u) { return r.players.find(p => p.name === u.username); }
+function canAct(r, u) {
+  const g = r.game; if (!g || g.over) return false;
+  const actor = g.players[g.turn], seat = r.players.find(p => p.id === actor.id);
+  return actor.name === u.username || !!(seat && seat.test && r.host === u.username);
+}
+function creditProgress(r) {            // fractional-game credit + finished-game count, for every real player
+  const g = r.game; if (!g || g.solo) return;
+  const f = Engine.progress(g), d = f - (g.credited || 0), real = r.players.filter(p => !p.test).map(p => user(p.name)).filter(Boolean);
+  if (d > 1e-6) { real.forEach(u => { u.stats.gamesFrac = (u.stats.gamesFrac || 0) + d; }); g.credited = f; }
+  if (g.over && !g.counted) { g.counted = true; real.forEach(u => { u.stats.games++; }); }
+}
+function evOf(g, ev, actorName) {
+  g.evSeq = (g.evSeq || 0) + 1;
+  const o = { seq: g.evSeq, actor: actorName, kind: ev.kind };
+  for (const k of ['slotId', 'card', 'top', 'streak', 'n', 'size', 'tie', 'from', 'to']) if (ev[k] !== undefined && k !== 'to') o[k] = ev[k];
+  if (ev.kind === 'shrink') o.to = ev.to;
+  if (ev.passed) { o.passed = true; o.to = ev.to; }
+  g.ev = o; return o;
+}
+
+/* ---------- API ---------- */
+async function api(req, res, url) {
+  const p = url.pathname.slice(4), q = url.searchParams;
+  if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization,Content-Type', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' }); return res.end(); }
+  let b = {}; if (req.method === 'POST') { try { b = await readBody(req); } catch (e) { return fail(res, 400, 'Bad request'); } }
+
+  if (p === '/check') { const v = (q.get('u') || '').trim(); return send(res, 200, { state: !NAME_RE.test(v) ? 'invalid' : user(v) ? 'taken' : 'ok' }); }
+  if (p === '/signup') {
+    const name = String(b.username || '').trim(), pass = String(b.passcode || '');
+    if (!NAME_RE.test(name)) return fail(res, 400, '3–16 letters, numbers or underscores.');
+    if (!/^\d{6}$/.test(pass)) return fail(res, 400, 'Passcode must be 6 digits.');
+    if (user(name)) return fail(res, 409, '@' + name + ' is already taken.');
+    const salt = crypto.randomBytes(16).toString('hex');
+    const u = { username: name, salt, hash: hashPass(pass, salt), avaColor: null, stats: blankStats(), friends: [], room: null, created: Date.now() };
+    DB.users[key(name)] = u; const token = newToken(u); save();
+    return send(res, 200, { token, me: meView(u) });
+  }
+  if (p === '/login') {
+    const u = user(b.username), k = key(b.username), f = fails[k] || (fails[k] = { n: 0, until: 0 });
+    if (f.until > Date.now()) return fail(res, 429, 'Too many wrong passcodes. Try again in ' + Math.ceil((f.until - Date.now()) / 1000) + ' seconds.');
+    if (!u) return fail(res, 404, 'No account with that username.');
+    const ok = /^\d{6}$/.test(String(b.passcode)) && crypto.timingSafeEqual(Buffer.from(hashPass(String(b.passcode), u.salt), 'hex'), Buffer.from(u.hash, 'hex'));
+    if (!ok) { f.n++; if (f.n >= 5) { f.until = Date.now() + 30000; f.n = 0; return fail(res, 429, 'Too many wrong passcodes. Try again in 30 seconds.'); } return fail(res, 401, 'Wrong passcode. ' + (5 - f.n) + ' tries left.'); }
+    f.n = 0; return send(res, 200, { token: newToken(u), me: meView(u) });
+  }
+
+  // everything below needs a signed-in user
+  const tok = (req.headers.authorization || '').replace(/^Bearer /, ''), me = user(DB.tokens[tok]);
+  if (!me) return fail(res, 401, 'Signed out');
+
+  if (p === '/me') return send(res, 200, { me: meView(me) });
+  if (p === '/logout') { delete DB.tokens[tok]; save(); return send(res, 200, {}); }
+  if (p === '/profile') {
+    if (/^#[0-9a-fA-F]{6}$/.test(b.avaColor || '')) me.avaColor = b.avaColor;
+    if (typeof b.private === 'boolean') me.private = b.private;
+    save(); return send(res, 200, { me: meView(me) });
+  }
+  if (p === '/stats/reset') { me.stats = blankStats(); save(); return send(res, 200, { me: meView(me) }); }
+  if (p === '/account/delete') {
+    if (String(b.confirm || '').trim() !== me.username) return fail(res, 400, 'Type your username exactly to confirm.');
+    if (me.room) leaveRoom(me);
+    const k = key(me.username); delete DB.users[k];
+    Object.values(DB.users).forEach(u => { u.friends = drop(u.friends || [], me.username); });
+    Object.keys(DB.tokens).forEach(t => { if (key(DB.tokens[t]) === k) delete DB.tokens[t]; });
+    save(); return send(res, 200, {});
+  }
+  if (p === '/search') {
+    const s = (q.get('q') || '').trim().toLowerCase(); if (!s) return send(res, 200, { results: [] });
+    const r = Object.values(DB.users).filter(u => u !== me && !u.private && u.username.toLowerCase().includes(s))
+      .sort((x, y) => (y.username.toLowerCase().startsWith(s) - x.username.toLowerCase().startsWith(s)) || x.username.localeCompare(y.username)).slice(0, 8).map(x => pub(x, me));
+    return send(res, 200, { results: r });
+  }
+
+  /* friends: one-way list — add someone by username and you can view their stats. No requests, no notifications. */
+  if (p === '/friend/add' || p === '/friend/remove') {
+    const t = user(b.u); if (!t || t === me || (t.private && p === '/friend/add' && !has(me.friends, t.username))) return fail(res, 404, 'No such user');
+    if (p === '/friend/add') { if (!has(me.friends, t.username)) me.friends.push(t.username); }
+    else me.friends = drop(me.friends, t.username);
+    save(); return send(res, 200, { me: meView(me) });
+  }
+
+  /* rooms */
+  if (p === '/room/create') {
+    if (me.room) leaveRoom(me);
+    const code = genCode(), r = { code, v: 1, host: me.username, opts: { reshuffle: true, hints: false }, game: null, touched: Date.now(), notice: null,
+      players: [{ id: uid(), name: me.username }] };
+    DB.rooms[code] = r; me.room = code; save(); return send(res, 200, { room: roomView(r) });
+  }
+  if (p === '/room/join') {
+    const code = String(b.code || '').toUpperCase().trim(), r = DB.rooms[code];
+    if (!r) return fail(res, 404, 'No room with code ' + code + '. Check the code and try again.');
+    if (seatOf(r, me)) { me.room = code; return send(res, 200, { room: roomView(r) }); }
+    if (r.game) return fail(res, 409, 'That game has already started.');
+    if (r.players.length >= MAX_SEATS) return fail(res, 409, 'That room is full.');
+    if (me.room) leaveRoom(me);
+    r.players.push({ id: uid(), name: me.username }); me.room = code; touch(r);
+    return send(res, 200, { room: roomView(r) });
+  }
+  if (p === '/room/leave') { if (me.room) leaveRoom(me); return send(res, 200, {}); }
+
+  const r = me.room && DB.rooms[me.room];
+  if (!r) { if (p.startsWith('/room')) { const note = me.notice; me.notice = null; if (note) save(); return fail(res, 404, note || 'gone'); } return fail(res, 404, 'Not found'); }
+  if (p === '/room') {
+    if (+q.get('v') === r.v) return send(res, 200, { same: true });
+    return send(res, 200, { room: roomView(r) });
+  }
+  const host = () => r.host === me.username;
+  if (p === '/room/opts') {
+    if (!host() || r.game) return fail(res, 403, 'Only the host can change rules before the game starts.');
+    if (typeof b.reshuffle === 'boolean') r.opts.reshuffle = b.reshuffle; if (typeof b.hints === 'boolean') r.opts.hints = b.hints;
+    touch(r); return send(res, 200, { room: roomView(r) });
+  }
+  if (p === '/room/addseat') {
+    if (!host() || r.game || r.players.length >= MAX_SEATS) return fail(res, 400, 'Can’t add a seat');
+    const n = r.players.length + 1; r.players.push({ id: uid(), name: 'Test' + n, test: true }); touch(r); return send(res, 200, { room: roomView(r) });
+  }
+  if (p === '/room/rmseat') {
+    if (!host() || r.game) return fail(res, 400, 'Can’t remove');
+    r.players = r.players.filter(s => !(s.id === b.id && s.test)); touch(r); return send(res, 200, { room: roomView(r) });
+  }
+  if (p === '/room/start') {
+    if (!host() || r.game) return fail(res, 403, 'Only the host can start the game.');
+    r.game = Engine.create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
+    r.game.solo = r.players.length < 2; r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r) });
+  }
+  if (p === '/room/again') { if (!host()) return fail(res, 403, 'Only the host can do that.'); r.game = null; touch(r); return send(res, 200, { room: roomView(r) }); }
+
+  const g = r.game;
+  if (p === '/room/guess') {
+    if (!g || !canAct(r, me)) return fail(res, 403, 'Not your turn.');
+    const actor = g.players[g.turn], au = user(actor.name), seat = r.players.find(s => s.id === actor.id), hinted = g.opts.hints && g.deck.length > 0;
+    const ev = Engine.guess(g, +b.slotId, b.dir);
+    if (ev.kind === 'error') return fail(res, 400, 'Invalid guess');
+    if (hinted && ev.kind !== 'shrink' && ev.kind !== 'over') actor.hints++;
+    if (!g.solo && au && !(seat && seat.test)) {
+      if (hinted && (ev.kind === 'correct' || ev.kind === 'wrong')) au.stats.hintGuesses++;
+      if (ev.kind === 'correct') { au.stats.correct++; au.stats.longest = Math.max(au.stats.longest, ev.streak); }
+      if (ev.kind === 'wrong') { au.stats.wrong++; au.stats.count += ev.n; }
+    }
+    creditProgress(r); const out = evOf(g, ev, actor.name); touch(r);
+    return send(res, 200, { room: roomView(r), ev: out, stats: me.stats });
+  }
+  if (p === '/room/countdone') {
+    if (!g || g.phase !== 'count' || !canAct(r, me)) return fail(res, 403, 'Nothing to resolve.');
+    const actor = g.players[g.turn]; const ev = Engine.resolveCount(g); creditProgress(r); const out = evOf(g, ev, actor.name); touch(r);
+    return send(res, 200, { room: roomView(r), ev: out, stats: me.stats });
+  }
+  return fail(res, 404, 'Not found');
+}
+
+/* ---------- static + boot ---------- */
+const PUB = path.join(__dirname, 'public');
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  try {
+    if (url.pathname === '/health') return send(res, 200, { ok: true, users: Object.keys(DB.users).length, rooms: Object.keys(DB.rooms).length });
+    if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+    const f = path.join(PUB, url.pathname === '/' ? 'index.html' : path.normalize(url.pathname).replace(/^(\.\.[/\\])+/, ''));
+    if (!f.startsWith(PUB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('Not found'); }
+    const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+    res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    fs.createReadStream(f).pipe(res);
+  } catch (e) { console.error(e); if (!res.headersSent) fail(res, 500, 'Server error'); }
+});
+setInterval(() => { const cut = Date.now() - 12 * 3600e3; Object.values(DB.rooms).forEach(r => { if ((r.touched || 0) < cut) deleteRoom(r.code); }); }, 600000).unref();
+load().then(() => server.listen(PORT, () => console.log('Bargo server on :' + PORT + (UP_URL ? ' (Upstash storage)' : ' (file storage: ' + DATA_DIR + ')'))));

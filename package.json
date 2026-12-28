@@ -1,0 +1,9 @@
+{
+  "name": "bargo-server",
+  "version": "1.0.0",
+  "description": "Bargo game server: accounts, friends, rooms and the authoritative Deathbox engine.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
+}
