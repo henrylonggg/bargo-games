@@ -485,6 +485,25 @@ body.golftheme .btn:not(.ghost):not(.cta):not(.light){}
 .ghud .gsc{flex:none;padding:0 12px;height:36px;min-height:0;font-size:12px}
 .gnote{display:none!important}
 body.golftheme .btn:not(.ghost):not(.light):not(.sm){background:linear-gradient(165deg,#34e8a0,#0a8a55);box-shadow:0 8px 22px rgba(20,190,110,.3)}
+body.pyrtheme{--red:#e8b53a;--red2:#ffe08a;--mute:#c9bfa0}
+body.pyrtheme #bg{background:radial-gradient(95% 55% at 50% -8%,#2b2a78 0%,rgba(43,42,120,0) 72%),radial-gradient(80% 50% at 105% 105%,#5a3a08 0%,rgba(90,58,8,0) 70%),#0a0a1e;box-shadow:inset 0 0 170px rgba(0,0,0,.7)}
+body.pyrtheme #bg::before{background:radial-gradient(circle,rgba(232,181,58,.2),transparent 55%)}
+body.pyrtheme .ember{background:#ffe9a8;box-shadow:0 0 9px 1px #e8b53a}
+body.pyrtheme .glass{background:rgba(26,22,70,.6)}
+body.pyrtheme #modal .box{background:linear-gradient(180deg,#221e5a,#0a0a1e)}
+body.pyrtheme .btn:not(.ghost):not(.light):not(.sm),body.pyrtheme .btn.cta,body.pyrtheme .btn.sm:not(.ghost){background:linear-gradient(165deg,#ffd45e,#c58a10);color:#241a00;box-shadow:0 8px 22px rgba(232,181,58,.3)}
+body.pyrtheme .mepanel{background:rgba(40,36,110,.5);border-color:rgba(232,181,58,.45)}
+.pyrhero{background:radial-gradient(120% 90% at 85% 0%,rgba(232,181,58,.4),rgba(232,181,58,0) 60%),linear-gradient(180deg,rgba(60,50,160,.2),rgba(10,10,30,.4))!important;border-color:rgba(232,181,58,.4)}
+.pyrhero h2{color:#fff3cf;text-shadow:0 0 28px rgba(232,181,58,.6)}
+.pyrhero .btn.cta{background:linear-gradient(165deg,#ffd45e,#c58a10)!important;color:#241a00!important;box-shadow:0 10px 26px rgba(232,181,58,.35)!important}
+.game.pyrg{display:flex;flex-direction:column;height:100%;min-height:0;padding:6px 10px 10px;gap:8px;overflow-y:auto}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none}.pyrow{display:flex;align-items:center;gap:6px}.pyl{width:16px;text-align:center;font-weight:800;color:#e8b53a;font-size:13px}.pyc{display:flex;gap:5px}
+.pt{width:var(--pw);aspect-ratio:5/7;border-radius:5px;position:relative}.pt svg{width:100%;height:100%;display:block;border-radius:5px}.pt.cur{outline:2px solid #ffd45e;box-shadow:0 0 14px rgba(255,212,94,.8);transform:translateY(-2px)}.pt.past{opacity:.55}
+.pyleg{font-size:10px;color:var(--mute);letter-spacing:.06em}
+.pyhand-t{font-size:12px;color:var(--mute);text-align:center}.pyhand{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.ph{width:64px;aspect-ratio:5/7;border-radius:7px;transition:transform .12s;cursor:pointer}.ph svg{width:100%;height:100%;display:block;border-radius:7px}.ph.on{transform:translateY(-10px);outline:3px solid #ffd45e;box-shadow:0 0 16px rgba(255,212,94,.7)}
+.pybar{max-height:none}.pyres{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);font-size:13px;line-height:1.35}.pyrow2{padding:6px 0;border-top:1px solid var(--line)}.pyrow2:first-of-type{border-top:0}
+.pycards{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;justify-content:center}.pycards span{width:38px;display:block}.pycards.big span{width:54px}.pycards svg{width:100%;display:block;border-radius:5px}
+
 body.towertheme{--red:#ff9a1f;--red2:#ffd067;--mute:#d6bd98}
 body.towertheme #bg{background:radial-gradient(95% 55% at 50% -8%,#7a4a14 0%,rgba(122,74,20,0) 72%),radial-gradient(80% 50% at 105% 105%,#4a2a0a 0%,rgba(74,42,10,0) 70%),#150b04;box-shadow:inset 0 0 170px rgba(0,0,0,.7)}
 body.towertheme #bg::before{background:radial-gradient(circle,rgba(255,170,60,.22),transparent 55%)}
@@ -966,7 +985,7 @@ function screen(){
   if(!device.ageOk) return 'age';
   if(ui.forceA2hs || (!device.a2hs && (IS_IOS||IS_ANDROID) && !isStandalone())) return 'a2hs';
   if(!profile.username) return 'auth';
-  if(session){ const g=session.game; if(g&&g.kind==='golf') return g.over?'golfover':'golf'; if(g&&g.kind==='tower') return 'tower'; if(g && g.over) return 'over'; if(g) return 'game'; return 'lobby'; }
+  if(session){ const g=session.game; if(g&&g.kind==='golf') return g.over?'golfover':'golf'; if(g&&g.kind==='tower') return 'tower'; if(g&&g.kind==='pyramid') return 'pyramid'; if(g && g.over) return 'over'; if(g) return 'game'; return 'lobby'; }
   return 'home';
 }
 const fanCards = (r) => `<div class="fan">
@@ -1169,6 +1188,12 @@ function vHome(){
       <p>Drinking Jenga with real physics. Pull a block, follow its secret rule — and don’t be the one who drops it.</p>
       <button class="btn cta" style="width:100%" data-act="createtower">Create Room</button>
     </div>
+    <div class="glass hero pyrhero">
+      ${pyrLogo()}
+      <h2 class="d">Pyramid</h2>
+      <p>Match the pyramid, send drinks left, bluff your way out — most cards left rides the bus.</p>
+      <button class="btn cta" style="width:100%" data-act="createpyramid">Create Room</button>
+    </div>
     <div class="minis"><div class="glass mini">${accB(st)}<span>Accuracy</span></div><div class="glass mini">${nb(st.count/COUNTS_PER_BEER,2)}<span>≈ Beers</span></div><div class="glass mini">${nb(gf(st),2)}<span>Games</span></div></div>
     <div class="soon"><div class="lock">${ICON.lock}</div><div><b style="color:var(--ink)">More games coming</b><div class="muted">New card games drop here. Every one feeds your stats.</div></div></div>
     <p class="muted" style="text-align:center;margin:0">Solo games are just for fun — stats and badges count when you play with 2+ players.</p>`;
@@ -1202,6 +1227,7 @@ function countCtl(s,isHost){
 function vLobby(){
   if(session.kind==='golf') return vGolfLobby();
   if(session.kind==='tower') return vTowerLobby();
+  if(session.kind==='pyramid') return vPyramidLobby();
   const s=session, n=s.players.length, can=n>=MIN_PLAYERS, isHost=s.host===profile.username;
   return `<div class="scr enter">
     <div class="top"><button class="btn ghost sm" data-act="leave">← Leave</button><span class="pill">☠ DEATHBOX</span></div>
@@ -1318,11 +1344,13 @@ function vOver(){
 function render(){
   const s=screen(); ui.enter = (ui.last!==s+(s==='home'?ui.tab:'')); ui.last=s+(s==='home'?ui.tab:'');
   const oldScr=$('#app .scr'), keepTop=(oldScr&&!ui.enter)?oldScr.scrollTop:0;
-  $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver,golf:vGolf,golfover:vGolfOver,tower:vTower})[s]();
+  $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver,golf:vGolf,golfover:vGolfOver,tower:vTower,pyramid:vPyramid})[s]();
   if(keepTop){ const ns=$('#app .scr'); if(ns) ns.scrollTop=keepTop; }
   if(s==='game'){ layoutBox(); spinRing(); }
   document.body.classList.toggle('golftheme',!!((session&&session.kind==='golf')||(s==='home'&&ui.tab==='stats'&&ui.sg==='golf')));
   document.body.classList.toggle('towertheme',!!(session&&session.kind==='tower'));
+  document.body.classList.toggle('pyrtheme',!!(session&&session.kind==='pyramid'));
+  if(s==='pyramid') pyrHook();
   if(s==='golf'){ spinRing(); golfHook(); }
   if(s==='tower'){ spinRing(); towerHook(); } else if(ui.tview||ui.thost){ if(s==='lobby'&&ui.tview) { ui.tview.reset(); ui.tfallDone=false; } else if(s!=='lobby') towerLeave(); }
   if(s==='home'&&ui.tab==='stats') loadGlobal();
@@ -1459,6 +1487,7 @@ async function runEvq(){ if(evRun) return; evRun=true; try{ while(evq.length) aw
 function onRoomUpdate(r){
   if(r.kind==='golf'||(r.game&&r.game.kind==='golf')) return golfUpdate(r);
   if(r.kind==='tower'||(r.game&&r.game.kind==='tower')) return towerUpdate(r);
+  if(r.kind==='pyramid'||(r.game&&r.game.kind==='pyramid')) return pyramidUpdate(r);
   const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
   const same=!!prev&&prev.code===r.code, g=r.game;
   applyRoom(r);
@@ -1560,7 +1589,7 @@ const ACTIONS = {
   },
   async copy(){ toast(await copyText(session.code)?'Code copied':'Code: '+session.code); },
   async share(){
-    const text=`Join my ${session.kind==='golf'?'Golf':session.kind==='tower'?'Tipsy Tower':'Deathbox'} game on Bargo — room code ${session.code}`;
+    const text=`Join my ${session.kind==='golf'?'Golf':session.kind==='tower'?'Tipsy Tower':session.kind==='pyramid'?'Pyramid':'Deathbox'} game on Bargo — room code ${session.code}`;
     try{ if(navigator.share){ await navigator.share({text}); return; } }catch(e){}
     toast(await copyText(text)?'Code message copied':'Code: '+session.code);
   },
@@ -1610,7 +1639,7 @@ const ACTIONS = {
       ${st?beerCard(Object.assign({beers:0},st),true,gpOf(typeof n!=='undefined'?n:name)):`<div class="glass p"><div class="muted">${u&&u.private?'This player’s profile is private, so their beers are hidden.':'No beer data for this seat.'}</div></div>`}
       <button class="btn" data-act="closemodal">Close</button>`);
   },
-  ringp(d){ if(session.game&&session.game.kind==='tower') return; if(d.n===profile.username) return ACTIONS.beersheet(); if(session.game&&session.game.kind==='golf') return gPlayerSheet(d.n); playerSheet(d.n); },
+  ringp(d){ if(session.game&&session.game.kind==='tower') return; if(session.game&&session.game.kind==='pyramid'){ if(twMay(d.n)&&d.n!==profile.username) return ACTIONS.pwho(d); return; } if(d.n===profile.username) return ACTIONS.beersheet(); if(session.game&&session.game.kind==='golf') return gPlayerSheet(d.n); playerSheet(d.n); },
   beersheet(){
     modal(`<h2 class="d">Log your beers</h2>
       <div class="muted">Your real beers for the night. This is separate from the game’s estimate.</div>
@@ -2115,6 +2144,146 @@ Object.assign(ACTIONS,{
   async tskip(){ const g=session.game; await towerPost('countdone',{name:g.loser.name}); }
 });
 
+
+
+/* ============================ PYRAMID (game #4) ============================ */
+const pyrLogo=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><defs><linearGradient id="pyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d6"/><stop offset="1" stop-color="#e7cf93"/></linearGradient></defs>
+  ${[3,2,1].map((n,ri)=>Array.from({length:n},(_,k)=>{ const x=100-(n*34)/2+k*34+2, y=84-ri*34; return `<rect x="${x}" y="${y}" width="30" height="40" rx="4" fill="${ri===2?'url(#pyg)':'#2a1f5c'}" stroke="#e8b53a" stroke-width="2.4"/>${ri===2?'<path d="M115 98l-6-7c-3-4 2-9 6-5 4-4 9 1 6 5z" fill="#d11f3a" transform="translate(-14 -2)"/>':'<circle cx="'+(x+15)+'" cy="'+(y+20)+'" r="5" fill="#e8b53a" opacity=".85"/>'}`; }).join('')).join('')}
+  <ellipse cx="100" cy="122" rx="66" ry="4" fill="rgba(0,0,0,.45)"/></svg>`;
+function vPyramidLobby(){
+  const s=session, n=s.players.length, isHost=s.host===profile.username, o=s.opts;
+  const seg=(key,vals,cur,lab)=>`<div class="holes">${vals.map(h=>`<button class="hb ${cur===h?'on':''}" ${isHost?`data-act="popt" data-k="${key}" data-v="${h}"`:'disabled'}>${h}</button>`).join('')}</div>`;
+  return `<div class="scr enter">
+    <div class="top"><button class="btn ghost sm" data-act="leave">← Leave</button><span class="pill">PYRAMID</span></div>
+    <div class="glass p" style="text-align:center"><div class="eyebrow">Room code</div>
+      <div class="codetiles" aria-label="Room code ${esc(s.code)}">${s.code.split('').map(c=>`<div class="ct">${esc(c)}</div>`).join('')}</div>
+      <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${isHost&&p.test?`<button class="btn ghost sm" data-act="rmseat" data-id="${p.id}">Remove</button>`:''}</div>`).join('')}</div>
+      ${n<8&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">Room rules · set by the host</div>
+      <div><b>Pyramid height</b><div class="muted">Bottom row is 1 drink, then 2, 3… up to the top.</div>${seg('levels',[4,5,6],o.levels)}</div>
+      <hr class="sep"><div><b>Cards in each hand</b>${seg('hand',[3,4,5],o.hand)}</div><hr class="sep">${countCtl(s,isHost)}</div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div><div class="muted">Each pyramid card flips. Hold the same rank? Place it — or bluff — and send the drinks to your left (pairs ×2, trips ×3). Anyone can call a bluff: caught bluffers take the pile back and drink 3; wrong callers drink 3. Most cards left at the end rides the bus.</div></div>
+    <div class="muted" style="text-align:center">Just for fun — Pyramid never touches your stats.</div>
+    ${isHost?`<button class="btn cta" data-act="start" ${n<2?'disabled':''}>${n<2?'Add a player (2+)':'Deal the Pyramid'}</button>`:`<button class="btn cta" disabled>Waiting for @${esc(s.host)} to start…</button>`}
+    <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
+}
+const pyW=()=>session.game.pyr.length?session.game:null;
+const pyWho=()=>{ const g=session.game; return (ui.pwho&&g.players.some(p=>p.name===ui.pwho)&&twMay(ui.pwho))?ui.pwho:profile.username; };
+const pyMult=n=>n===1?'single':n===2?'double':n===3?'triple':'quadruple';
+function pyTree(g){
+  const L=g.opts.levels, rows=[]; for(let r=L-1;r>=0;r--) rows.push(g.pyr.map((c,i)=>({c,i})).filter(x=>x.c.row===r));
+  return `<div class="pyr" style="--pw:min(54px,calc((min(100vw,430px) - 70px)/${L}))">${rows.map((row,ri)=>`<div class="pyrow"><span class="pyl">${row[0].c.drinks}</span><div class="pyc">${row.map(({c,i})=>`<div class="pt ${i===g.idx?'cur':''} ${c.up&&i<g.idx?'past':''}">${c.up?cardSvg({r:c.r,s:c.s}):BACK}</div>`).join('')}</div></div>`).join('')}<div class="pyleg">Left number = drinks per card</div></div>`;
+}
+function pyResHtml(g){
+  const R=g.res; if(!R) return '';
+  const rk=cardSvg({r:R.rank,s:'S'}).length&&['','','2','3','4','5','6','7','8','9','10','J','Q','K','A'][R.rank];
+  return `<div class="pyres"><div class="eyebrow">Result · ${rk}s worth ${R.drinks} drink${R.drinks===1?'':'s'}</div>${R.rows.map(r=>{
+    let t;
+    if(r.callers.length&&r.bluff) t=`<b>@${esc(r.by)}</b> bluffed ${r.n>1?r.n+' cards':'1 card'} — <b>caught!</b> Takes the pile (${r.took} card${r.took===1?'':'s'}) and drinks 3`;
+    else if(r.callers.length) t=`<b>@${esc(r.by)}</b> was honest (${pyMult(r.n)}) — ${r.callers.map(c=>'@'+esc(c)).join(', ')} wrongly called and drink${r.callers.length===1?'s':''} 3 · @${esc(r.to)} drinks ${r.drinks}`;
+    else t=`<b>@${esc(r.by)}</b> placed ${r.n} (${pyMult(r.n)}) → @${esc(r.to)} drinks ${r.drinks}`;
+    return `<div class="pyrow2">${t}${r.cards?`<div class="pycards">${r.cards.map(c=>`<span>${cardSvg(c)}</span>`).join('')}</div>`:''}</div>`; }).join('')}</div>`;
+}
+function pyBarHtml(g){
+  const who=pyWho(), me=g.players.find(p=>p.name===who), act=g.players.filter(p=>!p.left);
+  const hand=ui.phand||[];
+  if(g.over){ const fin=g.final||[]; return `<div class="twfx"><div class="eyebrow">GAME OVER</div><h3 class="d twrule">${g.bus&&g.bus.done.length?'The bus has arrived':'Nobody rides the bus'}</h3>${fin.length?`<div class="muted" style="text-align:center">Cards left: ${fin.map(f=>'@'+esc(f.name)+' '+f.n).join(' · ')}</div>`:''}${session.host===profile.username?'<button class="btn cta" data-act="again">Play Again</button>':`<div class="muted" style="text-align:center">Waiting for @${esc(session.host)}…</div>`}<button class="btn ghost" data-act="leave">Back to Home</button></div>`; }
+  if(g.phase==='claim'){
+    const done=Object.keys(g.claims).length, tot=act.length, cur=g.pyr[g.idx];
+    if(who in g.claims||!me||me.left) return `<div class="twmsg"><b>${g.claims[who]?'You placed '+g.claims[who].n+' card'+(g.claims[who].n===1?'':'s'):'You passed'}</b> — waiting for the others (${done}/${tot})</div>`;
+    const sel=ui.psel||[], n=sel.length;
+    return `<div class="pyhand-t">Your hand${who!==profile.username?' · @'+esc(who):''} · tap cards to place them${n?` · <b>${pyMult(n)}</b> (${n} × ${cur.drinks} = ${n*cur.drinks} drinks to your left)`:''}</div>
+      <div class="pyhand">${hand.map((c,i)=>`<div class="ph ${sel.includes(i)?'on':''}" data-act="psel" data-i="${i}">${cardSvg(c)}</div>`).join('')}</div>
+      <div class="row" style="gap:8px"><button class="btn cta grow" data-act="pplace" ${n?'':'disabled'}>Place ${n||''} card${n===1?'':'s'} as ${['','','2','3','4','5','6','7','8','9','10','J','Q','K','A'][cur.r]}</button><button class="btn ghost grow" data-act="ppass">Pass</button></div>
+      <div class="muted" style="text-align:center;font-size:12px">Matching or bluffing — nobody sees your cards unless they call you.</div>`;
+  }
+  if(g.phase==='call'){
+    if(who in g.calls||!me||me.left) return `<div class="twmsg"><b>Waiting for everyone to finish calling</b> (${Object.keys(g.calls).length}/${act.length})</div>`;
+    const others=Object.keys(g.claims).filter(n=>g.claims[n]&&n!==who), sel=ui.pcalls||[];
+    return `<div class="twfx"><div class="eyebrow">Call a bluff?</div><div class="muted">Right call: they take the pile and drink 3. Wrong call: <b>you</b> drink 3.</div>
+      <div class="twitems">${others.map(n=>`<div class="twi ${sel.includes(n)?'':'done'}" style="opacity:1">${avatar(n,'sm')}<b>@${esc(n)}</b><span>${g.claims[n].n} card${g.claims[n].n===1?'':'s'}</span><button class="btn sm ${sel.includes(n)?'cta':'ghost'}" data-act="pcalltog" data-n="${esc(n)}">${sel.includes(n)?'BLUFF!':'Believe'}</button></div>`).join('')}</div>
+      <button class="btn cta" data-act="pcall">Lock in</button></div>`;
+  }
+  if(g.phase==='count'){
+    const items=g.owes.map(it=>{ const can=!it.done&&twMay(it.name); return `<div class="twi ${it.done?'done':''}">${avatar(it.name,'sm')}<b>${esc(it.name)}${it.name===profile.username?' · you':''}</b><span>${it.drinks} drink${it.drinks===1?'':'s'} · ${it.n} counts</span>${it.done?'<i class="ok">✓</i>':can?`<button class="btn cta sm" data-act="pcount" data-n="${esc(it.name)}">START COUNT</button>`:'<i class="wt">…</i>'}</div>`; }).join('');
+    return `${pyResHtml(g)}<div class="twitems">${items}</div>`;
+  }
+  if(g.phase==='bus'){
+    const b=g.bus, rider=b.riders[b.ri], mine=twMay(rider), st=b.stage;
+    const Q=['Red or black?','Higher or lower than the first card?','Inside or outside the first two?','Which suit?'][st];
+    const btns=[[['red','RED'],['black','BLACK']],[['higher','HIGHER'],['lower','LOWER']],[['inside','INSIDE'],['outside','OUTSIDE']],[['S','♠'],['H','♥'],['D','♦'],['C','♣']]][st];
+    const cards=`<div class="pycards big">${b.cards.map(c=>`<span>${cardSvg(c)}</span>`).join('')}</div>`;
+    const lastBad=b.pending?`<div class="twrule" style="color:#ff8a7a">Wrong — drink ${b.pending.drinks}, then start again</div>`:'';
+    return `<div class="twfx"><div class="eyebrow">RIDE THE BUS · ${b.ri+1}/${b.riders.length}</div><h3 class="d twrule">@${esc(rider)} rides the bus</h3>${cards}${lastBad}
+      ${b.pending?(mine?`<button class="btn cta" data-act="pcount" data-n="${esc(rider)}">START COUNT · ${b.pending.n}</button>`:`<div class="muted">Waiting for @${esc(rider)} to drink…</div>`):mine?`<div class="muted">${Q} (stage ${st+1}/4)</div><div class="twgrid">${btns.map(([v,l])=>`<button class="btn" data-act="pbus" data-g="${v}">${l}</button>`).join('')}</div>`:`<div class="muted">@${esc(rider)}: ${Q}</div>`}</div>`;
+  }
+  return '';
+}
+function vPyramid(){
+  const g=session.game, me=profile.username, mp=g.players.find(p=>p.name===me);
+  const who=pyWho(), wp=g.players.find(p=>p.name===who);
+  const phaseName={claim:'PLACE CARDS',call:'CALL BLUFFS',count:'DRINK UP',bus:'THE BUS',over:'GAME OVER'}[g.phase]||'';
+  const panel=`<div class="mepanel twpanel"><div class="mt"><span>${phaseName}</span></div><div class="twup">${wp?wp.n:0} card${wp&&wp.n===1?'':'s'}</div><div class="mg" style="grid-template-columns:repeat(2,1fr)"><div><b>${Math.min(g.idx+1,g.pyr.length)}/${g.pyr.length}</b><span>Pyramid</span></div><div><b>${g.pyr[Math.max(0,g.idx)].drinks}</b><span>Drinks / card</span></div></div><div class="muted" style="font-size:11px;text-align:center">Most cards at the end rides the bus</div></div>`;
+  const seats=session.players.filter(s=>s.test&&session.host===me);
+  return `<div class="game pyrg ${ui.enter?'enter':''}">
+    <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button><div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div>
+      <button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
+    ${ringRow({players:g.players,turn:-1},panel)}
+    ${seats.length?`<div class="twchips">${[me,...seats.map(s=>s.name)].map(n=>`<div class="twc ${n===who?'act':''}" data-act="pwho" data-n="${esc(n)}">${esc(n)}</div>`).join('')}</div>`:''}
+    ${g.phase==='bus'?'':pyTree(g)}
+    <div class="twbar pybar">${pyBarHtml(g)}</div></div>`;
+}
+function pyrFetch(){
+  const g=session&&session.game; if(!g||g.kind!=='pyramid') return;
+  const who=pyWho(), wp=g.players.find(p=>p.name===who); if(!wp) return;
+  const key=session.code+':'+who+':'+g.idx+':'+g.phase+':'+wp.n+':'+(g.res?g.res.rows.length:0);
+  if(ui.phKey===key) return; ui.phKey=key;
+  api('POST','/room/pyramid',{op:'hand',name:who}).then(r=>{ if(r&&r.hand){ ui.phand=r.hand; ui.psel=[]; if(screen()==='pyramid'&&!ui.counting) softRender(); } });
+}
+function pyrHook(){ spinRing(); pyrFetch(); }
+function pyramidUpdate(r){
+  const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
+  const same=!!prev&&prev.code===r.code, g=r.game, pg=prev&&prev.game;
+  applyRoom(r);
+  if(!same){ softRender(); return; }
+  if(r.notice&&r.notice.seq>((prev.notice&&prev.notice.seq)||0)) toast(r.notice.text);
+  if(!pg&&g){ SFX.start(); ui.phKey=null; ui.pcalls=[]; ui.psel=[]; if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }
+  if(pg&&!g){ ui.counting=false; clearOv(); }
+  if(g&&pg){ if(g.idx!==pg.idx){ SFX.flip&&SFX.flip(); ui.pcalls=[]; } if(g.phase==='count'&&pg.phase!=='count'){ SFX.pass&&SFX.pass(); buzz([30,30,60]); } if(g.phase==='bus'&&pg.phase!=='bus'){ SFX.over&&SFX.over(); toast('Time to ride the bus'); } if(g.over&&!pg.over) SFX.over&&SFX.over(); }
+  softRender();
+}
+async function pyPost(op,body){
+  if(ui.pbusy) return null; ui.pbusy=true;
+  const r=await mutate(()=>api('POST','/room/pyramid',Object.assign({op,name:pyWho()},body||{}))); ui.pbusy=false;
+  if(!r.ok||!r.room){ toast(r.error||'That didn’t go through'); softRender(); return null; }
+  applyRoom(r.room); ui.phKey=null; render(); return r;
+}
+Object.assign(ACTIONS,{
+  async createpyramid(){
+    const r=await mutate(()=>api('POST','/room/create',{kind:'pyramid'})); if(!r.ok) return toast(r.error||'Couldn’t create a room');
+    applyRoom(r.room); profile.room=r.room.code; ui.seenEv=0; ui.overDone=false; ui.sent={}; SFX.join(); render();
+  },
+  async popt(d){ await roomOp('opts',{[d.k]:+d.v}); SFX.select&&SFX.select(); render(); },
+  pwho(d){ ui.pwho=d.n; ui.phKey=null; ui.psel=[]; render(); },
+  psel(d){ const i=+d.i, s=(ui.psel||[]).slice(); const k=s.indexOf(i); if(k>=0) s.splice(k,1); else s.push(i); ui.psel=s; SFX.select&&SFX.select(); render(); },
+  async pplace(){ const s=(ui.psel||[]).slice(); if(!s.length) return; await pyPost('place',{idx:s}); },
+  async ppass(){ await pyPost('pass'); },
+  pcalltog(d){ const s=(ui.pcalls||[]).slice(); const k=s.indexOf(d.n); if(k>=0) s.splice(k,1); else s.push(d.n); ui.pcalls=s; render(); },
+  async pcall(){ const t=(ui.pcalls||[]).slice(); ui.pcalls=[]; await pyPost('call',{targets:t}); },
+  async pbus(d){ const r=await pyPost('bus',{guess:d.g}); if(r&&r.ev){ SFX.flip&&SFX.flip(); if(!r.ev.ok){ buzz([60,40,120]); toast('Wrong — drink '+(r.ev.stage+1)); } else if(r.ev.finished) toast('Off the bus!'); } },
+  async pcount(d){
+    if(ui.counting||ui.busy) return; const g=session.game, pl=g.players.find(p=>p.name===d.n); if(!pl) return;
+    let n,label,sub;
+    if(g.phase==='bus'&&g.bus&&g.bus.pending){ n=g.bus.pending.n; label='RIDE THE BUS'; sub=`Wrong guess · ${g.bus.pending.drinks} drink${g.bus.pending.drinks===1?'':'s'} · ${countSecOf(g)} s a count`; }
+    else { const it=g.owes.find(x=>x.name===d.n&&!x.done); if(!it) return; n=it.n; label='PYRAMID'; sub=`${it.drinks} drink${it.drinks===1?'':'s'} · ${countSecOf(g)} s a count`; }
+    ui.counting=true; ui.busy=true; ui.cntMsg='Back to the pyramid'; clearOv();
+    await countGate(pl,{n,label,sub}); await runCount(pl,n,0);
+    let r=null; for(let i=0;i<4&&!(r&&r.ok);i++){ r=await mutate(()=>api('POST','/room/pyramid',{op:'countdone',name:d.n})); if(!r.ok){ if(r.status===403||r.status===404||r.status===400) break; await sleep(1200); } }
+    if(r&&r.ok) applyRoom(r.room); else if(r&&r.error) toast(r.error);
+    ui.cntMsg=null; ui.counting=false; ui.busy=false; ui.phKey=null; render();
+  }
+});
 
 /* ============================ GAME FLOW ============================ */
 const sleepUntil = t => sleep(Math.max(0,t-performance.now()));
