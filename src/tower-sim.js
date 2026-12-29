@@ -74,9 +74,13 @@ export class TowerSim {
   // ---- placing the block back on top (imperfect, like a human: small position + yaw error)
   top() { let mx = -1; this.bodies.forEach((b, i) => { if (b && i !== (this.hold && this.hold.id)) { const L = layerOf(b.translation().y); if (L > mx) mx = L; } }); return mx; }
   layerBlocks(L) { const out = []; this.bodies.forEach((b, i) => { if (b && layerOf(b.translation().y) === L) out.push(i); }); return out; }
+  nextSlot(id) { let T = this.top(), n = this.layerBlocks(T).filter(i => i !== id).length; if (n >= 3) { T++; n = 0; } return { T, n }; }
+  ungrab() {                                                                  // let go of a half-pulled block (pushed back in): it becomes an ordinary body again
+    const h = this.hold; if (!h) return; const b = this.bodies[h.id], t = b.translation(), r = b.rotation();
+    this.world.removeRigidBody(b); this.held = null; this.hold = null; this._make(h.id, [t.x, t.y, t.z], [r.x, r.y, r.z, r.w], true);
+  }
   place(id) {
-    let T = this.top(), n = this.layerBlocks(T).filter(i => i !== id).length;
-    if (n >= 3) { T++; n = 0; }
+    const { T, n } = this.nextSlot(id);
     const sp = slotPose(T, n), e = 0.004;
     const yaw = sp.yaw + gauss() * 0.012, p = [sp.p[0] + gauss() * e, sp.p[1] + 0.03, sp.p[2] + gauss() * e];
     this._make(id, p, quatYaw(yaw), true); return { layer: T, slot: n };

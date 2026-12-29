@@ -485,6 +485,31 @@ body.golftheme .btn:not(.ghost):not(.cta):not(.light){}
 .ghud .gsc{flex:none;padding:0 12px;height:36px;min-height:0;font-size:12px}
 .gnote{display:none!important}
 body.golftheme .btn:not(.ghost):not(.light):not(.sm){background:linear-gradient(165deg,#34e8a0,#0a8a55);box-shadow:0 8px 22px rgba(20,190,110,.3)}
+body.towertheme{--red:#ff9a1f;--red2:#ffd067;--mute:#d6bd98}
+body.towertheme #bg{background:radial-gradient(95% 55% at 50% -8%,#7a4a14 0%,rgba(122,74,20,0) 72%),radial-gradient(80% 50% at 105% 105%,#4a2a0a 0%,rgba(74,42,10,0) 70%),#150b04;box-shadow:inset 0 0 170px rgba(0,0,0,.7)}
+body.towertheme #bg::before{background:radial-gradient(circle,rgba(255,170,60,.22),transparent 55%)}
+body.towertheme .ember{background:#ffd89a;box-shadow:0 0 9px 1px #ffb04a}
+body.towertheme .glass{background:rgba(50,28,10,.55)}
+body.towertheme #modal .box{background:linear-gradient(180deg,#3a2410,#150b04)}
+body.towertheme .btn:not(.ghost):not(.light):not(.sm),body.towertheme .btn.cta{background:linear-gradient(165deg,#ffb53d,#c26a05);color:#2a1500;box-shadow:0 8px 22px rgba(255,150,30,.3)}
+body.towertheme .btn.sm:not(.ghost){background:linear-gradient(165deg,#ffb53d,#c26a05);color:#2a1500}
+.towerhero{background:radial-gradient(120% 90% at 85% 0%,rgba(255,165,50,.42),rgba(255,165,50,0) 60%),linear-gradient(180deg,rgba(190,120,40,.16),rgba(50,28,10,.4))!important;border-color:rgba(255,170,60,.38)}
+.towerhero h2{color:#fff1d8;text-shadow:0 0 28px rgba(255,160,40,.65)}
+.towerhero .btn.cta{background:linear-gradient(165deg,#ffb53d,#c26a05)!important;color:#2a1500!important;box-shadow:0 10px 26px rgba(255,150,30,.35)!important}
+.twlogo{display:block;width:200px;height:124px;margin:0 auto 6px}
+.game.tower{display:flex;flex-direction:column;height:100%;min-height:0;padding:6px 10px 8px;gap:6px}
+.twchips{display:flex;gap:6px;overflow-x:auto;flex:none;padding:2px 0;scrollbar-width:none}.twchips::-webkit-scrollbar{display:none}
+.twc{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:13px;flex:none;opacity:.8}
+.twc.act{background:linear-gradient(180deg,#ffd45e,#c58a10);border-color:#ffe9a8;box-shadow:0 0 14px rgba(255,200,80,.6);color:#2a1a00;opacity:1}.twc.me b::after{content:" ·you";font-weight:600;opacity:.7}.twc.left{opacity:.35;text-decoration:line-through}
+.twstage{flex:1 1 auto;min-height:150px;position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(90% 70% at 50% 40%,rgba(255,170,70,.12),rgba(0,0,0,.35));border:1px solid rgba(255,190,100,.18)}
+#thost,.twhost{position:absolute;inset:0}.twload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--mute);font-size:14px}
+.twbar{flex:none;max-height:46%;overflow:auto}
+.twmsg{text-align:center;font-size:14px;line-height:1.4;padding:8px 6px}.twmsg small{display:block;color:var(--mute);font-size:11px;margin-top:3px}
+.twfx{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;background:rgba(40,22,8,.82);border:1px solid rgba(255,190,100,.3);text-align:center}
+.twrule{margin:0;font-size:20px;line-height:1.15;color:#fff1d8}
+.twitems{display:flex;flex-direction:column;gap:6px}.twi{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.06);text-align:left}.twi b{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.twi span{font-size:12px;color:var(--mute)}.twi.done{opacity:.55}.twi .ok{color:#7dff9a;font-style:normal;font-weight:800}.twi .wt{color:var(--mute);font-style:normal}
+.twgrid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.twgrid .btn{flex:1 1 40%}
+
 /* creator crown + install screen */
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}.trow .tier{margin-top:0}
 .cbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:8px;font-weight:800;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
@@ -938,7 +963,7 @@ function screen(){
   if(!device.ageOk) return 'age';
   if(ui.forceA2hs || (!device.a2hs && (IS_IOS||IS_ANDROID) && !isStandalone())) return 'a2hs';
   if(!profile.username) return 'auth';
-  if(session){ const g=session.game; if(g&&g.kind==='golf') return g.over?'golfover':'golf'; if(g && g.over) return 'over'; if(g) return 'game'; return 'lobby'; }
+  if(session){ const g=session.game; if(g&&g.kind==='golf') return g.over?'golfover':'golf'; if(g&&g.kind==='tower') return 'tower'; if(g && g.over) return 'over'; if(g) return 'game'; return 'lobby'; }
   return 'home';
 }
 const fanCards = (r) => `<div class="fan">
@@ -1135,6 +1160,12 @@ function vHome(){
       <p>Hold 3–5 hidden cards and play from memory. Lowest score wins — everyone else drinks the gap.</p>
       <button class="btn cta" style="width:100%" data-act="creategolf">Create Room</button>
     </div>
+    <div class="glass hero towerhero">
+      ${towerFan()}
+      <h2 class="d">Tipsy Tower</h2>
+      <p>Drinking Jenga with real physics. Pull a block, follow its secret rule — and don’t be the one who drops it.</p>
+      <button class="btn cta" style="width:100%" data-act="createtower">Create Room</button>
+    </div>
     <div class="minis"><div class="glass mini">${accB(st)}<span>Accuracy</span></div><div class="glass mini">${nb(st.count/COUNTS_PER_BEER,2)}<span>≈ Beers</span></div><div class="glass mini">${nb(gf(st),2)}<span>Games</span></div></div>
     <div class="soon"><div class="lock">${ICON.lock}</div><div><b style="color:var(--ink)">More games coming</b><div class="muted">New card games drop here. Every one feeds your stats.</div></div></div>
     <p class="muted" style="text-align:center;margin:0">Solo games are just for fun — stats and badges count when you play with 2+ players.</p>`;
@@ -1167,6 +1198,7 @@ function countCtl(s,isHost){
 }
 function vLobby(){
   if(session.kind==='golf') return vGolfLobby();
+  if(session.kind==='tower') return vTowerLobby();
   const s=session, n=s.players.length, can=n>=MIN_PLAYERS, isHost=s.host===profile.username;
   return `<div class="scr enter">
     <div class="top"><button class="btn ghost sm" data-act="leave">← Leave</button><span class="pill">☠ DEATHBOX</span></div>
@@ -1283,11 +1315,13 @@ function vOver(){
 function render(){
   const s=screen(); ui.enter = (ui.last!==s+(s==='home'?ui.tab:'')); ui.last=s+(s==='home'?ui.tab:'');
   const oldScr=$('#app .scr'), keepTop=(oldScr&&!ui.enter)?oldScr.scrollTop:0;
-  $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver,golf:vGolf,golfover:vGolfOver})[s]();
+  $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver,golf:vGolf,golfover:vGolfOver,tower:vTower})[s]();
   if(keepTop){ const ns=$('#app .scr'); if(ns) ns.scrollTop=keepTop; }
   if(s==='game'){ layoutBox(); spinRing(); }
   document.body.classList.toggle('golftheme',!!((session&&session.kind==='golf')||(s==='home'&&ui.tab==='stats'&&ui.sg==='golf')));
+  document.body.classList.toggle('towertheme',!!(session&&session.kind==='tower'));
   if(s==='golf'){ spinRing(); golfHook(); }
+  if(s==='tower') towerHook(); else if(ui.tview||ui.thost){ if(s==='lobby'&&ui.tview) { ui.tview.reset(); ui.tfallDone=false; } else if(s!=='lobby') towerLeave(); }
   if(s==='home'&&ui.tab==='stats') loadGlobal();
   countUp(); syncWatch(); refreshOwnBeerCard();
 }
@@ -1421,6 +1455,7 @@ const evq=[]; let evRun=false;
 async function runEvq(){ if(evRun) return; evRun=true; try{ while(evq.length) await spectate(evq.shift()); } finally{ evRun=false; } }
 function onRoomUpdate(r){
   if(r.kind==='golf'||(r.game&&r.game.kind==='golf')) return golfUpdate(r);
+  if(r.kind==='tower'||(r.game&&r.game.kind==='tower')) return towerUpdate(r);
   const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
   const same=!!prev&&prev.code===r.code, g=r.game;
   applyRoom(r);
@@ -1522,7 +1557,7 @@ const ACTIONS = {
   },
   async copy(){ toast(await copyText(session.code)?'Code copied':'Code: '+session.code); },
   async share(){
-    const text=`Join my ${session.kind==='golf'?'Golf':'Deathbox'} game on Bargo — room code ${session.code}`;
+    const text=`Join my ${session.kind==='golf'?'Golf':session.kind==='tower'?'Tipsy Tower':'Deathbox'} game on Bargo — room code ${session.code}`;
     try{ if(navigator.share){ await navigator.share({text}); return; } }catch(e){}
     toast(await copyText(text)?'Code message copied':'Code: '+session.code);
   },
@@ -1922,6 +1957,154 @@ const GOLF_ACTIONS={
 };
 Object.assign(ACTIONS,GOLF_ACTIONS);
 
+/* ============================ TIPSY TOWER (game #3) ============================ */
+const TW_LIB={p:null};
+function ensureTowerLib(){
+  if(window.TowerView) return Promise.resolve();
+  return TW_LIB.p||(TW_LIB.p=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/tower.bundle.js?v=1'; s.onload=()=>window.TowerView?ok():no(new Error('bundle')); s.onerror=()=>{ TW_LIB.p=null; no(new Error('load')); }; document.head.appendChild(s); }));
+}
+const towerFan=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><defs><linearGradient id="twg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7b36f"/><stop offset="1" stop-color="#b9783a"/></linearGradient></defs>
+  ${[0,1,2,3,4].map(l=>l%2===0?[0,1,2].map(k=>`<rect x="${58+k*28}" y="${100-l*18}" width="26" height="15" rx="2.5" fill="url(#twg)" stroke="#5a3513" stroke-width="1.2" transform="rotate(${l===3&&k===1?-3:0} ${71+k*28} ${107-l*18})" opacity="${l===3&&k===1?.0:1}"/>`).join(''):`<rect x="${52}" y="${100-l*18}" width="96" height="15" rx="3" fill="url(#twg)" stroke="#5a3513" stroke-width="1.2"/><path d="M80 ${100-l*18}v15M108 ${100-l*18}v15" stroke="#5a3513" stroke-width="1"/>`).join('')}
+  <rect x="116" y="${100-3*18-2}" width="26" height="15" rx="2.5" fill="url(#twg)" stroke="#5a3513" stroke-width="1.2" transform="translate(58 -6) rotate(10 128 52)"/>
+  <ellipse cx="100" cy="118" rx="62" ry="5" fill="rgba(0,0,0,.45)"/></svg>`;
+function vTowerLobby(){
+  const s=session, n=s.players.length, isHost=s.host===profile.username;
+  return `<div class="scr enter">
+    <div class="top"><button class="btn ghost sm" data-act="leave">← Leave</button><span class="pill">TIPSY TOWER</span></div>
+    <div class="glass p" style="text-align:center"><div class="eyebrow">Room code</div>
+      <div class="codetiles" aria-label="Room code ${esc(s.code)}">${s.code.split('').map(c=>`<div class="ct">${esc(c)}</div>`).join('')}</div>
+      <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${isHost&&p.test?`<button class="btn ghost sm" data-act="rmseat" data-id="${p.id}">Remove</button>`:''}</div>`).join('')}</div>
+      ${n<6&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div>
+      <div class="muted">A real, physical Jenga tower. Tap a block, then drag it out slowly along its length — it goes back on top and its secret rule fires. Top 3 rows are off limits. If the tower falls, whoever pulled finishes their beer.</div>
+      <hr class="sep">${countCtl(s,isHost)}</div>
+    <div class="muted" style="text-align:center">Just for fun — Tipsy Tower never touches your stats.</div>
+    ${isHost?`<button class="btn cta" data-act="start">${n<2?'Start Solo Tower':'Build the Tower'}</button>`:`<button class="btn cta" disabled>Waiting for @${esc(s.host)} to start…</button>`}
+    <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
+}
+const twMay=name=>{ const s=session.players.find(x=>x.name===name); return name===profile.username||!!(s&&s.test&&session.host===profile.username); };
+function twFxHtml(g){
+  const f=g.fx; if(!f) return '';
+  const pm=twMay(f.puller);
+  const items=f.items.map(it=>{ const can=!it.done&&twMay(it.name);
+    return `<div class="twi ${it.done?'done':''}">${avatar(it.name,'sm')}<b>${esc(it.name)}${it.name===profile.username?' · you':''}</b><span>${it.n} count${it.n===1?'':'s'}</span>${it.done?'<i class="ok">✓</i>':can?`<button class="btn cta sm" data-act="tcount" data-n="${esc(it.name)}">START COUNT</button>`:'<i class="wt">…</i>'}</div>`; }).join('');
+  let extra='';
+  if(f.give){ const pl=g.players.filter(p=>!p.left&&(f.give.loser||p.name!==f.puller||g.players.filter(x=>!x.left).length===1));
+    extra=pm?`<div class="twgive"><div class="eyebrow">${f.give.loser?'Who lost? They drink':'Give out'} ${esc(f.give.label)}</div><div class="twgrid">${pl.map(p=>`<button class="btn sm" data-act="tgive" data-n="${esc(p.name)}">${esc(p.name)}</button>`).join('')}</div></div>`:`<div class="muted" style="text-align:center">@${esc(f.puller)} is choosing who drinks…</div>`; }
+  if(f.ack) extra+=pm?`<button class="btn cta" data-act="tack">Done — next player</button>`:`<div class="muted" style="text-align:center">@${esc(f.puller)} taps Done when it’s sorted</div>`;
+  return `<div class="twfx"><div class="eyebrow">@${esc(f.puller)} pulled a block</div><h3 class="d twrule">${esc(f.text)}</h3>${f.note?`<div class="muted" style="text-align:center">${esc(f.note)}</div>`:''}${items?`<div class="twitems">${items}</div>`:''}${extra}</div>`;
+}
+function twBarHtml(g){
+  const act=g.players[g.turn], me=profile.username, mine=ctl(g);
+  if(g.over){
+    const L=g.loser;
+    if(!ui.tfallDone) return `<div class="twmsg"><b>The tower is coming down…</b></div>`;
+    const lm=twMay(L.name);
+    if(!L.done) return `<div class="twfx"><div class="eyebrow">TIMBER</div><h3 class="d twrule">@${esc(L.name)} knocked it over</h3><div class="muted" style="text-align:center">Finish your beer — ${L.n} counts.</div>${lm?`<button class="btn cta" data-act="tloser">START COUNT</button><button class="btn ghost sm" data-act="tskip">Skip</button>`:`<div class="muted" style="text-align:center">Waiting for @${esc(L.name)}…</div>`}</div>`;
+    return `<div class="twfx"><div class="eyebrow">GAME OVER</div><h3 class="d twrule">@${esc(L.name)} finished their beer</h3>${session.host===me?'<button class="btn cta" data-act="again">Play Again</button>':`<div class="muted" style="text-align:center">Waiting for @${esc(session.host)}…</div>`}<button class="btn ghost" data-act="leave">Back to Home</button></div>`;
+  }
+  if(g.phase==='fx') return twFxHtml(g);
+  const sel=g.sel!==null&&g.sel!==undefined?g.sel:null;
+  let t;
+  if(mine){ t=sel===null?`<b>${act.name===me?'Your turn':'@'+esc(act.name)+'’s seat'}</b> — tap a block, then drag it out slowly`:(g.known[sel]?`<b>You remember this one:</b> ${esc(g.known[sel])}`:`<b>Mystery block</b> — drag it out along its length (push it back in to change your mind)`); }
+  else t=`<b>@${esc(act.name)}</b> is ${sel===null?'choosing a block…':'pulling…'}`;
+  return `<div class="twmsg">${t}<small>Drag to turn · pinch to zoom · tap a block to see if you remember its rule</small></div>`;
+}
+function vTower(){
+  const g=session.game, me=profile.username;
+  const chips=g.players.map((p,i)=>`<div class="twc ${i===g.turn&&!g.over?'act':''} ${p.name===me?'me':''} ${p.left?'left':''}">${avatar(p.name,'sm')}<b>${esc(p.name)}</b></div>`).join('');
+  return `<div class="game tower ${ui.enter?'enter':''}">
+    <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button>
+      <div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div><div class="gh big"><span>PULLS</span><b>${g.pulls}</b></div>
+      <div class="gh"><span>BLOCKS KNOWN</span><b>${Object.keys(g.known).length}</b></div>
+      <button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
+    <div class="twchips">${chips}</div>
+    <div class="twstage" id="tstage"><div id="thost"></div></div>
+    <div class="twbar">${twBarHtml(g)}</div></div>`;
+}
+const TWCB={
+  onSelect(id){ if(!session||!session.game) return; api('POST','/room/tower',{op:'select',id}).then(r=>{ if(r&&r.room) applyRoom(r.room); }); },
+  onBlocked(msg){ toast(msg); buzz(20); },
+  onInspect(id){ const g=session&&session.game; if(!g) return; const k=g.known&&g.known[id]; toast(k?'Remembered: '+k:'Unknown rule — pull it to find out'); },
+  async onPulled(id,poses){
+    ui.tposting=true; const r=await mutate(()=>api('POST','/room/tower',{op:'pulled',id,poses})); ui.tposting=false;
+    if(!r||!r.ok||!r.room){ toast((r&&r.error)||'That didn’t go through'); softRender(); return towerSync(); }
+    ui.seenEv=Math.max(ui.seenEv,(r.ev&&r.ev.seq)||0); applyRoom(r.room); SFX.pass&&SFX.pass(); buzz([30,30,60]); render();
+  },
+  async onCollapse(poses){
+    ui.tposting=true; const r=await mutate(()=>api('POST','/room/tower',{op:'collapse',poses})); ui.tposting=false;
+    if(r&&r.ok&&r.room){ applyRoom(r.room); } else toast((r&&r.error)||'Couldn’t reach the server');
+  },
+  onFallStart(){ SFX.over&&SFX.over(); buzz([80,40,120,40,200]); },
+  onFallDone(){ ui.tfallDone=true; if(screen()==='tower'){ render(); towerLoserPrompt(); } }
+};
+function towerSync(){
+  const g=session&&session.game; if(!ui.tview||!g||g.kind!=='tower') return;
+  ui.tview.update({ poses:g.poses, sel:g.sel, over:g.over, canPlay:g.phase==='pull'&&ctl(g)&&!ui.tposting&&!ui.counting, fall:g.over?g.fall:null, fallKey:g.over?(session.code+':'+g.pulls):null });
+}
+function towerHook(){
+  const ph=$('#thost'); if(!ph) return;
+  if(!ui.thost){ ui.thost=document.createElement('div'); ui.thost.className='twhost'; ui.thost.innerHTML='<div class="twload">Setting up the tower…</div>'; }
+  if(ui.thost.parentNode!==ph){ ph.appendChild(ui.thost); }
+  if(!ui.tview&&!ui.tviewLoading){
+    ui.tviewLoading=true;
+    ensureTowerLib().then(()=>window.TowerView.create(ui.thost,TWCB)).then(v=>{ ui.tviewLoading=false; if(!ui.thost){ v.destroy(); return; } const l=ui.thost.querySelector('.twload'); if(l) l.remove(); ui.tview=v; towerSync(); })
+      .catch(e=>{ ui.tviewLoading=false; const l=ui.thost&&ui.thost.querySelector('.twload'); if(l) l.textContent='The 3D tower couldn’t load — check your connection and re-open the room.'; });
+  } else towerSync();
+  towerLoserPrompt();
+}
+function towerLeave(){ if(ui.tview){ ui.tview.destroy(); ui.tview=null; } ui.thost=null; ui.tviewLoading=false; ui.tfallDone=false; ui.tposting=false; }
+function towerLoserPrompt(){
+  const g=session&&session.game; if(!g||g.kind!=='tower'||!g.over||!ui.tfallDone||!g.loser||g.loser.done||g.loser.name!==profile.username||ui.counting||ui.tprompted===session.code+g.pulls) return;
+  ui.tprompted=session.code+g.pulls; ACTIONS.tloser();
+}
+function towerUpdate(r){
+  const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
+  const same=!!prev&&prev.code===r.code, g=r.game, pg=prev&&prev.game;
+  applyRoom(r);
+  if(!same){ ui.overDone=!!(g&&g.over); ui.tfallDone=false; softRender(); return; }
+  if(r.notice&&r.notice.seq>((prev.notice&&prev.notice.seq)||0)) toast(r.notice.text);
+  if(!pg&&g){ SFX.start(); ui.tfallDone=false; ui.tprompted=null; }
+  if(pg&&!g){ ui.counting=false; clearOv(); ui.tfallDone=false; }
+  if(g&&g.fx&&(!pg||!pg.fx||pg.fx.id!==g.fx.id)&&g.fx.puller!==profile.username){ SFX.flip&&SFX.flip(); buzz(20); }
+  if(g&&g.over&&pg&&!pg.over&&ui.tview) { /* the view starts the fall itself */ }
+  softRender(); towerSync();
+}
+async function towerPost(op,body){
+  const r=await mutate(()=>api('POST','/room/tower',Object.assign({op},body||{})));
+  if(!r.ok||!r.room){ toast(r.error||'That didn’t go through'); softRender(); return null; }
+  applyRoom(r.room); render(); return r;
+}
+Object.assign(ACTIONS,{
+  async createtower(){
+    const r=await mutate(()=>api('POST','/room/create',{kind:'tower'})); if(!r.ok) return toast(r.error||'Couldn’t create a room');
+    applyRoom(r.room); profile.room=r.room.code; ui.seenEv=0; ui.overDone=false; ui.sent={}; SFX.join(); render();
+  },
+  async tgive(d){ await towerPost('give',{name:d.n}); },
+  async tack(){ await towerPost('ack'); },
+  async tcount(d){
+    if(ui.counting||ui.busy) return; const g=session.game, it=g.fx&&g.fx.items.find(x=>x.name===d.n&&!x.done), pl=g.players.find(p=>p.name===d.n); if(!it||!pl) return;
+    ui.counting=true; ui.busy=true; ui.cntMsg='Back to the tower'; clearOv();
+    await countGate(pl,{n:it.n,label:g.fx.kind==='waterfall'?'WATERFALL':'TIPSY TOWER',sub:`${g.fx.text} · ${countSecOf(g)} s a count`});
+    await runCount(pl,it.n,0);
+    let r=null; for(let i=0;i<4&&!(r&&r.ok);i++){ r=await mutate(()=>api('POST','/room/tower',{op:'countdone',name:d.n})); if(!r.ok){ if(r.status===403||r.status===404||r.status===400) break; await sleep(1200); } }
+    if(r&&r.ok) applyRoom(r.room); else if(r&&r.error) toast(r.error);
+    ui.cntMsg=null; ui.counting=false; ui.busy=false; render();
+  },
+  async tloser(){
+    if(ui.counting||ui.busy) return; const g=session.game, L=g&&g.loser; if(!L||L.done) return; const pl=g.players.find(p=>p.name===L.name);
+    ui.counting=true; ui.busy=true; ui.cntMsg='Cheers — that’s the game'; clearOv();
+    await countGate(pl,{n:L.n,label:'THE TOWER FELL',sub:`Finish your beer · ${countSecOf(g)} s a count`});
+    await runCount(pl,L.n,0);
+    let r=null; for(let i=0;i<4&&!(r&&r.ok);i++){ r=await mutate(()=>api('POST','/room/tower',{op:'countdone',name:L.name})); if(!r.ok){ if(r.status===403||r.status===404||r.status===400) break; await sleep(1200); } }
+    if(r&&r.ok) applyRoom(r.room);
+    ui.cntMsg=null; ui.counting=false; ui.busy=false; render();
+  },
+  async tskip(){ const g=session.game; await towerPost('countdone',{name:g.loser.name}); }
+});
+
+
 /* ============================ GAME FLOW ============================ */
 const sleepUntil = t => sleep(Math.max(0,t-performance.now()));
 // ring colours: yellow for most numbers, 3rd- and 2nd-to-last red, the final number blue
@@ -1958,12 +2141,12 @@ async function runCount(player, n, dbl){
     ov.innerHTML=`<div class="cnt ${z}"><div class="who ${dbl?'dbl':''}">${esc(player.name)} drinks${dbl?' · DOUBLE':''}</div>
       <div class="rwrap">${ringSvg('',`stroke-dasharray:${C};stroke-dashoffset:${C}`)}<div class="pulse"></div><div class="num" style="font-size:${fs}px">${i}</div>${i===n?`<div class="burst">${Array.from({length:14},(_,k)=>`<i style="--a:${k*360/14}deg"></i>`).join('')}</div>`:''}</div>
       ${segBar(n,i)}
-      <div class="of">${left===0?'LAST ONE!':left+' to go'}<small>${i} of ${n}${dbl?` · ${dbl} cards × 2`:''} · ≈ ${fmtBeers(player.count)} beers this game</small></div></div>`;
+      <div class="of">${left===0?'LAST ONE!':left+' to go'}<small>${i} of ${n}${dbl?` · ${dbl} cards × 2`:''}${player.count!==undefined?` · ≈ ${fmtBeers(player.count)} beers this game`:''}</small></div></div>`;
     if(i===n){ SFX.final(); buzz([40,30,90]); } else { SFX.tick(z); buzz(z==='red'?[18,20,18]:10); }
     await sleepUntil(t0+i*MS);       // exact tick length (host setting, default 750 ms), drift-free
   }
   ov.className='on blue';
-  ov.innerHTML=`<div class="cnt blue"><div class="rwrap">${ringSvg('full',`stroke-dasharray:${C};stroke-dashoffset:0`)}<div class="num" style="font-size:90px">✓</div></div><div class="of">COUNT COMPLETE<small>${ui.golfCount?'Back to the course':'The pile stays — it only resets when the box shrinks'}</small></div></div>`;
+  ov.innerHTML=`<div class="cnt blue"><div class="rwrap">${ringSvg('full',`stroke-dasharray:${C};stroke-dashoffset:0`)}<div class="num" style="font-size:90px">✓</div></div><div class="of">COUNT COMPLETE<small>${ui.cntMsg||(ui.golfCount?'Back to the course':'The pile stays — it only resets when the box shrinks')}</small></div></div>`;
   SFX.done(); await sleep(900);
   ov.className=''; ov.innerHTML='';
 }

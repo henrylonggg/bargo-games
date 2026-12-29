@@ -8,6 +8,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { Engine } = require('./engine.js');
 const { Golf } = require('./golf.js');
+const { Tower } = require('./tower.js');
 
 const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -96,6 +97,7 @@ function roomView(r) {
   const g = r.game; let game = null;
   if (g) {
     if (g.kind === 'golf') game = Golf.view(g);
+    else if (g.kind === 'tower') game = Tower.view(g);
     else {
     const { deck, discard, ...rest } = g;
     game = JSON.parse(JSON.stringify(rest));
@@ -124,7 +126,8 @@ function leaveRoom(u) {
   let text = null;
   if (playing) {                                            // anyone else: the game goes on without them, their stats stay on the board
     const gp = g.players.find(p => p.name === u.username);
-    if (gp && g.kind === 'golf') { Golf.onLeave(g, u.username); text = '@' + u.username + ' left the game'; golfCredit(r); }
+    if (gp && g.kind === 'tower') { Tower.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
+    else if (gp && g.kind === 'golf') { Golf.onLeave(g, u.username); text = '@' + u.username + ' left the game'; golfCredit(r); }
     else if (gp) {
       gp.left = true; text = '@' + u.username + ' left the game';
       if (g.players[g.turn] === gp) {                       // it was their turn (maybe mid-count): finish it for them and move on
@@ -288,8 +291,8 @@ async function api(req, res, url) {
   /* rooms */
   if (p === '/room/create') {
     if (me.room) leaveRoom(me);
-    const kind = b.kind === 'golf' ? 'golf' : 'deathbox';
-    const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
+    const kind = b.kind === 'golf' ? 'golf' : b.kind === 'tower' ? 'tower' : 'deathbox';
+    const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'tower' ? { countSec: 0.75 } : kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
       players: [{ id: uid(), name: me.username }] };
     DB.rooms[code] = r; me.room = code; save(); return send(res, 200, { room: roomView(r) });
   }
@@ -298,7 +301,7 @@ async function api(req, res, url) {
     if (!r) return fail(res, 404, 'No room with code ' + code + '. Check the code and try again.');
     if (seatOf(r, me)) { me.room = code; return send(res, 200, { room: roomView(r) }); }
     if (r.game) return fail(res, 409, 'That game has already started.');
-    if (r.players.length >= MAX_SEATS) return fail(res, 409, 'That room is full.');
+    if (r.players.length >= (r.kind === 'tower' ? 8 : MAX_SEATS)) return fail(res, 409, 'That room is full.');
     if (me.room) leaveRoom(me);
     r.players.push({ id: uid(), name: me.username }); me.room = code; touch(r);
     return send(res, 200, { room: roomView(r) });
@@ -314,13 +317,13 @@ async function api(req, res, url) {
   const host = () => r.host === me.username;
   if (p === '/room/opts') {
     if (!host() || r.game) return fail(res, 403, 'Only the host can change rules before the game starts.');
-    if (r.kind !== 'golf') { if (typeof b.reshuffle === 'boolean') r.opts.reshuffle = b.reshuffle; if (typeof b.hints === 'boolean') r.opts.hints = b.hints; }
-    else if (b.holes !== undefined) r.opts.holes = Golf.clampHoles(b.holes);
+    if (r.kind === 'deathbox') { if (typeof b.reshuffle === 'boolean') r.opts.reshuffle = b.reshuffle; if (typeof b.hints === 'boolean') r.opts.hints = b.hints; }
+    else if (r.kind === 'golf' && b.holes !== undefined) r.opts.holes = Golf.clampHoles(b.holes);
     if (b.countSec !== undefined) r.opts.countSec = Engine.clampSec(b.countSec);
     touch(r); return send(res, 200, { room: roomView(r) });
   }
   if (p === '/room/addseat') {
-    if (!host() || r.game || r.players.length >= MAX_SEATS) return fail(res, 400, 'Can’t add a seat');
+    if (!host() || r.game || r.players.length >= (r.kind === 'tower' ? 8 : MAX_SEATS)) return fail(res, 400, 'Can’t add a seat');
     const n = r.players.length + 1; r.players.push({ id: uid(), name: 'Test' + n, test: true }); touch(r); return send(res, 200, { room: roomView(r) });
   }
   if (p === '/room/rmseat') {
@@ -329,12 +332,30 @@ async function api(req, res, url) {
   }
   if (p === '/room/start') {
     if (!host() || r.game) return fail(res, 403, 'Only the host can start the game.');
-    r.game = (r.kind === 'golf' ? Golf : Engine).create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
-    r.game.solo = r.players.length < 2; r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r) });
+    r.game = (r.kind === 'tower' ? Tower : r.kind === 'golf' ? Golf : Engine).create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
+    r.game.solo = r.kind === 'tower' || r.players.length < 2;   /* Tipsy Tower never touches anyone's stats */ r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r) });
   }
   if (p === '/room/again') { if (!host()) return fail(res, 403, 'Only the host can do that.'); r.game = null; touch(r); return send(res, 200, { room: roomView(r) }); }
 
   const g = r.game;
+  if (p === '/room/tower') {
+    if (!g || g.kind !== 'tower') return fail(res, 400, 'Not a Tipsy Tower game.');
+    const op = String(b.op || ''), seatT = n => r.players.find(s => s.name === n), actorT = g.players[g.turn];
+    const may = n => { const st = seatT(n); return !!st && (n === me.username || (st.test && host())); };
+    let ev = { kind: 'error' };
+    if (['select', 'pulled', 'collapse', 'pose'].includes(op)) {
+      if (!may(actorT.name)) return fail(res, 403, 'Not your turn.');
+      ev = op === 'select' ? Tower.select(g, b.id === null ? null : +b.id) : op === 'pose' ? Tower.pose(g, b.poses) : op === 'pulled' ? Tower.pulled(g, +b.id, b.poses) : Tower.collapse(g, b.poses);
+    } else if (op === 'give') { if (!g.fx || !may(g.fx.puller)) return fail(res, 403, 'Not yours to give.'); ev = Tower.give(g, String(b.name || '')); }
+    else if (op === 'ack') { if (!g.fx || !may(g.fx.puller)) return fail(res, 403, 'Not yours.'); ev = Tower.ack(g); }
+    else if (op === 'countdone') {
+      const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.');
+      ev = g.over ? (g.loser && g.loser.name === nm ? Tower.loserDone(g) : { kind: 'error' }) : Tower.countDone(g, nm);
+    }
+    if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
+    const out = evOf(g, ev, actorT.name); if (ev.text) out.text = ev.text; if (ev.block !== undefined) out.block = ev.block; if (ev.loser) out.loser = ev.loser;
+    touch(r); return send(res, 200, { room: roomView(r), ev: out });
+  }
   if (p === '/room/golf') {
     if (!g || g.kind !== 'golf') return fail(res, 400, 'Not a golf game.');
     const op = String(b.op || ''), actor = g.players[g.turn], seatOf2 = n => r.players.find(s => s.name === n);
@@ -389,7 +410,7 @@ async function api(req, res, url) {
 }
 
 /* ---------- static + boot ---------- */
-const PUB = path.join(__dirname, 'public');
+const PUB = path.join(__dirname, 'public'), gzCache = {}, zlib = require('zlib');
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
@@ -398,7 +419,12 @@ const server = http.createServer(async (req, res) => {
     const f = path.join(PUB, url.pathname === '/' ? 'index.html' : path.normalize(url.pathname).replace(/^(\.\.[/\\])+/, ''));
     if (!f.startsWith(PUB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('Not found'); }
     const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-    res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    const big = path.extname(f) === '.js' && fs.statSync(f).size > 200000, hdr = { 'Content-Type': types[path.extname(f)] || 'application/octet-stream', 'Cache-Control': big ? 'public, max-age=3600' : 'no-cache' };
+    if (big && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {          // the 3D bundle is ~5 MB raw: send it gzipped, compressed once and kept in memory
+      const st = fs.statSync(f); let c = gzCache[f]; if (!c || c.m !== st.mtimeMs) c = gzCache[f] = { m: st.mtimeMs, b: zlib.gzipSync(fs.readFileSync(f), { level: 9 }) };
+      res.writeHead(200, Object.assign(hdr, { 'Content-Encoding': 'gzip', 'Content-Length': c.b.length, Vary: 'Accept-Encoding' })); return res.end(c.b);
+    }
+    res.writeHead(200, hdr);
     fs.createReadStream(f).pipe(res);
   } catch (e) { console.error(e); if (!res.headersSent) fail(res, 500, 'Server error'); }
 });
