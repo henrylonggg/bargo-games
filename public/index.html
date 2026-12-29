@@ -2245,6 +2245,7 @@ Object.assign(ACTIONS,{
 
 /* ============================ POKER (game #5) ============================ */
 const pokerLogo=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><g transform="rotate(-14 70 66)"><rect x="40" y="22" width="60" height="84" rx="8" fill="#fff" stroke="#1b0f33" stroke-width="3"/><text x="52" y="46" font-size="22" font-weight="800" fill="#d4172c" font-family="Georgia,serif">A</text><path d="M70 86c-10-8-14-13-14-18a8 8 0 0 1 14-4 8 8 0 0 1 14 4c0 5-4 10-14 18z" fill="#d4172c"/></g><g transform="rotate(10 120 66)"><rect x="92" y="22" width="60" height="84" rx="8" fill="#fff" stroke="#1b0f33" stroke-width="3"/><text x="104" y="46" font-size="22" font-weight="800" fill="#1b0f33" font-family="Georgia,serif">K</text><path d="M122 62c-8 8-13 12-13 17a7 7 0 0 0 10 4l-2 8h10l-2-8a7 7 0 0 0 10-4c0-5-5-9-13-17z" fill="#1b0f33"/></g><circle cx="158" cy="92" r="22" fill="#b48cff" stroke="#1b0f33" stroke-width="3"/><circle cx="158" cy="92" r="14" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/><circle cx="158" cy="92" r="6" fill="#fff"/></svg>`;
+const pkN=(d,g)=>Math.max(1,Math.ceil(d*2/countSecOf(g))), fmtCt=(d,g)=>{ const n=pkN(d,g); return n+(n===1?' count':' counts'); };
 const fmtDr=x=>{ const v=Math.round(x*100)/100; return (v===1?'1 drink':v+' drinks'); };
 function betCtl(s,isHost){
   const b=s.opts.bet, nm=b===2?'Easy':b===3?'Standard':b===5?'Hard':'';
@@ -2288,21 +2289,21 @@ function vPoker(){
   setTimeout(()=>{ if(ui.pk) ui.pk.first=false; },0);
   let body;
   if(g.over){
-    body=`<div class="twfx"><div class="eyebrow">GAME OVER · ${g.hand} hand${g.hand===1?'':'s'}</div><h3 class="d twrule">Cash out</h3><div class="twitems">${g.players.slice().sort((a,b)=>b.total-a.total).map(p=>`<div class="twi">${avatar(p.name,'sm')}<b>${esc(p.name)}${p.left?' · left':''}</b><span>${fmtDr(p.total)} · ${p.wins} win${p.wins===1?'':'s'} · ${p.folds} fold${p.folds===1?'':'s'}</span></div>`).join('')}</div>${session.host===me?'<button class="btn cta" data-act="again">Play Again</button>':'<div class="muted">Waiting for the host…</div>'}</div>`;
+    body=`<div class="twfx"><div class="eyebrow">GAME OVER · ${g.hand} hand${g.hand===1?'':'s'}</div><h3 class="d twrule">Cash out</h3><div class="twitems">${g.players.slice().sort((a,b)=>b.total-a.total).map(p=>`<div class="twi">${avatar(p.name,'sm')}<b>${esc(p.name)}${p.left?' · left':''}</b><span>${fmtCt(p.total,g)} · ${p.wins} win${p.wins===1?'':'s'} · ${p.folds} fold${p.folds===1?'':'s'}</span></div>`).join('')}</div>${session.host===me?'<button class="btn cta" data-act="again">Play Again</button>':'<div class="muted">Waiting for the host…</div>'}</div>`;
   } else if(deciding){
     const fl=g.phase==='flop', cost=bet*(fl?1:0.75);
     body=`<div class="twfx"><div class="eyebrow">${g.phase==='pre'?'BEFORE THE FLOP':'AFTER THE FLOP'} · ${act.name===me?'YOUR CALL':'@'+esc(act.name)+'’S CALL'}</div>
-      ${may?`<div class="twgrid"><button class="btn" data-act="pkdec" data-c="stay">STAY</button><button class="btn ghost" data-act="pkdec" data-c="fold">FOLD · ${fmtDr(cost)}</button></div><div class="muted" style="font-size:12px">${fl?'Next: the turn and river, then the house shows.':'Next: the flop.'} Staying risks up to ${fmtDr(bet*12)}.</div>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}
+      ${may?`<div class="twgrid"><button class="btn" data-act="pkdec" data-c="stay">STAY</button><button class="btn ghost" data-act="pkdec" data-c="fold">FOLD · ${fmtCt(cost,g)}</button></div><div class="muted" style="font-size:12px">${fl?'Next: the turn and river, then the house shows.':'Next: the flop.'} Staying risks up to ${fmtCt(bet*12,g)}.</div>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}
       <div class="twitems">${g.players.filter(p=>p.dealt&&!p.left).map(p=>`<div class="twi">${avatar(p.name,'sm')}<b>${esc(p.name)}</b><span>${p.dec==='stay'?'staying':p.foldAt?'folded':p===act?'deciding…':'waiting'}</span></div>`).join('')}</div></div>`;
   } else {
     const R=g.res||{rows:[]}, pend=g.pending||[], myP=pend.find(x=>twMay(x.name));
     body=`<div class="twfx"><div class="eyebrow">${R.show?'SHOWDOWN · HOUSE '+esc((R.dealerHand||'').toUpperCase())+' · BEST '+esc((R.topHand||'').toUpperCase()):'EVERYONE FOLDED'}</div>
-      <div class="twitems">${R.rows.map(r=>`<div class="twi">${avatar(r.name,'sm')}<b>${esc(r.name)}</b><span>${r.kind==='fold'?'folded '+(r.foldAt==='pre'?'pre-flop':'after flop'):r.kind==='win'?'<em class="sym ok">✓</em> won with '+esc(r.hand):r.kind==='lose'?'<em class="sym no">✗</em> lost to '+esc(r.by)+' · '+esc(r.hand===undefined?'':'')+'×'+r.mult:'push · '+esc(r.hand)} · <b>${r.drinks?fmtDr(r.drinks):'0'}</b>${pend.find(x=>x.name===r.name)?' ⏳':''}</span></div>`).join('')}</div>
+      <div class="twitems">${R.rows.map(r=>`<div class="twi">${avatar(r.name,'sm')}<b>${esc(r.name)}</b><span>${r.kind==='fold'?'folded '+(r.foldAt==='pre'?'pre-flop':'after flop'):r.kind==='win'?'<em class="sym ok">✓</em> won with '+esc(r.hand):r.kind==='lose'?'<em class="sym no">✗</em> lost to '+esc(r.by):'push · '+esc(r.hand)} · <b>${r.drinks?fmtCt(r.drinks,g):'0'}</b>${pend.find(x=>x.name===r.name)?' ⏳':''}</span></div>`).join('')}</div>
       ${myP?`<button class="btn cta" data-act="pkcount" data-n="${esc(myP.name)}">START COUNT · ${esc(myP.name===me?'YOU':myP.name)} · ${myP.n}</button>`:''}
       ${g.phase==='settle'&&!myP?`<div class="muted">Waiting for ${pend.map(x=>'@'+esc(x.name)).join(', ')} to finish drinking…</div>`:''}
       ${g.phase==='done'?(session.host===me?`<div class="row"><button class="btn cta grow" data-act="pknext">DEAL NEXT HAND</button><button class="btn ghost grow" data-act="pkend">END GAME</button></div>`:`<div class="muted">Waiting for @${esc(session.host)} to deal…</div>`):''}</div>`;
   }
-  const panel=`<div class="mepanel twpanel"><div class="mt"><span>HAND ${g.hand} · BET ${bet}</span></div><div class="twup">${esc(act&&deciding?(act.name===me?'You’re up':'@'+act.name):g.phase==='settle'?'Drinking':'Hand over')}</div><div class="muted" style="font-size:11px;text-align:center">Fold ${fmtDr(bet*.75)} / ${fmtDr(bet)} · win 1</div></div>`;
+  const panel=`<div class="mepanel twpanel"><div class="mt"><span>HAND ${g.hand} · BET ${bet}</span></div><div class="twup">${esc(act&&deciding?(act.name===me?'You’re up':'@'+act.name):g.phase==='settle'?'Drinking':'Hand over')}</div><div class="muted" style="font-size:11px;text-align:center">Fold ${fmtCt(bet*.75,g)} / ${fmtCt(bet,g)} · win ${fmtCt(1,g)}</div></div>`;
   return `<div class="game pkg ${ui.enter?'enter':''}">
     <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button><div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div><button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
     ${ringRow(g,panel)}
@@ -2338,7 +2339,7 @@ Object.assign(ACTIONS,{
   async pkcount(d){
     if(ui.counting||ui.busy) return; const g=session.game, pl=g.players.find(p=>p.name===d.n), it=(g.pending||[]).find(x=>x.name===d.n); if(!pl||!it) return;
     ui.counting=true; ui.busy=true; ui.cntMsg='Back to the table'; clearOv();
-    await countGate(pl,{n:it.n,label:'POKER',sub:`${fmtDr(it.drinks)} · ${countSecOf(g)} s a count`}); await runCount(pl,it.n,0);
+    await countGate(pl,{n:it.n,label:'POKER',sub:`${countSecOf(g)} s a count`}); await runCount(pl,it.n,0);
     let r=null; for(let i=0;i<4&&!(r&&r.ok);i++){ r=await mutate(()=>api('POST','/room/poker',{op:'countdone',name:pl.name})); if(!r.ok){ if([400,403,404].includes(r.status)) break; await sleep(1200); } }
     if(r&&r.ok) applyRoom(r.room); else if(r&&r.error) toast(r.error);
     ui.cntMsg=null; ui.counting=false; ui.busy=false; render();
