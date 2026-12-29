@@ -1031,7 +1031,7 @@ function beerCard(st,ro,gp){
     ${ro?'<p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">You can look but not change this — only they can log their own beers.</p>':''}
     ${ro?'':`<p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">Hold the glass and let go at the level you really drank: halfway up logs 0.50, full logs 1.00. Tap once to undo your last entry. Your overall ranking uses all the beers you log.</p>`}</div>`;
 }
-const sgTabs=()=>`<div class="seg2 sgt"><button class="${ui.sg==='golf'?'':'on'}" data-act="sgame" data-k="dbx">☠ Deathbox</button><button class="${ui.sg==='golf'?'on':''}" data-act="sgame" data-k="golf">⛳ Golf</button></div>`;
+const sgTabs=()=>`<div class="seg2 sgt"><button class="${ui.sg==='golf'?'':'on'}" data-act="sgame" data-k="dbx">Deathbox</button><button class="${ui.sg==='golf'?'on':''}" data-act="sgame" data-k="golf">Golf</button></div>`;
 function golfStatsHtml(){
   const g=profile.golf||{holes:0,sum:0,low:null,high:null,count:0,beers:0,games:0}, est=g.count/COUNTS_PER_BEER, avg=g.holes?(g.sum/g.holes):null;
   return `<div class="glass p golfsum"><div class="eyebrow">Golf</div><div class="gbig"><b>${g.holes?avg.toFixed(1):'—'}</b><span>avg score per hole</span></div></div>
