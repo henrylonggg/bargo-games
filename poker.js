@@ -5,9 +5,10 @@
 const SEC_PER_DRINK = 2;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const makeDeck = () => { const d = []; for (const s of 'SHDC') for (let r = 2; r <= 14; r++) d.push({ r, s }); return shuffle(d); };
-const counts = (drinks, countSec) => Math.max(1, Math.ceil(drinks * SEC_PER_DRINK / countSec));
+const counts = (drinks, countSec) => Math.max(1, Math.round(drinks * SEC_PER_DRINK / countSec));
 const HAND_NAMES = ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush', 'Royal straight flush'];
 const MULT = [0.75, 1, 1.5, 2.5, 3.25, 4.5, 5.25, 6, 9, 12];      // full house isn't on the sketch — slotted between flush and quads
+const PEN = 0.7;                                   // every penalty (fold or loss) is scaled by this
 const FOLD_PRE = 0.75, FOLD_FLOP = 1, WIN_DRINKS = 1;
 
 function eval5(cs) {
@@ -77,11 +78,11 @@ const Poker = {
     stayers.forEach(p => { const c = cmp(hands[p.name], top); if (c > 0) { top = hands[p.name]; tied = 1; topBy = '@' + p.name; } else if (c === 0) { tied++; topBy += ' & @' + p.name; } });
     g.players.forEach(p => {
       if (p.hole.length === 0 || (p.left && !p.foldAt && !p.in)) return;
-      if (p.foldAt) { const d = g.opts.bet * (p.foldAt === 'pre' ? FOLD_PRE : FOLD_FLOP); rows.push({ name: p.name, kind: 'fold', foldAt: p.foldAt, drinks: d }); return; }
+      if (p.foldAt) { const d = g.opts.bet * PEN * (p.foldAt === 'pre' ? FOLD_PRE : FOLD_FLOP); rows.push({ name: p.name, kind: 'fold', foldAt: p.foldAt, drinks: d }); return; }
       if (!p.in) return;
       const h = hands[p.name], c = cmp(h, top);
       if (c === 0) { if (tied === 1) { p.wins++; rows.push({ name: p.name, kind: 'win', hand: HAND_NAMES[h[0]], drinks: WIN_DRINKS }); } else rows.push({ name: p.name, kind: 'push', hand: HAND_NAMES[h[0]], drinks: 0 }); }
-      else rows.push({ name: p.name, kind: 'lose', hand: HAND_NAMES[h[0]], by: topBy, mult: MULT[top[0]], drinks: g.opts.bet * MULT[top[0]] });
+      else rows.push({ name: p.name, kind: 'lose', hand: HAND_NAMES[h[0]], by: topBy, mult: MULT[top[0]], drinks: g.opts.bet * PEN * MULT[top[0]] });
     });
     rows.forEach(r => { r.drinks = Math.round(r.drinks * 100) / 100; const p = g.players.find(x => x.name === r.name); p.total = Math.round((p.total + r.drinks) * 100) / 100; });
     g.res = { show, dealerHand: show ? HAND_NAMES[dealerHand[0]] : null, topHand: show ? HAND_NAMES[top[0]] : null, topBy: show ? topBy : null, rows };
