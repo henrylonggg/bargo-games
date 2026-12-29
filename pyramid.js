@@ -33,7 +33,7 @@ const Pyramid = {
     const p = g.players.find(x => x.name === name);
     if (g.phase !== 'claim' || !p || p.left || name in g.claims || !Array.isArray(idxs)) return { kind: 'error' };
     const u = [...new Set(idxs.map(Number))].filter(i => Number.isInteger(i) && i >= 0 && i < p.hand.length);
-    if (!u.length || u.length !== idxs.length || u.length > 7) return { kind: 'error' };       // up to 7 of a kind (two decks hold 8 of each rank)
+    if (!u.length || u.length !== idxs.length) return { kind: 'error' };
     u.sort((a, b) => b - a); const cards = u.map(i => p.hand.splice(i, 1)[0]);
     g.claims[name] = { n: cards.length, cards }; cards.forEach(c => g.pile.push({ by: name, c }));
     const ev = { kind: 'place', name, n: cards.length }; Pyramid._checkClaims(g, ev); return ev;
