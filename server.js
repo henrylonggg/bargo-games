@@ -7,6 +7,7 @@
    survives restarts on hosts with no persistent disk (e.g. Render free). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { Engine } = require('./engine.js');
+const { Golf } = require('./golf.js');
 
 const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -92,11 +93,14 @@ const touch = r => { r.v++; r.touched = Date.now(); save(); };
 function roomView(r) {
   const g = r.game; let game = null;
   if (g) {
+    if (g.kind === 'golf') game = Golf.view(g);
+    else {
     const { deck, discard, ...rest } = g;
     game = JSON.parse(JSON.stringify(rest));
     game.deck = deck.map(c => ({ r: c.r })).sort((a, b) => a.r - b.r);      // composition only (for hints) — never the order
+    }
   }
-  return { code: r.code, v: r.v, host: r.host, opts: r.opts, game, notice: r.notice || null,
+  return { code: r.code, v: r.v, kind: r.kind || 'deathbox', host: r.host, opts: r.opts, game, notice: r.notice || null,
     players: r.players.map(p => { const u = p.test ? null : user(p.name);
       return { id: p.id, name: p.name, test: !!p.test, avaColor: u ? (u.avaColor || null) : null,
         private: !!(u && u.private), stats: (u && !u.private) ? u.stats : null, ...(u ? cosm(u) : { creator: false, badgePick: null }) }; }) };
@@ -118,7 +122,8 @@ function leaveRoom(u) {
   let text = null;
   if (playing) {                                            // anyone else: the game goes on without them, their stats stay on the board
     const gp = g.players.find(p => p.name === u.username);
-    if (gp) {
+    if (gp && g.kind === 'golf') { Golf.onLeave(g, u.username); text = '@' + u.username + ' left the game'; golfCredit(r); }
+    else if (gp) {
       gp.left = true; text = '@' + u.username + ' left the game';
       if (g.players[g.turn] === gp) {                       // it was their turn (maybe mid-count): finish it for them and move on
         if (g.phase === 'count') Engine.resolveCount(g);
@@ -134,6 +139,16 @@ function leaveRoom(u) {
   if (text) r.notice = { seq: ((r.notice || {}).seq || 0) + 1, text };
   if (r.host === u.username) r.host = real[0].name;         // (lobby or finished game) hand the host role on
   touch(r);
+}
+function golfCredit(r) {                // hole just finished? hand its drinks to the real players' stats and game log
+  const g = r.game; if (!g || g.kind !== 'golf' || g.solo) return;
+  const done = g.card.length; g.credHoles = g.credHoles || 0;
+  while (g.credHoles < done) {
+    const h = g.card[g.credHoles++];
+    for (const n of Object.keys(h.rows)) { const seat = r.players.find(s => s.name === n), u = seat && !seat.test && user(n); if (!u) continue;
+      u.stats.count += h.rows[n].eq; entry(u, r).count += h.rows[n].eq; }
+  }
+  creditProgress(r);
 }
 function gpOf(u) { const r = u.room && DB.rooms[u.room], g = r && r.game; return (g && !g.over) ? g.players.find(p => p.name === u.username) || null : null; }
 function seatOf(r, u) { return r.players.find(p => p.name === u.username); }
@@ -151,15 +166,16 @@ function entry(u, r) {                 // this player's log row for the game in 
 }
 function creditProgress(r) {            // fractional-game credit + finished-game count, for every real player
   const g = r.game; if (!g || g.solo) return;
-  const f = Engine.progress(g), d = f - (g.credited || 0), real = r.players.filter(p => !p.test).map(p => user(p.name)).filter(Boolean);
+  const f = (g.kind === 'golf' ? Golf : Engine).progress(g), d = f - (g.credited || 0), real = r.players.filter(p => !p.test).map(p => user(p.name)).filter(Boolean);
   if (d > 1e-6) { real.forEach(u => { u.stats.gamesFrac = (u.stats.gamesFrac || 0) + d; entry(u, r).frac += d; }); g.credited = f; }
   if (g.over && !g.counted) { g.counted = true; real.forEach(u => { u.stats.games++; entry(u, r).counted = true; }); }
 }
 function evOf(g, ev, actorName) {
   g.evSeq = (g.evSeq || 0) + 1;
   const o = { seq: g.evSeq, actor: actorName, kind: ev.kind };
-  for (const k of ['slotId', 'card', 'top', 'streak', 'run', 'n', 'size', 'tie', 'from', 'to', 'piles', 'deck', 'kept', 'keep', 'over']) if (ev[k] !== undefined && k !== 'to') o[k] = ev[k];
+  for (const k of ['slotId', 'card', 'top', 'idx', 'knocked', 'hole', 'name', 'rule', 'picker', 'out', 'streak', 'run', 'n', 'size', 'tie', 'from', 'to', 'piles', 'deck', 'kept', 'keep', 'over']) if (ev[k] !== undefined && k !== 'to') o[k] = ev[k];
   if (ev.kind === 'shrink') o.to = ev.to;
+  if (ev.kind === 'swap' || ev.kind === 'discard' || ev.kind === 'knock') o.to = ev.to;
   if (ev.passed) { o.passed = true; o.to = ev.to; }
   g.ev = o; return o;
 }
@@ -266,7 +282,8 @@ async function api(req, res, url) {
   /* rooms */
   if (p === '/room/create') {
     if (me.room) leaveRoom(me);
-    const code = genCode(), r = { code, v: 1, host: me.username, opts: { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
+    const kind = b.kind === 'golf' ? 'golf' : 'deathbox';
+    const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
       players: [{ id: uid(), name: me.username }] };
     DB.rooms[code] = r; me.room = code; save(); return send(res, 200, { room: roomView(r) });
   }
@@ -291,7 +308,8 @@ async function api(req, res, url) {
   const host = () => r.host === me.username;
   if (p === '/room/opts') {
     if (!host() || r.game) return fail(res, 403, 'Only the host can change rules before the game starts.');
-    if (typeof b.reshuffle === 'boolean') r.opts.reshuffle = b.reshuffle; if (typeof b.hints === 'boolean') r.opts.hints = b.hints;
+    if (r.kind !== 'golf') { if (typeof b.reshuffle === 'boolean') r.opts.reshuffle = b.reshuffle; if (typeof b.hints === 'boolean') r.opts.hints = b.hints; }
+    else if (b.holes !== undefined) r.opts.holes = Golf.clampHoles(b.holes);
     if (b.countSec !== undefined) r.opts.countSec = Engine.clampSec(b.countSec);
     touch(r); return send(res, 200, { room: roomView(r) });
   }
@@ -305,12 +323,35 @@ async function api(req, res, url) {
   }
   if (p === '/room/start') {
     if (!host() || r.game) return fail(res, 403, 'Only the host can start the game.');
-    r.game = Engine.create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
+    r.game = (r.kind === 'golf' ? Golf : Engine).create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
     r.game.solo = r.players.length < 2; r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r) });
   }
   if (p === '/room/again') { if (!host()) return fail(res, 403, 'Only the host can do that.'); r.game = null; touch(r); return send(res, 200, { room: roomView(r) }); }
 
   const g = r.game;
+  if (p === '/room/golf') {
+    if (!g || g.kind !== 'golf') return fail(res, 400, 'Not a golf game.');
+    const op = String(b.op || ''), actor = g.players[g.turn], seatOf2 = n => r.players.find(s => s.name === n);
+    if (op === 'peek') { const c = Golf.peek(g, me.username); return send(res, 200, { cards: c }); }
+    let ev = { kind: 'error' };
+    if (['draw', 'swap', 'discard', 'knock'].includes(op)) {
+      if (!canAct(r, me)) return fail(res, 403, 'Not your turn.');
+      ev = op === 'draw' ? Golf.draw(g, b.from) : op === 'swap' ? Golf.swap(g, +b.idx) : op === 'discard' ? Golf.discard(g, b.idx === null || b.idx === undefined ? null : +b.idx) : Golf.knock(g);
+    } else if (op === 'countdone') {
+      const nm = String(b.name || me.username), seat = seatOf2(nm);
+      if (!seat || !(nm === me.username || (seat.test && host()))) return fail(res, 403, 'Not yours to finish.');
+      ev = Golf.countDone(g, nm);
+    } else if (op === 'next') { if (!host()) return fail(res, 403, 'Only the host moves on.'); ev = Golf.advance(g); }
+    else if (op === 'rule') {
+      const pk = g.picker, seat = seatOf2(pk);
+      if (g.phase !== 'rule' || !(pk === me.username || (seat && seat.test && host()))) return fail(res, 403, 'Not your pick.');
+      ev = Golf.setRule(g, b.id ? String(b.id) : null);
+    }
+    if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
+    const out = evOf(g, ev, op === 'countdone' ? String(b.name || me.username) : actor.name);
+    if (ev.kind === 'hole' || ev.kind === 'over') golfCredit(r); else creditProgress(r);
+    touch(r); return send(res, 200, { room: roomView(r), ev: out, stats: me.stats });
+  }
   if (p === '/room/guess') {
     if (!g || !canAct(r, me)) return fail(res, 403, 'Not your turn.');
     const actor = g.players[g.turn], au = user(actor.name), seat = r.players.find(s => s.id === actor.id), hinted = g.opts.hints && g.deck.length > 0;

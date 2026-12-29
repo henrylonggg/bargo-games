@@ -424,6 +424,31 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .mepanel .dif{color:#9db3aa}.mepanel .dif.up{color:#fff}.mepanel .dif.dn{color:#ff6b83}
 .sym{font-size:15px!important;letter-spacing:0!important;line-height:1;font-weight:800}.sym.ok{color:#21e29a!important}.sym.no{color:#ff6b83!important}
 .gl2{padding:14px;margin-bottom:12px}.glrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.glrow:first-of-type{margin-top:8px}.glrow .gm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.glrow .gm b{font-size:13px}.glrow .gm i{font-style:normal;color:var(--gold);font-size:10px}.glrow .gm span{font-size:11px;color:var(--mute)}.glrow em{font-style:normal}.glrow .x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font-size:14px;flex:none}
+/* ---- card golf ---- */
+.golfcard{padding:16px;margin:0 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}.golfcard .gfl{color:#21e29a;flex:none}.golfcard .gtx{flex:1;min-width:150px}.golfcard h3{margin:0 0 2px;font-size:20px}.golfcard p{margin:0;font-size:12px;color:var(--mute)}.golfcard .btn{width:100%}
+.holes{display:flex;gap:8px;margin-top:10px}.hb{flex:1;padding:12px 0;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font-weight:800;font-size:16px}.hb.on{background:linear-gradient(165deg,#2fe9a1,#0a8a55);border-color:rgba(255,255,255,.4)}
+.game.golf{overflow-y:auto;padding-bottom:20px;--gw:min(84px,21vw)}.game.golf>*{flex-shrink:0}
+.ghud{display:flex;gap:8px;align-items:center;padding:10px 12px 4px}.ghud .gh{display:flex;flex-direction:column;line-height:1.1;font-size:9px;letter-spacing:.16em;font-weight:800;color:var(--mute)}.ghud .gh b{font-size:15px;color:#fff;letter-spacing:.02em}.ghud .gh.big{flex:1;text-align:center}.ghud .gh.big b{font-size:19px}
+.grule{margin:2px 12px 0;padding:5px 10px;text-align:center;font-size:10px;letter-spacing:.14em;font-weight:800;color:var(--gold);border:1px solid rgba(255,200,80,.35);border-radius:99px;background:rgba(255,200,80,.08)}
+.gplayers{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 4px;scrollbar-width:none}.gp{flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border-radius:99px;background:rgba(14,2,6,.6);border:1px solid var(--line);font-size:12px}.gp b{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gp span{font-weight:800;color:var(--gold)}.gp em{font-style:normal;font-size:8px;font-weight:900;letter-spacing:.1em;background:#ff2e4d;border-radius:6px;padding:2px 5px}.gp.act{border-color:#ff4d68;box-shadow:0 0 14px rgba(255,46,77,.5);background:rgba(120,10,30,.5)}.gp.me.act{border-color:#21e29a;box-shadow:0 0 14px rgba(33,226,154,.5);background:rgba(10,90,60,.4)}.gp.left{opacity:.45}
+.gme{margin:4px 12px 0;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:14px;background:rgba(14,2,6,.55);border:1px solid var(--line);font-size:12px}.gme span{flex:1;color:var(--mute)}.gme b{color:#fff}
+.gmain{padding:6px 12px 0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.gtable{display:flex;gap:14px;justify-content:center;align-items:flex-start;width:100%;margin-top:14px}
+.gpile{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}.gpile small{font-size:9px;letter-spacing:.14em;font-weight:800;color:var(--mute)}.gpile .gstack{width:var(--gw);aspect-ratio:5/7;border-radius:10px;box-shadow:2px 3px 0 #bdb29a,4px 6px 0 #a39a85,0 10px 18px rgba(0,0,0,.5);overflow:hidden}.gpile .gstack svg{width:100%;height:100%;display:block}
+.gpile.tap{animation:gglow 1.4s ease-in-out infinite;cursor:pointer}@keyframes gglow{50%{filter:drop-shadow(0 0 10px rgba(33,226,154,.8))}}
+.gpile.drawn .dtag{position:absolute;top:-15px;font-size:9px;font-weight:800;letter-spacing:.1em;color:#21e29a;white-space:nowrap}
+.gc{position:relative;width:var(--gw);aspect-ratio:5/7;border-radius:10px;flex:none;transition:transform .18s}.gc svg{width:100%;height:100%;display:block;border-radius:10px;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.gc.big{--gw:min(96px,24vw)}.gc.mini{width:36px}.gc.mini svg{box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.gc.tap{cursor:pointer;animation:gglow 1.2s ease-in-out infinite}.gc.tap:active{transform:scale(.94)}
+.gv{position:absolute;right:-5px;bottom:-6px;min-width:20px;padding:1px 5px;border-radius:99px;background:#16a36d;color:#fff;font-style:normal;font-weight:900;font-size:11px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5);z-index:2}.gv.neg{background:#0a8aff}.gv.zero{background:#6b7280}.gc.mini .gv{font-size:9px;min-width:15px;right:-3px;bottom:-4px}
+.ghand{display:grid;grid-template-columns:repeat(2,var(--gw));gap:12px 14px;justify-content:center;margin:2px 0 6px}.ghand .solo{grid-column:1/3;justify-self:center}
+.ghname{font-size:10px;letter-spacing:.2em;font-weight:800;color:var(--mute)}
+.gstat{font-size:13px;color:#fff;text-align:center;line-height:1.35;min-height:18px}
+.gacts{display:flex;gap:10px;width:100%}.gacts .gk{flex:1;min-height:0;height:44px;padding:0 12px;font-size:15px;border-radius:16px}
+.gres{width:100%;padding:14px}.gres .grow{padding:10px 0;border-top:1px solid var(--line)}.gres .grow.win .gs{color:#21e29a}.gr1{display:flex;align-items:center;gap:8px}.gr1 b{flex:1}.gs{font-family:var(--disp);font-size:26px;font-weight:800}.gs.neg{color:#6bb8ff}.gmini{display:flex;gap:7px;padding:8px 4px 6px;flex-wrap:wrap}.gr3{display:flex;align-items:center;gap:8px;font-size:12px;flex-wrap:wrap}.gd{font-size:18px;color:#ff6b83}.gr3 .ok{color:#21e29a;font-weight:900}.gr3 .btn.sm{margin-left:auto;padding:8px 14px;min-height:0}
+.rules{display:flex;flex-direction:column;gap:8px;margin-top:12px}.rules .rl{text-align:left}
+.peek{text-align:center;padding:20px}.peek .pk{display:flex;gap:16px;justify-content:center}.peek .pkt{margin:16px 0 8px;font-size:15px;color:var(--mute)}.peek .pkt b{font-size:42px;color:#fff;font-family:var(--disp)}
+.gcard-t{overflow-x:auto}.gcard-t table{width:100%;border-collapse:collapse;font-size:13px;text-align:center}.gcard-t th{font-size:10px;letter-spacing:.1em;color:var(--mute);padding:6px 4px}.gcard-t td{padding:7px 4px;border-top:1px solid var(--line)}.gcard-t td:first-child{text-align:left;font-weight:800}.gcard-t small{color:var(--mute);font-weight:600}.gcard-t td.w{color:#21e29a;font-weight:900}.gcard-t tr.tt td{font-weight:900;border-top:2px solid var(--line)}
 /* creator crown + install screen */
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}.trow .tier{margin-top:0}
 .cbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:8px;font-weight:800;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
@@ -876,7 +901,7 @@ function screen(){
   if(!device.ageOk) return 'age';
   if(ui.forceA2hs || (!device.a2hs && (IS_IOS||IS_ANDROID) && !isStandalone())) return 'a2hs';
   if(!profile.username) return 'auth';
-  if(session){ if(session.game && session.game.over) return 'over'; if(session.game) return 'game'; return 'lobby'; }
+  if(session){ const g=session.game; if(g&&g.kind==='golf') return g.over?'golfover':'golf'; if(g && g.over) return 'over'; if(g) return 'game'; return 'lobby'; }
   return 'home';
 }
 const fanCards = (r) => `<div class="fan">
@@ -1038,6 +1063,7 @@ function vHome(){
       <div class="row"><div class="codeboxes" id="join">${[0,1,2,3].map(i=>`<input class="cb" maxlength="1" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="·" data-i="${i}" aria-label="Room code character ${i+1}">`).join('')}</div><button class="btn light" data-act="join" style="min-height:56px">Join</button></div>
       <div class="err" id="err" style="margin-top:8px">${esc(ui.err)}</div>
     </div>
+    <div class="glass golfcard"><div class="gfl">${FLAG}</div><div class="gtx"><h3 class="d">Golf</h3><p>3–5 cards, play from memory, lowest score wins. Everyone else drinks the gap.</p></div><button class="btn" data-act="creategolf">Create Golf Room</button></div>
     <div class="minis"><div class="glass mini">${accB(st)}<span>Accuracy</span></div><div class="glass mini">${nb(st.count/COUNTS_PER_BEER,2)}<span>≈ Beers</span></div><div class="glass mini">${nb(gf(st),2)}<span>Games</span></div></div>
     <div class="soon"><div class="lock">${ICON.lock}</div><div><b style="color:var(--ink)">More games coming</b><div class="muted">New card games drop here. Every one feeds your stats.</div></div></div>
     <p class="muted" style="text-align:center;margin:0">Solo games are just for fun — stats and badges count when you play with 2+ players.</p>`;
@@ -1069,6 +1095,7 @@ function countCtl(s,isHost){
     <div class="muted" style="font-size:12px">${isHost?'Seconds per number when someone has to drink.':'Set by the host.'} Beers are scaled to the speed: 100 counts at 0.5 s = 50 counts at 1 s.</div></div>`;
 }
 function vLobby(){
+  if(session.kind==='golf') return vGolfLobby();
   const s=session, n=s.players.length, can=n>=MIN_PLAYERS, isHost=s.host===profile.username;
   return `<div class="scr enter">
     <div class="top"><button class="btn ghost sm" data-act="leave">← Leave</button><span class="pill">☠ DEATHBOX</span></div>
@@ -1185,9 +1212,10 @@ function vOver(){
 function render(){
   const s=screen(); ui.enter = (ui.last!==s+(s==='home'?ui.tab:'')); ui.last=s+(s==='home'?ui.tab:'');
   const oldScr=$('#app .scr'), keepTop=(oldScr&&!ui.enter)?oldScr.scrollTop:0;
-  $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver})[s]();
+  $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver,golf:vGolf,golfover:vGolfOver})[s]();
   if(keepTop){ const ns=$('#app .scr'); if(ns) ns.scrollTop=keepTop; }
   if(s==='game'){ layoutBox(); spinRing(); }
+  if(s==='golf') golfHook();
   if(s==='home'&&ui.tab==='stats') loadGlobal();
   countUp(); syncWatch(); refreshOwnBeerCard();
 }
@@ -1290,7 +1318,7 @@ function applyRoom(r){
   if(session&&session.code===r.code&&r.v<session.v) return;
   r.players.forEach(p=>{ p.me=p.name===profile.username; if(!p.test){ const o={username:p.name,avaColor:p.avaColor,creator:!!p.creator,tag:p.tag||null,badgePick:Number.isInteger(p.badgePick)?p.badgePick:null,private:!!p.private}; if(p.name!==profile.username&&p.stats) o.stats=p.stats; remember(o); } });
   if(r.game) r.game.players.forEach(p=>{ p.me=p.name===profile.username; });
-  if(r.game && ui.selected!==null && !r.game.piles.some(x=>x.id===ui.selected)) ui.selected=null;
+  if(r.game && r.game.piles && ui.selected!==null && !r.game.piles.some(x=>x.id===ui.selected)) ui.selected=null;
   session=r;
 }
 function refreshOwnBeerCard(){ const c=document.querySelector('.beercard[data-own]'); if(c&&!ui.holding) c.outerHTML=beerCard(profile.stats,false,gpOf(profile.username)); }
@@ -1320,6 +1348,7 @@ async function poll(){
 const evq=[]; let evRun=false;
 async function runEvq(){ if(evRun) return; evRun=true; try{ while(evq.length) await spectate(evq.shift()); } finally{ evRun=false; } }
 function onRoomUpdate(r){
+  if(r.kind==='golf'||(r.game&&r.game.kind==='golf')) return golfUpdate(r);
   const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
   const same=!!prev&&prev.code===r.code, g=r.game;
   applyRoom(r);
@@ -1421,7 +1450,7 @@ const ACTIONS = {
   },
   async copy(){ toast(await copyText(session.code)?'Code copied':'Code: '+session.code); },
   async share(){
-    const text=`Join my Deathbox game on Bargo — room code ${session.code}`;
+    const text=`Join my ${session.kind==='golf'?'Golf':'Deathbox'} game on Bargo — room code ${session.code}`;
     try{ if(navigator.share){ await navigator.share({text}); return; } }catch(e){}
     toast(await copyText(text)?'Code message copied':'Code: '+session.code);
   },
@@ -1621,6 +1650,195 @@ document.addEventListener('paste',e=>{
   document.querySelectorAll('.cb').forEach((b,i)=>b.value=t[i]||'');
 });
 
+/* ============================ GOLF ============================ */
+const GRULES={redq:'Red Queens are −1',jack0:'Jacks are worth 0',sev3:'Lucky 7s are −3',ten0:'10s are worth 0',king2:'Kings are −2',ace1:'Aces are −1',two2:'Deuces (2s) are −2',clubs0:'Clubs are worth 0'};
+const FLAG=`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21V3"/><path d="M7 4l11 4-11 4" fill="currentColor"/><ellipse cx="7" cy="21" rx="5" ry="1.4"/></svg>`;
+function gCard(x,cls,attr){
+  return `<div class="gc ${x.up?'up':'dn'} ${cls||''}" ${attr||''}>${x.up?cardSvg({r:x.r,s:x.s}):BACK}${x.up?`<i class="gv ${x.v<0?'neg':x.v===0?'zero':''}">${x.v}</i>`:''}</div>`;
+}
+const gVis=(g,n)=>(g.hands[n]||[]).reduce((s,x)=>s+(x.up?x.v:0),0);
+const gHidden=(g,n)=>(g.hands[n]||[]).some(x=>!x.up);
+const gAllDone=g=>Object.keys(g.hands).every(n=>g.done[n]||(g.players.find(p=>p.name===n)||{}).left);
+function gHandHtml(g,name,tap){          // tap: null | 'swap' | 'flip'
+  const h=g.hands[name]||[], odd=h.length%2===1;
+  return `<div class="ghand">${h.map((x,i)=>{
+    const ok=tap==='swap'||(tap==='flip'&&!x.up);
+    return gCard(x,(odd&&i===0?'solo ':'')+(ok?'tap':''),ok?`data-act="${tap==='swap'?'gswap':'gflip'}" data-i="${i}" role="button" aria-label="Card ${i+1}"`:'');
+  }).join('')}</div>`;
+}
+function vGolfLobby(){
+  const s=session, n=s.players.length, isHost=s.host===profile.username;
+  return `<div class="scr enter">
+    <div class="top"><button class="btn ghost sm" data-act="leave">← Leave</button><span class="pill">⛳ GOLF</span></div>
+    <div class="glass p" style="text-align:center"><div class="eyebrow">Room code</div>
+      <div class="codetiles" aria-label="Room code ${esc(s.code)}">${s.code.split('').map(c=>`<div class="ct">${esc(c)}</div>`).join('')}</div>
+      <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${isHost&&p.test?`<button class="btn ghost sm" data-act="rmseat" data-id="${p.id}">Remove</button>`:''}</div>`).join('')}</div>
+      ${n<4&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">Room rules · set by the host</div>
+      <div><b>Holes</b><div class="muted">Par 3, 4 and 5 holes mix in (a 9-hole round has two par 3s and two par 5s). Par = how many cards you hold.</div>
+        <div class="holes">${[3,6,9,18].map(h=>`<button class="hb ${s.opts.holes===h?'on':''}" ${isHost?`data-act="gholes" data-h="${h}"`:'disabled'}>${h}</button>`).join('')}</div></div>
+      <hr class="sep">${countCtl(s,isHost)}</div>
+    ${n<2&&isHost?'<div class="muted" style="text-align:center">Solo round: just for fun — it won’t count toward your stats. Add a friend to play for stats.</div>':''}
+    ${isHost?`<button class="btn cta" data-act="start">${n<2?'Start Solo Round':'Tee Off'}</button>`:`<button class="btn cta" disabled>Waiting for @${esc(s.host)} to start…</button>`}
+    <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
+}
+function vGolf(){
+  const g=session.game, me=profile.username, act=g.players[g.turn], play=g.phase==='play', canCtl=ctl(g)&&play&&!ui.busy&&!ui.gpeeking;
+  const view=(ctl(g)&&play)?act.name:(g.hands[me]?me:act.name), knocked=g.knock&&g.knock.by;
+  const mp=g.players.find(p=>p.name===me);
+  const tap=!canCtl||!g.drawn?null:(ui.gdisc?'flip':'swap');
+  let status;
+  if(g.phase==='results') status='Hole complete';
+  else if(ui.gpeeking) status='Memorise your bottom two cards…';
+  else if(canCtl&&!g.drawn) status=(act.name===me?'Your turn':`@${esc(act.name)}’s seat`)+' — draw from the deck or the discard';
+  else if(canCtl&&g.drawn) status=ui.gdisc?'Tap a face-down card to flip it':(g.drawn.from==='deck'?'Tap a card to swap it out — or discard':'Tap a card to swap it out');
+  else status=`@${esc(act.name)} is ${g.drawn?'choosing…':'playing…'}`;
+  if(knocked&&play) status+=` · @${esc(knocked)} knocked — last turns`;
+  const strip=g.players.map((p,i)=>{ const vs=gVis(g,p.name), hid=gHidden(g,p.name);
+    return `<div class="gp ${i===g.turn&&play?'act':''} ${p.name===me?'me':''} ${p.left?'left':''}" data-act="gpl" data-n="${esc(p.name)}" role="button">${avatar(p.name,'sm')}<b>${esc(p.name)}</b><span>${vs}${hid?'+?':''}</span>${knocked===p.name?'<em>KNOCK</em>':''}</div>`; }).join('');
+  const beer=mp?`<div class="gme ${gdiff(mp)>0.005?'up':gdiff(mp)<-0.005?'dn':''}" data-act="beersheet" role="button">${glass(mp.count,14)}<span>≈ <b>${fmtBeers(mp.count)}</b> est · <b>${(mp.beers||0).toFixed(2)}</b> drank</span><i class="dif ${gdiff(mp)>0.005?'up':gdiff(mp)<-0.005?'dn':''}">${fmtDiff(gdiff(mp))}</i></div>`:'';
+  const dr=canCtl&&!g.drawn, top=g.top;
+  const table=`<div class="gtable">
+    <div class="gpile ${dr?'tap':''}" ${dr?'data-act="gdraw" data-from="deck"':''} role="button"><div class="gstack">${BACK}</div><small>DRAW · ${g.deckN}</small></div>
+    <div class="gpile ${dr&&top?'tap':''}" ${dr&&top?'data-act="gdraw" data-from="discard"':''} role="button">${top?gCard({up:true,r:top.r,s:top.s,v:top.v}):'<div class="gc dn"></div>'}<small>DISCARD</small></div>
+    ${g.drawn?`<div class="gpile drawn"><div class="dtag">${esc(act.name)} drew</div>${gCard({up:true,r:g.drawn.card.r,s:g.drawn.card.s,v:g.drawn.card.v},'big')}<small>${g.drawn.from==='deck'?'FROM DECK':'FROM DISCARD'}</small></div>`:''}</div>`;
+  const acts=[]; if(canCtl&&!g.drawn&&!g.knock) acts.push(`<button class="btn cta gk" data-act="gknock">KNOCK</button>`);
+  if(canCtl&&g.drawn&&g.drawn.from==='deck') acts.push(ui.gdisc?`<button class="btn ghost gk" data-act="gdisc">Cancel</button>`:`<button class="btn gk" data-act="gdisc">Discard &amp; flip</button>`);
+  let main='';
+  if(g.phase==='results') main=gResultsHtml(g);
+  else if(g.phase==='rule') main=gRuleHtml(g);
+  else main=`${table}<div class="gstat">${status}</div>${acts.length?`<div class="gacts">${acts.join('')}</div>`:''}<div class="ghname">${view===me?'YOUR CARDS':'@'+esc(view)+'’S CARDS'}</div>${gHandHtml(g,view,tap)}`;
+  return `<div class="game golf ${ui.enter?'enter':''}">
+    <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button>
+      <div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div>
+      <div class="gh big"><span>HOLE</span><b>${Math.min(g.hole+1,g.opts.holes)} / ${g.opts.holes}</b></div>
+      <div class="gh"><span>PAR</span><b>${g.pars[g.hole]}</b></div>
+      <button class="ico" data-act="gcard" aria-label="Scorecard">${ICON.list||'≡'}</button>
+      <button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
+    ${g.rule?`<div class="grule">RULE · ${esc(GRULES[g.rule])}</div>`:''}
+    ${g.solo?'<div class="grule solo">SOLO · STATS NOT SAVED</div>':''}
+    <div class="gplayers">${strip}</div>${beer}
+    <div class="gmain">${main}</div></div>`;
+}
+function gResultsHtml(g){
+  const h=g.card[g.card.length-1], me=profile.username, isHost=session.host===me, rows=Object.keys(h.rows).sort((a,b)=>h.rows[a].score-h.rows[b].score);
+  const mineSeat=n=>{ const s=session.players.find(x=>x.name===n); return n===me||!!(s&&s.test&&isHost); };
+  return `<div class="glass p gres"><div class="eyebrow">Hole ${h.hole+1} · Par ${h.par}${h.rule?' · '+esc(GRULES[h.rule]):''}</div>
+    ${rows.map(n=>{ const r=h.rows[n], done=g.done[n]||r.left;
+      return `<div class="grow ${r.win?'win':''}"><div class="gr1">${avatar(n,'sm')}<b>${esc(n)}${r.left?' · left':''}</b><span class="gs ${r.score<0?'neg':''}">${r.score}</span></div>
+        <div class="gmini">${r.hand.map(c=>gCard(Object.assign({up:true},c),'mini')).join('')}</div>
+        <div class="gr3">${r.win?'<span class="pill gold">★ LOWEST — NO DRINKS</span>':r.drinks>0?`<span class="muted">drinks ${r.score} − 2 =</span> <b class="gd">${r.drinks}</b> <span class="muted">${r.drinks===1?'count':'counts'}</span>`:'<span class="muted">No drinks</span>'}
+        ${r.drinks>0?(done?'<span class="ok">✓</span>':(mineSeat(n)?`<button class="btn cta sm" data-act="gcount" data-n="${esc(n)}">START COUNT</button>`:'<span class="muted">counting…</span>')):''}</div></div>`; }).join('')}
+    ${isHost?`<button class="btn cta" data-act="gnext" ${gAllDone(g)?'':'disabled'}>${g.hole+1>=g.opts.holes?'Final results →':'Next hole →'}</button>`:`<button class="btn" disabled>${gAllDone(g)?'Waiting for @'+esc(session.host)+'…':'Waiting for the counts…'}</button>`}</div>`;
+}
+function gRuleHtml(g){
+  const me=profile.username, seat=session.players.find(x=>x.name===g.picker), mine=g.picker===me||!!(seat&&seat.test&&session.host===me), last=g.card.slice(-3);
+  const tot=n=>last.reduce((s,h)=>s+((h.rows[n]||{}).score||0),0);
+  return `<div class="glass p gres"><div class="eyebrow">Rule pick · after hole ${g.hole}</div>
+    <h2 class="d" style="margin:6px 0">@${esc(g.picker)} leads the last ${last.length} holes</h2><div class="muted">Lowest total over the previous ${last.length} holes (${tot(g.picker)}). They pick a house rule for the next holes.${g.rule?` Current: ${esc(GRULES[g.rule])}.`:''}</div>
+    ${mine?`<div class="rules">${Object.keys(GRULES).map(k=>`<button class="btn ghost rl" data-act="grule" data-id="${k}">${esc(GRULES[k])}</button>`).join('')}<button class="btn ghost rl" data-act="grule" data-id="">${g.rule?'Keep the current rule':'No special rule'}</button></div>`:`<div class="muted" style="margin-top:12px;text-align:center">Waiting for @${esc(g.picker)} to choose…</div>`}</div>`;
+}
+function gCardTable(){
+  const g=session.game, names=g.players.map(p=>p.name);
+  const tot=n=>g.card.reduce((s,h)=>s+((h.rows[n]||{}).score||0),0);
+  return `<h2 class="d">Scorecard</h2><div class="gcard-t"><table><tr><th>Hole</th>${names.map(n=>`<th>${esc(n.slice(0,8))}</th>`).join('')}</tr>
+    ${g.card.map(h=>`<tr><td>${h.hole+1}<small> P${h.par}</small>${h.rule?'<sup>R</sup>':''}</td>${names.map(n=>{ const r=h.rows[n]; return `<td class="${r&&r.win?'w':''}">${r?r.score:'–'}</td>`; }).join('')}</tr>`).join('')||`<tr><td colspan="${names.length+1}" class="muted">No holes finished yet</td></tr>`}
+    <tr class="tt"><td>Total</td>${names.map(n=>`<td>${tot(n)}</td>`).join('')}</tr>
+    <tr class="tt"><td>Counts</td>${g.players.map(p=>`<td>${Math.round(p.nums||0)}</td>`).join('')}</tr></table></div>
+    ${g.rule?`<div class="muted" style="margin:8px 0">Current rule: ${esc(GRULES[g.rule])}</div>`:''}
+    <div class="muted" style="font-size:11px">A♠…: A=1, K=0, Q♦=−1, Q♠=−2, other Qs and Js=10, number cards face value. Lowest score drinks nothing; everyone else drinks (score − 2).</div>
+    <button class="btn" data-act="closemodal">Close</button>`;
+}
+function vGolfOver(){
+  const g=session.game, tot=n=>g.card.reduce((s,h)=>s+((h.rows[n]||{}).score||0),0), rows=g.players.slice().sort((a,b)=>tot(a.name)-tot(b.name));
+  return `<div class="scr enter"><div class="brand"><div class="eyebrow">Round complete</div><h2 class="d" style="margin:0;font-size:32px;line-height:1.1">${g.opts.holes} holes</h2>
+    <div class="tag"><b style="color:#fff">${esc(rows[0].name)}</b> had the lowest total.</div></div>
+    ${rows.map((p,i)=>`<div class="glass pcard"><div class="row">${avatar(p.name,'lg')}<div class="grow"><b style="font-size:18px">${esc(p.name)}</b>${p.left?'<div class="muted">Left the game · stats kept</div>':''}${i===0&&rows.length>1?'<div class="crown">★ LOWEST SCORE</div>':''}</div></div>
+      <div class="row" style="align-items:flex-end;gap:14px"><div class="big" data-count="${p.count/COUNTS_PER_BEER}" data-dec="2">${(p.count/COUNTS_PER_BEER).toFixed(2)}</div><div class="muted" style="padding-bottom:8px">≈ beers<br>${Math.round(p.nums||0)} counts</div></div>
+      <div class="statgrid" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><b>${tot(p.name)}</b><span>Total score</span></div><div class="stat"><b>${g.card.filter(h=>h.rows[p.name]&&h.rows[p.name].win).length}</b><span>Holes won</span></div></div></div>`).join('')}
+    ${g.solo?'<div class="glass p" style="text-align:center"><b style="color:var(--gold)">Solo round</b><div class="muted">Not saved to your stats.</div></div>':''}
+    <button class="btn ghost" data-act="gcard">Scorecard</button>
+    ${session.host===profile.username?'<button class="btn" data-act="again">Play Again</button>':`<button class="btn" disabled>Waiting for @${esc(session.host)}…</button>`}<button class="btn ghost" data-act="leave">Back to Home</button></div>`;
+}
+function gPlayerSheet(name){
+  const g=session.game, p=g.players.find(x=>x.name===name); if(!p) return; const u=dbUser(name), st=u&&u.stats;
+  modal(`<h2 class="d">@${esc(name)}</h2><div class="glass p"><div class="muted" style="margin-bottom:8px">Face-up cards · ${gVis(g,name)}${gHidden(g,name)?' so far':''}</div>${gHandHtml(g,name,null)}</div>
+    ${st?beerCard(Object.assign({beers:0},st),true,gpOf(name)):`<div class="glass p"><div class="muted">${u&&u.private?'This player’s profile is private, so their overall beers are hidden.':'No beer data for this seat.'}</div></div>`}
+    <button class="btn" data-act="closemodal">Close</button>`);
+}
+async function gop(op,body){
+  if(ui.busy) return null; ui.busy=true;
+  const r=await mutate(()=>api('POST','/room/golf',Object.assign({op},body||{})));
+  ui.busy=false;
+  if(!r.ok||!r.ev){ toast(r.error||'That didn’t go through'); softRender(); return null; }
+  ui.seenEv=Math.max(ui.seenEv,r.ev.seq); applyRoom(r.room); if(r.stats) profile.stats=r.stats; ui.gdisc=false; gfx(r.ev,true); render(); return r;
+}
+function gfx(ev,mine){
+  if(ev.kind==='draw'){ SFX.flip(); }
+  else if(ev.kind==='swap'){ SFX.select(); if(ev.knocked) toast('@'+ev.actor+' turned every card — last turns!'); }
+  else if(ev.kind==='discard'){ SFX.flip(); if(ev.knocked) toast('@'+ev.actor+' turned every card — last turns!'); }
+  else if(ev.kind==='knock'){ SFX.pass(); buzz([40,30,80]); toast('@'+ev.actor+' knocked — everyone gets one more turn'); }
+  else if(ev.kind==='hole'){ SFX.done(); buzz([60,40,120]); }
+  else if(ev.kind==='rulepick'){ toast('@'+ev.picker+' picks a house rule'); }
+  else if(ev.kind==='rule'){ SFX.start(); toast(ev.rule?'New rule: '+GRULES[ev.rule]:'No rule change'); }
+  else if(ev.kind==='over'){ finishIfOver(); }
+  if(ev.kind==='hole-start'||ev.kind==='rule'){ SFX.start(); }
+}
+function golfUpdate(r){
+  const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
+  const same=!!prev&&prev.code===r.code, g=r.game;
+  applyRoom(r);
+  if(!same){ ui.seenEv=g?(g.evSeq||0):0; ui.overDone=!!(g&&g.over); softRender(); return; }
+  if(r.notice&&r.notice.seq>((prev.notice&&prev.notice.seq)||0)) toast(r.notice.text);
+  if(!prev.game&&g){ ui.seenEv=0; ui.overDone=false; SFX.start(); }
+  if(prev.game&&!g){ ui.busy=false; ui.counting=false; ui.gdisc=false; clearOv(); }
+  if(g&&g.ev&&g.ev.seq>ui.seenEv){ ui.seenEv=g.ev.seq; if(g.ev.actor!==profile.username||g.ev.kind==='counted') gfx(g.ev,false); }
+  if(g&&g.over&&!ui.overDone) finishIfOver(); else softRender();
+}
+function golfHook(){                                  // a new hole: show the bottom two cards for 5 seconds, once
+  const g=session.game; if(!g||g.phase!=='play') return;
+  const key=session.code+':'+g.holeStart; if(ui.gpk===key) return; ui.gpk=key;
+  const mp=g.players.find(p=>p.name===profile.username); if(!mp||mp.left) return;
+  gPeek();
+}
+async function gPeek(){
+  const r=await api('POST','/room/golf',{op:'peek'}); if(!r||!r.cards) return;
+  ui.gpeeking=true; const ov=$('#ov'); SFX.init(); SFX.gate&&SFX.gate();
+  const t0=performance.now();
+  for(;;){ const left=Math.max(0,5-(performance.now()-t0)/1000);
+    ov.className='on blue'; ov.innerHTML=`<div class="peek"><div class="eyebrow">MEMORISE THESE</div><h2 class="d" style="margin:6px 0 14px">Your bottom two cards</h2>
+      <div class="pk">${r.cards.map(c=>gCard(Object.assign({up:true},c),'big')).join('')}</div><div class="pkt"><b>${Math.ceil(left)}</b>s</div><div class="muted">After this you play from memory — the other cards are blind.</div></div>`;
+    if(left<=0) break; await sleep(250); }
+  clearOv(); ui.gpeeking=false; render();
+}
+const GOLF_ACTIONS={
+  async creategolf(){
+    const r=await mutate(()=>api('POST','/room/create',{kind:'golf'})); if(!r.ok) return toast(r.error||'Couldn’t create a room');
+    applyRoom(r.room); profile.room=r.room.code; ui.seenEv=0; ui.overDone=false; ui.sent={}; SFX.join(); render();
+  },
+  async gholes(d){ await roomOp('opts',{holes:+d.h}); SFX.select&&SFX.select(); render(); },
+  gdraw(d){ gop('draw',{from:d.from}); },
+  gdisc(){ const g=session.game; if(!g.drawn||g.drawn.from!=='deck') return; const h=g.hands[g.players[g.turn].name]||[]; if(!h.some(x=>!x.up)){ gop('discard',{idx:null}); return; } ui.gdisc=!ui.gdisc; SFX.tap(); render(); },
+  gswap(d){ if(ui.gdisc) return; gop('swap',{idx:+d.i}); },
+  gflip(d){ gop('discard',{idx:+d.i}); },
+  gknock(){ gop('knock'); },
+  async gnext(){ await gop('next'); },
+  async grule(d){ await gop('rule',{id:d.id||null}); },
+  gcard(){ modal(gCardTable()); },
+  gpl(d){ if(d.n===profile.username) return ACTIONS.beersheet(); gPlayerSheet(d.n); },
+  async gcount(d){
+    if(ui.counting||ui.busy) return; const g=session.game, h=g.card[g.card.length-1], row=h.rows[d.n], pl=g.players.find(p=>p.name===d.n); if(!row||!pl) return;
+    ui.counting=true; ui.busy=true; ui.golfCount=true; clearOv();
+    await countGate(pl,{n:row.drinks,label:`HOLE ${h.hole+1} · SCORE ${row.score}`,sub:`${row.score} − 2 = ${row.drinks} · ${countSecOf(g)} s a count`});
+    await runCount(pl,row.drinks,0);
+    let r=null; for(let i=0;i<4&&!(r&&r.ok);i++){ r=await mutate(()=>api('POST','/room/golf',{op:'countdone',name:d.n})); if(!r.ok){ if(r.status===403||r.status===404) break; await sleep(1200); } }
+    if(r&&r.ok){ ui.seenEv=Math.max(ui.seenEv,r.ev.seq); applyRoom(r.room); } else toast(r&&r.error?r.error:'Couldn’t reach the server');
+    ui.golfCount=false; ui.counting=false; ui.busy=false; render();
+  }
+};
+Object.assign(ACTIONS,GOLF_ACTIONS);
+
 /* ============================ GAME FLOW ============================ */
 const sleepUntil = t => sleep(Math.max(0,t-performance.now()));
 // ring colours: yellow for most numbers, 3rd- and 2nd-to-last red, the final number blue
@@ -1638,10 +1856,10 @@ function countGate(player,p){
   return new Promise(res=>{
     countResolve=res; const ov=$('#ov'); ov.className='on red';
     ov.innerHTML=`<div class="gate"><div class="gskull">${SKULL}</div>
-      <div class="eyebrow" style="color:#ffb3bd">${p.tie?'TIE — DOUBLE TROUBLE':'WRONG GUESS'}</div>
+      <div class="eyebrow" style="color:#ffb3bd">${p.label||(p.tie?'TIE — DOUBLE TROUBLE':'WRONG GUESS')}</div>
       <h2 class="d gname">${esc(player.name)}<br>drinks</h2>
       <div class="gnum"><b>${p.n}</b><span>${p.n===1?'count':'counts'}</span></div>
-      <div class="gsub">${p.tie?`${p.size} cards in the pile × 2`:`${p.size} ${p.size===1?'card':'cards'} in the pile`} · ${countSecOf(session&&session.game)} s a count</div>
+      <div class="gsub">${p.sub||((p.tie?`${p.size} cards in the pile × 2`:`${p.size} ${p.size===1?'card':'cards'} in the pile`)+' · '+countSecOf(session&&session.game)+' s a count')}</div>
       ${segBar(p.n,0)}
       <div class="legend"><span><i class="y"></i>Count</span><span><i class="r"></i>Almost</span><span><i class="b"></i>Last one</span></div>
       <button class="btn cta" data-act="startcount">START COUNT</button></div>`;
@@ -1662,7 +1880,7 @@ async function runCount(player, n, dbl){
     await sleepUntil(t0+i*MS);       // exact tick length (host setting, default 750 ms), drift-free
   }
   ov.className='on blue';
-  ov.innerHTML=`<div class="cnt blue"><div class="rwrap">${ringSvg('full',`stroke-dasharray:${C};stroke-dashoffset:0`)}<div class="num" style="font-size:90px">✓</div></div><div class="of">COUNT COMPLETE<small>The pile stays — it only resets when the box shrinks</small></div></div>`;
+  ov.innerHTML=`<div class="cnt blue"><div class="rwrap">${ringSvg('full',`stroke-dasharray:${C};stroke-dashoffset:0`)}<div class="num" style="font-size:90px">✓</div></div><div class="of">COUNT COMPLETE<small>${ui.golfCount?'Back to the course':'The pile stays — it only resets when the box shrinks'}</small></div></div>`;
   SFX.done(); await sleep(900);
   ov.className=''; ov.innerHTML='';
 }
