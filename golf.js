@@ -100,8 +100,8 @@ const Golf = {
     const live = Golf.active(g).map(p => p.name), best = Math.min(...live.map(n => sc[n]));
     for (const n of Object.keys(sc)) {
       const win = live.includes(n) && sc[n] === best, p = g.players.find(x => x.name === n);
-      const drinks = (!live.includes(n) || win) ? 0 : Math.max(0, sc[n] - BASELINE), eq = drinks * (g.opts.countSec / 0.75);
-      rows[n] = { score: sc[n], drinks, win, hand: g.hands[n].map(x => ({ r: x.c.r, s: x.c.s, v: value(x.c, g.rule) })), par: g.pars[g.hole], left: !!p.left };
+      const drinks = (!live.includes(n) || win) ? 0 : Math.max(0, sc[n] - best), eq = drinks * (g.opts.countSec / 0.75);
+      rows[n] = { score: sc[n], best, drinks, win, hand: g.hands[n].map(x => ({ r: x.c.r, s: x.c.s, v: value(x.c, g.rule) })), par: g.pars[g.hole], left: !!p.left };
       p.nums += drinks; p.count += eq; rows[n].eq = eq; g.done[n] = drinks === 0;
     }
     g.card.push({ hole: g.hole, par: g.pars[g.hole], rule: g.rule, rows }); g.phase = 'results'; g.drawn = null;

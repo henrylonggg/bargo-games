@@ -1808,7 +1808,7 @@ function gResultsHtml(g){
     ${rows.map(n=>{ const r=h.rows[n], done=g.done[n]||r.left;
       return `<div class="grow ${r.win?'win':''}"><div class="gr1">${avatar(n,'sm')}<b>${esc(n)}${r.left?' · left':''}</b><span class="gs">${gMk(r.score,h.par)}</span></div>
         <div class="gmini">${r.hand.map(c=>gCard(Object.assign({up:true},c),'mini')).join('')}</div>
-        <div class="gr3">${r.win?'<span class="pill gold">★ LOWEST — NO DRINKS</span>':r.drinks>0?`<span class="muted">drinks ${r.score} − 2 =</span> <b class="gd">${r.drinks}</b> <span class="muted">${r.drinks===1?'count':'counts'}</span>`:'<span class="muted">No drinks</span>'}
+        <div class="gr3">${r.win?'<span class="pill gold">★ LOWEST — NO DRINKS</span>':r.drinks>0?`<span class="muted">drinks ${r.score} − ${r.best} =</span> <b class="gd">${r.drinks}</b> <span class="muted">${r.drinks===1?'count':'counts'}</span>`:'<span class="muted">No drinks</span>'}
         ${r.drinks>0?(done?'<span class="ok">✓</span>':(mineSeat(n)?`<button class="btn cta sm" data-act="gcount" data-n="${esc(n)}">START COUNT</button>`:'<span class="muted">counting…</span>')):''}</div></div>`; }).join('')}
     ${isHost?`<button class="btn cta" data-act="gnext" ${gAllDone(g)?'':'disabled'}>${g.hole+1>=g.opts.holes?'Final results →':'Next hole →'}</button>`:`<button class="btn" disabled>${gAllDone(g)?'Waiting for @'+esc(session.host)+'…':'Waiting for the counts…'}</button>`}</div>`;
 }
@@ -1830,7 +1830,7 @@ function gCardTable(){
     <div class="legend2"><span><i class="mk c2">·</i> Eagle</span><span><i class="mk c1">·</i> Birdie</span><span><i class="mk s1">·</i> Bogey</span><span><i class="mk s2">·</i> Double</span><span><i class="mk s3">·</i> Triple+</span></div>
     <div class="muted" style="font-size:11px;margin:6px 0">Your hand total is compared to the hole’s par: 1 under = birdie (circle), 2 under = eagle (double circle), 1 over = bogey (square), 2 over = double bogey, 3+ over = triple. Round par total: ${parTot}.</div>
     ${g.rule?`<div class="muted" style="margin:4px 0">Current rule: ${esc(GRULES[g.rule])}</div>`:''}
-    <div class="muted" style="font-size:11px">A=1, K=0, Q♦=−1, Q♠=−2, other Qs and Js=10, number cards face value. Lowest score drinks nothing; everyone else drinks (score − 2).</div>
+    <div class="muted" style="font-size:11px">A=1, K=0, Q♦=−1, Q♠=−2, other Qs and Js=10, number cards face value. Lowest score drinks nothing; everyone else drinks their score minus the winner’s score.</div>
     <button class="btn" data-act="closemodal">Close</button>`;
 }
 function vGolfOver(){
@@ -1913,7 +1913,7 @@ const GOLF_ACTIONS={
   async gcount(d){
     if(ui.counting||ui.busy) return; const g=session.game, h=g.card[g.card.length-1], row=h.rows[d.n], pl=g.players.find(p=>p.name===d.n); if(!row||!pl) return;
     ui.counting=true; ui.busy=true; ui.golfCount=true; clearOv();
-    await countGate(pl,{n:row.drinks,label:`HOLE ${h.hole+1} · SCORE ${row.score}`,sub:`${row.score} − 2 = ${row.drinks} · ${countSecOf(g)} s a count`});
+    await countGate(pl,{n:row.drinks,label:`HOLE ${h.hole+1} · SCORE ${row.score}`,sub:`${row.score} − ${row.best} = ${row.drinks} · ${countSecOf(g)} s a count`});
     await runCount(pl,row.drinks,0);
     let r=null; for(let i=0;i<4&&!(r&&r.ok);i++){ r=await mutate(()=>api('POST','/room/golf',{op:'countdone',name:d.n})); if(!r.ok){ if(r.status===403||r.status===404) break; await sleep(1200); } }
     if(r&&r.ok){ ui.seenEv=Math.max(ui.seenEv,r.ev.seq); applyRoom(r.room); } else toast(r&&r.error?r.error:'Couldn’t reach the server');
