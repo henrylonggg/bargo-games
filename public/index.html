@@ -482,6 +482,7 @@ i.mk{min-width:14px;height:14px;padding:0;font-size:0;vertical-align:-3px;margin
 .mk.c1,.mk.c2{color:#6bd0ff}.mk.s1,.mk.s2,.mk.s3{color:#ff8f9d}.mk.p{color:#fff}.gcard-t,.gres,.legend2{--bgm:#0f2d1f}
 body.golftheme #modal .box{background:linear-gradient(180deg,#0f3322,#06150d)}
 body.golftheme .btn:not(.ghost):not(.cta):not(.light){}
+.joincard{padding:14px 16px;margin:0 0 12px}.joincard .err{min-height:0}
 /* creator crown + install screen */
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}.trow .tier{margin-top:0}
 .cbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:8px;font-weight:800;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
@@ -1115,14 +1116,15 @@ function vHome(){
   const st=profile.stats;
   if(ui.tab==='play'){
     body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Welcome back</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
+    <div class="glass joincard"><div class="eyebrow" style="margin-bottom:10px">Join any game with a code</div>
+      <div class="row"><div class="codeboxes" id="join">${[0,1,2,3].map(i=>`<input class="cb" maxlength="1" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="·" data-i="${i}" aria-label="Room code character ${i+1}">`).join('')}</div><button class="btn light" data-act="join" style="min-height:56px">Join</button></div>
+      <div class="err" id="err" style="margin-top:8px">${esc(ui.err)}</div>
+    </div>
     <div class="glass hero">
       ${fanCards()}
             <h2 class="d">Death<br>box</h2>
       <p>Call it higher or lower. Miss — and the whole pile gets counted.</p>
       <button class="btn cta" style="width:100%" data-act="create">Create Room</button>
-      <div class="or">OR JOIN WITH A CODE</div>
-      <div class="row"><div class="codeboxes" id="join">${[0,1,2,3].map(i=>`<input class="cb" maxlength="1" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="·" data-i="${i}" aria-label="Room code character ${i+1}">`).join('')}</div><button class="btn light" data-act="join" style="min-height:56px">Join</button></div>
-      <div class="err" id="err" style="margin-top:8px">${esc(ui.err)}</div>
     </div>
     <div class="glass hero golfhero">
       ${golfFan()}
