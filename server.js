@@ -11,13 +11,14 @@ const { Golf } = require('./golf.js');
 const { Tower } = require('./tower.js');
 const { Bus } = require('./bus.js');
 const { Poker } = require('./poker.js');
+const { Cross } = require('./cross.js');
 
 const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const UP_URL = process.env.UPSTASH_REDIS_REST_URL, UP_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const NAME_RE = /^[A-Za-z0-9_]{3,16}$/, CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const MAX_SEATS = 4;
-const seatsMax = r => r.kind === 'tower' ? 6 : r.kind === 'bus' ? 1 : r.kind === 'deathbox' || !r.kind ? 6 : MAX_SEATS;      // Ride the Bus is a solo game
+const seatsMax = r => r.kind === 'tower' ? 6 : r.kind === 'bus' ? 1 : r.kind === 'deathbox' || r.kind === 'cross' || !r.kind ? 6 : MAX_SEATS;      // Ride the Bus is a solo game
 
 let DB = { users: {}, tokens: {}, rooms: {} };
 const lastBeer = {};
@@ -111,6 +112,7 @@ function roomView(r, who) {
     if (g.kind === 'golf') game = Golf.view(g);
     else if (g.kind === 'tower') game = Tower.view(g);
     else if (g.kind === 'bus') game = Bus.view(g);
+    else if (g.kind === 'cross') game = Cross.view(g);
     else if (g.kind === 'poker') game = Poker.view(g, [who].concat(who && who === r.host ? r.players.filter(p => p.test).map(p => p.name) : []));
     else {
     const { deck, discard, ...rest } = g;
@@ -140,7 +142,8 @@ function leaveRoom(u) {
   let text = null;
   if (playing) {                                            // anyone else: the game goes on without them, their stats stay on the board
     const gp = g.players.find(p => p.name === u.username);
-    if (gp && g.kind === 'poker') { Poker.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
+    if (gp && g.kind === 'cross') { Cross.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
+    else if (gp && g.kind === 'poker') { Poker.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
     else if (gp && g.kind === 'bus') { Bus.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
     else if (gp && g.kind === 'tower') { Tower.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
     else if (gp && g.kind === 'golf') { Golf.onLeave(g, u.username); text = '@' + u.username + ' left the game'; golfCredit(r); }
@@ -322,8 +325,8 @@ async function api(req, res, url) {
   /* rooms */
   if (p === '/room/create') {
     if (me.room) leaveRoom(me);
-    const kind = ['golf', 'tower', 'bus', 'poker'].includes(b.kind) ? b.kind : 'deathbox';
-    const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'bus' ? { countSec: 0.75 } : kind === 'poker' ? { bet: 3, countSec: 0.75 } : kind === 'tower' ? { countSec: 0.75, custom: ['', '', '', '', ''] } : kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
+    const kind = ['golf', 'tower', 'bus', 'poker', 'cross'].includes(b.kind) ? b.kind : 'deathbox';
+    const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'bus' || kind === 'cross' ? { countSec: 0.75 } : kind === 'poker' ? { bet: 3, countSec: 0.75 } : kind === 'tower' ? { countSec: 0.75, custom: ['', '', '', '', ''] } : kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
       players: [{ id: uid(), name: me.username }] };
     DB.rooms[code] = r; me.room = code; save(); return send(res, 200, { room: roomView(r, me.username) });
   }
@@ -365,12 +368,24 @@ async function api(req, res, url) {
   }
   if (p === '/room/start') {
     if (!host() || r.game) return fail(res, 403, 'Only the host can start the game.');
-    r.game = (r.kind === 'poker' ? Poker : r.kind === 'bus' ? Bus : r.kind === 'tower' ? Tower : r.kind === 'golf' ? Golf : Engine).create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
-    r.game.solo = r.kind === 'tower' || r.kind === 'bus' || r.kind === 'poker' || r.players.length < 2; /* Tower and Bus never touch stats */   /* Tipsy Tower never touches anyone's stats */ r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r, me.username) });
+    r.game = (r.kind === 'cross' ? Cross : r.kind === 'poker' ? Poker : r.kind === 'bus' ? Bus : r.kind === 'tower' ? Tower : r.kind === 'golf' ? Golf : Engine).create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
+    r.game.solo = r.kind === 'tower' || r.kind === 'bus' || r.kind === 'poker' || r.kind === 'cross' || r.players.length < 2; /* Tower and Bus never touch stats */   /* Tipsy Tower never touches anyone's stats */ r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r, me.username) });
   }
   if (p === '/room/again') { if (!host()) return fail(res, 403, 'Only the host can do that.'); r.game = null; touch(r); return send(res, 200, { room: roomView(r, me.username) }); }
 
   const g = r.game;
+  if (p === '/room/cross') {
+    if (!g || g.kind !== 'cross') return fail(res, 400, 'Not a Death Cross game.');
+    const op = String(b.op || ''), seatX = n => r.players.find(s => s.name === n), actorX = g.players[g.turn];
+    const may = n => { const st = seatX(n); return !!st && (n === me.username || (st.test && host())); };
+    let ev = { kind: 'error' };
+    if (['guess', 'color', 'pass'].includes(op)) { if (!actorX || !may(actorX.name)) return fail(res, 403, 'Not your turn.');
+      ev = op === 'guess' ? Cross.guess(g, String(b.pile || ''), String(b.dir || '')) : op === 'color' ? Cross.color(g, String(b.color || '')) : Cross.pass(g); }
+    else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); ev = Cross.countDone(g, nm); }
+    if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
+    const out = evOf(g, ev, actorX.name);
+    touch(r); return send(res, 200, { room: roomView(r, me.username), ev: out });
+  }
   if (p === '/room/poker') {
     if (!g || g.kind !== 'poker') return fail(res, 400, 'Not a Poker game.');
     const op = String(b.op || ''), seatP = n => r.players.find(s => s.name === n), actorP = g.players[g.turn];
