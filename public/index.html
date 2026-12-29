@@ -543,7 +543,7 @@ body.pokertheme .csl input[type=range]{accent-color:#b48cff}
 .ovb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ovb>div{text-align:center;padding:8px 4px;border-radius:14px;background:rgba(0,0,0,.28)}.ovb b{display:block;font-family:var(--disp);font-size:22px;line-height:1.05}.ovb span{display:block;margin-top:3px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .ovb .vr.up b{color:#ffb86b}.ovb .vr.dn b{color:#7dffcb}
 .og{--c:#ff2e4d;--c2:rgba(255,46,77,.2);margin-top:14px;padding:14px;border-radius:24px;background:radial-gradient(110% 80% at 90% 0%,var(--c2),rgba(0,0,0,0) 62%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.35));border:1px solid color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 12px 34px color-mix(in srgb,var(--c) 18%,transparent)}
-.og.golf{--c:#21e29a;--c2:rgba(33,226,154,.22)}.og.tower{--c:#ffb53d;--c2:rgba(255,165,50,.24)}.og.bus{--c:#ffcc1a;--c2:rgba(255,204,26,.22)}.og.poker{--c:#b48cff;--c2:rgba(180,140,255,.26)}
+.og.golf{--c:#21e29a;--c2:rgba(33,226,154,.22)}.og.tower{--c:#ffb53d;--c2:rgba(255,165,50,.24)}.og.bus{--c:#ffcc1a;--c2:rgba(255,204,26,.22)}.og.poker{--c:#b48cff;--c2:rgba(180,140,255,.26)}.og.cross{--c:#4aa3ff;--c2:rgba(74,163,255,.26)}
 .ogh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ogh .twlogo,.ogh svg{width:62px;height:auto;flex:none}.ogh h3{margin:0;font-size:24px;color:var(--c);text-shadow:0 0 22px color-mix(in srgb,var(--c) 60%,transparent)}
 .og .ovb>div{background:color-mix(in srgb,var(--c) 14%,rgba(0,0,0,.35));border:1px solid color-mix(in srgb,var(--c) 28%,transparent)}
 .ogl{height:2px;margin:12px 0;border-radius:2px;background:linear-gradient(90deg,transparent,var(--c),transparent);opacity:.8}
@@ -1167,7 +1167,7 @@ const diffB = st => { const d=beerDiff(st), c=d>0.005?'up':d<-0.005?'dn':'';  re
 const gpOf=name=>{ const g=session&&session.game; return g?g.players.find(p=>p.name===name)||null:null; };
 function beerCard(st,ro,gp){
   if(gp&&gp.count===undefined) gp=null;
-  const gk=(session&&session.game&&['tower','bus','poker'].includes(session.game.kind))?session.game.kind:null, GX=gk&&profile.gx&&profile.gx[gk];
+  const gk=(session&&session.game&&['tower','bus','poker','cross'].includes(session.game.kind))?session.game.kind:null, GX=gk&&profile.gx&&profile.gx[gk];
   const est=gk?((GX&&GX.count)||0)/COUNTS_PER_BEER:(gp?gp.count:st.count)/COUNTS_PER_BEER, act=gk?((GX&&GX.beers)||0):gp?(gp.beers||0):(st.beers||0), d=act-est, c=d>0.005?'up':d<-0.005?'dn':'';
   const glassSvg=`<svg viewBox="0 0 24 28" width="84" height="98"><defs><clipPath id="bhclip"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z"/></clipPath><linearGradient id="bhg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#e08a00"/></linearGradient></defs>
     <g clip-path="url(#bhclip)"><rect id="bhfill" x="0" y="26" width="24" height="28" fill="url(#bhg)"/><rect x="5" y="4" width="2" height="20" fill="#fff" opacity=".18"/></g>
@@ -2538,27 +2538,29 @@ const pctB=(n,d)=>d?nb(n/d*100,1,'%'):'<b>—</b>';
 function ovLog(){
   const L=profile.glog||[]; if(!L.length) return `<div class="glass gl2" style="margin-top:14px"><div class="eyebrow">Game log</div><div class="muted" style="margin-top:6px">Games that count toward your stats show up here, so you can remove one completely — including the beers you logged in it.</div></div>`;
   const ago=t=>{ const d=Math.floor((Date.now()-t)/864e5); return d<=0?'Today':d===1?'Yesterday':new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'}); };
-  const NM={deathbox:'Deathbox',golf:'Golf',tower:'Tipsy Tower',bus:'Ride the Bus',poker:'Poker'};
+  const NM={deathbox:'Deathbox',golf:'Golf',tower:'Tipsy Tower',bus:'Ride the Bus',poker:'Poker',cross:'Death Cross'};
   return `<div class="glass gl2" style="margin-top:14px"><div class="eyebrow">Game log · tap ✕ to remove a game and its beers from your stats</div>${L.map(e=>{
     const others=e.players.filter(n=>n!==profile.username).map(n=>'@'+n).join(', ');
     const est=e.count/COUNTS_PER_BEER, k=e.kind||'deathbox'; let d;
     if(k==='golf') d=`${e.gh} holes · avg ${e.gh?(e.gs/e.gh).toFixed(1):'—'} · ${(e.beers||0).toFixed(2)} drank`;
     else if(k==='tower') d=`${e.tp} pulls · ${e.tf} collapse${e.tf===1?'':'s'} · ${(e.gxc/COUNTS_PER_BEER).toFixed(2)} est · ${(e.beers||0).toFixed(2)} drank`;
     else if(k==='bus') d=`${e.bw} win${e.bw===1?'':'s'} · ${(e.gxc/COUNTS_PER_BEER).toFixed(2)} est · ${(e.beers||0).toFixed(2)} drank`;
+    else if(k==='cross'){ const q=e.cx||{h:0,c:0}; d=`${q.h?Math.round(q.c/q.h*100)+'%':'—'} accuracy · ${q.h} guesses · ${(e.gxc/COUNTS_PER_BEER).toFixed(2)} est · ${(e.beers||0).toFixed(2)} drank`; }
     else if(k==='poker'){ const q=e.pk||{sh:0,sw:0,mh:0,mw:0}; d=`${q.sh+q.mh} hands · ${q.sw+q.mw} won · ${(e.gxc/COUNTS_PER_BEER).toFixed(2)} est · ${(e.beers||0).toFixed(2)} drank`; }
     else { const tot=e.correct+e.wrong; d=`<em class="sym ok">✓</em> ${e.correct} <em class="sym no">✗</em> ${e.wrong} · ${tot?Math.round(e.correct/tot*100)+'%':'—'} · ${est.toFixed(2)} est · ${(e.beers||0).toFixed(2)} drank`; }
     return `<div class="glrow"><div class="gm"><b>${NM[k]||k} · ${ago(e.ts)}${others?' · '+esc(others):''}${(k==='deathbox'||k==='golf')&&!e.counted?' <i>(unfinished)</i>':''}</b><span>${d}</span></div><button class="x" data-act="gamerm" data-id="${esc(e.id)}" aria-label="Remove game">✕</button></div>`; }).join('')}</div>`;
 }
 function ovBody(d,compact){
-  const st=d.stats, G=d.golf||{holes:0,sum:0,count:0,beers:0}, X=d.gx||{}, T=X.tower||{}, B=X.bus||{}, P=X.poker||{solo:{},multi:{}}, C=COUNTS_PER_BEER, R9=d.r9||{n:0,low:null,avg:null};
-  const gxB=(T.beers||0)+(B.beers||0)+(P.beers||0);
+  const st=d.stats, G=d.golf||{holes:0,sum:0,count:0,beers:0}, X=d.gx||{}, T=X.tower||{}, B=X.bus||{}, P=X.poker||{solo:{},multi:{}}, K=X.cross||{}, C=COUNTS_PER_BEER, R9=d.r9||{n:0,low:null,avg:null};
+  const gxB=(T.beers||0)+(B.beers||0)+(P.beers||0)+(K.beers||0);
   const dEst=Math.max(0,(st.count-(G.count||0))/C), dAct=Math.max(0,(st.beers||0)-(G.beers||0)-gxB);
-  const gEst=(G.count||0)/C, gAct=G.beers||0, tEst=(T.count||0)/C, bEst=(B.count||0)/C, pEst=(P.count||0)/C;
-  const estAll=dEst+gEst+tEst+bEst+pEst, actAll=st.beers||0;
+  const gEst=(G.count||0)/C, gAct=G.beers||0, tEst=(T.count||0)/C, bEst=(B.count||0)/C, pEst=(P.count||0)/C, kEst=(K.count||0)/C;
+  const estAll=dEst+gEst+tEst+bEst+pEst+kEst, actAll=st.beers||0;
   const avg=G.holes?G.sum/G.holes:null, tAcc=(T.pulls||0)?((T.pulls-(T.falls||0))/T.pulls*100):null;
   const sp=P.solo||{}, mp=P.multi||{};
   return `<div class="ovhero"><div class="eyebrow">OVERALL STATS</div>${compact?'':'<h2 class="d">Every game, one scoreboard</h2>'}${ovBeers(estAll,actAll)}${compact?'':'<p class="muted" style="margin:8px 0 0;font-size:12px">Estimated beers come from the counts you’ve done. Actual beers are the ones you log by tapping your name in a game. Variance is the difference.</p>'}</div>
   ${ovGame('dbx','Deathbox',SKULL.replace('width="84" height="84"','width="54" height="54"'),dEst,dAct,ovBig(st.correct+st.wrong?nb(st.correct/(st.correct+st.wrong)*100,1,'%'):'<b>—</b>','Accuracy',(st.correct+st.wrong)+' guesses'))}
+  ${ovGame('cross','Death Cross',crossLogo().replace('class="twlogo"','width="54" height="34"'),kEst,(K.beers||0),ovBig((K.h||0)?nb((K.c||0)/K.h*100,1,'%'):'<b>—</b>','Accuracy',(K.h||0)+' guesses'))}
   ${ovGame('golf','Golf',golfBall(),gEst,gAct,`<div class="ogrid3">${ovBig(avg===null?'<b>—</b>':nb(avg,1,''),'Avg score','per hole')}${ovBig(R9.low===null?'<b>—</b>':nb(R9.low,0,''),'Lowest round','9 holes')}${ovBig(R9.avg===null?'<b>—</b>':nb(R9.avg,1,''),'9-hole avg','round score')}</div>`)}
   ${ovGame('tower','Tipsy Tower',towerFan(),tEst,(T.beers||0),ovBig(tAcc===null?'<b>—</b>':nb(tAcc,1,'%'),'Accuracy',(T.pulls||0)+' pulls · '+(T.falls||0)+' collapse'+((T.falls||0)===1?'':'s')))}
   ${ovGame('bus','Ride the Bus',busLogo(),bEst,(B.beers||0),ovBig(nb(B.won||0,0,''),'Times won','got off the bus'))}
@@ -2586,7 +2588,7 @@ function vCrossLobby(){
     <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order · 1 to 6</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}${crown(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${p.test?`<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">TEST</span>${isHost?`<button class="ico" data-act="rmseat" data-id="${p.id}" style="width:32px;height:32px;margin-left:auto" aria-label="Remove seat">✕</button>`:''}`:'<span class="live" aria-label="online"></span>'}</div>`).join('')}</div>
       ${n<6&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div><div class="muted">Four piles in a cross, a stack in the middle. Guess <b>higher or lower</b> on any outer pile like Deathbox — miss and you count the cards in that pile (a tie doubles it). Get <b>2 in a row</b> and you must then guess the <b>colour</b> of the next card. Wrong costs its face value (A = 11, J/Q/K = 10); right and you’re safe — keep guessing to pile cards into the middle, and a miss from there is free and just ends your turn. When the deck runs out the outer piles are reshuffled into four new piles, and every reshuffle multiplies the outer-pile penalty (×1.5, ×2.25, ×3.5, then ×5). With 10 cards or fewer left, it’s colour guessing only. The game ends when every card is in the middle.</div><hr class="sep">${countCtl(s,isHost)}</div>
-    <p class="muted" style="text-align:center;margin:0">Just for fun — nothing is saved to your stats.</p>
+    <p class="muted" style="text-align:center;margin:0">${n<2?'Solo is just for fun — add a friend (2+ players) so it counts toward your stats.':'With 2+ players this game counts toward your Overall Stats.'}</p>
     ${isHost?`<button class="btn cta" data-act="start">Start Death Cross</button>`:`<button class="btn cta" disabled>Waiting for @${esc(s.host)} to start…</button>`}
     <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
 }

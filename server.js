@@ -69,11 +69,11 @@ const blankGolf = () => ({ holes: 0, sum: 0, low: null, high: null, count: 0, be
 const gst = u => u.golf || (u.golf = blankGolf());
 /* extra per-game stats for Tipsy Tower, Ride the Bus and Poker (estimate = counts done normalised to the 0.75 s pace, beers = manual log) */
 const gxs = u => { const x = u.gx || (u.gx = {});
-  const def = () => ({ tower: { count: 0, beers: 0, pulls: 0, falls: 0 }, bus: { count: 0, beers: 0, won: 0 }, poker: { count: 0, beers: 0, solo: { h: 0, w: 0 }, multi: { h: 0, w: 0 } } });
+  const def = () => ({ tower: { count: 0, beers: 0, pulls: 0, falls: 0 }, bus: { count: 0, beers: 0, won: 0 }, poker: { count: 0, beers: 0, solo: { h: 0, w: 0 }, multi: { h: 0, w: 0 } }, cross: { count: 0, beers: 0, h: 0, c: 0 } });
   const fill = (o, d) => { for (const k of Object.keys(d)) { if (o[k] === undefined) o[k] = d[k]; else if (d[k] && typeof d[k] === 'object') fill(o[k], d[k]); } };
   fill(x, def()); return x; };
 const realUser = (r, name) => { const st = r.players.find(s => s.name === name); return (st && !st.test) ? user(name) : null; };
-const keepStats = (r, kind) => kind !== 'tower' || (r.game && r.game.players.length >= 2);   // only Ride the Bus and Poker save stats when played alone
+const keepStats = (r, kind) => (kind !== 'tower' && kind !== 'cross') || (r.game && r.game.players.length >= 2);   // only Ride the Bus and Poker save stats when played alone
 const gxCount = (r, name, kind, n, countSec) => { const u = realUser(r, name); if (!u || !keepStats(r, kind)) return; const c = (+n || 0) * countSec / 0.75; gxs(u)[kind].count += c; entry(u, r).gxc += c; };
 const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count: 0, longest: 0, hintGuesses: 0, beers: 0 });   // beers = beers the player says they actually drank
 // What other people may see of an account. Private accounts never show stats (and never appear in search).
@@ -86,7 +86,7 @@ const pub = (u, viewer) => (u.private && u !== viewer)
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: gst(u), gx: gxs(u), ...cosm(u),
-    ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
+    ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
 function newToken(u) { const t = crypto.randomBytes(24).toString('hex'); DB.tokens[t] = u.username; return t; }
@@ -187,7 +187,7 @@ function entry(u, r) {                 // this player's log row for the game in 
   const g = r.game; g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
   if (!Array.isArray(u.glog)) u.glog = [];
   let e = u.glog.find(x => x.id === g.gid);
-  if (!e) { e = { id: g.gid, kind: g.kind || 'deathbox', gh: 0, gs: 0, gl: null, gx: null, ts: Date.now(), players: g.players.map(p => p.name), correct: 0, wrong: 0, count: 0, longest: 0, hints: 0, frac: 0, counted: false, beers: 0, tp: 0, tf: 0, bw: 0, gxc: 0, pk: { sh: 0, sw: 0, mh: 0, mw: 0 } }; u.glog.unshift(e); if (u.glog.length > 40) u.glog.length = 40; }
+  if (!e) { e = { id: g.gid, kind: g.kind || 'deathbox', gh: 0, gs: 0, gl: null, gx: null, ts: Date.now(), players: g.players.map(p => p.name), correct: 0, wrong: 0, count: 0, longest: 0, hints: 0, frac: 0, counted: false, beers: 0, tp: 0, tf: 0, bw: 0, gxc: 0, pk: { sh: 0, sw: 0, mh: 0, mw: 0 }, cx: { h: 0, c: 0 } }; u.glog.unshift(e); if (u.glog.length > 40) u.glog.length = 40; }
   return e;
 }
 function creditProgress(r) {            // fractional-game credit + finished-game count, for every real player
@@ -263,10 +263,10 @@ async function api(req, res, url) {
       const amt = r2(Math.max(0, Math.min(1, +b.amt)));
       if (!(amt >= 0.01)) return fail(res, 400, 'Hold a little longer.');
       if (now - (lastBeer[me.username] || 0) < 400) return fail(res, 429, 'Slow down.');
-      lastBeer[me.username] = now; me.stats.beers = Math.min(100000, r2(me.stats.beers + amt)); me.beerLog.push(amt); if (!Array.isArray(me.beerLogK)) me.beerLogK = []; const gg0 = gpOf(me), rg0 = gg0 && DB.rooms[me.room], isG = !!(rg0 && rg0.game.kind === 'golf' && !rg0.game.solo); const rgx = me.room && DB.rooms[me.room], gk = (rgx && rgx.game && ['tower', 'bus', 'poker'].includes(rgx.game.kind) && keepStats(rgx, rgx.game.kind)) ? rgx.game.kind : null; me.beerLogK.push(gk ? gk[0] === 't' ? 't' : gk[0] === 'b' ? 'b' : 'p' : isG ? 'g' : 'd'); if (gk) { gxs(me)[gk].beers = r2(gxs(me)[gk].beers + amt); const e1 = entry(me, rgx); e1.beers = r2(e1.beers + amt); } if (isG) gst(me).beers = r2(gst(me).beers + amt); if (me.beerLog.length > 30) { me.beerLog.shift(); me.beerLogK.shift(); }
+      lastBeer[me.username] = now; me.stats.beers = Math.min(100000, r2(me.stats.beers + amt)); me.beerLog.push(amt); if (!Array.isArray(me.beerLogK)) me.beerLogK = []; const gg0 = gpOf(me), rg0 = gg0 && DB.rooms[me.room], isG = !!(rg0 && rg0.game.kind === 'golf' && !rg0.game.solo); const rgx = me.room && DB.rooms[me.room], gk = (rgx && rgx.game && ['tower', 'bus', 'poker', 'cross'].includes(rgx.game.kind) && keepStats(rgx, rgx.game.kind)) ? rgx.game.kind : null; me.beerLogK.push(gk ? gk[0] === 't' ? 't' : gk[0] === 'b' ? 'b' : gk[0] === 'c' ? 'c' : 'p' : isG ? 'g' : 'd'); if (gk) { gxs(me)[gk].beers = r2(gxs(me)[gk].beers + amt); const e1 = entry(me, rgx); e1.beers = r2(e1.beers + amt); } if (isG) gst(me).beers = r2(gst(me).beers + amt); if (me.beerLog.length > 30) { me.beerLog.shift(); me.beerLogK.shift(); }
       if (gpOf(me)) { gpOf(me).beers = r2((gpOf(me).beers || 0) + amt); const rr0 = DB.rooms[me.room]; if (rr0 && !rr0.game.solo) { const e0 = entry(me, rr0); e0.beers = r2(e0.beers + amt); } }                 // also counts toward the game they're in
     } else if (b.op === 'remove') {
-      const kk = (Array.isArray(me.beerLogK) && me.beerLogK.length === me.beerLog.length) ? me.beerLogK.pop() : null; const last = me.beerLog.length ? me.beerLog.pop() : Math.min(1, me.stats.beers); if (kk === 'g') gst(me).beers = Math.max(0, r2(gst(me).beers - last)); if (kk === 't' || kk === 'b' || kk === 'p') { const k2 = { t: 'tower', b: 'bus', p: 'poker' }[kk]; gxs(me)[k2].beers = Math.max(0, r2(gxs(me)[k2].beers - last)); const rg2 = me.room && DB.rooms[me.room]; if (rg2 && rg2.game && rg2.game.kind === k2 && keepStats(rg2, k2)) { const e2 = entry(me, rg2); e2.beers = Math.max(0, r2(e2.beers - last)); } }       // older totals with no log: take off up to one beer
+      const kk = (Array.isArray(me.beerLogK) && me.beerLogK.length === me.beerLog.length) ? me.beerLogK.pop() : null; const last = me.beerLog.length ? me.beerLog.pop() : Math.min(1, me.stats.beers); if (kk === 'g') gst(me).beers = Math.max(0, r2(gst(me).beers - last)); if (kk === 't' || kk === 'b' || kk === 'p' || kk === 'c') { const k2 = { t: 'tower', b: 'bus', p: 'poker', c: 'cross' }[kk]; gxs(me)[k2].beers = Math.max(0, r2(gxs(me)[k2].beers - last)); const rg2 = me.room && DB.rooms[me.room]; if (rg2 && rg2.game && rg2.game.kind === k2 && keepStats(rg2, k2)) { const e2 = entry(me, rg2); e2.beers = Math.max(0, r2(e2.beers - last)); } }       // older totals with no log: take off up to one beer
       me.stats.beers = Math.max(0, r2(me.stats.beers - last));
       if (gpOf(me)) { gpOf(me).beers = Math.max(0, r2((gpOf(me).beers || 0) - last)); const rr0 = DB.rooms[me.room]; if (rr0 && !rr0.game.solo) { const e0 = entry(me, rr0); e0.beers = Math.max(0, r2(e0.beers - last)); } }
     } else return fail(res, 400, 'Bad request');
@@ -284,8 +284,9 @@ async function api(req, res, url) {
     st.beers = Math.max(0, r2(st.beers - rm.beers));
     if (rm.kind === 'golf') { const gs = gst(me); gs.holes = Math.max(0, gs.holes - (rm.gh || 0)); gs.sum -= (rm.gs || 0); gs.count = Math.max(0, gs.count - rm.count); gs.beers = Math.max(0, r2(gs.beers - rm.beers)); if (rm.counted) gs.games = Math.max(0, gs.games - 1);
       const rest = me.glog.filter(x => x !== rm && x.kind === 'golf' && x.gl !== null && x.gl !== undefined); gs.low = rest.length ? Math.min(...rest.map(x => x.gl)) : null; gs.high = rest.length ? Math.max(...rest.map(x => x.gx)) : null; if (!gs.holes) { gs.low = null; gs.high = null; gs.sum = 0; } }
-    if (rm.kind === 'tower' || rm.kind === 'bus' || rm.kind === 'poker') { const X = gxs(me)[rm.kind]; X.count = Math.max(0, X.count - (rm.gxc || 0)); X.beers = Math.max(0, r2(X.beers - rm.beers));
+    if (rm.kind === 'tower' || rm.kind === 'bus' || rm.kind === 'poker' || rm.kind === 'cross') { const X = gxs(me)[rm.kind]; X.count = Math.max(0, X.count - (rm.gxc || 0)); X.beers = Math.max(0, r2(X.beers - rm.beers));
       if (rm.kind === 'tower') { X.pulls = Math.max(0, X.pulls - (rm.tp || 0)); X.falls = Math.max(0, X.falls - (rm.tf || 0)); }
+      if (rm.kind === 'cross' && rm.cx) { X.h = Math.max(0, X.h - rm.cx.h); X.c = Math.max(0, X.c - rm.cx.c); }
       if (rm.kind === 'bus') X.won = Math.max(0, X.won - (rm.bw || 0));
       if (rm.kind === 'poker' && rm.pk) { X.solo.h = Math.max(0, X.solo.h - rm.pk.sh); X.solo.w = Math.max(0, X.solo.w - rm.pk.sw); X.multi.h = Math.max(0, X.multi.h - rm.pk.mh); X.multi.w = Math.max(0, X.multi.w - rm.pk.mw); } }
     me.glog.splice(i, 1);
@@ -381,8 +382,10 @@ async function api(req, res, url) {
     let ev = { kind: 'error' };
     if (['guess', 'color', 'pass'].includes(op)) { if (!actorX || !may(actorX.name)) return fail(res, 403, 'Not your turn.');
       ev = op === 'guess' ? Cross.guess(g, String(b.pile || ''), String(b.dir || '')) : op === 'color' ? Cross.color(g, String(b.color || '')) : Cross.pass(g); }
-    else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); ev = Cross.countDone(g, nm); }
+    else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); const cn = g.pending && g.pending.n; ev = Cross.countDone(g, nm); if (ev.kind === 'counted' && cn) gxCount(r, nm, 'cross', cn, g.opts.countSec); }
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
+    if ((ev.kind === 'guess' || ev.kind === 'color') && keepStats(r, 'cross')) { const u = realUser(r, actorX.name); if (u) { const X = gxs(u).cross, en = entry(u, r); en.cx = en.cx || { h: 0, c: 0 }; X.h++; en.cx.h++; if (ev.ok) { X.c++; en.cx.c++; } } }
+    if (ev.kind === 'counted' && b.name) { /* counts credited below */ }
     const out = evOf(g, ev, actorX.name);
     touch(r); return send(res, 200, { room: roomView(r, me.username), ev: out });
   }
