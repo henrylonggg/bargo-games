@@ -9,7 +9,6 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const { Engine } = require('./engine.js');
 const { Golf } = require('./golf.js');
 const { Tower } = require('./tower.js');
-const { Pyramid } = require('./pyramid.js');
 
 const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -99,7 +98,6 @@ function roomView(r) {
   if (g) {
     if (g.kind === 'golf') game = Golf.view(g);
     else if (g.kind === 'tower') game = Tower.view(g);
-    else if (g.kind === 'pyramid') game = Pyramid.view(g);
     else {
     const { deck, discard, ...rest } = g;
     game = JSON.parse(JSON.stringify(rest));
@@ -128,8 +126,7 @@ function leaveRoom(u) {
   let text = null;
   if (playing) {                                            // anyone else: the game goes on without them, their stats stay on the board
     const gp = g.players.find(p => p.name === u.username);
-    if (gp && g.kind === 'pyramid') { Pyramid.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
-    else if (gp && g.kind === 'tower') { Tower.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
+    if (gp && g.kind === 'tower') { Tower.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
     else if (gp && g.kind === 'golf') { Golf.onLeave(g, u.username); text = '@' + u.username + ' left the game'; golfCredit(r); }
     else if (gp) {
       gp.left = true; text = '@' + u.username + ' left the game';
@@ -294,8 +291,8 @@ async function api(req, res, url) {
   /* rooms */
   if (p === '/room/create') {
     if (me.room) leaveRoom(me);
-    const kind = ['golf', 'tower', 'pyramid'].includes(b.kind) ? b.kind : 'deathbox';
-    const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'pyramid' ? { levels: 5, hand: 4, countSec: 0.75 } : kind === 'tower' ? { countSec: 0.75, custom: ['', '', '', '', ''] } : kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
+    const kind = b.kind === 'golf' ? 'golf' : b.kind === 'tower' ? 'tower' : 'deathbox';
+    const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'tower' ? { countSec: 0.75, custom: ['', '', '', '', ''] } : kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
       players: [{ id: uid(), name: me.username }] };
     DB.rooms[code] = r; me.room = code; save(); return send(res, 200, { room: roomView(r) });
   }
@@ -304,7 +301,7 @@ async function api(req, res, url) {
     if (!r) return fail(res, 404, 'No room with code ' + code + '. Check the code and try again.');
     if (seatOf(r, me)) { me.room = code; return send(res, 200, { room: roomView(r) }); }
     if (r.game) return fail(res, 409, 'That game has already started.');
-    if (r.players.length >= ((r.kind === 'tower' || r.kind === 'pyramid') ? 8 : MAX_SEATS)) return fail(res, 409, 'That room is full.');
+    if (r.players.length >= (r.kind === 'tower' ? 8 : MAX_SEATS)) return fail(res, 409, 'That room is full.');
     if (me.room) leaveRoom(me);
     r.players.push({ id: uid(), name: me.username }); me.room = code; touch(r);
     return send(res, 200, { room: roomView(r) });
@@ -322,13 +319,12 @@ async function api(req, res, url) {
     if (!host() || r.game) return fail(res, 403, 'Only the host can change rules before the game starts.');
     if (r.kind === 'deathbox') { if (typeof b.reshuffle === 'boolean') r.opts.reshuffle = b.reshuffle; if (typeof b.hints === 'boolean') r.opts.hints = b.hints; }
     else if (r.kind === 'golf' && b.holes !== undefined) r.opts.holes = Golf.clampHoles(b.holes);
-    if (r.kind === 'pyramid') { if ([4, 5, 6].includes(+b.levels)) r.opts.levels = +b.levels; if ([3, 4, 5].includes(+b.hand)) r.opts.hand = +b.hand; }
     if (r.kind === 'tower' && Array.isArray(b.custom)) r.opts.custom = b.custom.slice(0, 5).map(Tower.cleanText);
     if (b.countSec !== undefined) r.opts.countSec = Engine.clampSec(b.countSec);
     touch(r); return send(res, 200, { room: roomView(r) });
   }
   if (p === '/room/addseat') {
-    if (!host() || r.game || r.players.length >= ((r.kind === 'tower' || r.kind === 'pyramid') ? 8 : MAX_SEATS)) return fail(res, 400, 'Can’t add a seat');
+    if (!host() || r.game || r.players.length >= (r.kind === 'tower' ? 8 : MAX_SEATS)) return fail(res, 400, 'Can’t add a seat');
     const n = r.players.length + 1; r.players.push({ id: uid(), name: 'Test' + n, test: true }); touch(r); return send(res, 200, { room: roomView(r) });
   }
   if (p === '/room/rmseat') {
@@ -337,29 +333,12 @@ async function api(req, res, url) {
   }
   if (p === '/room/start') {
     if (!host() || r.game) return fail(res, 403, 'Only the host can start the game.');
-    r.game = (r.kind === 'pyramid' ? Pyramid : r.kind === 'tower' ? Tower : r.kind === 'golf' ? Golf : Engine).create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
-    r.game.solo = r.kind === 'tower' || r.kind === 'pyramid' || r.players.length < 2;   /* Tipsy Tower never touches anyone's stats */ r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r) });
+    r.game = (r.kind === 'tower' ? Tower : r.kind === 'golf' ? Golf : Engine).create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
+    r.game.solo = r.kind === 'tower' || r.players.length < 2;   /* Tipsy Tower never touches anyone's stats */ r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r) });
   }
   if (p === '/room/again') { if (!host()) return fail(res, 403, 'Only the host can do that.'); r.game = null; touch(r); return send(res, 200, { room: roomView(r) }); }
 
   const g = r.game;
-  if (p === '/room/pyramid') {
-    if (!g || g.kind !== 'pyramid') return fail(res, 400, 'Not a Pyramid game.');
-    const op = String(b.op || ''), seatP = n => r.players.find(s => s.name === n);
-    const may = n => { const st = seatP(n); return !!st && (n === me.username || (st.test && host())); };
-    const who = String(b.name || me.username);
-    if (op === 'hand') { if (!may(who)) return fail(res, 403, 'Not yours.'); return send(res, 200, { hand: Pyramid.hand(g, who) }); }
-    let ev = { kind: 'error' };
-    if (!may(who)) return fail(res, 403, 'Not yours.');
-    if (op === 'place') ev = Pyramid.place(g, who, b.idx);
-    else if (op === 'pass') ev = Pyramid.pass(g, who);
-    else if (op === 'call') ev = Pyramid.call(g, who, b.targets);
-    else if (op === 'countdone') ev = Pyramid.countDone(g, who);
-    else if (op === 'bus') ev = Pyramid.bus(g, who, String(b.guess || ''));
-    if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
-    const out = evOf(g, ev, who); for (const k of ['n', 'ok', 'card', 'stage', 'finished', 'skipped', 'resolved']) if (ev[k] !== undefined) out[k] = ev[k];
-    touch(r); return send(res, 200, { room: roomView(r), ev: out });
-  }
   if (p === '/room/tower') {
     if (!g || g.kind !== 'tower') return fail(res, 400, 'Not a Tipsy Tower game.');
     const op = String(b.op || ''), seatT = n => r.players.find(s => s.name === n), actorT = g.players[g.turn];
