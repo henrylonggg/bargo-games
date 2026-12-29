@@ -4,7 +4,7 @@
    After the last card, whoever holds the most cards rides the bus. Nothing here is saved to player stats. */
 const SEC_PER_DRINK = 2, BLUFF_DRINKS = 3;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const makeDeck = () => { const d = []; for (const s of 'SHDC') for (let r = 2; r <= 14; r++) d.push({ r, s }); return shuffle(d); };
+const makeDeck = (copies = 1) => { const d = []; for (let k = 0; k < copies; k++) for (const s of 'SHDC') for (let r = 2; r <= 14; r++) d.push({ r, s }); return shuffle(d); };
 const counts = (drinks, countSec) => Math.max(1, Math.ceil(drinks * SEC_PER_DRINK / countSec));
 const red = c => c.s === 'H' || c.s === 'D';
 
@@ -12,9 +12,10 @@ const Pyramid = {
   SEC_PER_DRINK, BLUFF_DRINKS,
   clampSec(v) { v = +v; if (!isFinite(v) || v <= 0) return 0.75; return Math.round(Math.max(0.3, Math.min(2, v)) * 20) / 20; },
   create(players, opts) {
-    const levels = [4, 5, 6].includes(+(opts && opts.levels)) ? +opts.levels : 5, need = levels * (levels + 1) / 2;
-    const hand = Math.max(2, Math.min(5, +(opts && opts.hand) || 4, Math.floor((52 - need) / Math.max(1, players.length))));
-    const deck = makeDeck(), pyr = [];
+    const levels = 5, need = 15;                                             // two decks, a 5-row pyramid
+    const want = [6, 8, 10, 12].includes(+(opts && opts.hand)) ? +opts.hand : 8;
+    const hand = Math.max(2, Math.min(want, Math.floor((104 - need) / Math.max(1, players.length))));
+    const deck = makeDeck(2), pyr = [];
     for (let row = 0; row < levels; row++) for (let col = 0; col < levels - row; col++) pyr.push({ c: deck.pop(), row, col, drinks: row + 1, up: false });
     const g = { kind: 'pyramid', solo: true, opts: { levels, hand, countSec: Pyramid.clampSec(opts && opts.countSec) },
       players: players.map(p => ({ id: p.id, name: p.name, left: false, hand: Array.from({ length: hand }, () => deck.pop()) })),

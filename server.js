@@ -295,7 +295,7 @@ async function api(req, res, url) {
   if (p === '/room/create') {
     if (me.room) leaveRoom(me);
     const kind = ['golf', 'tower', 'pyramid'].includes(b.kind) ? b.kind : 'deathbox';
-    const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'pyramid' ? { levels: 5, hand: 4, countSec: 0.75 } : kind === 'tower' ? { countSec: 0.75, custom: ['', '', '', '', ''] } : kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
+    const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'pyramid' ? { levels: 5, hand: 8, countSec: 0.75 } : kind === 'tower' ? { countSec: 0.75, custom: ['', '', '', '', ''] } : kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
       players: [{ id: uid(), name: me.username }] };
     DB.rooms[code] = r; me.room = code; save(); return send(res, 200, { room: roomView(r) });
   }
@@ -322,7 +322,7 @@ async function api(req, res, url) {
     if (!host() || r.game) return fail(res, 403, 'Only the host can change rules before the game starts.');
     if (r.kind === 'deathbox') { if (typeof b.reshuffle === 'boolean') r.opts.reshuffle = b.reshuffle; if (typeof b.hints === 'boolean') r.opts.hints = b.hints; }
     else if (r.kind === 'golf' && b.holes !== undefined) r.opts.holes = Golf.clampHoles(b.holes);
-    if (r.kind === 'pyramid') { if ([4, 5, 6].includes(+b.levels)) r.opts.levels = +b.levels; if ([3, 4, 5].includes(+b.hand)) r.opts.hand = +b.hand; }
+    if (r.kind === 'pyramid') { if ([6, 8, 10, 12].includes(+b.hand)) r.opts.hand = +b.hand; }
     if (r.kind === 'tower' && Array.isArray(b.custom)) r.opts.custom = b.custom.slice(0, 5).map(Tower.cleanText);
     if (b.countSec !== undefined) r.opts.countSec = Engine.clampSec(b.countSec);
     touch(r); return send(res, 200, { room: roomView(r) });
