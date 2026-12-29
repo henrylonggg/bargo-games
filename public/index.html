@@ -529,6 +529,14 @@ body.pokertheme .csl input[type=range]{accent-color:#b48cff}
 .pkst{font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--mute);text-transform:uppercase;text-align:center;white-space:nowrap}
 .pks.act .pkn{border-color:#21e29a;box-shadow:0 0 14px rgba(33,226,154,.8);background:rgba(10,50,36,.92)}.pks.act .pkst{color:#7dffcb}
 .pks.stay .pkst,.pks.win .pkst{color:#7dffcb}.pks.lose .pkst{color:#ff8a9a}.pks.me .pkn{border-color:#b48cff}
+
+.pkrow2{display:flex;align-items:center;justify-content:center;gap:10px}.pkdisc{position:relative;width:min(40px,calc((100vw - 60px)/7.6));aspect-ratio:5/7;flex:none}.pkdisc .pkbu{position:absolute;opacity:.9;filter:brightness(.8)}
+.pkdeck{box-shadow:2px 2px 0 #3a2379,4px 4px 0 #2a1861,5px 5px 8px rgba(0,0,0,.5)}
+.pkc.board{width:min(40px,calc((100vw - 60px)/7.6))}.pkrow{gap:3px}.pkc.ph{border:1.5px dashed rgba(180,140,255,.35);background:rgba(180,140,255,.05)}
+.pkc.dl{animation:pkfly .5s cubic-bezier(.2,.8,.3,1) var(--dd) both;animation-play-state:paused;z-index:5}.pkc.dl.go{animation-play-state:running}
+@keyframes pkfly{0%{transform:translate(var(--dx,0),var(--dy,0)) rotate(-25deg) scale(.7);opacity:0}15%{opacity:1}100%{transform:none;opacity:1}}
+.pkfresh{animation:pkburn .55s cubic-bezier(.2,.8,.3,1) var(--bd) both}
+@keyframes pkburn{0%{transform:translateX(52px) rotate(10deg);opacity:0}25%{opacity:1}100%{transform:none;opacity:.9}}
 body.bustheme{--red:#ffcc1a;--red2:#fff08a;--mute:#cfc39a}
 body.bustheme #bg{background:radial-gradient(95% 55% at 50% -8%,#5a4a00 0%,rgba(90,74,0,0) 72%),radial-gradient(80% 50% at 105% 105%,#2a2a2a 0%,rgba(42,42,42,0) 70%),#0d0d0d;box-shadow:inset 0 0 170px rgba(0,0,0,.75)}
 body.bustheme #bg::before{background:radial-gradient(circle,rgba(255,204,26,.2),transparent 55%)}
@@ -1391,6 +1399,7 @@ function render(){
   document.body.classList.toggle('bustheme',!!((session&&session.kind==='bus')));
   document.body.classList.toggle('pokertheme',!!((session&&session.kind==='poker')));
   if(s==='bus') spinRing();
+  if(s==='poker') pokerHook();
   if(s==='golf'){ spinRing(); golfHook(); }
   if(s==='tower'){ spinRing(); towerHook(); } else if(ui.tview||ui.thost){ if(s==='lobby'&&ui.tview) { ui.tview.reset(); ui.tfallDone=false; } else if(s!=='lobby') towerLeave(); }
   if(s==='home'&&ui.tab==='stats') loadGlobal();
@@ -1639,6 +1648,7 @@ const ACTIONS = {
   async opthints(){ await roomOp('opts',{hints:!session.opts.hints}); SFX.toggle(!!session.opts.hints); render(); },
   async opt(){ await roomOp('opts',{reshuffle:!session.opts.reshuffle}); SFX.toggle(!!session.opts.reshuffle); render(); },
   async start(){
+    if(session&&session.kind==='poker') ui.pkFresh=true;
     const r=await roomOp('start'); if(!r.room||!session.game) return render();
     ui.seenEv=0; ui.overDone=false; ui.selected=null; ui.busy=false; ui.flip=null; ui.fx=null; ui.deal=true; render();
     SFX.start(); for(let i=0;i<9;i++) SFX.deal(i); buzz(30);
@@ -2277,14 +2287,16 @@ function pkBest(cards){ let best=null; const n=cards.length;
   for(let i=0;i<n;i++) for(let j=(n===6?i:i+1);j<n;j++){ const h=pkEval5(cards.filter((_,k)=>k!==i&&(n===6||k!==j))); if(!best||pkCmp(h,best)>0) best=h; } return best; }
 function pkDesc(h){ const R=x=>RL[x]; const c=h[0];
   return c===0?'High card '+R(h[1]):c===1?'Pair of '+R(h[1])+'s':c===2?'Two pair, '+R(h[1])+'s & '+R(h[2])+'s':c===3?'Three '+R(h[1])+'s':c===4?'Straight to '+R(h[1]):c===5?'Flush, '+R(h[1])+' high':c===6?'Full house, '+R(h[1])+'s over '+R(h[2])+'s':c===7?'Four '+R(h[1])+'s':c===8?'Straight flush to '+R(h[1]):'Royal flush'; }
-function pkOdds(hole,board){   // solo odds vs an unknown house hand: win (costs nothing), draw (house only a high card, 3 count), lose
+function pkOdds(hole,board,opp,house){   // odds from your cards + the visible board only: every unseen card is random
   const used=new Set(hole.concat(board).map(c=>c.r+c.s)), deck=[]; for(const s of 'SHDC') for(let r=2;r<=14;r++) if(!used.has(r+s)) deck.push({r,s});
-  const N=1200; let w=0,d=0,l=0;
+  const N=opp>3?800:1200, rem=5-board.length, need=rem+(opp+(house?1:0))*2; let w=0,d=0,l=0;
   for(let t=0;t<N;t++){
-    const k=5-board.length+2; for(let i=0;i<k;i++){ const j=i+Math.floor(Math.random()*(deck.length-i)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
-    const bd=board.concat(deck.slice(0,5-board.length)), hs=deck.slice(5-board.length,k);
-    const me=pkBest(hole.concat(bd)), hh=pkBest(hs.concat(bd)), c=pkCmp(me,hh);
-    if(hh[0]===0){ if(c>0) w++; else if(c===0) w++; else d++; } else { if(c>=0) w++; else l++; }
+    for(let i=0;i<need;i++){ const j=i+Math.floor(Math.random()*(deck.length-i)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+    const bd=board.concat(deck.slice(0,rem)), me=pkBest(hole.concat(bd)); let k=rem, best=null, bestHouse=null;
+    if(house){ bestHouse=pkBest(deck.slice(k,k+2).concat(bd)); k+=2; }
+    for(let i=0;i<opp;i++){ const h=pkBest(deck.slice(k,k+2).concat(bd)); k+=2; if(!best||pkCmp(h,best)>0) best=h; }
+    if(house){ const c=pkCmp(me,bestHouse); if(bestHouse[0]===0){ if(c>=0) w++; else d++; } else { if(c>=0) w++; else l++; } }
+    else { const c=best?pkCmp(me,best):1; if(c>0) w++; else if(c===0) d++; else l++; }
   }
   return {w:Math.round(w/N*100), d:Math.round(d/N*100), l:Math.round(l/N*100)};
 }
@@ -2313,51 +2325,66 @@ function vPokerLobby(){
     <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
 }
 const POKER_BACK=`<svg class="bk" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="plat" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H12M0 0V12" stroke="#b48cff" stroke-opacity=".38" stroke-width="1"/></pattern><radialGradient id="pbg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#4a2a96"/><stop offset="1" stop-color="#1c0f45"/></radialGradient></defs><rect width="100" height="140" rx="8" fill="url(#pbg)"/><rect width="100" height="140" rx="8" fill="url(#plat)"/><rect x="5" y="5" width="90" height="130" rx="5" fill="none" stroke="#d9c4ff" stroke-opacity=".75" stroke-width="1.4"/><g transform="translate(50 70)"><circle r="27" fill="#6c3fd1" stroke="#efe4ff" stroke-width="2.5"/>${Array.from({length:8},(_,i)=>`<rect x="-4.5" y="-29" width="9" height="9" rx="1.5" fill="#efe4ff" transform="rotate(${i*45})"/>`).join('')}<circle r="17" fill="#2a1569" stroke="#efe4ff" stroke-width="1.6"/><circle r="12" fill="none" stroke="#b48cff" stroke-width="1" stroke-dasharray="2.5 2.5"/><path d="M0-8 5 0 0 8-5 0Z" fill="#efe4ff"/></g></svg>`;
-function pkSlot(key,c,delay,big,cls){
+const PKFOLD={pre:.75,flop:1,turn:1.15,river:1.3}, PKPH=['pre','flop','turn','river'], PKLBL={pre:'BEFORE THE FLOP',flop:'AFTER THE FLOP',turn:'AFTER THE TURN',river:'AFTER THE RIVER'};
+function pkSlot(key,c,delay,big,cls,deal){
   const P=ui.pk, now=performance.now(); let t=P.t[key];
   if(c&&t===undefined){ t=P.t[key]=P.first?-99999:now; }
-  if(!c) return `<div class="pkc ${cls||''}"><div class="pkin"><div class="pkf">${POKER_BACK}</div></div></div>`;
+  const del=now-P.t0; let dl='';
+  if(deal!==undefined&&del<deal+900) dl=` dl" data-dd="1" style="--dd:${Math.round(deal-del)}ms`;
+  if(!c) return `<div class="pkc ${cls||''}${dl}"><div class="pkin"><div class="pkf">${POKER_BACK}</div></div></div>`;
   const el=now-t, anim=el<delay+1700;
-  return `<div class="pkc ${cls||''}${anim?' fl':''}${anim&&big?' big':''}"${anim?` style="--d:${Math.round(delay-el)}ms"`:''}><div class="pkin"><div class="pkf">${cardSvg(c)}</div><div class="pkf bk">${POKER_BACK}</div></div></div>`;
+  return `<div class="pkc ${cls||''}${anim?' fl':''}${anim&&big?' big':''}${dl}"${anim&&!dl?` style="--d:${Math.round(delay-el)}ms"`:''}${dl&&anim?` data-fd="${Math.round(delay-el)}"`:''}><div class="pkin"><div class="pkf">${cardSvg(c)}</div><div class="pkf bk">${POKER_BACK}</div></div></div>`;
 }
-function pkSeats(g,meP,rows){
+function pkSeats(g,meP,rows,dealIdx,dealEnd){
   const n=g.players.length, order=[], mi=Math.max(0,g.players.indexOf(meP));
   for(let k=0;k<n;k++) order.push((mi+k)%n);
   const m=n-1;
   return order.map((idx,k)=>{
     const p=g.players[idx]; let x=50,y=88;
     if(k>0){ const a=(m===1?270:195+(k-1)*150/(m-1))*Math.PI/180; x=50+41*Math.cos(a); y=46+40*Math.sin(a); }
-    const act=!g.over&&(g.phase==='pre'||g.phase==='flop')&&g.players[g.turn]===p, row=rows[p.name];
+    const act=!g.over&&PKPH.includes(g.phase)&&g.players[g.turn]===p, row=rows[p.name];
     const vis=p.hole.length>0, sz=p===meP?'me':vis?'h1':'mini';
-    const cards=!p.dealt?'':[0,1].map(i=>pkSlot('h'+p.name+i,p.hole[i],250+i*220+(p===meP?0:1800),false,sz)).join('');
+    const cards=!p.dealt?'':[0,1].map(i=>pkSlot('h'+p.name+i,p.hole[i],(dealEnd+250+i*220+(p===meP?0:1800)),false,sz,dealIdx['p'+idx+'_'+i])).join('');
     let st=p.left?'left':row?(row.kind==='win'?'WON':row.kind==='lose'?'LOST':row.kind==='push'?'PUSH':row.kind==='draw'?'DRAW':'FOLD'):p.foldAt?'FOLD':p.dec==='stay'?'STAY':act?'deciding…':!p.dealt?'':'waiting';
     const cls=(row?row.kind:p.foldAt?'fold':p.dec==='stay'?'stay':'');
     return `<div class="pks ${act?'act':''} ${p.foldAt||p.left?'folded':''} ${p===meP?'me':''} ${cls}" style="left:${x}%;top:${y}%"><div class="pkcs">${cards}</div><div class="pkn"><i class="pko">${idx+1}</i>${esc(p.name)}</div><div class="pkst">${st}${row&&row.hand&&row.kind!=='fold'?' · '+esc(row.hand):''}</div></div>`;
   }).join('');
 }
 function vPoker(){
-  const g=session.game, me=profile.username, act=g.players[g.turn], bet=g.opts.bet, deciding=(g.phase==='pre'||g.phase==='flop')&&!g.over;
+  const g=session.game, me=profile.username, act=g.players[g.turn], bet=g.opts.bet, deciding=PKPH.includes(g.phase)&&!g.over;
   const may=deciding&&act&&twMay(act.name);
   const meP=g.players.find(p=>p.name===me)||g.players[0];
-  if(!ui.pk||ui.pk.code!==session.code||ui.pk.hand!==g.hand){ ui.pk={code:session.code,hand:g.hand,t:{},first:!ui.pk||ui.pk.code!==session.code}; }
+  if(!ui.pk||ui.pk.code!==session.code||ui.pk.hand!==g.hand){ const f=(!ui.pk||ui.pk.code!==session.code)&&!ui.pkFresh; ui.pkFresh=false; ui.pk={code:session.code,hand:g.hand,t:{},first:f,t0:f?-99999:performance.now()}; }
   setTimeout(()=>{ if(ui.pk) ui.pk.first=false; },0);
+  // dealing order: player, house, player, house …
+  const dealIdx={}; let o=0; const dealt=g.players.map((p,i)=>p.dealt?i:-1).filter(i=>i>=0);
+  for(let r=0;r<2;r++){ dealt.forEach(i=>{ dealIdx['p'+i+'_'+r]=250+(o++)*170; }); if(g.house) dealIdx['d'+r]=250+(o++)*170; }
+  const dealEnd=250+o*170+450;
+  const pastDeal=performance.now()-ui.pk.t0>dealEnd;
+  if(!pastDeal&&!ui.pk.dealTimer){ ui.pk.dealTimer=setTimeout(()=>{ if(session&&session.game&&screen()==='poker') softRender(); },dealEnd-(performance.now()-ui.pk.t0)+60); }
   const rows={}; ((g.res&&g.res.rows)||[]).forEach(r=>rows[r.name]=r);
-  const board=[0,1,2,3,4].map(i=>pkSlot('b'+i,g.board[i],i<3?i*180:(i===3?500:1200),i>=3,'board')).join('');
-  const house=g.house?`<div class="pkhouse"><span>THE HOUSE</span><div>${[0,1].map(i=>pkSlot('d'+i,g.dealer[i],2100+i*300,true,'h1')).join('')}</div></div>`:'';
+  const bz=g.board.length, burns=bz>=5?3:bz>=4?2:bz>=3?1:0, bt=performance.now();
+  const board=[0,1,2,3,4].map(i=>g.board[i]?pkSlot('b'+i,g.board[i],450+(i<3?i*180:0),i>=3,'board'):`<div class="pkc board ph"></div>`).join('');
+  const disc=[0,1,2].map(k=>{ if(k>=burns) return ''; const key='bu'+k; if(ui.pk.t[key]===undefined) ui.pk.t[key]=ui.pk.first?-99999:bt; const fresh=bt-ui.pk.t[key]<900;
+    return `<div class="pkc board pkbu${fresh?' pkfresh':''}" style="left:${k*3}px;top:${k*-2}px${fresh?`;--bd:${Math.round(-(bt-ui.pk.t[key]))}ms`:''}"><div class="pkin"><div class="pkf">${POKER_BACK}</div></div></div>`; }).join('');
+  const house=g.house?`<div class="pkhouse"><span>THE HOUSE</span><div>${[0,1].map(i=>pkSlot('d'+i,g.dealer[i],2100+i*300,true,'h1',dealIdx['d'+i])).join('')}</div></div>`:'';
   const hp=(may&&act.hole.length?act:meP); let hline='', odds='';
+  const fc=ph=>bet*PKPEN*PKFOLD[ph];
   if(hp&&hp.hole.length&&!g.over){
-    const known=hp.hole.concat(g.board), hh=pkBest(known), lbl=g.phase==='pre'?'YOUR CARDS':(g.showdown?'YOUR FINAL HAND':'AFTER THE FLOP');
+    const known=hp.hole.concat(g.board), hh=pkBest(known), lbl=g.showdown?'YOUR FINAL HAND':g.phase==='pre'?'YOUR CARDS':PKLBL[g.phase];
     if(!hp.foldAt||g.showdown) hline=`<div class="pkhand"><span>${lbl}${hp.name!==me?' · @'+esc(hp.name):''}</span><b>${esc(pkDesc(hh))}</b></div>`;
-    if(g.house&&may&&hp.in){ const key=g.hand+'|'+g.phase+'|'+hp.name; if(!ui.pkOdds||ui.pkOdds.key!==key) ui.pkOdds={key,o:pkOdds(hp.hole,g.board)};
-      const o=ui.pkOdds.o; odds=`<div class="pkodds"><div class="bar"><i style="width:${o.w}%"></i><u style="width:${o.d}%"></u></div><span><b>${o.w}%</b> win · ${o.d}% draw · ${o.l}% lose</span></div>`; }
+    if(may&&hp.in&&pastDeal){ const opp=g.players.filter(p=>p!==hp&&p.in).length, key=g.hand+'|'+g.phase+'|'+hp.name+'|'+opp;
+      if(!ui.pkOdds||ui.pkOdds.key!==key) ui.pkOdds={key,o:pkOdds(hp.hole,g.board,opp,g.house)};
+      const o=ui.pkOdds.o; odds=`<div class="pkodds"><div class="bar"><i style="width:${o.w}%"></i><u style="width:${o.d}%"></u></div><span><b>${o.w}%</b> win · ${o.d}% ${g.house?'draw':'tie'} · ${o.l}% lose</span></div>`; }
   }
   let body;
   if(g.over){
     body=`<div class="twfx pkd"><div class="eyebrow">GAME OVER · ${g.hand} hand${g.hand===1?'':'s'}</div><div class="twitems">${g.players.slice().sort((a,b)=>b.total-a.total).map(p=>`<div class="twi"><b>${esc(p.name)}${p.left?' · left':''}</b><span>${fmtCt(p.total,g)} · ${p.wins}W ${p.folds}F</span></div>`).join('')}</div>${session.host===me?'<button class="btn cta" data-act="again">Play Again</button>':'<div class="muted">Waiting for the host…</div>'}</div>`;
+  } else if(deciding&&!pastDeal){
+    body=`<div class="twfx pkd" style="min-height:150px;justify-content:center"><div class="eyebrow">DEALING…</div><div class="muted">Hand ${g.hand}</div></div>`;
   } else if(deciding){
-    const fl=g.phase==='flop', cost=bet*PKPEN*(fl?1:0.75);
-    body=`<div class="twfx pkd"><div class="eyebrow">${fl?'AFTER THE FLOP':'BEFORE THE FLOP'} · ${act.name===me?'YOUR CALL':'@'+esc(act.name)+'’S CALL'}</div>
-      ${hline}${odds}${may?`<div class="twgrid"><button class="btn" data-act="pkdec" data-c="stay">STAY</button><button class="btn ghost" data-act="pkdec" data-c="fold">FOLD · ${fmtCt(cost,g)}</button></div>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}</div>`;
+    body=`<div class="twfx pkd"><div class="eyebrow">${PKLBL[g.phase]} · ${act.name===me?'YOUR CALL':'@'+esc(act.name)+'’S CALL'}</div>
+      ${hline}${odds}${may?`<div class="twgrid"><button class="btn" data-act="pkdec" data-c="stay">STAY</button><button class="btn ghost" data-act="pkdec" data-c="fold">FOLD · ${fmtCt(fc(g.phase),g)}</button></div>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}</div>`;
   } else {
     const R=g.res||{rows:[]}, pend=g.pending||[], myP=pend.find(x=>twMay(x.name));
     body=`<div class="twfx pkd"><div class="eyebrow">${R.show?(g.house?'HOUSE '+esc((R.dealerHand||'').toUpperCase())+' · ':'')+'BEST '+esc((R.topHand||'').toUpperCase()):'EVERYONE FOLDED'}</div>
@@ -2368,8 +2395,14 @@ function vPoker(){
   }
   return `<div class="game pkg ${ui.enter?'enter':''}">
     <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button><div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div><button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
-    <div class="pktable"><div class="pkfelt"></div>${house}<div class="pkmid"><div class="pkrow">${board}</div><div class="pkinfo">HAND ${g.hand} · BET ${bet} · FOLD ${fmtCt(bet*PKPEN*.75,g)} / ${fmtCt(bet*PKPEN,g)}</div></div>${pkSeats(g,meP,rows)}</div>
+    <div class="pktable"><div class="pkfelt"></div>${house}<div class="pkmid"><div class="pkrow2"><div class="pkdisc">${disc}</div><div class="pkdeck pkc board"><div class="pkin"><div class="pkf">${POKER_BACK}</div></div></div><div class="pkrow">${board}</div></div><div class="pkinfo">HAND ${g.hand} · BET ${bet}</div></div>${pkSeats(g,meP,rows,dealIdx,dealEnd)}</div>
     <div class="twbar">${body}</div></div>`;
+}
+function pokerHook(){     // fly the dealt cards from the deck: work out each card's offset from the deck, then let the animations run
+  const deck=document.querySelector('.pkdeck'); if(!deck) return; const d=deck.getBoundingClientRect(), dx0=d.left+d.width/2, dy0=d.top+d.height/2;
+  document.querySelectorAll('.pkc.dl').forEach(el=>{ const r=el.getBoundingClientRect(); el.style.setProperty('--dx',(dx0-(r.left+r.width/2))+'px'); el.style.setProperty('--dy',(dy0-(r.top+r.height/2))+'px');
+    const fd=el.dataset.fd; if(fd!==undefined){ const dd=parseInt(el.style.getPropertyValue('--dd'))||0; el.style.setProperty('--d',(+fd)+'ms'); }
+    el.classList.add('go'); });
 }
 function pokerUpdate(r){
   const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
@@ -2377,7 +2410,7 @@ function pokerUpdate(r){
   applyRoom(r);
   if(!same){ softRender(); return; }
   if(r.notice&&r.notice.seq>((prev.notice&&prev.notice.seq)||0)) toast(r.notice.text);
-  if(!pg&&g){ SFX.start(); }
+  if(!pg&&g){ SFX.start(); ui.pkFresh=true; }
   if(pg&&!g){ ui.counting=false; clearOv(); }
   if(g&&pg&&(g.hand!==pg.hand||g.board.length!==pg.board.length)){ SFX.flip&&SFX.flip(); }
   softRender();
