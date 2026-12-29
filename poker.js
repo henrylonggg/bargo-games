@@ -9,7 +9,7 @@ const counts = (drinks, countSec) => Math.max(1, Math.round(drinks * SEC_PER_DRI
 const HAND_NAMES = ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush', 'Royal straight flush'];
 const MULT = [0.75, 1, 1.5, 2.5, 3.25, 4.5, 5.25, 6, 9, 12];      // full house isn't on the sketch — slotted between flush and quads
 const PEN = 0.7;                                   // every penalty (fold or loss) is scaled by this
-const FOLD_PRE = 0.75, FOLD_FLOP = 1, WIN_DRINKS = 1;
+const FOLD_PRE = 0.75, FOLD_FLOP = 1, WIN_DRINKS = 0, DRAW_COUNTS = 3;   // winning costs nothing; a solo draw is a flat 3 count
 
 function eval5(cs) {
   const rs = cs.map(c => c.r).sort((a, b) => b - a), flush = cs.every(c => c.s === cs[0].s);
@@ -81,10 +81,16 @@ const Poker = {
       if (p.foldAt) { const d = g.opts.bet * PEN * (p.foldAt === 'pre' ? FOLD_PRE : FOLD_FLOP); rows.push({ name: p.name, kind: 'fold', foldAt: p.foldAt, drinks: d }); return; }
       if (!p.in) return;
       const h = hands[p.name], c = cmp(h, top);
+      if (g.house && dealerHand[0] === 0) { const cd = cmp(h, dealerHand);          // the house needs at least a pair to win: with only a high card it can't beat you, it can only draw
+        if (cd > 0) { p.wins++; rows.push({ name: p.name, kind: 'win', hand: HAND_NAMES[h[0]], drinks: 0 }); }
+        else if (cd === 0) rows.push({ name: p.name, kind: 'push', hand: HAND_NAMES[h[0]], drinks: 0 });
+        else rows.push({ name: p.name, kind: 'draw', hand: HAND_NAMES[h[0]], drinks: DRAW_COUNTS * g.opts.countSec / SEC_PER_DRINK });
+        return;
+      }
       if (c === 0) { if (tied === 1) { p.wins++; rows.push({ name: p.name, kind: 'win', hand: HAND_NAMES[h[0]], drinks: WIN_DRINKS }); } else rows.push({ name: p.name, kind: 'push', hand: HAND_NAMES[h[0]], drinks: 0 }); }
       else rows.push({ name: p.name, kind: 'lose', hand: HAND_NAMES[h[0]], by: topBy, mult: MULT[top[0]], drinks: g.opts.bet * PEN * MULT[top[0]] });
     });
-    rows.forEach(r => { r.drinks = Math.round(r.drinks * 100) / 100; const p = g.players.find(x => x.name === r.name); p.total = Math.round((p.total + r.drinks) * 100) / 100; });
+    rows.forEach(r => { r.drinks = Math.round(r.drinks * 1000) / 1000; const p = g.players.find(x => x.name === r.name); p.total = Math.round((p.total + r.drinks) * 100) / 100; });
     g.res = { show, dealerHand: dealerHand ? HAND_NAMES[dealerHand[0]] : null, topHand: show ? HAND_NAMES[top[0]] : null, topBy: show ? topBy : null, rows };
     g.pending = rows.filter(r => r.drinks > 0).map(r => ({ name: r.name, drinks: r.drinks, n: counts(r.drinks, g.opts.countSec) }));
     g.phase = g.pending.length ? 'settle' : 'done';
