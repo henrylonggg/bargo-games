@@ -537,6 +537,19 @@ body.pokertheme .csl input[type=range]{accent-color:#b48cff}
 @keyframes pkfly{0%{transform:translate(var(--dx,0),var(--dy,0)) rotate(-25deg) scale(.7);opacity:0}15%{opacity:1}100%{transform:none;opacity:1}}
 .pkfresh{animation:pkburn .55s cubic-bezier(.2,.8,.3,1) var(--bd) both}
 @keyframes pkburn{0%{transform:translateX(52px) rotate(10deg);opacity:0}25%{opacity:1}100%{transform:none;opacity:.9}}
+
+.ovhero{padding:16px;border-radius:24px;background:radial-gradient(120% 90% at 85% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 60%),linear-gradient(160deg,rgba(255,46,77,.22),rgba(40,20,60,.5));border:1px solid rgba(255,255,255,.22);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.ovhero h2{margin:2px 0 12px;font-size:22px}
+.ovb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ovb>div{text-align:center;padding:8px 4px;border-radius:14px;background:rgba(0,0,0,.28)}.ovb b{display:block;font-family:var(--disp);font-size:22px;line-height:1.05}.ovb span{display:block;margin-top:3px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.ovb .vr.up b{color:#ffb86b}.ovb .vr.dn b{color:#7dffcb}
+.og{--c:#ff2e4d;--c2:rgba(255,46,77,.2);margin-top:14px;padding:14px;border-radius:24px;background:radial-gradient(110% 80% at 90% 0%,var(--c2),rgba(0,0,0,0) 62%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.35));border:1px solid color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 12px 34px color-mix(in srgb,var(--c) 18%,transparent)}
+.og.golf{--c:#21e29a;--c2:rgba(33,226,154,.22)}.og.tower{--c:#ffb53d;--c2:rgba(255,165,50,.24)}.og.bus{--c:#ffcc1a;--c2:rgba(255,204,26,.22)}.og.poker{--c:#b48cff;--c2:rgba(180,140,255,.26)}
+.ogh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ogh .twlogo,.ogh svg{width:62px;height:auto;flex:none}.ogh h3{margin:0;font-size:24px;color:var(--c);text-shadow:0 0 22px color-mix(in srgb,var(--c) 60%,transparent)}
+.og .ovb>div{background:color-mix(in srgb,var(--c) 14%,rgba(0,0,0,.35));border:1px solid color-mix(in srgb,var(--c) 28%,transparent)}
+.ogl{height:2px;margin:12px 0;border-radius:2px;background:linear-gradient(90deg,transparent,var(--c),transparent);opacity:.8}
+.ogbig{text-align:center;padding:6px 4px}.ogbig b{display:block;font-family:var(--disp);font-size:44px;line-height:1;color:#fff;text-shadow:0 0 26px color-mix(in srgb,var(--c) 70%,transparent)}.ogbig span{display:block;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}.ogbig em{display:block;margin-top:3px;font-style:normal;font-size:11px;color:var(--mute)}
+.ogrid3,.ogrid2{display:grid;gap:6px}.ogrid3{grid-template-columns:repeat(3,1fr)}.ogrid2{grid-template-columns:repeat(2,1fr)}.ogrid3 .ogbig b{font-size:30px}.ogrid2 .ogbig b{font-size:36px}.ogrid3 .ogbig span,.ogrid2 .ogbig span{font-size:9px}
+.ogrid2 .ogbig:first-child{border-right:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
 body.bustheme{--red:#ffcc1a;--red2:#fff08a;--mute:#cfc39a}
 body.bustheme #bg{background:radial-gradient(95% 55% at 50% -8%,#5a4a00 0%,rgba(90,74,0,0) 72%),radial-gradient(80% 50% at 105% 105%,#2a2a2a 0%,rgba(42,42,42,0) 70%),#0d0d0d;box-shadow:inset 0 0 170px rgba(0,0,0,.75)}
 body.bustheme #bg::before{background:radial-gradient(circle,rgba(255,204,26,.2),transparent 55%)}
@@ -792,8 +805,8 @@ const saveProfile = () => store.set(LS_PREFS, JSON.stringify({sound:profile.soun
 const saveSession = () => {};
 const NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
 function applyMe(m){
-  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf]);
-  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.friends=m.friends.map(f=>f.username);
+  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx]);
+  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.friends=m.friends.map(f=>f.username);
   profile.incoming=[]; profile.outgoing=[]; profile.invites=[]; profile.room=m.room;
   remember({username:m.username,avaColor:m.avaColor,stats:m.stats,private:!!m.private,creator:!!m.creator,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
   const changed = sig!==ui.meSig; ui.meSig=sig; return changed;
@@ -1105,11 +1118,12 @@ const beerDiff = st => (st.beers||0) - st.count/COUNTS_PER_BEER;
 const diffB = st => { const d=beerDiff(st), c=d>0.005?'up':d<-0.005?'dn':'';  return `<b class="dif ${c}">${d>0.005?'+':d<-0.005?'−':''}${Math.abs(d).toFixed(2)}</b>`; };
 const gpOf=name=>{ const g=session&&session.game; return g?g.players.find(p=>p.name===name)||null:null; };
 function beerCard(st,ro,gp){
-  const est=(gp?gp.count:st.count)/COUNTS_PER_BEER, act=gp?(gp.beers||0):(st.beers||0), d=act-est, c=d>0.005?'up':d<-0.005?'dn':'';
+  const gk=(session&&session.game&&['tower','bus','poker'].includes(session.game.kind))?session.game.kind:null, GX=gk&&profile.gx&&profile.gx[gk];
+  const est=gk?((GX&&GX.count)||0)/COUNTS_PER_BEER:(gp?gp.count:st.count)/COUNTS_PER_BEER, act=gk?((GX&&GX.beers)||0):gp?(gp.beers||0):(st.beers||0), d=act-est, c=d>0.005?'up':d<-0.005?'dn':'';
   const glassSvg=`<svg viewBox="0 0 24 28" width="84" height="98"><defs><clipPath id="bhclip"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z"/></clipPath><linearGradient id="bhg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#e08a00"/></linearGradient></defs>
     <g clip-path="url(#bhclip)"><rect id="bhfill" x="0" y="26" width="24" height="28" fill="url(#bhg)"/><rect x="5" y="4" width="2" height="20" fill="#fff" opacity=".18"/></g>
     <path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
-  return `<div class="glass p beercard" ${ro?'':'data-own="1"'}><div class="eyebrow" style="margin-bottom:10px">${gp?'This game':'Beers'} · estimate vs actually drank</div>
+  return `<div class="glass p beercard" ${ro?'':'data-own="1"'}><div class="eyebrow" style="margin-bottom:10px">${gk?({tower:'Tipsy Tower',bus:'Ride the Bus',poker:'Poker'})[gk]+' · all time':gp?'This game':'Beers'} · estimate vs actually drank</div>
     <div class="bc3"><div><b>${est.toFixed(2)}</b><span>≈ Estimated</span></div>
       ${ro?`<div class="beerhold ro">${glassSvg.replace(/bhclip|bhg|bhfill/g,m=>m+'x')}</div>`:`<button class="beerhold" id="beerhold" aria-label="Hold until the glass fills to log a beer you drank. Tap to remove one.">${glassSvg}<em id="bhlab">HOLD</em></button>`}
       <div><b>${act.toFixed(2)}</b><span>Actually drank</span></div></div>
@@ -1244,12 +1258,7 @@ function vHome(){
     <div class="soon"><div class="lock">${ICON.lock}</div><div><b style="color:var(--ink)">More games coming</b><div class="muted">New card games drop here. Every one feeds your stats.</div></div></div>
     <p class="muted" style="text-align:center;margin:0">Solo games are just for fun — stats and badges count when you play with 2+ players.</p>`;
   } else if(ui.tab==='stats'){
-    const tot=st.correct+st.wrong, pct= tot? st.correct/tot : 0, C=2*Math.PI*74;
-    body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>`
-    + sgTabs() + (ui.sg==='golf' ? golfStatsHtml() : `    <div class="glass p"><div class="ringwrap"><svg viewBox="0 0 170 170"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ff2e4d"/></linearGradient></defs><circle cx="85" cy="85" r="74" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14"/><circle class="draw" cx="85" cy="85" r="74" fill="none" stroke="url(#sg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="--c:${C}"/></svg><div class="c">${accB(st)}<span>ACCURACY</span></div></div></div>
-    ${statGrid(st)}
-    ${gameLogHtml('dbx')}
-    ${globalHtml()}`);
+    body = vOverall();
   } else {
     const me={name:profile.username,stats:st,me:true};
     const all=[me,...friendObjs()].sort((a,b)=>accNum(b.stats)-accNum(a.stats));
@@ -1394,7 +1403,7 @@ function render(){
   $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver,golf:vGolf,golfover:vGolfOver,tower:vTower,bus:vBus,poker:vPoker})[s]();
   if(keepTop){ const ns=$('#app .scr'); if(ns) ns.scrollTop=keepTop; }
   if(s==='game'){ layoutBox(); spinRing(); }
-  document.body.classList.toggle('golftheme',!!((session&&session.kind==='golf')||(s==='home'&&ui.tab==='stats'&&ui.sg==='golf')));
+  document.body.classList.toggle('golftheme',!!((session&&session.kind==='golf')));
   document.body.classList.toggle('towertheme',!!(session&&session.kind==='tower'));
   document.body.classList.toggle('bustheme',!!((session&&session.kind==='bus')));
   document.body.classList.toggle('pokertheme',!!((session&&session.kind==='poker')));
@@ -1402,7 +1411,6 @@ function render(){
   if(s==='poker') pokerHook();
   if(s==='golf'){ spinRing(); golfHook(); }
   if(s==='tower'){ spinRing(); towerHook(); } else if(ui.tview||ui.thost){ if(s==='lobby'&&ui.tview) { ui.tview.reset(); ui.tfallDone=false; } else if(s!=='lobby') towerLeave(); }
-  if(s==='home'&&ui.tab==='stats') loadGlobal();
   countUp(); syncWatch(); refreshOwnBeerCard();
 }
 function layoutBox(){
@@ -1690,7 +1698,7 @@ const ACTIONS = {
       ${st?beerCard(Object.assign({beers:0},st),true,gpOf(typeof n!=='undefined'?n:name)):`<div class="glass p"><div class="muted">${u&&u.private?'This player’s profile is private, so their beers are hidden.':'No beer data for this seat.'}</div></div>`}
       <button class="btn" data-act="closemodal">Close</button>`);
   },
-  ringp(d){ if(session.game&&(session.game.kind==='tower'||session.game.kind==='bus'||session.game.kind==='poker')) return; if(d.n===profile.username) return ACTIONS.beersheet(); if(session.game&&session.game.kind==='golf') return gPlayerSheet(d.n); playerSheet(d.n); },
+  ringp(d){ if(session.game&&(session.game.kind==='tower'||session.game.kind==='bus'||session.game.kind==='poker')){ if(d.n===profile.username) ACTIONS.beersheet(); return; } if(d.n===profile.username) return ACTIONS.beersheet(); if(session.game&&session.game.kind==='golf') return gPlayerSheet(d.n); playerSheet(d.n); },
   beersheet(){
     modal(`<h2 class="d">Log your beers</h2>
       <div class="muted">Your real beers for the night. This is separate from the game’s estimate.</div>
@@ -2347,7 +2355,7 @@ function pkSeats(g,meP,rows,dealIdx,dealEnd){
     const cards=!p.dealt?'':[0,1].map(i=>pkSlot('h'+p.name+i,p.hole[i],(dealEnd+250+i*220+(p===meP?0:1800)),false,sz,dealIdx['p'+idx+'_'+i])).join('');
     let st=p.left?'left':row?(row.kind==='win'?'WON':row.kind==='lose'?'LOST':row.kind==='push'?'PUSH':row.kind==='draw'?'DRAW':'FOLD'):p.foldAt?'FOLD':p.dec==='stay'?'STAY':act?'deciding…':!p.dealt?'':'waiting';
     const cls=(row?row.kind:p.foldAt?'fold':p.dec==='stay'?'stay':'');
-    return `<div class="pks ${act?'act':''} ${p.foldAt||p.left?'folded':''} ${p===meP?'me':''} ${cls}" style="left:${x}%;top:${y}%"><div class="pkcs">${cards}</div><div class="pkn"><i class="pko">${idx+1}</i>${esc(p.name)}</div><div class="pkst">${st}${row&&row.hand&&row.kind!=='fold'?' · '+esc(row.hand):''}</div></div>`;
+    return `<div class="pks ${act?'act':''} ${p.foldAt||p.left?'folded':''} ${p===meP?'me':''} ${cls}" style="left:${x}%;top:${y}%"><div class="pkcs">${cards}</div><div class="pkn"${p===meP?' data-act="beersheet" role="button" aria-label="Log your beers"':''}><i class="pko">${idx+1}</i>${esc(p.name)}${p===meP?'':''}</div><div class="pkst">${st}${row&&row.hand&&row.kind!=='fold'?' · '+esc(row.hand):''}</div></div>`;
   }).join('');
 }
 function vPoker(){
@@ -2440,6 +2448,31 @@ Object.assign(ACTIONS,{
 document.addEventListener('input',e=>{ if(e.target&&e.target.id==='bsl'){ const b=+e.target.value; const v=$('#bslv'), h=$('#bslh'); if(v) v.textContent=b; if(h) h.textContent=(b===2?'Easy · ':b===3?'Standard · ':b===5?'Hard · ':'')+'folding costs '+fmtDr(b*0.7*0.75)+' before the flop, '+fmtDr(b*0.7)+' after'; } });
 document.addEventListener('change',e=>{ if(e.target&&e.target.id==='bsl'){ e.target.blur(); roomOp('opts',{bet:+e.target.value}).then(()=>render()); } });
 
+/* ============================ OVERALL STATS ============================ */
+const golfBall=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><ellipse cx="100" cy="104" rx="62" ry="9" fill="#0a2a1a" opacity=".6"/><circle cx="100" cy="58" r="40" fill="#fff" stroke="#0e3d26" stroke-width="3"/>${[[84,46],[100,40],[116,46],[78,62],[94,58],[110,58],[124,62],[88,74],[104,74],[116,70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#cfd8d3"/>`).join('')}</svg>`;
+function ovBeers(est,act){ const d=act-est, c=d>0.005?'up':d<-0.005?'dn':'';
+  return `<div class="ovb"><div><b>${est.toFixed(2)}</b><span>≈ Estimated</span></div><div><b>${act.toFixed(2)}</b><span>Actually drank</span></div><div class="vr ${c}"><b>${fmtDiff(d)}</b><span>Variance</span></div></div>`; }
+function ovGame(cls,name,logo,est,act,inner){
+  return `<section class="og ${cls}"><div class="ogh">${logo}<h3 class="d">${name}</h3></div>${ovBeers(est,act)}<div class="ogl"></div><div class="ogs">${inner}</div></section>`; }
+const ovBig=(v,label,sub)=>`<div class="ogbig"><b>${v}</b><span>${label}</span>${sub?`<em>${sub}</em>`:''}</div>`;
+const pctB=(n,d)=>d?nb(n/d*100,1,'%'):'<b>—</b>';
+function vOverall(){
+  const st=profile.stats, G=profile.golf||{holes:0,sum:0,count:0,beers:0}, X=profile.gx||{}, T=X.tower||{}, B=X.bus||{}, P=X.poker||{solo:{},multi:{}}, C=COUNTS_PER_BEER;
+  const gxB=(T.beers||0)+(B.beers||0)+(P.beers||0);
+  const dEst=Math.max(0,(st.count-(G.count||0))/C), dAct=Math.max(0,(st.beers||0)-(G.beers||0)-gxB);
+  const gEst=(G.count||0)/C, gAct=G.beers||0, tEst=(T.count||0)/C, bEst=(B.count||0)/C, pEst=(P.count||0)/C;
+  const estAll=dEst+gEst+tEst+bEst+pEst, actAll=st.beers||0;
+  const r18=(profile.glog||[]).filter(e=>e.kind==='golf'&&e.counted&&e.gh===18), r18avg=r18.length?r18.reduce((a,e)=>a+e.gs,0)/r18.length:null, r18low=r18.length?Math.min(...r18.map(e=>e.gs)):null;
+  const avg=G.holes?G.sum/G.holes:null, tAcc=(T.pulls||0)?((T.pulls-(T.falls||0))/T.pulls*100):null;
+  const sp=P.solo||{}, mp=P.multi||{};
+  return `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
+  <div class="ovhero"><div class="eyebrow">OVERALL STATS</div><h2 class="d">Every game, one scoreboard</h2>${ovBeers(estAll,actAll)}<p class="muted" style="margin:8px 0 0;font-size:12px">Estimated beers come from the counts you’ve done. Actual beers are the ones you log by tapping your name in a game. Variance is the difference.</p></div>
+  ${ovGame('dbx','Deathbox',SKULL.replace('width="84" height="84"','width="54" height="54"'),dEst,dAct,ovBig(st.correct+st.wrong?nb(st.correct/(st.correct+st.wrong)*100,1,'%'):'<b>—</b>','Accuracy',(st.correct+st.wrong)+' guesses'))}
+  ${ovGame('golf','Golf',golfBall(),gEst,gAct,`<div class="ogrid3">${ovBig(avg===null?'<b>—</b>':nb(avg,1,''),'Avg score','per hole')}${ovBig(r18low===null?'<b>—</b>':nb(r18low,0,''),'Lowest round','18 holes')}${ovBig(r18avg===null?'<b>—</b>':nb(r18avg,1,''),'18-hole avg','round score')}</div>`)}
+  ${ovGame('tower','Tipsy Tower',towerFan(),tEst,(T.beers||0),ovBig(tAcc===null?'<b>—</b>':nb(tAcc,1,'%'),'Accuracy',(T.pulls||0)+' pulls · '+(T.falls||0)+' collapse'+((T.falls||0)===1?'':'s')))}
+  ${ovGame('bus','Ride the Bus',busLogo(),bEst,(B.beers||0),ovBig(nb(B.won||0,0,''),'Times won','got off the bus'))}
+  ${ovGame('poker','Poker',pokerLogo(),pEst,(P.beers||0),`<div class="ogrid2">${ovBig(pctB(sp.w||0,sp.h||0),'Win % · solo',(sp.h||0)+' hand'+((sp.h||0)===1?'':'s')+' vs the house')}${ovBig(pctB(mp.w||0,mp.h||0),'Win % · multiplayer',(mp.h||0)+' hand'+((mp.h||0)===1?'':'s')+' vs players')}</div>`)}`;
+}
 /* ============================ GAME FLOW ============================ */
 const sleepUntil = t => sleep(Math.max(0,t-performance.now()));
 // ring colours: yellow for most numbers, 3rd- and 2nd-to-last red, the final number blue

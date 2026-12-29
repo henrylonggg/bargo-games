@@ -66,6 +66,13 @@ process.on('SIGTERM', async () => { await flush(); process.exit(0); });
 /* ---------- helpers ---------- */
 const blankGolf = () => ({ holes: 0, sum: 0, low: null, high: null, count: 0, beers: 0, games: 0 });
 const gst = u => u.golf || (u.golf = blankGolf());
+/* extra per-game stats for Tipsy Tower, Ride the Bus and Poker (estimate = counts done normalised to the 0.75 s pace, beers = manual log) */
+const gxs = u => { const x = u.gx || (u.gx = {});
+  const def = () => ({ tower: { count: 0, beers: 0, pulls: 0, falls: 0 }, bus: { count: 0, beers: 0, won: 0 }, poker: { count: 0, beers: 0, solo: { h: 0, w: 0 }, multi: { h: 0, w: 0 } } });
+  const fill = (o, d) => { for (const k of Object.keys(d)) { if (o[k] === undefined) o[k] = d[k]; else if (d[k] && typeof d[k] === 'object') fill(o[k], d[k]); } };
+  fill(x, def()); return x; };
+const realUser = (r, name) => { const st = r.players.find(s => s.name === name); return (st && !st.test) ? user(name) : null; };
+const gxCount = (r, name, kind, n, countSec) => { const u = realUser(r, name); if (u) gxs(u)[kind].count += (+n || 0) * countSec / 0.75; };
 const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count: 0, longest: 0, hintGuesses: 0, beers: 0 });   // beers = beers the player says they actually drank
 // What other people may see of an account. Private accounts never show stats (and never appear in search).
 const isCreator = u => key(u.username) === 'henry';
@@ -75,7 +82,7 @@ const pub = (u, viewer) => (u.private && u !== viewer)
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf() }, cosm(u));
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
-  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: gst(u), ...cosm(u),
+  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: gst(u), gx: gxs(u), ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -240,10 +247,10 @@ async function api(req, res, url) {
       const amt = r2(Math.max(0, Math.min(1, +b.amt)));
       if (!(amt >= 0.01)) return fail(res, 400, 'Hold a little longer.');
       if (now - (lastBeer[me.username] || 0) < 400) return fail(res, 429, 'Slow down.');
-      lastBeer[me.username] = now; me.stats.beers = Math.min(100000, r2(me.stats.beers + amt)); me.beerLog.push(amt); if (!Array.isArray(me.beerLogK)) me.beerLogK = []; const gg0 = gpOf(me), rg0 = gg0 && DB.rooms[me.room], isG = !!(rg0 && rg0.game.kind === 'golf' && !rg0.game.solo); me.beerLogK.push(isG ? 'g' : 'd'); if (isG) gst(me).beers = r2(gst(me).beers + amt); if (me.beerLog.length > 30) { me.beerLog.shift(); me.beerLogK.shift(); }
+      lastBeer[me.username] = now; me.stats.beers = Math.min(100000, r2(me.stats.beers + amt)); me.beerLog.push(amt); if (!Array.isArray(me.beerLogK)) me.beerLogK = []; const gg0 = gpOf(me), rg0 = gg0 && DB.rooms[me.room], isG = !!(rg0 && rg0.game.kind === 'golf' && !rg0.game.solo); const rgx = me.room && DB.rooms[me.room], gk = (rgx && rgx.game && ['tower', 'bus', 'poker'].includes(rgx.game.kind)) ? rgx.game.kind : null; me.beerLogK.push(gk ? gk[0] === 't' ? 't' : gk[0] === 'b' ? 'b' : 'p' : isG ? 'g' : 'd'); if (gk) gxs(me)[gk].beers = r2(gxs(me)[gk].beers + amt); if (isG) gst(me).beers = r2(gst(me).beers + amt); if (me.beerLog.length > 30) { me.beerLog.shift(); me.beerLogK.shift(); }
       if (gpOf(me)) { gpOf(me).beers = r2((gpOf(me).beers || 0) + amt); const rr0 = DB.rooms[me.room]; if (rr0 && !rr0.game.solo) { const e0 = entry(me, rr0); e0.beers = r2(e0.beers + amt); } }                 // also counts toward the game they're in
     } else if (b.op === 'remove') {
-      const kk = (Array.isArray(me.beerLogK) && me.beerLogK.length === me.beerLog.length) ? me.beerLogK.pop() : null; const last = me.beerLog.length ? me.beerLog.pop() : Math.min(1, me.stats.beers); if (kk === 'g') gst(me).beers = Math.max(0, r2(gst(me).beers - last));       // older totals with no log: take off up to one beer
+      const kk = (Array.isArray(me.beerLogK) && me.beerLogK.length === me.beerLog.length) ? me.beerLogK.pop() : null; const last = me.beerLog.length ? me.beerLog.pop() : Math.min(1, me.stats.beers); if (kk === 'g') gst(me).beers = Math.max(0, r2(gst(me).beers - last)); if (kk === 't' || kk === 'b' || kk === 'p') { const k2 = { t: 'tower', b: 'bus', p: 'poker' }[kk]; gxs(me)[k2].beers = Math.max(0, r2(gxs(me)[k2].beers - last)); }       // older totals with no log: take off up to one beer
       me.stats.beers = Math.max(0, r2(me.stats.beers - last));
       if (gpOf(me)) { gpOf(me).beers = Math.max(0, r2((gpOf(me).beers || 0) - last)); const rr0 = DB.rooms[me.room]; if (rr0 && !rr0.game.solo) { const e0 = entry(me, rr0); e0.beers = Math.max(0, r2(e0.beers - last)); } }
     } else return fail(res, 400, 'Bad request');
@@ -352,8 +359,9 @@ async function api(req, res, url) {
     const op = String(b.op || ''), seatP = n => r.players.find(s => s.name === n), actorP = g.players[g.turn];
     const may = n => { const st = seatP(n); return !!st && (n === me.username || (st.test && host())); };
     let ev = { kind: 'error' };
-    if (op === 'decide') { if (!actorP || !may(actorP.name)) return fail(res, 403, 'Not your turn.'); ev = Poker.decide(g, actorP.name, String(b.choice || '')); }
-    else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); ev = Poker.countDone(g, nm); }
+    if (op === 'decide') { if (!actorP || !may(actorP.name)) return fail(res, 403, 'Not your turn.'); ev = Poker.decide(g, actorP.name, String(b.choice || ''));
+      if (ev.kind !== 'error' && g.res && g.credHand !== g.hand) { g.credHand = g.hand; g.res.rows.forEach(row => { const u = realUser(r, row.name); if (!u) return; const k = gxs(u).poker[g.house ? 'solo' : 'multi']; k.h++; if (row.kind === 'win') k.w++; }); } }
+    else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); const pi = g.pending.find(x => x.name === nm); ev = Poker.countDone(g, nm); if (ev.kind === 'counted' && pi) gxCount(r, nm, 'poker', pi.n, g.opts.countSec); }
     else if (op === 'next') { if (!host()) return fail(res, 403, 'Only the host can deal.'); ev = Poker.next(g); }
     else if (op === 'end') { if (!host()) return fail(res, 403, 'Only the host can end the game.'); ev = Poker.end(g); }
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
@@ -365,8 +373,8 @@ async function api(req, res, url) {
     const op = String(b.op || ''), seatB = n => r.players.find(s => s.name === n), actorB = g.players[g.turn];
     const may = n => { const st = seatB(n); return !!st && (n === me.username || (st.test && host())); };
     let ev = { kind: 'error' };
-    if (op === 'guess') { if (!actorB || !may(actorB.name)) return fail(res, 403, 'Not your turn.'); ev = Bus.guess(g, String(b.guess || '')); }
-    else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); ev = Bus.countDone(g, nm); }
+    if (op === 'guess') { if (!actorB || !may(actorB.name)) return fail(res, 403, 'Not your turn.'); ev = Bus.guess(g, String(b.guess || '')); if (ev.finished) { const u = realUser(r, actorB.name); if (u) gxs(u).bus.won++; } }
+    else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); const pn = g.pending && g.pending.n; ev = Bus.countDone(g, nm); if (ev.kind === 'counted') gxCount(r, nm, 'bus', pn, g.opts.countSec); }
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
     const out = evOf(g, ev, actorB.name); for (const k of ['ok', 'card', 'stage', 'finished', 'ride', 'drinks']) if (ev[k] !== undefined) out[k] = ev[k];
     touch(r); return send(res, 200, { room: roomView(r, me.username), ev: out });
@@ -379,12 +387,15 @@ async function api(req, res, url) {
     if (['select', 'pulled', 'collapse', 'pose'].includes(op)) {
       if (!may(actorT.name)) return fail(res, 403, 'Not your turn.');
       ev = op === 'select' ? Tower.select(g, b.id === null ? null : +b.id) : op === 'pose' ? Tower.pose(g, b.poses) : op === 'pulled' ? Tower.pulled(g, +b.id, b.poses) : Tower.collapse(g, b.poses);
+      if (ev.kind !== 'error' && (op === 'pulled' || op === 'collapse')) { const u = realUser(r, actorT.name); if (u) { const t = gxs(u).tower; t.pulls++; if (op === 'collapse') t.falls++; } }
     } else if (op === 'give') { if (!g.fx || !may(g.fx.puller)) return fail(res, 403, 'Not yours to give.'); ev = Tower.give(g, String(b.name || '')); }
     else if (op === 'write') { if (!g.fx || !may(g.fx.puller)) return fail(res, 403, 'Not yours to write.'); ev = Tower.write(g, b.text); if (ev.kind === 'written') r.opts.custom = g.custom.slice(); }
     else if (op === 'ack') { if (!g.fx || !may(g.fx.puller)) return fail(res, 403, 'Not yours.'); ev = Tower.ack(g); }
     else if (op === 'countdone') {
       const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.');
+      const tn = g.over ? (g.loser && g.loser.name === nm && !g.loser.done ? g.loser.n : 0) : ((g.fx && g.fx.items.find(x => x.name === nm && !x.done)) || {}).n;
       ev = g.over ? (g.loser && g.loser.name === nm ? Tower.loserDone(g) : { kind: 'error' }) : Tower.countDone(g, nm);
+      if (ev.kind === 'counted' && tn) gxCount(r, nm, 'tower', tn, g.opts.countSec);
     }
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
     const out = evOf(g, ev, actorT.name); if (ev.text) out.text = ev.text; if (ev.block !== undefined) out.block = ev.block; if (ev.loser) out.loser = ev.loser;
