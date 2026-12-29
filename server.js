@@ -72,18 +72,20 @@ const gxs = u => { const x = u.gx || (u.gx = {});
   const fill = (o, d) => { for (const k of Object.keys(d)) { if (o[k] === undefined) o[k] = d[k]; else if (d[k] && typeof d[k] === 'object') fill(o[k], d[k]); } };
   fill(x, def()); return x; };
 const realUser = (r, name) => { const st = r.players.find(s => s.name === name); return (st && !st.test) ? user(name) : null; };
-const gxCount = (r, name, kind, n, countSec) => { const u = realUser(r, name); if (u) gxs(u)[kind].count += (+n || 0) * countSec / 0.75; };
+const keepStats = (r, kind) => kind !== 'tower' || (r.game && r.game.players.length >= 2);   // only Ride the Bus and Poker save stats when played alone
+const gxCount = (r, name, kind, n, countSec) => { const u = realUser(r, name); if (!u || !keepStats(r, kind)) return; const c = (+n || 0) * countSec / 0.75; gxs(u)[kind].count += c; entry(u, r).gxc += c; };
 const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count: 0, longest: 0, hintGuesses: 0, beers: 0 });   // beers = beers the player says they actually drank
 // What other people may see of an account. Private accounts never show stats (and never appear in search).
 const isCreator = u => key(u.username) === 'henry';
-const cosm = u => ({ creator: isCreator(u), badgePick: isCreator(u) && Number.isInteger(u.badgePick) ? u.badgePick : null, tag: (!isCreator(u) && u.tag) ? String(u.tag) : null });
+const cosm = u => ({ creator: isCreator(u), badgePick: isCreator(u) && Number.isInteger(u.badgePick) ? u.badgePick : null, tag: (!isCreator(u) && u.tag) ? String(u.tag) : null, ctext: isCreator(u) && u.creatorText ? String(u.creatorText) : null, pv: u.photo ? (u.photoV || 1) : 0 });
+const r9of = u => { const L = (u.glog || []).filter(e => e.kind === 'golf' && e.counted && e.gh === 9); return { n: L.length, low: L.length ? Math.min(...L.map(e => e.gs)) : null, avg: L.length ? L.reduce((a, e) => a + e.gs, 0) / L.length : null }; };
 const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
-  : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf() }, cosm(u));
+  : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u) }, cosm(u));
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: gst(u), gx: gxs(u), ...cosm(u),
-    ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
+    ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
 function newToken(u) { const t = crypto.randomBytes(24).toString('hex'); DB.tokens[t] = u.username; return t; }
@@ -182,7 +184,7 @@ function entry(u, r) {                 // this player's log row for the game in 
   const g = r.game; g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
   if (!Array.isArray(u.glog)) u.glog = [];
   let e = u.glog.find(x => x.id === g.gid);
-  if (!e) { e = { id: g.gid, kind: g.kind || 'deathbox', gh: 0, gs: 0, gl: null, gx: null, ts: Date.now(), players: g.players.map(p => p.name), correct: 0, wrong: 0, count: 0, longest: 0, hints: 0, frac: 0, counted: false, beers: 0 }; u.glog.unshift(e); if (u.glog.length > 40) u.glog.length = 40; }
+  if (!e) { e = { id: g.gid, kind: g.kind || 'deathbox', gh: 0, gs: 0, gl: null, gx: null, ts: Date.now(), players: g.players.map(p => p.name), correct: 0, wrong: 0, count: 0, longest: 0, hints: 0, frac: 0, counted: false, beers: 0, tp: 0, tf: 0, bw: 0, gxc: 0, pk: { sh: 0, sw: 0, mh: 0, mw: 0 } }; u.glog.unshift(e); if (u.glog.length > 40) u.glog.length = 40; }
   return e;
 }
 function creditProgress(r) {            // fractional-game credit + finished-game count, for every real player
@@ -207,6 +209,11 @@ async function api(req, res, url) {
   if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization,Content-Type', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' }); return res.end(); }
   let b = {}; if (req.method === 'POST') { try { b = await readBody(req); } catch (e) { return fail(res, 400, 'Bad request'); } }
 
+  if (p.startsWith('/photo/') && req.method === 'GET') {            // profile pictures: small JPEGs, cached hard (the URL carries a version)
+    const u = user(decodeURIComponent(p.slice(7))); if (!u || !u.photo) return fail(res, 404, 'No photo');
+    const buf = Buffer.from(u.photo.split(',')[1], 'base64');
+    res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=31536000, immutable' }); return res.end(buf);
+  }
   if (p === '/check') { const v = (q.get('u') || '').trim(); return send(res, 200, { state: !NAME_RE.test(v) ? 'invalid' : user(v) ? 'taken' : 'ok' }); }
   if (p === '/signup') {
     const name = String(b.username || '').trim(), pass = String(b.passcode || '');
@@ -238,6 +245,12 @@ async function api(req, res, url) {
     if (typeof b.private === 'boolean') me.private = b.private;
     // Only the creator account may hand-pick which badge is shown (null = automatic, -1 = none, 0..14 = a specific tier).
     if (isCreator(me) && 'badgePick' in b) me.badgePick = (b.badgePick === null) ? null : (Number.isInteger(b.badgePick) && b.badgePick >= -1 && b.badgePick <= 14 ? b.badgePick : me.badgePick);
+    if ('photo' in b) {
+      if (b.photo === null) { me.photo = null; me.photoV = 0; }
+      else if (typeof b.photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(b.photo) && b.photo.length <= 24000) { me.photo = b.photo; me.photoV = (me.photoV || 0) + 1; }
+      else return fail(res, 400, 'That photo didn’t work. Try a different one.');
+    }
+    if (isCreator(me) && 'creatorText' in b) { const t = String(b.creatorText || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14); me.creatorText = t || null; }
     save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/beer') {            // manual beer log. 'add' takes an amount 0.01–1 (hold the glass: halfway = 0.5); 'remove' undoes the last entry
@@ -247,10 +260,10 @@ async function api(req, res, url) {
       const amt = r2(Math.max(0, Math.min(1, +b.amt)));
       if (!(amt >= 0.01)) return fail(res, 400, 'Hold a little longer.');
       if (now - (lastBeer[me.username] || 0) < 400) return fail(res, 429, 'Slow down.');
-      lastBeer[me.username] = now; me.stats.beers = Math.min(100000, r2(me.stats.beers + amt)); me.beerLog.push(amt); if (!Array.isArray(me.beerLogK)) me.beerLogK = []; const gg0 = gpOf(me), rg0 = gg0 && DB.rooms[me.room], isG = !!(rg0 && rg0.game.kind === 'golf' && !rg0.game.solo); const rgx = me.room && DB.rooms[me.room], gk = (rgx && rgx.game && ['tower', 'bus', 'poker'].includes(rgx.game.kind)) ? rgx.game.kind : null; me.beerLogK.push(gk ? gk[0] === 't' ? 't' : gk[0] === 'b' ? 'b' : 'p' : isG ? 'g' : 'd'); if (gk) gxs(me)[gk].beers = r2(gxs(me)[gk].beers + amt); if (isG) gst(me).beers = r2(gst(me).beers + amt); if (me.beerLog.length > 30) { me.beerLog.shift(); me.beerLogK.shift(); }
+      lastBeer[me.username] = now; me.stats.beers = Math.min(100000, r2(me.stats.beers + amt)); me.beerLog.push(amt); if (!Array.isArray(me.beerLogK)) me.beerLogK = []; const gg0 = gpOf(me), rg0 = gg0 && DB.rooms[me.room], isG = !!(rg0 && rg0.game.kind === 'golf' && !rg0.game.solo); const rgx = me.room && DB.rooms[me.room], gk = (rgx && rgx.game && ['tower', 'bus', 'poker'].includes(rgx.game.kind) && keepStats(rgx, rgx.game.kind)) ? rgx.game.kind : null; me.beerLogK.push(gk ? gk[0] === 't' ? 't' : gk[0] === 'b' ? 'b' : 'p' : isG ? 'g' : 'd'); if (gk) { gxs(me)[gk].beers = r2(gxs(me)[gk].beers + amt); const e1 = entry(me, rgx); e1.beers = r2(e1.beers + amt); } if (isG) gst(me).beers = r2(gst(me).beers + amt); if (me.beerLog.length > 30) { me.beerLog.shift(); me.beerLogK.shift(); }
       if (gpOf(me)) { gpOf(me).beers = r2((gpOf(me).beers || 0) + amt); const rr0 = DB.rooms[me.room]; if (rr0 && !rr0.game.solo) { const e0 = entry(me, rr0); e0.beers = r2(e0.beers + amt); } }                 // also counts toward the game they're in
     } else if (b.op === 'remove') {
-      const kk = (Array.isArray(me.beerLogK) && me.beerLogK.length === me.beerLog.length) ? me.beerLogK.pop() : null; const last = me.beerLog.length ? me.beerLog.pop() : Math.min(1, me.stats.beers); if (kk === 'g') gst(me).beers = Math.max(0, r2(gst(me).beers - last)); if (kk === 't' || kk === 'b' || kk === 'p') { const k2 = { t: 'tower', b: 'bus', p: 'poker' }[kk]; gxs(me)[k2].beers = Math.max(0, r2(gxs(me)[k2].beers - last)); }       // older totals with no log: take off up to one beer
+      const kk = (Array.isArray(me.beerLogK) && me.beerLogK.length === me.beerLog.length) ? me.beerLogK.pop() : null; const last = me.beerLog.length ? me.beerLog.pop() : Math.min(1, me.stats.beers); if (kk === 'g') gst(me).beers = Math.max(0, r2(gst(me).beers - last)); if (kk === 't' || kk === 'b' || kk === 'p') { const k2 = { t: 'tower', b: 'bus', p: 'poker' }[kk]; gxs(me)[k2].beers = Math.max(0, r2(gxs(me)[k2].beers - last)); const rg2 = me.room && DB.rooms[me.room]; if (rg2 && rg2.game && rg2.game.kind === k2 && keepStats(rg2, k2)) { const e2 = entry(me, rg2); e2.beers = Math.max(0, r2(e2.beers - last)); } }       // older totals with no log: take off up to one beer
       me.stats.beers = Math.max(0, r2(me.stats.beers - last));
       if (gpOf(me)) { gpOf(me).beers = Math.max(0, r2((gpOf(me).beers || 0) - last)); const rr0 = DB.rooms[me.room]; if (rr0 && !rr0.game.solo) { const e0 = entry(me, rr0); e0.beers = Math.max(0, r2(e0.beers - last)); } }
     } else return fail(res, 400, 'Bad request');
@@ -268,6 +281,10 @@ async function api(req, res, url) {
     st.beers = Math.max(0, r2(st.beers - rm.beers));
     if (rm.kind === 'golf') { const gs = gst(me); gs.holes = Math.max(0, gs.holes - (rm.gh || 0)); gs.sum -= (rm.gs || 0); gs.count = Math.max(0, gs.count - rm.count); gs.beers = Math.max(0, r2(gs.beers - rm.beers)); if (rm.counted) gs.games = Math.max(0, gs.games - 1);
       const rest = me.glog.filter(x => x !== rm && x.kind === 'golf' && x.gl !== null && x.gl !== undefined); gs.low = rest.length ? Math.min(...rest.map(x => x.gl)) : null; gs.high = rest.length ? Math.max(...rest.map(x => x.gx)) : null; if (!gs.holes) { gs.low = null; gs.high = null; gs.sum = 0; } }
+    if (rm.kind === 'tower' || rm.kind === 'bus' || rm.kind === 'poker') { const X = gxs(me)[rm.kind]; X.count = Math.max(0, X.count - (rm.gxc || 0)); X.beers = Math.max(0, r2(X.beers - rm.beers));
+      if (rm.kind === 'tower') { X.pulls = Math.max(0, X.pulls - (rm.tp || 0)); X.falls = Math.max(0, X.falls - (rm.tf || 0)); }
+      if (rm.kind === 'bus') X.won = Math.max(0, X.won - (rm.bw || 0));
+      if (rm.kind === 'poker' && rm.pk) { X.solo.h = Math.max(0, X.solo.h - rm.pk.sh); X.solo.w = Math.max(0, X.solo.w - rm.pk.sw); X.multi.h = Math.max(0, X.multi.h - rm.pk.mh); X.multi.w = Math.max(0, X.multi.w - rm.pk.mw); } }
     me.glog.splice(i, 1);
     if (wasMax && rm.kind !== 'golf') st.longest = me.glog.reduce((m, x) => Math.max(m, x.longest), 0);
     save(); return send(res, 200, { me: meView(me) });
@@ -360,7 +377,7 @@ async function api(req, res, url) {
     const may = n => { const st = seatP(n); return !!st && (n === me.username || (st.test && host())); };
     let ev = { kind: 'error' };
     if (op === 'decide') { if (!actorP || !may(actorP.name)) return fail(res, 403, 'Not your turn.'); ev = Poker.decide(g, actorP.name, String(b.choice || ''));
-      if (ev.kind !== 'error' && g.res && g.credHand !== g.hand) { g.credHand = g.hand; g.res.rows.forEach(row => { const u = realUser(r, row.name); if (!u) return; const k = gxs(u).poker[g.house ? 'solo' : 'multi']; k.h++; if (row.kind === 'win') k.w++; }); } }
+      if (ev.kind !== 'error' && g.res && g.credHand !== g.hand) { g.credHand = g.hand; g.res.rows.forEach(row => { const u = realUser(r, row.name); if (!u) return; const k = gxs(u).poker[g.house ? 'solo' : 'multi'], en = entry(u, r).pk; k.h++; en[g.house ? 'sh' : 'mh']++; if (row.kind === 'win') { k.w++; en[g.house ? 'sw' : 'mw']++; } }); } }
     else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); const pi = g.pending.find(x => x.name === nm); ev = Poker.countDone(g, nm); if (ev.kind === 'counted' && pi) gxCount(r, nm, 'poker', pi.n, g.opts.countSec); }
     else if (op === 'next') { if (!host()) return fail(res, 403, 'Only the host can deal.'); ev = Poker.next(g); }
     else if (op === 'end') { if (!host()) return fail(res, 403, 'Only the host can end the game.'); ev = Poker.end(g); }
@@ -373,7 +390,7 @@ async function api(req, res, url) {
     const op = String(b.op || ''), seatB = n => r.players.find(s => s.name === n), actorB = g.players[g.turn];
     const may = n => { const st = seatB(n); return !!st && (n === me.username || (st.test && host())); };
     let ev = { kind: 'error' };
-    if (op === 'guess') { if (!actorB || !may(actorB.name)) return fail(res, 403, 'Not your turn.'); ev = Bus.guess(g, String(b.guess || '')); if (ev.finished) { const u = realUser(r, actorB.name); if (u) gxs(u).bus.won++; } }
+    if (op === 'guess') { if (!actorB || !may(actorB.name)) return fail(res, 403, 'Not your turn.'); ev = Bus.guess(g, String(b.guess || '')); if (ev.finished) { const u = realUser(r, actorB.name); if (u) { gxs(u).bus.won++; entry(u, r).bw++; } } }
     else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); const pn = g.pending && g.pending.n; ev = Bus.countDone(g, nm); if (ev.kind === 'counted') gxCount(r, nm, 'bus', pn, g.opts.countSec); }
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
     const out = evOf(g, ev, actorB.name); for (const k of ['ok', 'card', 'stage', 'finished', 'ride', 'drinks']) if (ev[k] !== undefined) out[k] = ev[k];
@@ -387,7 +404,7 @@ async function api(req, res, url) {
     if (['select', 'pulled', 'collapse', 'pose'].includes(op)) {
       if (!may(actorT.name)) return fail(res, 403, 'Not your turn.');
       ev = op === 'select' ? Tower.select(g, b.id === null ? null : +b.id) : op === 'pose' ? Tower.pose(g, b.poses) : op === 'pulled' ? Tower.pulled(g, +b.id, b.poses) : Tower.collapse(g, b.poses);
-      if (ev.kind !== 'error' && (op === 'pulled' || op === 'collapse')) { const u = realUser(r, actorT.name); if (u) { const t = gxs(u).tower; t.pulls++; if (op === 'collapse') t.falls++; } }
+      if (ev.kind !== 'error' && (op === 'pulled' || op === 'collapse')) { const u = realUser(r, actorT.name); if (u && keepStats(r, 'tower')) { const t = gxs(u).tower, en = entry(u, r); t.pulls++; en.tp++; if (op === 'collapse') { t.falls++; en.tf++; } } }
     } else if (op === 'give') { if (!g.fx || !may(g.fx.puller)) return fail(res, 403, 'Not yours to give.'); ev = Tower.give(g, String(b.name || '')); }
     else if (op === 'write') { if (!g.fx || !may(g.fx.puller)) return fail(res, 403, 'Not yours to write.'); ev = Tower.write(g, b.text); if (ev.kind === 'written') r.opts.custom = g.custom.slice(); }
     else if (op === 'ack') { if (!g.fx || !may(g.fx.puller)) return fail(res, 403, 'Not yours.'); ev = Tower.ack(g); }
@@ -398,6 +415,8 @@ async function api(req, res, url) {
       if (ev.kind === 'counted' && tn) gxCount(r, nm, 'tower', tn, g.opts.countSec);
     }
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
+    if (g.over && !g.counted && g.players.length >= 2) {      // a finished multiplayer Tipsy Tower game counts toward badges
+      g.counted = true; r.players.filter(p => !p.test).map(p => user(p.name)).filter(Boolean).forEach(u => { u.stats.games++; entry(u, r).counted = true; }); }
     const out = evOf(g, ev, actorT.name); if (ev.text) out.text = ev.text; if (ev.block !== undefined) out.block = ev.block; if (ev.loser) out.loser = ev.loser;
     touch(r); return send(res, 200, { room: roomView(r, me.username), ev: out });
   }

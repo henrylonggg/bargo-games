@@ -550,6 +550,16 @@ body.pokertheme .csl input[type=range]{accent-color:#b48cff}
 .ogbig{text-align:center;padding:6px 4px}.ogbig b{display:block;font-family:var(--disp);font-size:44px;line-height:1;color:#fff;text-shadow:0 0 26px color-mix(in srgb,var(--c) 70%,transparent)}.ogbig span{display:block;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}.ogbig em{display:block;margin-top:3px;font-style:normal;font-size:11px;color:var(--mute)}
 .ogrid3,.ogrid2{display:grid;gap:6px}.ogrid3{grid-template-columns:repeat(3,1fr)}.ogrid2{grid-template-columns:repeat(2,1fr)}.ogrid3 .ogbig b{font-size:30px}.ogrid2 .ogbig b{font-size:36px}.ogrid3 .ogbig span,.ogrid2 .ogbig span{font-size:9px}
 .ogrid2 .ogbig:first-child{border-right:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+
+.rbcards{gap:7px!important;align-items:center}.pkc.bsc{width:min(64px,calc((100vw - 78px)/5))}.pkc.bsc.ph{border:2px dashed rgba(255,204,26,.45);background:rgba(255,204,26,.06);display:flex;align-items:center;justify-content:center}.pkc.bsc.ph span{font-size:28px;font-weight:800;color:#ffcc1a}
+.pkdeck.bsc{box-shadow:2px 2px 0 #b98400,4px 4px 0 #7a5a00,5px 5px 8px rgba(0,0,0,.5);margin-right:4px}
+.pkc.bsc.fl.big .pkf:not(.bk){animation:none}
+.rbres-ok .pkf:not(.bk){animation:rbok 1.1s ease-out calc(var(--d,450ms) + 600ms) both!important}.rbres-no .pkf:not(.bk){animation:rbno .7s ease-out calc(var(--d,450ms) + 600ms) both!important}
+@keyframes rbok{0%,30%{box-shadow:0 0 0 rgba(33,226,154,0)}60%{box-shadow:0 0 28px 8px rgba(33,226,154,.95)}100%{box-shadow:0 0 0 rgba(33,226,154,0)}}
+@keyframes rbno{0%{box-shadow:0 0 0 rgba(255,60,80,0)}20%{transform:translateX(-6px);box-shadow:0 0 24px 6px rgba(255,60,80,.9)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}100%{transform:none;box-shadow:0 0 0 rgba(255,60,80,0)}}
+
+.plat{background:linear-gradient(100deg,#c9d4e2 0%,#ffffff 22%,#aebccd 45%,#ffffff 68%,#c9d4e2 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 5px rgba(215,232,255,.95)) drop-shadow(0 0 12px rgba(170,205,255,.6));animation:pnshim 3.2s linear infinite}
+@keyframes pnshim{0%{background-position:0% 0}100%{background-position:220% 0}}
 body.bustheme{--red:#ffcc1a;--red2:#fff08a;--mute:#cfc39a}
 body.bustheme #bg{background:radial-gradient(95% 55% at 50% -8%,#5a4a00 0%,rgba(90,74,0,0) 72%),radial-gradient(80% 50% at 105% 105%,#2a2a2a 0%,rgba(42,42,42,0) 70%),#0d0d0d;box-shadow:inset 0 0 170px rgba(0,0,0,.75)}
 body.bustheme #bg::before{background:radial-gradient(circle,rgba(255,204,26,.2),transparent 55%)}
@@ -805,10 +815,10 @@ const saveProfile = () => store.set(LS_PREFS, JSON.stringify({sound:profile.soun
 const saveSession = () => {};
 const NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
 function applyMe(m){
-  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx]);
-  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.friends=m.friends.map(f=>f.username);
+  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv]);
+  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.ctext=m.ctext||null; profile.friends=m.friends.map(f=>f.username);
   profile.incoming=[]; profile.outgoing=[]; profile.invites=[]; profile.room=m.room;
-  remember({username:m.username,avaColor:m.avaColor,stats:m.stats,private:!!m.private,creator:!!m.creator,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
+  remember({username:m.username,avaColor:m.avaColor,pv:m.pv||0,stats:m.stats,private:!!m.private,creator:!!m.creator,ctext:m.ctext||null,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
   const changed = sig!==ui.meSig; ui.meSig=sig; return changed;
 }
 async function api(method,path,body){
@@ -947,7 +957,8 @@ const TIERS = [
 const ROMAN = ['I','II','III'];
 const LADDER = TIERS.flatMap(t=>t.lv.map((min,i)=>({t,roman:ROMAN[i],min,label:t.name+' '+ROMAN[i]})));
 function tierOf(st){
-  const g = Math.floor(((st&&gf(st))||0)+1e-9); let cur=null, nxt=LADDER[0];
+  /* only finished games count toward badges (Deathbox, Golf, Tipsy Tower) */
+  const g = Math.floor(((st&&st.games)||0)+1e-9); let cur=null, nxt=LADDER[0];
   for(let i=0;i<LADDER.length;i++){ if(g>=LADDER[i].min){ cur=LADDER[i]; nxt=LADDER[i+1]||null; } }
   return {g, cur, nxt};
 }
@@ -981,14 +992,14 @@ function effTier(st,name){
 }
 const isCreatorName = n => { const u=dbUser(n); return !!(u&&u.creator) || ukey(n)===CREATOR; };
 const tagBadge = t => `<div class="cbadge bz" title="Tag from the creator"><b>${esc(t)}</b></div>`;
-const creatorBadge = () => `<div class="cbadge" title="Creator of Bargo"><b>Creator</b></div>`;
+const creatorBadge = n => { const u=dbUser(n), t=(u&&u.ctext)||(n===profile.username&&profile.ctext)||'Creator'; return `<div class="cbadge" title="Creator of Bargo"><b>${esc(t)}</b></div>`; };
 function badgesFor(name){
   const u=dbUser(name), st=(name===profile.username?profile.stats:(u&&u.stats))||null;
   if(!st && u && u.private && !isCreatorName(name) && !u.tag) return '';
   return tierPill(st,name);
 }
 function tierPill(st,name){
-  const T=effTier(st,name), cur=T.cur, u0=dbUser(name), cb=(isCreatorName(name)?creatorBadge():'')+((u0&&u0.tag&&!isCreatorName(name))?tagBadge(u0.tag):'');
+  const T=effTier(st,name), cur=T.cur, u0=dbUser(name), cb=(isCreatorName(name)?creatorBadge(name):'')+((u0&&u0.tag&&!isCreatorName(name))?tagBadge(u0.tag):'');
   let pill='';
   if(!cur) pill = T.none ? '' : `<div class="tier none" data-act="badge" data-n="${esc(name)}">Unranked</div>`;
   else { const t=cur.t; pill=`<div class="tier" data-act="badge" data-n="${esc(name)}" style="--tc:${t.c[0]};--tb:${t.c[1]}26;--tl:${t.c[1]}88">${badgeSvg(cur,13)}${cur.label}</div>`; }
@@ -999,6 +1010,7 @@ const AVA_COLORS = ['#ff2e4d','#ff6a3d','#ffb21f','#a3e635','#21e29a','#22d3ee',
 const AVA = ['#ff2e4d,#b3102e','#ff8a3d,#c2410c','#a855f7,#6d28d9','#21e29a,#0a8a55','#38bdf8,#0369a1','#f472b6,#be185d'];
 const avaStyle = n => {
   const u=dbUser(n), col=u&&u.avaColor;
+  if(u&&u.pv) return `background:#222 url('${API_BASE}/api/photo/${encodeURIComponent(n)}?v=${u.pv}') center/cover no-repeat`;
   if(col) return `background:linear-gradient(145deg,${shade(col,.12)},${shade(col,-.42)})`;
   let h=0; for(const c of n) h=(h*31+c.charCodeAt(0))>>>0; return `background:linear-gradient(145deg,${AVA[h%AVA.length].split(',').join(',')})`; };
 
@@ -1011,7 +1023,7 @@ const isStandalone = () => !!(navigator.standalone || (window.matchMedia && matc
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredInstall=e; });
 window.addEventListener('appinstalled', ()=>{ device.a2hs=true; saveDevice(); });
-const avatar = (n,c) => `<div class="ava ${c||''}" style="${avaStyle(n)}">${esc((n[0]||'?'))}</div>`;
+const avatar = (n,c) => { const u=dbUser(n); return `<div class="ava ${c||''}" style="${avaStyle(n)}">${u&&u.pv?'':esc((n[0]||'?'))}</div>`; };
 function glass(count,size){
   const per=count%COUNTS_PER_BEER, f=(count>0&&per===0)?1:per/COUNTS_PER_BEER, id='g'+Math.random().toString(36).slice(2,7), top=26-23*f;
   return `<svg width="${size}" height="${Math.round(size*1.17)}" viewBox="0 0 24 28"><defs><clipPath id="${id}"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z"/></clipPath></defs><g clip-path="url(#${id})"><rect x="0" y="${top}" width="24" height="28" fill="#ffb21f"/><rect x="0" y="${top}" width="24" height="3.200" fill="#fff6d8" opacity=".9"/></g><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.600"/></svg>`;
@@ -1408,7 +1420,7 @@ function render(){
   document.body.classList.toggle('bustheme',!!((session&&session.kind==='bus')));
   document.body.classList.toggle('pokertheme',!!((session&&session.kind==='poker')));
   if(s==='bus') spinRing();
-  if(s==='poker') pokerHook();
+  if(s==='poker'||s==='bus') pokerHook();
   if(s==='golf'){ spinRing(); golfHook(); }
   if(s==='tower'){ spinRing(); towerHook(); } else if(ui.tview||ui.thost){ if(s==='lobby'&&ui.tview) { ui.tview.reset(); ui.tfallDone=false; } else if(s!=='lobby') towerLeave(); }
   countUp(); syncWatch(); refreshOwnBeerCard();
@@ -1510,7 +1522,7 @@ function ctl(g){                                    // can this device act for t
 function applyRoom(r){
   if(!r){ session=null; return; }
   if(session&&session.code===r.code&&r.v<session.v) return;
-  r.players.forEach(p=>{ p.me=p.name===profile.username; if(!p.test){ const o={username:p.name,avaColor:p.avaColor,creator:!!p.creator,tag:p.tag||null,badgePick:Number.isInteger(p.badgePick)?p.badgePick:null,private:!!p.private}; if(p.name!==profile.username&&p.stats) o.stats=p.stats; remember(o); } });
+  r.players.forEach(p=>{ p.me=p.name===profile.username; if(!p.test){ const o={username:p.name,avaColor:p.avaColor,pv:p.pv||0,creator:!!p.creator,ctext:p.ctext||null,tag:p.tag||null,badgePick:Number.isInteger(p.badgePick)?p.badgePick:null,private:!!p.private}; if(p.name!==profile.username&&p.stats) o.stats=p.stats; remember(o); } });
   if(r.game) r.game.players.forEach(p=>{ p.me=p.name===profile.username; });
   if(r.game && r.game.piles && ui.selected!==null && !r.game.piles.some(x=>x.id===ui.selected)) ui.selected=null;
   session=r;
@@ -1723,7 +1735,9 @@ const ACTIONS = {
   profile(){
     const st=profile.stats, {cur,nxt,g}=tierOf(st), col=profile.avaColor||'#ff2e4d';
     modal(`<h2 class="d">Your profile</h2>
-      <div class="row" style="gap:14px;align-items:center"><div id="pavprev" class="ava" style="width:64px;height:64px;font-size:28px;${avaStyle(profile.username)}">${esc(profile.username[0]||'?')}</div><div class="nmcol"><b style="font-size:18px">@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div>
+      <div class="row" style="gap:14px;align-items:center"><div id="pavprev" class="ava" style="width:64px;height:64px;font-size:28px;${avaStyle(profile.username)}">${(dbUser(profile.username)||{}).pv?'':esc(profile.username[0]||'?')}</div><div class="nmcol"><b style="font-size:18px">@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div>
+      <div class="eyebrow" style="margin-top:6px">Profile photo</div>
+      <div class="row" style="gap:8px"><label class="btn sm grow" style="text-align:center;cursor:pointer">Upload photo<input id="pavfile" type="file" accept="image/*" hidden></label>${(dbUser(profile.username)||{}).pv?'<button class="btn ghost sm" data-act="rmphoto">Remove</button>':''}</div>
       <div class="eyebrow" style="margin-top:6px">Picture color</div>
       <div class="swatches">${AVA_COLORS.map(c=>`<button class="sw2 ${profile.avaColor===c?'on':''}" data-act="avacolor" data-c="${c}" style="background:linear-gradient(145deg,${shade(c,.12)},${shade(c,-.42)})" aria-label="Color ${c}"></button>`).join('')}</div>
       <label class="colorpick"><input type="color" id="avacustom" value="${col}" aria-label="Custom color"><span class="muted">Pick any custom color</span></label>
@@ -1731,6 +1745,7 @@ const ACTIONS = {
       ${profile.creator?`<div class="eyebrow" style="margin-top:6px">Creator badge · show whichever you want</div>
       <div class="bpick"><div class="half"><button class="${profile.badgePick==null?'on':''}" data-act="pickbadge" data-i="auto">Automatic (earned)</button><button class="${profile.badgePick===-1?'on':''}" data-act="pickbadge" data-i="-1">No rank badge</button></div>
       ${LADDER.map((e,i)=>`<button class="${profile.badgePick===i?'on':''}" data-act="pickbadge" data-i="${i}" aria-label="${e.label}">${badgeSvg(e,34)}<span>${e.label}</span></button>`).join('')}</div>`:''}
+      ${profile.creator?`<div class="eyebrow" style="margin-top:10px">Creator badge text</div><div class="row" style="gap:8px"><input id="ctxt" class="field grow" maxlength="14" value="${esc(profile.ctext||'')}" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Creator" aria-label="Creator badge text"><button class="btn sm" data-act="savectext">Save</button></div>`:''}
       ${profile.creator?`<div class="eyebrow" style="margin-top:10px">Give a player a tag</div>
       <input id="tagu" class="field" maxlength="16" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Their username" aria-label="Username to tag">
       <input id="tagt" class="field" maxlength="16" autocomplete="off" placeholder="Tag text, e.g. LEGEND" aria-label="Tag text">
@@ -1795,8 +1810,11 @@ const ACTIONS = {
   resetstats(){ modal(`<h2 class="d">Reset stats?</h2><div class="muted">This clears your accuracy, counts and streaks on this device.</div><button class="btn" data-act="doreset">Reset</button><button class="btn ghost" data-act="closemodal">Cancel</button>`); },
   async doreset(){ const r=await api('POST','/stats/reset'); if(r.me) applyMe(r.me); modal(); render(); },
   async fadd(d){ const r=await friendOp('add',d.n); if(r.me){ SFX.join(); buzz(10); toast('Added @'+d.n); } render(); },
-  async unfriend(d){ ui.friendOpen=null; const r=await friendOp('remove',d.n); if(r.me) toast('Removed @'+d.n); render(); },
-  friend(d){ ui.friendOpen = ui.friendOpen===d.n ? null : d.n; render(); }
+  async unfriend(d){ ui.friendOpen=null; modal(); const r=await friendOp('remove',d.n); if(r.me) toast('Removed @'+d.n); render(); },
+  async rmphoto(){ const r=await api('POST','/profile',{photo:null}); if(r.me){ applyMe(r.me); toast('Photo removed'); render(); ACTIONS.profile(); } },
+  async savectext(){ const el=$('#ctxt'), v=el?el.value:''; const r=await api('POST','/profile',{creatorText:v}); if(r.me){ applyMe(r.me); toast(v.trim()?'Badge text saved':'Badge reset to Creator'); render(); ACTIONS.profile(); } else toast(r.error||'Couldn’t save'); },
+  friend(d){ const u=dbUser(d.n); if(!u||!u.stats){ toast('@'+d.n+' keeps their stats private'); return; }
+    modal(`<div class="row" style="gap:12px;align-items:center;margin-bottom:10px">${avatar(u.username,'lg')}<div class="nmcol"><b style="font-size:18px">@${esc(u.username)}</b>${tierPill(u.stats,u.username)}</div></div>${ovBody({stats:u.stats,golf:u.golf,gx:u.gx,r9:u.r9},true)}<button class="btn ghost" data-act="unfriend" data-n="${esc(u.username)}" style="margin-top:12px">Remove friend</button><button class="btn" data-act="closemodal">Close</button>`); }
 };
 function dispatch(e){
   const t=e.target.closest('[data-act]'); if(!t) return;
@@ -2216,12 +2234,21 @@ function vBusLobby(){
     <button class="btn cta" data-act="start">Start the Bus</button>
     <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
 }
+const BUS_BACK=`<svg class="bk" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="blat" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H12M0 0V12" stroke="#7a5a00" stroke-opacity=".28" stroke-width="1"/></pattern><linearGradient id="bbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset="1" stop-color="#f0a800"/></linearGradient></defs><rect width="100" height="140" rx="8" fill="url(#bbg)"/><rect width="100" height="140" rx="8" fill="url(#blat)"/><rect x="5" y="5" width="90" height="130" rx="5" fill="none" stroke="#1a1200" stroke-opacity=".75" stroke-width="1.5"/><g transform="translate(50 72)"><rect x="-27" y="-34" width="54" height="62" rx="9" fill="#ffd21f" stroke="#1a1200" stroke-width="3"/><rect x="-21" y="-39" width="42" height="9" rx="3" fill="#1a1200"/><text x="0" y="-31.5" font-size="7" font-weight="900" text-anchor="middle" fill="#ffd21f" font-family="Arial Black,Arial,sans-serif">BUS</text><rect x="-22" y="-24" width="44" height="26" rx="4" fill="#bfe6ff" stroke="#1a1200" stroke-width="2.5"/><path d="M0 -24V2M-22 -11H22" stroke="#1a1200" stroke-width="2"/><rect x="-23" y="6" width="46" height="7" rx="2" fill="#1a1200"/><circle cx="-15" cy="20" r="5" fill="#fff6bf" stroke="#1a1200" stroke-width="2"/><circle cx="15" cy="20" r="5" fill="#fff6bf" stroke="#1a1200" stroke-width="2"/><rect x="-6" y="16" width="12" height="7" rx="1.5" fill="#1a1200"/><rect x="-33" y="-18" width="6" height="12" rx="2" fill="#1a1200"/><rect x="27" y="-18" width="6" height="12" rx="2" fill="#1a1200"/><rect x="-21" y="28" width="12" height="9" rx="2" fill="#1a1200"/><rect x="9" y="28" width="12" height="9" rx="2" fill="#1a1200"/></g></svg>`;
+function busSlot(i,g,act){
+  const c=g.cards[i], st=g.stage;
+  if(!c) return `<div class="pkc bsc ph"><span>${i===st&&!g.over&&!g.pending?'?':''}</span></div>`;
+  if(!ui.bk||ui.bk.code!==session.code){ ui.bk={code:session.code,t:{},first:true}; setTimeout(()=>{ if(ui.bk) ui.bk.first=false; },0); }
+  const key='bc'+(act.cards-g.cards.length+i)+act.name, now=performance.now(); let t=ui.bk.t[key]; if(t===undefined) t=ui.bk.t[key]=ui.bk.first?-99999:now;
+  const el=now-t, anim=el<2600, last=g.last&&g.last.card&&g.last.card.r===c.r&&g.last.card.s===c.s&&i===g.cards.length-1;
+  return `<div class="pkc bsc${anim?' fl dl big':''}${anim&&last?(g.last.ok?' rbres-ok':' rbres-no'):''}"${anim?` style="--dd:${Math.round(-el)}ms" data-fd="${Math.round(450-el)}"`:''}><div class="pkin"><div class="pkf">${cardSvg(c)}</div><div class="pkf bk">${BUS_BACK}</div></div></div>`;
+}
 const RB_Q=['Red or black?','Higher or lower than the first card?','Inside or outside the first two?','Which suit?'];
 const RB_NAMES=['Colour','Higher / lower','Inside / outside','Suit'];
 function vBus(){
   const g=session.game, me=profile.username, act=g.players[g.turn], mine=!g.over&&twMay(act.name)&&!g.pending, st=g.stage;
   const dots=RB_NAMES.map((n,i)=>`<div class="rbs ${g.over?'on':i<st?'on':i===st?'cur':''}"><i>${i+1}</i><span>${n}</span></div>`).join('');
-  const slots=[0,1,2,3].map(i=>`<div class="rbc">${g.cards[i]?cardSvg(g.cards[i]):`<div class="rbph">${i===st&&!g.over?'?':''}</div>`}</div>`).join('');
+  const slots=[0,1,2,3].map(i=>busSlot(i,g,act)).join('');
   const B=[[['red','RED','rb-red'],['black','BLACK','rb-blk']],[['higher','HIGHER ▲',''],['lower','LOWER ▼','']],[['inside','INSIDE',''],['outside','OUTSIDE','']],[['S','♠','rb-blk'],['H','♥','rb-red'],['D','♦','rb-red'],['C','♣','rb-blk']]][st];
   let body;
   if(g.over){
@@ -2236,7 +2263,7 @@ function vBus(){
   return `<div class="game rbg ${ui.enter?'enter':''}">
     <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button><div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div><button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
     <div class="rrow">${panel}</div>
-    <div class="rbsteps">${dots}</div><div class="rbcards">${slots}</div>
+    <div class="rbsteps">${dots}</div><div class="rbcards"><div class="pkc bsc pkdeck"><div class="pkin"><div class="pkf">${BUS_BACK}</div></div></div>${slots}</div>
     <div class="twbar">${body}</div></div>`;
 }
 function busUpdate(r){
@@ -2446,6 +2473,11 @@ Object.assign(ACTIONS,{
   }
 });
 document.addEventListener('input',e=>{ if(e.target&&e.target.id==='bsl'){ const b=+e.target.value; const v=$('#bslv'), h=$('#bslh'); if(v) v.textContent=b; if(h) h.textContent=(b===2?'Easy · ':b===3?'Standard · ':b===5?'Hard · ':'')+'folding costs '+fmtDr(b*0.7*0.75)+' before the flop, '+fmtDr(b*0.7)+' after'; } });
+document.addEventListener('change',e=>{ const f=e.target&&e.target.id==='pavfile'&&e.target.files&&e.target.files[0]; if(f){ const img=new Image(), url=URL.createObjectURL(f);
+  img.onload=async()=>{ const S=112, cv=document.createElement('canvas'); cv.width=cv.height=S; const x=cv.getContext('2d'), m=Math.min(img.width,img.height); x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S); URL.revokeObjectURL(url);
+    const r=await api('POST','/profile',{photo:cv.toDataURL('image/jpeg',0.72)}); if(r.me){ applyMe(r.me); toast('Photo updated'); render(); ACTIONS.profile(); } else toast(r.error||'Couldn’t upload that photo'); };
+  img.onerror=()=>toast('That file isn’t a picture I can read'); img.src=url; e.target.value=''; return; }
+});
 document.addEventListener('change',e=>{ if(e.target&&e.target.id==='bsl'){ e.target.blur(); roomOp('opts',{bet:+e.target.value}).then(()=>render()); } });
 
 /* ============================ OVERALL STATS ============================ */
@@ -2456,23 +2488,47 @@ function ovGame(cls,name,logo,est,act,inner){
   return `<section class="og ${cls}"><div class="ogh">${logo}<h3 class="d">${name}</h3></div>${ovBeers(est,act)}<div class="ogl"></div><div class="ogs">${inner}</div></section>`; }
 const ovBig=(v,label,sub)=>`<div class="ogbig"><b>${v}</b><span>${label}</span>${sub?`<em>${sub}</em>`:''}</div>`;
 const pctB=(n,d)=>d?nb(n/d*100,1,'%'):'<b>—</b>';
-function vOverall(){
-  const st=profile.stats, G=profile.golf||{holes:0,sum:0,count:0,beers:0}, X=profile.gx||{}, T=X.tower||{}, B=X.bus||{}, P=X.poker||{solo:{},multi:{}}, C=COUNTS_PER_BEER;
+function ovLog(){
+  const L=profile.glog||[]; if(!L.length) return `<div class="glass gl2" style="margin-top:14px"><div class="eyebrow">Game log</div><div class="muted" style="margin-top:6px">Games that count toward your stats show up here, so you can remove one completely — including the beers you logged in it.</div></div>`;
+  const ago=t=>{ const d=Math.floor((Date.now()-t)/864e5); return d<=0?'Today':d===1?'Yesterday':new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'}); };
+  const NM={deathbox:'Deathbox',golf:'Golf',tower:'Tipsy Tower',bus:'Ride the Bus',poker:'Poker'};
+  return `<div class="glass gl2" style="margin-top:14px"><div class="eyebrow">Game log · tap ✕ to remove a game and its beers from your stats</div>${L.map(e=>{
+    const others=e.players.filter(n=>n!==profile.username).map(n=>'@'+n).join(', ');
+    const est=e.count/COUNTS_PER_BEER, k=e.kind||'deathbox'; let d;
+    if(k==='golf') d=`${e.gh} holes · avg ${e.gh?(e.gs/e.gh).toFixed(1):'—'} · ${(e.beers||0).toFixed(2)} drank`;
+    else if(k==='tower') d=`${e.tp} pulls · ${e.tf} collapse${e.tf===1?'':'s'} · ${(e.gxc/COUNTS_PER_BEER).toFixed(2)} est · ${(e.beers||0).toFixed(2)} drank`;
+    else if(k==='bus') d=`${e.bw} win${e.bw===1?'':'s'} · ${(e.gxc/COUNTS_PER_BEER).toFixed(2)} est · ${(e.beers||0).toFixed(2)} drank`;
+    else if(k==='poker'){ const q=e.pk||{sh:0,sw:0,mh:0,mw:0}; d=`${q.sh+q.mh} hands · ${q.sw+q.mw} won · ${(e.gxc/COUNTS_PER_BEER).toFixed(2)} est · ${(e.beers||0).toFixed(2)} drank`; }
+    else { const tot=e.correct+e.wrong; d=`<em class="sym ok">✓</em> ${e.correct} <em class="sym no">✗</em> ${e.wrong} · ${tot?Math.round(e.correct/tot*100)+'%':'—'} · ${est.toFixed(2)} est · ${(e.beers||0).toFixed(2)} drank`; }
+    return `<div class="glrow"><div class="gm"><b>${NM[k]||k} · ${ago(e.ts)}${others?' · '+esc(others):''}${(k==='deathbox'||k==='golf')&&!e.counted?' <i>(unfinished)</i>':''}</b><span>${d}</span></div><button class="x" data-act="gamerm" data-id="${esc(e.id)}" aria-label="Remove game">✕</button></div>`; }).join('')}</div>`;
+}
+function ovBody(d,compact){
+  const st=d.stats, G=d.golf||{holes:0,sum:0,count:0,beers:0}, X=d.gx||{}, T=X.tower||{}, B=X.bus||{}, P=X.poker||{solo:{},multi:{}}, C=COUNTS_PER_BEER, R9=d.r9||{n:0,low:null,avg:null};
   const gxB=(T.beers||0)+(B.beers||0)+(P.beers||0);
   const dEst=Math.max(0,(st.count-(G.count||0))/C), dAct=Math.max(0,(st.beers||0)-(G.beers||0)-gxB);
   const gEst=(G.count||0)/C, gAct=G.beers||0, tEst=(T.count||0)/C, bEst=(B.count||0)/C, pEst=(P.count||0)/C;
   const estAll=dEst+gEst+tEst+bEst+pEst, actAll=st.beers||0;
-  const r18=(profile.glog||[]).filter(e=>e.kind==='golf'&&e.counted&&e.gh===18), r18avg=r18.length?r18.reduce((a,e)=>a+e.gs,0)/r18.length:null, r18low=r18.length?Math.min(...r18.map(e=>e.gs)):null;
   const avg=G.holes?G.sum/G.holes:null, tAcc=(T.pulls||0)?((T.pulls-(T.falls||0))/T.pulls*100):null;
   const sp=P.solo||{}, mp=P.multi||{};
-  return `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
-  <div class="ovhero"><div class="eyebrow">OVERALL STATS</div><h2 class="d">Every game, one scoreboard</h2>${ovBeers(estAll,actAll)}<p class="muted" style="margin:8px 0 0;font-size:12px">Estimated beers come from the counts you’ve done. Actual beers are the ones you log by tapping your name in a game. Variance is the difference.</p></div>
+  return `<div class="ovhero"><div class="eyebrow">OVERALL STATS</div>${compact?'':'<h2 class="d">Every game, one scoreboard</h2>'}${ovBeers(estAll,actAll)}${compact?'':'<p class="muted" style="margin:8px 0 0;font-size:12px">Estimated beers come from the counts you’ve done. Actual beers are the ones you log by tapping your name in a game. Variance is the difference.</p>'}</div>
   ${ovGame('dbx','Deathbox',SKULL.replace('width="84" height="84"','width="54" height="54"'),dEst,dAct,ovBig(st.correct+st.wrong?nb(st.correct/(st.correct+st.wrong)*100,1,'%'):'<b>—</b>','Accuracy',(st.correct+st.wrong)+' guesses'))}
-  ${ovGame('golf','Golf',golfBall(),gEst,gAct,`<div class="ogrid3">${ovBig(avg===null?'<b>—</b>':nb(avg,1,''),'Avg score','per hole')}${ovBig(r18low===null?'<b>—</b>':nb(r18low,0,''),'Lowest round','18 holes')}${ovBig(r18avg===null?'<b>—</b>':nb(r18avg,1,''),'18-hole avg','round score')}</div>`)}
+  ${ovGame('golf','Golf',golfBall(),gEst,gAct,`<div class="ogrid3">${ovBig(avg===null?'<b>—</b>':nb(avg,1,''),'Avg score','per hole')}${ovBig(R9.low===null?'<b>—</b>':nb(R9.low,0,''),'Lowest round','9 holes')}${ovBig(R9.avg===null?'<b>—</b>':nb(R9.avg,1,''),'9-hole avg','round score')}</div>`)}
   ${ovGame('tower','Tipsy Tower',towerFan(),tEst,(T.beers||0),ovBig(tAcc===null?'<b>—</b>':nb(tAcc,1,'%'),'Accuracy',(T.pulls||0)+' pulls · '+(T.falls||0)+' collapse'+((T.falls||0)===1?'':'s')))}
   ${ovGame('bus','Ride the Bus',busLogo(),bEst,(B.beers||0),ovBig(nb(B.won||0,0,''),'Times won','got off the bus'))}
   ${ovGame('poker','Poker',pokerLogo(),pEst,(P.beers||0),`<div class="ogrid2">${ovBig(pctB(sp.w||0,sp.h||0),'Win % · solo',(sp.h||0)+' hand'+((sp.h||0)===1?'':'s')+' vs the house')}${ovBig(pctB(mp.w||0,mp.h||0),'Win % · multiplayer',(mp.h||0)+' hand'+((mp.h||0)===1?'':'s')+' vs players')}</div>`)}`;
 }
+function vOverall(){
+  const st=profile.stats, L=(profile.glog||[]).filter(e=>e.kind==='golf'&&e.counted&&e.gh===9);
+  const r9={n:L.length,low:L.length?Math.min(...L.map(e=>e.gs)):null,avg:L.length?L.reduce((a,e)=>a+e.gs,0)/L.length:null};
+  return `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
+  ${ovBody({stats:st,golf:profile.golf,gx:profile.gx,r9})}
+  ${ovLog()}`;
+}
+
+/* platinum glow for the creator's username wherever it is drawn */
+(function(){ let q=false; const run=()=>{ q=false; for(const root of [document.getElementById('app'),document.getElementById('modal'),document.getElementById('ov')]){ if(!root) continue;
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(/^\s*@?henry\s*(·.*)?$/i.test(n.nodeValue)&&n.parentElement&&n.parentElement.childNodes.length===1&&!n.parentElement.classList.contains('plat')&&!/BUTTON|INPUT|TEXTAREA/.test(n.parentElement.tagName)) n.parentElement.classList.add('plat'); } } };
+  new MutationObserver(()=>{ if(!q){ q=true; requestAnimationFrame(run); } }).observe(document.body,{childList:true,subtree:true,characterData:true}); })();
 /* ============================ GAME FLOW ============================ */
 const sleepUntil = t => sleep(Math.max(0,t-performance.now()));
 // ring colours: yellow for most numbers, 3rd- and 2nd-to-last red, the final number blue
