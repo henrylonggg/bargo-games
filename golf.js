@@ -72,17 +72,13 @@ const Golf = {
   swap(g, idx) {
     const a = Golf.actor(g), h = g.hands[a.name];
     if (g.phase !== 'play' || !g.drawn || !h || !h[idx]) return { kind: 'error' };
-    const old = h[idx].c; h[idx] = { c: g.drawn.card, up: true }; g.discard.push(old); g.drawn = null;
+    const old = h[idx].c; h[idx] = { c: g.drawn.card, up: false }; g.discard.push(old); g.drawn = null;
     return Golf._end(g, { kind: 'swap', idx, out: old });
   },
-  discard(g, idx) {                  // only a card drawn from the deck can be thrown away; then you flip one face-down card
-    const a = Golf.actor(g), h = g.hands[a.name];
-    if (g.phase !== 'play' || !g.drawn || g.drawn.from !== 'deck' || !h) return { kind: 'error' };
-    const down = h.map((x, i) => x.up ? -1 : i).filter(i => i >= 0);
-    if (down.length && !(Number.isInteger(idx) && h[idx] && !h[idx].up)) return { kind: 'error' };
+  discard(g) {                       // a card drawn from the deck can simply be thrown back — nothing is flipped, cards stay hidden
+    if (g.phase !== 'play' || !g.drawn || g.drawn.from !== 'deck') return { kind: 'error' };
     g.discard.push(g.drawn.card); g.drawn = null;
-    if (down.length) h[idx].up = true;
-    return Golf._end(g, { kind: 'discard', idx: down.length ? idx : null });
+    return Golf._end(g, { kind: 'discard' });
   },
   knock(g) {
     if (g.phase !== 'play' || g.drawn || g.knock) return { kind: 'error' };

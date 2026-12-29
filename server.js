@@ -60,17 +60,19 @@ async function flush() {
 process.on('SIGTERM', async () => { await flush(); process.exit(0); });
 
 /* ---------- helpers ---------- */
+const blankGolf = () => ({ holes: 0, sum: 0, low: null, high: null, count: 0, beers: 0, games: 0 });
+const gst = u => u.golf || (u.golf = blankGolf());
 const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count: 0, longest: 0, hintGuesses: 0, beers: 0 });   // beers = beers the player says they actually drank
 // What other people may see of an account. Private accounts never show stats (and never appear in search).
 const isCreator = u => key(u.username) === 'henry';
 const cosm = u => ({ creator: isCreator(u), badgePick: isCreator(u) && Number.isInteger(u.badgePick) ? u.badgePick : null, tag: (!isCreator(u) && u.tag) ? String(u.tag) : null });
 const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
-  : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats }, cosm(u));
+  : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf() }, cosm(u));
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
-  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, ...cosm(u),
-    ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
+  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: gst(u), ...cosm(u),
+    ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
 function newToken(u) { const t = crypto.randomBytes(24).toString('hex'); DB.tokens[t] = u.username; return t; }
@@ -146,7 +148,9 @@ function golfCredit(r) {                // hole just finished? hand its drinks t
   while (g.credHoles < done) {
     const h = g.card[g.credHoles++];
     for (const n of Object.keys(h.rows)) { const seat = r.players.find(s => s.name === n), u = seat && !seat.test && user(n); if (!u) continue;
-      u.stats.count += h.rows[n].eq; entry(u, r).count += h.rows[n].eq; }
+      const rw = h.rows[n]; u.stats.count += rw.eq; const en = entry(u, r); en.count += rw.eq;
+      if (!rw.left) { const gs = gst(u); gs.holes++; gs.sum += rw.score; gs.count += rw.eq; gs.low = gs.low === null ? rw.score : Math.min(gs.low, rw.score); gs.high = gs.high === null ? rw.score : Math.max(gs.high, rw.score);
+        en.gh++; en.gs += rw.score; en.gl = en.gl === null ? rw.score : Math.min(en.gl, rw.score); en.gx = en.gx === null ? rw.score : Math.max(en.gx, rw.score); } }
   }
   creditProgress(r);
 }
@@ -161,14 +165,14 @@ function entry(u, r) {                 // this player's log row for the game in 
   const g = r.game; g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
   if (!Array.isArray(u.glog)) u.glog = [];
   let e = u.glog.find(x => x.id === g.gid);
-  if (!e) { e = { id: g.gid, ts: Date.now(), players: g.players.map(p => p.name), correct: 0, wrong: 0, count: 0, longest: 0, hints: 0, frac: 0, counted: false, beers: 0 }; u.glog.unshift(e); if (u.glog.length > 40) u.glog.length = 40; }
+  if (!e) { e = { id: g.gid, kind: g.kind || 'deathbox', gh: 0, gs: 0, gl: null, gx: null, ts: Date.now(), players: g.players.map(p => p.name), correct: 0, wrong: 0, count: 0, longest: 0, hints: 0, frac: 0, counted: false, beers: 0 }; u.glog.unshift(e); if (u.glog.length > 40) u.glog.length = 40; }
   return e;
 }
 function creditProgress(r) {            // fractional-game credit + finished-game count, for every real player
   const g = r.game; if (!g || g.solo) return;
   const f = (g.kind === 'golf' ? Golf : Engine).progress(g), d = f - (g.credited || 0), real = r.players.filter(p => !p.test).map(p => user(p.name)).filter(Boolean);
   if (d > 1e-6) { real.forEach(u => { u.stats.gamesFrac = (u.stats.gamesFrac || 0) + d; entry(u, r).frac += d; }); g.credited = f; }
-  if (g.over && !g.counted) { g.counted = true; real.forEach(u => { u.stats.games++; entry(u, r).counted = true; }); }
+  if (g.over && !g.counted) { g.counted = true; real.forEach(u => { u.stats.games++; if (g.kind === 'golf') gst(u).games++; entry(u, r).counted = true; }); }
 }
 function evOf(g, ev, actorName) {
   g.evSeq = (g.evSeq || 0) + 1;
@@ -226,10 +230,10 @@ async function api(req, res, url) {
       const amt = r2(Math.max(0, Math.min(1, +b.amt)));
       if (!(amt >= 0.01)) return fail(res, 400, 'Hold a little longer.');
       if (now - (lastBeer[me.username] || 0) < 400) return fail(res, 429, 'Slow down.');
-      lastBeer[me.username] = now; me.stats.beers = Math.min(100000, r2(me.stats.beers + amt)); me.beerLog.push(amt); if (me.beerLog.length > 30) me.beerLog.shift();
+      lastBeer[me.username] = now; me.stats.beers = Math.min(100000, r2(me.stats.beers + amt)); me.beerLog.push(amt); if (!Array.isArray(me.beerLogK)) me.beerLogK = []; const gg0 = gpOf(me), rg0 = gg0 && DB.rooms[me.room], isG = !!(rg0 && rg0.game.kind === 'golf' && !rg0.game.solo); me.beerLogK.push(isG ? 'g' : 'd'); if (isG) gst(me).beers = r2(gst(me).beers + amt); if (me.beerLog.length > 30) { me.beerLog.shift(); me.beerLogK.shift(); }
       if (gpOf(me)) { gpOf(me).beers = r2((gpOf(me).beers || 0) + amt); const rr0 = DB.rooms[me.room]; if (rr0 && !rr0.game.solo) { const e0 = entry(me, rr0); e0.beers = r2(e0.beers + amt); } }                 // also counts toward the game they're in
     } else if (b.op === 'remove') {
-      const last = me.beerLog.length ? me.beerLog.pop() : Math.min(1, me.stats.beers);       // older totals with no log: take off up to one beer
+      const kk = (Array.isArray(me.beerLogK) && me.beerLogK.length === me.beerLog.length) ? me.beerLogK.pop() : null; const last = me.beerLog.length ? me.beerLog.pop() : Math.min(1, me.stats.beers); if (kk === 'g') gst(me).beers = Math.max(0, r2(gst(me).beers - last));       // older totals with no log: take off up to one beer
       me.stats.beers = Math.max(0, r2(me.stats.beers - last));
       if (gpOf(me)) { gpOf(me).beers = Math.max(0, r2((gpOf(me).beers || 0) - last)); const rr0 = DB.rooms[me.room]; if (rr0 && !rr0.game.solo) { const e0 = entry(me, rr0); e0.beers = Math.max(0, r2(e0.beers - last)); } }
     } else return fail(res, 400, 'Bad request');
@@ -245,11 +249,13 @@ async function api(req, res, url) {
     st.hintGuesses = Math.max(0, (st.hintGuesses || 0) - (rm.hints || 0)); st.gamesFrac = Math.max(0, (st.gamesFrac || 0) - rm.frac);
     if (rm.counted) st.games = Math.max(0, st.games - 1);
     st.beers = Math.max(0, r2(st.beers - rm.beers));
+    if (rm.kind === 'golf') { const gs = gst(me); gs.holes = Math.max(0, gs.holes - (rm.gh || 0)); gs.sum -= (rm.gs || 0); gs.count = Math.max(0, gs.count - rm.count); gs.beers = Math.max(0, r2(gs.beers - rm.beers)); if (rm.counted) gs.games = Math.max(0, gs.games - 1);
+      const rest = me.glog.filter(x => x !== rm && x.kind === 'golf' && x.gl !== null && x.gl !== undefined); gs.low = rest.length ? Math.min(...rest.map(x => x.gl)) : null; gs.high = rest.length ? Math.max(...rest.map(x => x.gx)) : null; if (!gs.holes) { gs.low = null; gs.high = null; gs.sum = 0; } }
     me.glog.splice(i, 1);
-    if (wasMax) st.longest = me.glog.reduce((m, x) => Math.max(m, x.longest), 0);
+    if (wasMax && rm.kind !== 'golf') st.longest = me.glog.reduce((m, x) => Math.max(m, x.longest), 0);
     save(); return send(res, 200, { me: meView(me) });
   }
-  if (p === '/stats/reset') { me.stats = blankStats(); me.glog = []; save(); return send(res, 200, { me: meView(me) }); }
+  if (p === '/stats/reset') { me.stats = blankStats(); me.glog = []; me.golf = blankGolf(); save(); return send(res, 200, { me: meView(me) }); }
   if (p === '/account/delete') {
     if (String(b.confirm || '').trim() !== me.username) return fail(res, 400, 'Type your username exactly to confirm.');
     if (me.room) leaveRoom(me);
@@ -267,7 +273,7 @@ async function api(req, res, url) {
 
   /* global leaderboard: every public profile that has played (private accounts are never listed) */
   if (p === '/leaderboard') {
-    const rows = Object.values(DB.users).filter(u => !u.private && u.stats && (u.stats.correct + u.stats.wrong) > 0).map(u => pub(u, me));
+    const rows = Object.values(DB.users).filter(u => !u.private && u.stats && ((u.stats.correct + u.stats.wrong) > 0 || (u.golf && u.golf.holes > 0))).map(u => pub(u, me));
     return send(res, 200, { rows, total: rows.length, mePrivate: !!me.private });
   }
 
@@ -336,7 +342,7 @@ async function api(req, res, url) {
     let ev = { kind: 'error' };
     if (['draw', 'swap', 'discard', 'knock'].includes(op)) {
       if (!canAct(r, me)) return fail(res, 403, 'Not your turn.');
-      ev = op === 'draw' ? Golf.draw(g, b.from) : op === 'swap' ? Golf.swap(g, +b.idx) : op === 'discard' ? Golf.discard(g, b.idx === null || b.idx === undefined ? null : +b.idx) : Golf.knock(g);
+      ev = op === 'draw' ? Golf.draw(g, b.from) : op === 'swap' ? Golf.swap(g, +b.idx) : op === 'discard' ? Golf.discard(g) : Golf.knock(g);
     } else if (op === 'countdone') {
       const nm = String(b.name || me.username), seat = seatOf2(nm);
       if (!seat || !(nm === me.username || (seat.test && host()))) return fail(res, 403, 'Not yours to finish.');
