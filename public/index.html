@@ -1816,16 +1816,16 @@ function gRuleHtml(g){
     <h2 class="d" style="margin:6px 0">@${esc(g.picker)} leads the last ${last.length} holes</h2><div class="muted">Lowest total over the previous ${last.length} holes (${tot(g.picker)}). They pick a house rule for the next holes.${g.rule?` Current: ${esc(GRULES[g.rule])}.`:''}</div>
     ${mine?`<div class="rules">${Object.keys(GRULES).map(k=>`<button class="btn ghost rl" data-act="grule" data-id="${k}">${esc(GRULES[k])}</button>`).join('')}<button class="btn ghost rl" data-act="grule" data-id="">${g.rule?'Keep the current rule':'No special rule'}</button></div>`:`<div class="muted" style="margin-top:12px;text-align:center">Waiting for @${esc(g.picker)} to choose…</div>`}</div>`;
 }
-const gStrokes=(score,par)=>Math.trunc((score-par*4)/4);       // par score = 4 points a card; every 4 points off par is one "stroke"
+const gStrokes=(score,par)=>score-par;       // par value = the hole's par (3, 4 or 5): 1 under = birdie, 2 under = eagle, 1 over = bogey, 2 over = double, 3+ over = triple
 const gMk=(score,par)=>{ const k=gStrokes(score,par); return `<span class="mk ${k<=-2?'c2':k===-1?'c1':k===0?'p':k===1?'s1':k===2?'s2':'s3'}">${score}</span>`; };
 function gCardTable(){
   const g=session.game, names=g.players.map(p=>p.name);
-  const tot=n=>g.card.reduce((s,h)=>s+((h.rows[n]||{}).score||0),0), parTot=g.card.reduce((s,h)=>s+h.par*4,0);
+  const tot=n=>g.card.reduce((s,h)=>s+((h.rows[n]||{}).score||0),0), parTot=g.card.reduce((s,h)=>s+h.par,0);
   return `<h2 class="d">Scorecard</h2><div class="gcard-t"><table><tr><th>Hole</th><th>Par</th>${names.map(n=>`<th>${esc(n.slice(0,8))}</th>`).join('')}</tr>
     ${g.card.map(h=>`<tr><td>${h.hole+1}${h.rule?'<sup>R</sup>':''}</td><td>${h.par}</td>${names.map(n=>{ const r=h.rows[n]; return `<td class="${r&&r.win?'w':''}">${r?gMk(r.score,h.par):'–'}</td>`; }).join('')}</tr>`).join('')||`<tr><td colspan="${names.length+2}" class="muted">No holes finished yet</td></tr>`}
     <tr class="tt"><td>Total</td><td>${g.card.reduce((s,h)=>s+h.par,0)||'–'}</td>${names.map(n=>`<td>${tot(n)}</td>`).join('')}</tr></table></div>
     <div class="legend2"><span><i class="mk c2">·</i> Eagle</span><span><i class="mk c1">·</i> Birdie</span><span><i class="mk s1">·</i> Bogey</span><span><i class="mk s2">·</i> Double</span><span><i class="mk s3">·</i> Triple+</span></div>
-    <div class="muted" style="font-size:11px;margin:6px 0">Par score = 4 points a card (par 3 = 12, par 4 = 16, par 5 = 20). Every 4 points under par is a circle, every 4 over is a square. Round par total: ${parTot}.</div>
+    <div class="muted" style="font-size:11px;margin:6px 0">Your hand total is compared to the hole’s par: 1 under = birdie (circle), 2 under = eagle (double circle), 1 over = bogey (square), 2 over = double bogey, 3+ over = triple. Round par total: ${parTot}.</div>
     ${g.rule?`<div class="muted" style="margin:4px 0">Current rule: ${esc(GRULES[g.rule])}</div>`:''}
     <div class="muted" style="font-size:11px">A=1, K=0, Q♦=−1, Q♠=−2, other Qs and Js=10, number cards face value. Lowest score drinks nothing; everyone else drinks (score − 2).</div>
     <button class="btn" data-act="closemodal">Close</button>`;
