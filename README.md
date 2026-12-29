@@ -47,3 +47,6 @@ badges are only kept across edits if the Upstash database is connected (env vars
 - The server refuses to start (instead of starting empty) if it can't read the database.
 - A copy of the data as it was at boot is kept under the key `bargo:backup`.
 - When changing the code, only ever ADD fields to saved user data — never rename or remove them.
+
+## Tipsy Tower (3D)
+The browser bundle `public/tower.bundle.js` (three.js + Rapier physics + `src/`) is committed. After editing `src/`, rebuild with `scripts/build-tower.sh` (needs `npm i three @dimforge/rapier3d-compat esbuild` in a scratch folder, default `/tmp/vend`). `node scripts/sim-test.mjs` is the physics tuning harness.
