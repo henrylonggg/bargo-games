@@ -71,18 +71,20 @@ const Poker = {
   },
   _settle(g) {
     const stayers = g.players.filter(p => p.in), show = stayers.length > 0;
-    const dealerHand = show ? best7(g.dealer.concat(g.board)) : null, rows = [];
+    const dealerHand = show ? best7(g.dealer.concat(g.board)) : null, rows = [], hands = {};
+    let top = dealerHand, tied = 1, topBy = 'the house';       // best hand overall (house included) sets everyone else's penalty
+    stayers.forEach(p => { hands[p.name] = best7(p.hole.concat(g.board)); });
+    stayers.forEach(p => { const c = cmp(hands[p.name], top); if (c > 0) { top = hands[p.name]; tied = 1; topBy = '@' + p.name; } else if (c === 0) { tied++; topBy += ' & @' + p.name; } });
     g.players.forEach(p => {
       if (p.hole.length === 0 || (p.left && !p.foldAt && !p.in)) return;
       if (p.foldAt) { const d = g.opts.bet * (p.foldAt === 'pre' ? FOLD_PRE : FOLD_FLOP); rows.push({ name: p.name, kind: 'fold', foldAt: p.foldAt, drinks: d }); return; }
       if (!p.in) return;
-      const h = best7(p.hole.concat(g.board)), c = cmp(h, dealerHand);
-      if (c > 0) { p.wins++; rows.push({ name: p.name, kind: 'win', hand: HAND_NAMES[h[0]], drinks: WIN_DRINKS }); }
-      else if (c < 0) rows.push({ name: p.name, kind: 'lose', hand: HAND_NAMES[h[0]], by: HAND_NAMES[dealerHand[0]], mult: MULT[dealerHand[0]], drinks: g.opts.bet * MULT[dealerHand[0]] });
-      else rows.push({ name: p.name, kind: 'push', hand: HAND_NAMES[h[0]], drinks: 0 });
+      const h = hands[p.name], c = cmp(h, top);
+      if (c === 0) { if (tied === 1) { p.wins++; rows.push({ name: p.name, kind: 'win', hand: HAND_NAMES[h[0]], drinks: WIN_DRINKS }); } else rows.push({ name: p.name, kind: 'push', hand: HAND_NAMES[h[0]], drinks: 0 }); }
+      else rows.push({ name: p.name, kind: 'lose', hand: HAND_NAMES[h[0]], by: topBy, mult: MULT[top[0]], drinks: g.opts.bet * MULT[top[0]] });
     });
     rows.forEach(r => { r.drinks = Math.round(r.drinks * 100) / 100; const p = g.players.find(x => x.name === r.name); p.total = Math.round((p.total + r.drinks) * 100) / 100; });
-    g.res = { show, dealerHand: show ? HAND_NAMES[dealerHand[0]] : null, rows };
+    g.res = { show, dealerHand: show ? HAND_NAMES[dealerHand[0]] : null, topHand: show ? HAND_NAMES[top[0]] : null, topBy: show ? topBy : null, rows };
     g.pending = rows.filter(r => r.drinks > 0).map(r => ({ name: r.name, drinks: r.drinks, n: counts(r.drinks, g.opts.countSec) }));
     g.phase = g.pending.length ? 'settle' : 'done';
   },
