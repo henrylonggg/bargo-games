@@ -2162,14 +2162,14 @@ function vPyramidLobby(){
       ${n<8&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">Room rules · set by the host</div>
       <div><b>Cards in each hand</b><div class="muted">Two decks, a 5-row pyramid (1 drink on the bottom row up to 5 at the top).${n>7?' With 8 players the biggest hands are trimmed to fit the decks.':''}</div>${seg('hand',[6,8,10,12],o.hand)}</div><hr class="sep">${countCtl(s,isHost)}</div>
-    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div><div class="muted">Two decks. Each pyramid card flips. Hold the same rank? Place it — or bluff — and send the drinks to your left (pairs ×2, trips ×3). Anyone can call a bluff: caught bluffers take the pile back and drink 3; wrong callers drink 3. Most cards left at the end rides the bus.</div></div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div><div class="muted">Two decks. Each pyramid card flips. Hold the same rank? Place it — or bluff — and send the drinks to your left (pairs ×2, trips ×3… up to 7 of a kind). Anyone can call a bluff: caught bluffers take the pile back and drink 3; wrong callers drink 3. Most cards left at the end rides the bus.</div></div>
     <div class="muted" style="text-align:center">Just for fun — Pyramid never touches your stats.</div>
     ${isHost?`<button class="btn cta" data-act="start" ${n<2?'disabled':''}>${n<2?'Add a player (2+)':'Deal the Pyramid'}</button>`:`<button class="btn cta" disabled>Waiting for @${esc(s.host)} to start…</button>`}
     <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
 }
 const pyW=()=>session.game.pyr.length?session.game:null;
 const pyWho=()=>{ const g=session.game; return (ui.pwho&&g.players.some(p=>p.name===ui.pwho)&&twMay(ui.pwho))?ui.pwho:profile.username; };
-const pyMult=n=>n===1?'single':n===2?'double':n===3?'triple':'quadruple';
+const pyMult=n=>['','single','double','triple','quadruple','quintuple','sextuple','septuple'][n]||n+'×';
 function pyTree(g){
   const L=g.opts.levels, rows=[]; for(let r=L-1;r>=0;r--) rows.push(g.pyr.map((c,i)=>({c,i})).filter(x=>x.c.row===r));
   return `<div class="pyr" style="--pw:min(54px,calc((min(100vw,430px) - 70px)/${L}))">${rows.map((row,ri)=>`<div class="pyrow"><span class="pyl">${row[0].c.drinks}</span><div class="pyc">${row.map(({c,i})=>`<div class="pt ${i===g.idx?'cur':''} ${c.up&&i<g.idx?'past':''}">${c.up?cardSvg({r:c.r,s:c.s}):BACK}</div>`).join('')}</div></div>`).join('')}<div class="pyleg">Left number = drinks per card</div></div>`;
@@ -2265,7 +2265,7 @@ Object.assign(ACTIONS,{
   },
   async popt(d){ await roomOp('opts',{[d.k]:+d.v}); SFX.select&&SFX.select(); render(); },
   pwho(d){ ui.pwho=d.n; ui.phKey=null; ui.psel=[]; render(); },
-  psel(d){ const i=+d.i, s=(ui.psel||[]).slice(); const k=s.indexOf(i); if(k>=0) s.splice(k,1); else s.push(i); ui.psel=s; SFX.select&&SFX.select(); render(); },
+  psel(d){ const i=+d.i, s=(ui.psel||[]).slice(); const k=s.indexOf(i); if(k>=0) s.splice(k,1); else if(s.length>=7) return toast('Up to 7 cards at a time'); else s.push(i); ui.psel=s; SFX.select&&SFX.select(); render(); },
   async pplace(){ const s=(ui.psel||[]).slice(); if(!s.length) return; await pyPost('place',{idx:s}); },
   async ppass(){ await pyPost('pass'); },
   pcalltog(d){ const s=(ui.pcalls||[]).slice(); const k=s.indexOf(d.n); if(k>=0) s.splice(k,1); else s.push(d.n); ui.pcalls=s; render(); },
