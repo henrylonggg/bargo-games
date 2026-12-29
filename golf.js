@@ -61,13 +61,12 @@ const Golf = {
     g.peeked[name] = true; return h.slice(-2).map(x => ({ r: x.c.r, s: x.c.s, v: value(x.c, g.rule) }));
   },
   _draw(g) {
-    if (!g.deck.length) { const top = g.discard.pop(); g.deck = shuffle(g.discard.splice(0)); g.discard = [top]; }
     return g.deck.pop();
   },
   draw(g, from) {
     if (g.phase !== 'play' || g.drawn) return { kind: 'error' };
     if (from === 'discard') { if (!g.discard.length) return { kind: 'error' }; g.drawn = { card: g.discard.pop(), from: 'discard' }; }
-    else g.drawn = { card: Golf._draw(g), from: 'deck' };
+    else { if (!g.deck.length) return { kind: 'error' }; g.drawn = { card: Golf._draw(g), from: 'deck' }; }
     return { kind: 'draw', from: g.drawn.from, card: g.drawn.card };
   },
   swap(g, idx) {
@@ -92,9 +91,10 @@ const Golf = {
   _setKnock(g) { const me = Golf.actor(g).name; g.knock = { by: me, left: Golf.active(g).map(p => p.name).filter(n => n !== me) }; },
   _end(g, ev, knocking) {            // finish the current turn: maybe start the last round, maybe end the hole
     const a = Golf.actor(g), h = g.hands[a.name];
-    if (!g.knock && (knocking || (h && h.every(x => x.up)))) { Golf._setKnock(g); ev.knocked = true; }
+    if (!g.knock && knocking) { Golf._setKnock(g); ev.knocked = true; }
     else if (g.knock) g.knock.left = g.knock.left.filter(n => n !== a.name);
     if (g.knock && !g.knock.left.length) return Golf.endHole(g, ev);
+    if (!g.deck.length) { ev.empty = true; return Golf.endHole(g, ev); }       // the draw pile ran out: hole over
     Golf.next(g); ev.to = Golf.actor(g).name; return ev;
   },
   next(g) { const n = g.players.length; for (let i = 1; i <= n; i++) { const j = (g.turn + i) % n; if (!g.players[j].left) { g.turn = j; return; } } },
