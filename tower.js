@@ -1,7 +1,7 @@
 'use strict';
 /* Tipsy Tower engine (server-authoritative rules). The physics runs on the puller's phone; the server keeps the turn order,
    the hidden rule under every block, and who still owes a drink. Nothing here is ever saved to player stats. */
-const SEC = { sip: 3, d1: 4, d2: 8, d3: 12, half: 25, full: 50 };           // seconds of drinking → converted to counts by the room's count speed
+const SEC = { sip: 1, d1: 2, d2: 4, d3: 6, half: 20, full: 40 };           // seconds of drinking → converted to counts by the room's count speed
 const AMT = { sip: 'a sip', d1: '1 drink', d2: '2 drinks', d3: '3 drinks', half: 'half a beer', full: 'a full beer' };
 const NB = 54;
 
@@ -30,20 +30,26 @@ const BYID = Object.fromEntries(R.map(r => [r.id, r]));
 const WSUM = R.reduce((s, r) => s + r.w, 0);
 
 function pickRule() { let x = Math.random() * WSUM; for (const r of R) { x -= r.w; if (x < 0) return r.id; } return R[R.length - 1].id; }
-function makeRules() {                       // every rule shows up at least once if it can; the rest is weighted random
-  const a = R.map(r => r.id); while (a.length < NB) a.push(pickRule());
+function makeRules(nc) {                     // the custom/blank tiles first, then every built-in rule once, then weighted random
+  const a = []; for (let k = 0; k < nc; k++) a.push('cu' + k); R.forEach(r => a.length < NB && a.push(r.id)); while (a.length < NB) a.push(pickRule());
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a.slice(0, NB);
 }
 const counts = (sec, countSec) => Math.max(1, Math.ceil(sec / countSec));
 const okPoses = p => Array.isArray(p) && p.length === NB && p.every(q => Array.isArray(q) && q.length === 7 && q.every(Number.isFinite));
 
+const cleanText = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 80);
 const Tower = {
-  RULES: R, BYID,
+  RULES: R, BYID, cleanText, MAXC: 5,
+  ruleFor(g, id) {                           // built-in rule, a written custom rule, or a still-blank tile
+    if (id[0] === 'c' && id[1] === 'u') { const k = +id.slice(2), t = g.custom[k]; return t ? { id, t: 'text', text: t, custom: true } : { id, t: 'blank', text: 'BLANK TILE — write a new rule', k }; }
+    return BYID[id];
+  },
   clampSec(v) { v = +v; if (!isFinite(v) || v <= 0) return 0.75; return Math.round(Math.max(0.3, Math.min(2, v)) * 20) / 20; },
   create(players, opts) {
-    return { kind: 'tower', players: players.map(p => ({ id: p.id, name: p.name, left: false, drank: 0 })), opts: { countSec: Tower.clampSec(opts && opts.countSec) },
-      turn: 0, phase: 'pull', over: false, evSeq: 0, rules: makeRules(), known: {}, poses: null, sel: null, pulls: 0, fx: null, loser: null, fall: null, fxSeq: 0, solo: true };
+    const custom = (opts && Array.isArray(opts.custom) ? opts.custom : []).slice(0, 5).map(cleanText);
+    return { kind: 'tower', custom, players: players.map(p => ({ id: p.id, name: p.name, left: false, drank: 0 })), opts: { countSec: Tower.clampSec(opts && opts.countSec) },
+      turn: 0, phase: 'pull', over: false, evSeq: 0, rules: makeRules(custom.length), known: {}, poses: null, sel: null, pulls: 0, fx: null, loser: null, fall: null, fxSeq: 0, solo: true };
   },
   active(g) { return g.players.filter(p => !p.left); },
   actor(g) { return g.players[g.turn]; },
@@ -52,8 +58,8 @@ const Tower = {
   pose(g, poses) { if (g.phase !== 'pull' || !okPoses(poses)) return { kind: 'error' }; g.poses = poses; return { kind: 'pose' }; },
   pulled(g, id, poses) {                      // a block came out cleanly and went back on top → its rule fires
     if (g.phase !== 'pull' || !Number.isInteger(id) || id < 0 || id >= NB || !okPoses(poses)) return { kind: 'error' };
-    const a = Tower.actor(g), rule = BYID[g.rules[id]], act = Tower.active(g), names = act.map(p => p.name), n = names.length, i = names.indexOf(a.name);
-    g.poses = poses; g.sel = null; g.pulls++; g.known[id] = rule.id;
+    const a = Tower.actor(g), rule = Tower.ruleFor(g, g.rules[id]), act = Tower.active(g), names = act.map(p => p.name), n = names.length, i = names.indexOf(a.name);
+    g.poses = poses; g.sel = null; g.pulls++; g.known[id] = g.rules[id];
     const items = [], push = (name, sec) => { const ex = items.find(x => x.name === name); if (ex) ex.sec += sec; else items.push({ name, sec, n: 0, done: false }); };
     let give = null, ack = false, note = null;
     const sec = rule.a ? SEC[rule.a] : 0;
@@ -74,10 +80,12 @@ const Tower = {
         else if (f === 'fewest') { const m = Math.min(...act.map(p => p.drank)); hit = act.filter(p => p.drank === m).map(p => p.name); }
         else if (f === 'most') { const m = Math.max(...act.map(p => p.drank)); const top = act.filter(p => p.drank === m).map(p => p.name); hit = names.filter(x => !(top.length < n && top.includes(x))); }
         hit.forEach(x => push(x, sec)); if (!hit.length) note = 'Nobody matches — lucky table.'; break; }
+      case 'blank': break;
       case 'text': if (sec) { give = { sec, label: AMT[rule.a], loser: true }; note = 'Play it out, then pick whoever lost.'; } else ack = true; break;
     }
     items.forEach(it => { it.n = counts(it.sec, g.opts.countSec); });
     g.fxSeq++; g.fx = { id: g.fxSeq, puller: a.name, rule: rule.id, text: rule.text, kind: rule.t, block: id, items, give, ack, ackDone: false, note };
+    if (rule.t === 'blank') { g.fx.write = true; g.fx.k = rule.k; g.fx.note = 'Nothing happens now — type a rule. It only takes effect when this tile is pulled again.'; }
     g.phase = 'fx'; Tower._maybeAdvance(g);
     return { kind: 'pulled', block: id, rule: rule.id, text: rule.text, puller: a.name };
   },
@@ -87,13 +95,17 @@ const Tower = {
     const sec = f.give.sec; f.items.push({ name, sec, n: counts(sec, g.opts.countSec), done: false }); f.give = null; Tower._maybeAdvance(g);
     return { kind: 'gave', name };
   },
+  write(g, text) {
+    const f = g.fx; text = cleanText(text); if (g.phase !== 'fx' || !f || !f.write || !text) return { kind: 'error' };
+    g.custom[f.k] = text; f.write = false; g.lastWritten = f.k; Tower._maybeAdvance(g); return { kind: 'written', text };
+  },
   ack(g) { const f = g.fx; if (g.phase !== 'fx' || !f || !f.ack) return { kind: 'error' }; f.ackDone = true; Tower._maybeAdvance(g); return { kind: 'ack' }; },
   countDone(g, name) {
     const f = g.fx, it = f && f.items.find(x => x.name === name && !x.done); if (g.phase !== 'fx' || !it) return { kind: 'error' };
     it.done = true; const p = g.players.find(x => x.name === name); if (p) p.drank += it.sec; Tower._maybeAdvance(g);
     return { kind: 'counted', name };
   },
-  _settled(g) { const f = g.fx; return !f.give && (!f.ack || f.ackDone) && f.items.every(x => x.done || (g.players.find(p => p.name === x.name) || {}).left); },
+  _settled(g) { const f = g.fx; return !f.write && !f.give && (!f.ack || f.ackDone) && f.items.every(x => x.done || (g.players.find(p => p.name === x.name) || {}).left); },
   _maybeAdvance(g) { if (g.phase === 'fx' && Tower._settled(g)) { g.fx.finished = true; g.lastFx = g.fx; g.fx = null; g.phase = 'pull'; Tower.next(g); g.sel = null; } },
   collapse(g, poses) {                        // the tower fell on the current player's pull: they finish their beer, game over
     if (g.phase !== 'pull' || !okPoses(poses)) return { kind: 'error' };
@@ -104,12 +116,12 @@ const Tower = {
   onLeave(g, name) {
     const p = g.players.find(x => x.name === name); if (!p) return; p.left = true;
     if (g.phase === 'pull' && Tower.actor(g) === p) { g.sel = null; Tower.next(g); }
-    else if (g.phase === 'fx') { if (g.fx.puller === name) g.fx.ack = false; if (g.fx.give && g.fx.puller === name) g.fx.give = null; Tower._maybeAdvance(g); }
+    else if (g.phase === 'fx') { if (g.fx.puller === name) { g.fx.ack = false; if (g.fx.write) { g.fx.write = false; } } if (g.fx.give && g.fx.puller === name) g.fx.give = null; Tower._maybeAdvance(g); }
     if (!Tower.active(g).length) g.over = true;
   },
   view(g) {                                   // never include the rules under unpulled blocks
     const { rules, ...rest } = g, v = JSON.parse(JSON.stringify(rest));
-    v.known = {}; for (const id of Object.keys(g.known)) v.known[id] = BYID[g.known[id]].text;
+    v.known = {}; for (const id of Object.keys(g.known)) { const r = Tower.ruleFor(g, g.known[id]); v.known[id] = r.t === 'blank' ? 'Blank tile' : r.text; }
     v.secs = SEC; return v;
   }
 };

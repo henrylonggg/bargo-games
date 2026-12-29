@@ -502,6 +502,8 @@ body.towertheme .btn.sm:not(.ghost){background:linear-gradient(165deg,#ffb53d,#c
 .twchips{display:flex;gap:6px;overflow-x:auto;flex:none;padding:2px 0;scrollbar-width:none}.twchips::-webkit-scrollbar{display:none}
 .twc{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:13px;flex:none;opacity:.8}
 .twc.act{background:linear-gradient(180deg,#ffd45e,#c58a10);border-color:#ffe9a8;box-shadow:0 0 14px rgba(255,200,80,.6);color:#2a1a00;opacity:1}.twc.me b::after{content:" ·you";font-weight:600;opacity:.7}.twc.left{opacity:.35;text-decoration:line-through}
+body.towertheme .mepanel{background:rgba(90,52,14,.5);border-color:rgba(255,190,100,.4)}
+.twup{font-weight:800;font-size:18px;text-align:center;margin:4px 0 6px;color:#fff1d8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .twstage{flex:1 1 auto;min-height:150px;position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(90% 70% at 50% 40%,rgba(255,170,70,.12),rgba(0,0,0,.35));border:1px solid rgba(255,190,100,.18)}
 #thost,.twhost{position:absolute;inset:0}.twload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--mute);font-size:14px}
 .twbar{flex:none;max-height:46%;overflow:auto}
@@ -1322,7 +1324,7 @@ function render(){
   document.body.classList.toggle('golftheme',!!((session&&session.kind==='golf')||(s==='home'&&ui.tab==='stats'&&ui.sg==='golf')));
   document.body.classList.toggle('towertheme',!!(session&&session.kind==='tower'));
   if(s==='golf'){ spinRing(); golfHook(); }
-  if(s==='tower') towerHook(); else if(ui.tview||ui.thost){ if(s==='lobby'&&ui.tview) { ui.tview.reset(); ui.tfallDone=false; } else if(s!=='lobby') towerLeave(); }
+  if(s==='tower'){ spinRing(); towerHook(); } else if(ui.tview||ui.thost){ if(s==='lobby'&&ui.tview) { ui.tview.reset(); ui.tfallDone=false; } else if(s!=='lobby') towerLeave(); }
   if(s==='home'&&ui.tab==='stats') loadGlobal();
   countUp(); syncWatch(); refreshOwnBeerCard();
 }
@@ -1608,7 +1610,7 @@ const ACTIONS = {
       ${st?beerCard(Object.assign({beers:0},st),true,gpOf(typeof n!=='undefined'?n:name)):`<div class="glass p"><div class="muted">${u&&u.private?'This player’s profile is private, so their beers are hidden.':'No beer data for this seat.'}</div></div>`}
       <button class="btn" data-act="closemodal">Close</button>`);
   },
-  ringp(d){ if(d.n===profile.username) return ACTIONS.beersheet(); if(session.game&&session.game.kind==='golf') return gPlayerSheet(d.n); playerSheet(d.n); },
+  ringp(d){ if(session.game&&session.game.kind==='tower') return; if(d.n===profile.username) return ACTIONS.beersheet(); if(session.game&&session.game.kind==='golf') return gPlayerSheet(d.n); playerSheet(d.n); },
   beersheet(){
     modal(`<h2 class="d">Log your beers</h2>
       <div class="muted">Your real beers for the night. This is separate from the game’s estimate.</div>
@@ -1977,6 +1979,10 @@ function vTowerLobby(){
       <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${isHost&&p.test?`<button class="btn ghost sm" data-act="rmseat" data-id="${p.id}">Remove</button>`:''}</div>`).join('')}</div>
       ${n<6&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">Custom tiles · up to 5</div>
+      <div class="muted">Blank tiles do nothing when pulled — the puller types a rule and the tile goes back on top. A rule only fires when its tile is pulled again. Pre-write some here or leave them blank. They’re saved for Play Again.</div>
+      <div class="row" style="margin:10px 0;align-items:center;justify-content:space-between"><b>${(s.opts.custom||[]).length} tile${(s.opts.custom||[]).length===1?'':'s'}</b>${isHost?`<div class="row" style="gap:8px"><button class="hb" style="flex:none;width:44px" data-act="tilen" data-d="-1">−</button><button class="hb" style="flex:none;width:44px" data-act="tilen" data-d="1">+</button></div>`:''}</div>
+      ${(s.opts.custom||[]).map((t,i)=>`<input class="field tileinp" data-i="${i}" maxlength="80" value="${esc(t)}" placeholder="Blank — written in game" ${isHost?'':'disabled'} autocomplete="off" aria-label="Tile ${i+1}" style="margin-bottom:6px">`).join('')}</div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div>
       <div class="muted">A real, physical Jenga tower. Tap a block, then drag it out slowly along its length — it goes back on top and its secret rule fires. Top 3 rows are off limits. If the tower falls, whoever pulled finishes their beer.</div>
       <hr class="sep">${countCtl(s,isHost)}</div>
@@ -1993,6 +1999,7 @@ function twFxHtml(g){
   let extra='';
   if(f.give){ const pl=g.players.filter(p=>!p.left&&(f.give.loser||p.name!==f.puller||g.players.filter(x=>!x.left).length===1));
     extra=pm?`<div class="twgive"><div class="eyebrow">${f.give.loser?'Who lost? They drink':'Give out'} ${esc(f.give.label)}</div><div class="twgrid">${pl.map(p=>`<button class="btn sm" data-act="tgive" data-n="${esc(p.name)}">${esc(p.name)}</button>`).join('')}</div></div>`:`<div class="muted" style="text-align:center">@${esc(f.puller)} is choosing who drinks…</div>`; }
+  if(f.write) extra+=pm?`<div class="twgive"><div class="eyebrow">Write the new rule</div><input id="twtext" class="field" maxlength="80" value="${esc(ui.twdraft||'')}" placeholder="e.g. Everyone drinks with their left hand" autocomplete="off" aria-label="New rule"><button class="btn cta" data-act="twwrite">Save rule · next player</button></div>`:`<div class="muted" style="text-align:center">@${esc(f.puller)} is writing a rule…</div>`;
   if(f.ack) extra+=pm?`<button class="btn cta" data-act="tack">Done — next player</button>`:`<div class="muted" style="text-align:center">@${esc(f.puller)} taps Done when it’s sorted</div>`;
   return `<div class="twfx"><div class="eyebrow">@${esc(f.puller)} pulled a block</div><h3 class="d twrule">${esc(f.text)}</h3>${f.note?`<div class="muted" style="text-align:center">${esc(f.note)}</div>`:''}${items?`<div class="twitems">${items}</div>`:''}${extra}</div>`;
 }
@@ -2002,7 +2009,7 @@ function twBarHtml(g){
     const L=g.loser;
     if(!ui.tfallDone) return `<div class="twmsg"><b>The tower is coming down…</b></div>`;
     const lm=twMay(L.name);
-    if(!L.done) return `<div class="twfx"><div class="eyebrow">TIMBER</div><h3 class="d twrule">@${esc(L.name)} knocked it over</h3><div class="muted" style="text-align:center">Finish your beer — ${L.n} counts.</div>${lm?`<button class="btn cta" data-act="tloser">START COUNT</button><button class="btn ghost sm" data-act="tskip">Skip</button>`:`<div class="muted" style="text-align:center">Waiting for @${esc(L.name)}…</div>`}</div>`;
+    if(!L.done) return `<div class="twfx"><div class="eyebrow">TIMBER</div><h3 class="d twrule">@${esc(L.name)} knocked it over</h3><div class="muted" style="text-align:center">Finish your beer — ${L.n} counts (40 seconds).</div>${lm?`<button class="btn cta" data-act="tloser">START COUNT</button><button class="btn ghost sm" data-act="tskip">Skip</button>`:`<div class="muted" style="text-align:center">Waiting for @${esc(L.name)}…</div>`}</div>`;
     return `<div class="twfx"><div class="eyebrow">GAME OVER</div><h3 class="d twrule">@${esc(L.name)} finished their beer</h3>${session.host===me?'<button class="btn cta" data-act="again">Play Again</button>':`<div class="muted" style="text-align:center">Waiting for @${esc(session.host)}…</div>`}<button class="btn ghost" data-act="leave">Back to Home</button></div>`;
   }
   if(g.phase==='fx') return twFxHtml(g);
@@ -2017,10 +2024,9 @@ function vTower(){
   const chips=g.players.map((p,i)=>`<div class="twc ${i===g.turn&&!g.over?'act':''} ${p.name===me?'me':''} ${p.left?'left':''}">${avatar(p.name,'sm')}<b>${esc(p.name)}</b></div>`).join('');
   return `<div class="game tower ${ui.enter?'enter':''}">
     <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button>
-      <div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div><div class="gh big"><span>PULLS</span><b>${g.pulls}</b></div>
-      <div class="gh"><span>BLOCKS KNOWN</span><b>${Object.keys(g.known).length}</b></div>
+      <div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div>
       <button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
-    <div class="twchips">${chips}</div>
+    ${ringRow(g,`<div class="mepanel twpanel"><div class="mt"><span>${g.over?'GAME OVER':g.phase==='fx'?'RULE':'UP NOW'}</span></div><div class="twup">${g.over&&g.loser?'@'+esc(g.loser.name):'@'+esc(g.players[g.turn].name)}</div><div class="mg" style="grid-template-columns:repeat(2,1fr)"><div><b>${g.pulls}</b><span>Pulls</span></div><div><b>${Object.keys(g.known).length}</b><span>Rules known</span></div></div><div class="muted" style="font-size:11px;text-align:center">Clockwise: left → right</div></div>`)}
     <div class="twstage" id="tstage"><div id="thost"></div></div>
     <div class="twbar">${twBarHtml(g)}</div></div>`;
 }
@@ -2040,6 +2046,8 @@ const TWCB={
   onFallStart(){ SFX.over&&SFX.over(); buzz([80,40,120,40,200]); },
   onFallDone(){ ui.tfallDone=true; if(screen()==='tower'){ render(); towerLoserPrompt(); } }
 };
+document.addEventListener('input',e=>{ if(e.target&&e.target.id==='twtext') ui.twdraft=e.target.value; });
+document.addEventListener('change',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('tileinp')&&session&&session.host===profile.username&&!session.game){ const c=[...document.querySelectorAll('.tileinp')].map(x=>x.value.trim().slice(0,80)); roomOp('opts',{custom:c}); } });
 function towerSync(){
   const g=session&&session.game; if(!ui.tview||!g||g.kind!=='tower') return;
   ui.tview.update({ poses:g.poses, sel:g.sel, over:g.over, canPlay:g.phase==='pull'&&ctl(g)&&!ui.tposting&&!ui.counting, fall:g.over?g.fall:null, fallKey:g.over?(session.code+':'+g.pulls):null });
@@ -2066,7 +2074,7 @@ function towerUpdate(r){
   applyRoom(r);
   if(!same){ ui.overDone=!!(g&&g.over); ui.tfallDone=false; softRender(); return; }
   if(r.notice&&r.notice.seq>((prev.notice&&prev.notice.seq)||0)) toast(r.notice.text);
-  if(!pg&&g){ SFX.start(); ui.tfallDone=false; ui.tprompted=null; }
+  if(!pg&&g){ SFX.start(); ui.tfallDone=false; ui.tprompted=null; if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }
   if(pg&&!g){ ui.counting=false; clearOv(); ui.tfallDone=false; }
   if(g&&g.fx&&(!pg||!pg.fx||pg.fx.id!==g.fx.id)&&g.fx.puller!==profile.username){ SFX.flip&&SFX.flip(); buzz(20); }
   if(g&&g.over&&pg&&!pg.over&&ui.tview) { /* the view starts the fall itself */ }
@@ -2082,6 +2090,8 @@ Object.assign(ACTIONS,{
     const r=await mutate(()=>api('POST','/room/create',{kind:'tower'})); if(!r.ok) return toast(r.error||'Couldn’t create a room');
     applyRoom(r.room); profile.room=r.room.code; ui.seenEv=0; ui.overDone=false; ui.sent={}; SFX.join(); render();
   },
+  async tilen(d){ const c=(session.opts.custom||[]).slice(); const n=Math.max(0,Math.min(5,c.length+(+d.d))); while(c.length<n) c.push(''); c.length=n; await roomOp('opts',{custom:c}); render(); },
+  async twwrite(){ const el=$('#twtext'), t=(el&&el.value||'').trim(); if(!t) return toast('Type a rule first'); ui.twdraft=''; await towerPost('write',{text:t}); },
   async tgive(d){ await towerPost('give',{name:d.n}); },
   async tack(){ await towerPost('ack'); },
   async tcount(d){

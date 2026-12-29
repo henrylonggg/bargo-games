@@ -292,7 +292,7 @@ async function api(req, res, url) {
   if (p === '/room/create') {
     if (me.room) leaveRoom(me);
     const kind = b.kind === 'golf' ? 'golf' : b.kind === 'tower' ? 'tower' : 'deathbox';
-    const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'tower' ? { countSec: 0.75 } : kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
+    const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'tower' ? { countSec: 0.75, custom: ['', '', '', '', ''] } : kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
       players: [{ id: uid(), name: me.username }] };
     DB.rooms[code] = r; me.room = code; save(); return send(res, 200, { room: roomView(r) });
   }
@@ -319,6 +319,7 @@ async function api(req, res, url) {
     if (!host() || r.game) return fail(res, 403, 'Only the host can change rules before the game starts.');
     if (r.kind === 'deathbox') { if (typeof b.reshuffle === 'boolean') r.opts.reshuffle = b.reshuffle; if (typeof b.hints === 'boolean') r.opts.hints = b.hints; }
     else if (r.kind === 'golf' && b.holes !== undefined) r.opts.holes = Golf.clampHoles(b.holes);
+    if (r.kind === 'tower' && Array.isArray(b.custom)) r.opts.custom = b.custom.slice(0, 5).map(Tower.cleanText);
     if (b.countSec !== undefined) r.opts.countSec = Engine.clampSec(b.countSec);
     touch(r); return send(res, 200, { room: roomView(r) });
   }
@@ -347,6 +348,7 @@ async function api(req, res, url) {
       if (!may(actorT.name)) return fail(res, 403, 'Not your turn.');
       ev = op === 'select' ? Tower.select(g, b.id === null ? null : +b.id) : op === 'pose' ? Tower.pose(g, b.poses) : op === 'pulled' ? Tower.pulled(g, +b.id, b.poses) : Tower.collapse(g, b.poses);
     } else if (op === 'give') { if (!g.fx || !may(g.fx.puller)) return fail(res, 403, 'Not yours to give.'); ev = Tower.give(g, String(b.name || '')); }
+    else if (op === 'write') { if (!g.fx || !may(g.fx.puller)) return fail(res, 403, 'Not yours to write.'); ev = Tower.write(g, b.text); if (ev.kind === 'written') r.opts.custom = g.custom.slice(); }
     else if (op === 'ack') { if (!g.fx || !may(g.fx.puller)) return fail(res, 403, 'Not yours.'); ev = Tower.ack(g); }
     else if (op === 'countdone') {
       const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.');
