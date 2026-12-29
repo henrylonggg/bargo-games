@@ -688,7 +688,7 @@ const Engine = {
     s.total = Engine.remaining(s); s.rem = s.total; s.keepN = 0;
     return s;
   },
-  // Seconds per number in the penalty count: 0.3 – 2.0, standard 0.75. 1 beer = 50 s of counting.
+  // Seconds per number in the penalty count: 0.3 – 2.0, standard 0.75. 1 beer = 40 s of counting.
   clampSec(v){ v=+v; if(!isFinite(v)||v<=0) return 0.75; return Math.round(Math.max(0.3,Math.min(2,v))*20)/20; },
   minToPass(s){ return Math.min(MIN_GUESSES, s.piles.length); },
   // Next player who is still in the game (players who left keep their seat and stats but are skipped).
@@ -816,8 +816,8 @@ if(typeof module!=='undefined') module.exports = {Engine, makeDeck, shuffle, RL}
 const MIN_PLAYERS = 1;            // solo allowed; solo games never touch stats (g.solo)
 const COUNT_MS = 750;             // exact tick length of the penalty count
 const countSecOf = g => (g&&g.opts&&+g.opts.countSec)||0.75;
-const SEC_PER_BEER = 50;          // 1 beer = 50 seconds of counting, whatever the speed
-const COUNTS_PER_BEER = SEC_PER_BEER/0.75;   // = 66.67 counts at the standard 0.75 s pace (stored counts are normalised to that pace)
+const SEC_PER_BEER = 40;          // 1 beer = 40 seconds of counting, whatever the speed
+const COUNTS_PER_BEER = SEC_PER_BEER/0.75;   // = 53.33 counts at the standard 0.75 s pace (stored counts are normalised to that pace)
 
 /* ---------- storage (falls back to memory if blocked) ---------- */
 const mem = {};
@@ -1448,7 +1448,7 @@ function vOver(){
       <div class="row" style="align-items:flex-end;gap:14px"><div class="big" data-count="${p.count/COUNTS_PER_BEER}" data-dec="2">${(p.count/COUNTS_PER_BEER).toFixed(2)}</div><div class="muted" style="padding-bottom:8px">≈ beers<br>${Math.round(p.nums!=null?p.nums:p.count)} counts</div></div>
       <div class="statgrid" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>${p.correct}</b><span class="sym ok">✓</span></div><div class="stat"><b>${p.wrong}</b><span class="sym no">✗</span></div><div class="stat"><b>${accuracy(p)}</b><span>Accuracy</span></div></div></div>`).join('')}
     ${g.solo?'<div class="glass p" style="text-align:center"><b style="color:var(--gold)">Solo game</b><div class="muted">Not saved to your stats or badge progress. Play with 2+ players to make it count.</div></div>':''}
-    <div class="muted" style="text-align:center">Beer estimate: 1 beer = 50 seconds of counting (about 67 counts at the standard 0.75 s; other speeds are scaled to match). For fun only — not a measure of intoxication. Water is a valid move.</div>
+    <div class="muted" style="text-align:center">Beer estimate: 1 beer = 40 seconds of counting (about 53 counts at the standard 0.75 s; other speeds are scaled to match). For fun only — not a measure of intoxication. Water is a valid move.</div>
     ${session.host===profile.username?'<button class="btn" data-act="again">Play Again</button>':`<button class="btn" disabled>Waiting for @${esc(session.host)}…</button>`}<button class="btn ghost" data-act="leave">Back to Home</button></div>`;
 }
 
