@@ -43,7 +43,7 @@ const Poker = {
   clampSec(v) { v = +v; if (!isFinite(v) || v <= 0) return 0.75; return Math.round(Math.max(0.3, Math.min(2, v)) * 20) / 20; },
   clampBet(v) { v = Math.round(+v); return isFinite(v) ? Math.max(1, Math.min(10, v)) : 3; },
   create(players, opts) {
-    const g = { kind: 'poker', solo: true, opts: { bet: Poker.clampBet(opts && opts.bet), countSec: Poker.clampSec(opts && opts.countSec) },
+    const g = { kind: 'poker', solo: true, house: players.length === 1, opts: { bet: Poker.clampBet(opts && opts.bet), countSec: Poker.clampSec(opts && opts.countSec) },
       players: players.map(p => ({ id: p.id, name: p.name, left: false, hole: [], in: false, dec: null, foldAt: null, hands: 0, wins: 0, folds: 0, total: 0 })),
       turn: 0, phase: 'pre', board: [], dealer: [], deck: [], hand: 0, pending: [], res: null, over: false, evSeq: 0 };
     Poker.deal(g); return g;
@@ -72,10 +72,10 @@ const Poker = {
   },
   _settle(g) {
     const stayers = g.players.filter(p => p.in), show = stayers.length > 0;
-    const dealerHand = show ? best7(g.dealer.concat(g.board)) : null, rows = [], hands = {};
-    let top = dealerHand, tied = 1, topBy = 'the house';       // best hand overall (house included) sets everyone else's penalty
+    const dealerHand = show && g.house ? best7(g.dealer.concat(g.board)) : null, rows = [], hands = {};
+    let top = dealerHand, tied = 1, topBy = 'the house';       // the house only plays in a one-player game; otherwise it's player vs player       // best hand overall (house included) sets everyone else's penalty
     stayers.forEach(p => { hands[p.name] = best7(p.hole.concat(g.board)); });
-    stayers.forEach(p => { const c = cmp(hands[p.name], top); if (c > 0) { top = hands[p.name]; tied = 1; topBy = '@' + p.name; } else if (c === 0) { tied++; topBy += ' & @' + p.name; } });
+    stayers.forEach(p => { const c = top ? cmp(hands[p.name], top) : 1; if (c > 0) { top = hands[p.name]; tied = 1; topBy = '@' + p.name; } else if (c === 0) { tied++; topBy += ' & @' + p.name; } });
     g.players.forEach(p => {
       if (p.hole.length === 0 || (p.left && !p.foldAt && !p.in)) return;
       if (p.foldAt) { const d = g.opts.bet * PEN * (p.foldAt === 'pre' ? FOLD_PRE : FOLD_FLOP); rows.push({ name: p.name, kind: 'fold', foldAt: p.foldAt, drinks: d }); return; }
@@ -85,7 +85,7 @@ const Poker = {
       else rows.push({ name: p.name, kind: 'lose', hand: HAND_NAMES[h[0]], by: topBy, mult: MULT[top[0]], drinks: g.opts.bet * PEN * MULT[top[0]] });
     });
     rows.forEach(r => { r.drinks = Math.round(r.drinks * 100) / 100; const p = g.players.find(x => x.name === r.name); p.total = Math.round((p.total + r.drinks) * 100) / 100; });
-    g.res = { show, dealerHand: show ? HAND_NAMES[dealerHand[0]] : null, topHand: show ? HAND_NAMES[top[0]] : null, topBy: show ? topBy : null, rows };
+    g.res = { show, dealerHand: dealerHand ? HAND_NAMES[dealerHand[0]] : null, topHand: show ? HAND_NAMES[top[0]] : null, topBy: show ? topBy : null, rows };
     g.pending = rows.filter(r => r.drinks > 0).map(r => ({ name: r.name, drinks: r.drinks, n: counts(r.drinks, g.opts.countSec) }));
     g.phase = g.pending.length ? 'settle' : 'done';
   },
@@ -106,7 +106,7 @@ const Poker = {
     vis = vis || [];
     const showdown = !!(g.res && g.res.show);
     const out = { kind: 'poker', solo: true, opts: g.opts, turn: g.turn, phase: g.phase, hand: g.hand, over: g.over, evSeq: g.evSeq, res: g.res, pending: g.pending,
-      board: showdown ? g.board : g.board.slice(0, g.flopSeen ? 3 : 0), dealer: showdown ? g.dealer : [], showdown,
+      house: !!g.house, board: showdown ? g.board : g.board.slice(0, g.flopSeen ? 3 : 0), dealer: (showdown && g.house) ? g.dealer : [], showdown,
       players: g.players.map(p => ({ id: p.id, name: p.name, left: p.left, in: p.in, dec: p.dec, foldAt: p.foldAt, hands: p.hands, wins: p.wins, folds: p.folds, total: p.total,
         dealt: p.hole.length > 0, hole: (vis.includes(p.name) || (showdown && p.in)) ? p.hole : [] })) };
     return JSON.parse(JSON.stringify(out));
