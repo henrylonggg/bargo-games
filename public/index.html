@@ -427,13 +427,13 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 /* ---- card golf ---- */
 .golfcard{padding:16px;margin:0 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}.golfcard .gfl{color:#21e29a;flex:none}.golfcard .gtx{flex:1;min-width:150px}.golfcard h3{margin:0 0 2px;font-size:20px}.golfcard p{margin:0;font-size:12px;color:var(--mute)}.golfcard .btn{width:100%}
 .holes{display:flex;gap:8px;margin-top:10px}.hb{flex:1;padding:12px 0;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font-weight:800;font-size:16px}.hb.on{background:linear-gradient(165deg,#2fe9a1,#0a8a55);border-color:rgba(255,255,255,.4)}
-.game.golf{overflow-y:auto;padding-bottom:20px;--gw:min(84px,21vw)}.game.golf>*{flex-shrink:0}
+.game.golf{overflow-y:auto;padding-bottom:8px;--gw:min(84px,21vw,calc((100dvh - 372px)/5.7))}.game.golf>*{flex-shrink:0}
 .ghud{display:flex;gap:8px;align-items:center;padding:10px 12px 4px}.ghud .gh{display:flex;flex-direction:column;line-height:1.1;font-size:9px;letter-spacing:.16em;font-weight:800;color:var(--mute)}.ghud .gh b{font-size:15px;color:#fff;letter-spacing:.02em}.ghud .gh.big{flex:1;text-align:center}.ghud .gh.big b{font-size:19px}
 .grule{margin:2px 12px 0;padding:5px 10px;text-align:center;font-size:10px;letter-spacing:.14em;font-weight:800;color:var(--gold);border:1px solid rgba(255,200,80,.35);border-radius:99px;background:rgba(255,200,80,.08)}
 .gplayers{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 4px;scrollbar-width:none}.gp{flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border-radius:99px;background:rgba(14,2,6,.6);border:1px solid var(--line);font-size:12px}.gp b{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gp span{font-weight:800;color:var(--gold)}.gp em{font-style:normal;font-size:8px;font-weight:900;letter-spacing:.1em;background:#ff2e4d;border-radius:6px;padding:2px 5px}.gp.act{border-color:#ff4d68;box-shadow:0 0 14px rgba(255,46,77,.5);background:rgba(120,10,30,.5)}.gp.me.act{border-color:#21e29a;box-shadow:0 0 14px rgba(33,226,154,.5);background:rgba(10,90,60,.4)}.gp.left{opacity:.45}
 .gme{margin:4px 12px 0;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:14px;background:rgba(14,2,6,.55);border:1px solid var(--line);font-size:12px}.gme span{flex:1;color:var(--mute)}.gme b{color:#fff}
-.gmain{padding:6px 12px 0;display:flex;flex-direction:column;align-items:center;gap:10px}
-.gtable{display:flex;gap:14px;justify-content:center;align-items:flex-start;width:100%;margin-top:14px}
+.gmain{padding:2px 12px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.gtable{display:flex;gap:14px;justify-content:center;align-items:flex-start;width:100%;margin-top:10px}
 .gpile{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}.gpile small{font-size:9px;letter-spacing:.14em;font-weight:800;color:var(--mute)}.gpile .gstack{width:var(--gw);aspect-ratio:5/7;border-radius:10px;box-shadow:2px 3px 0 #bdb29a,4px 6px 0 #a39a85,0 10px 18px rgba(0,0,0,.5);overflow:hidden}.gpile .gstack svg{width:100%;height:100%;display:block}
 .gpile.tap{animation:gglow 1.4s ease-in-out infinite;cursor:pointer}@keyframes gglow{50%{filter:drop-shadow(0 0 10px rgba(33,226,154,.8))}}
 .gpile.drawn .dtag{position:absolute;top:-15px;font-size:9px;font-weight:800;letter-spacing:.1em;color:#21e29a;white-space:nowrap}
@@ -441,10 +441,10 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .gc.big{--gw:min(96px,24vw)}.gc.mini{width:36px}.gc.mini svg{box-shadow:0 2px 5px rgba(0,0,0,.5)}
 .gc.tap{cursor:pointer;animation:gglow 1.2s ease-in-out infinite}.gc.tap:active{transform:scale(.94)}
 .gval{position:absolute;right:-5px;bottom:-6px;min-width:20px;padding:1px 5px;border-radius:99px;background:#16a36d;color:#fff;font-style:normal;font-weight:900;font-size:11px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5);z-index:2}.gval.neg{background:#0a8aff}.gval.zero{background:#6b7280}.gc.mini .gval{font-size:9px;min-width:15px;right:-3px;bottom:-4px}
-.ghand{display:grid;grid-template-columns:repeat(2,var(--gw));gap:12px 14px;justify-content:center;margin:2px 0 6px}.ghand .solo{grid-column:1/3;justify-self:center}
+.ghand{display:grid;grid-template-columns:repeat(2,var(--gw));gap:8px 12px;justify-content:center;margin:0 0 2px}.ghand .solo{grid-column:1/3;justify-self:center}
 .ghname{font-size:10px;letter-spacing:.2em;font-weight:800;color:var(--mute)}
 .gstat{font-size:13px;color:#fff;text-align:center;line-height:1.35;min-height:18px}
-.gacts{display:flex;gap:10px;width:100%}.gacts .gk{flex:1;min-height:0;height:44px;padding:0 12px;font-size:15px;border-radius:16px}
+.gacts{display:flex;gap:10px;width:100%}.gacts .gk{flex:1;min-height:0;height:40px;padding:0 12px;font-size:15px;border-radius:16px}
 .gres{width:100%;padding:14px}.gres .grow{padding:10px 0;border-top:1px solid var(--line)}.gres .grow.win .gs{color:#21e29a}.gr1{display:flex;align-items:center;gap:8px}.gr1 b{flex:1}.gs{font-family:var(--disp);font-size:26px;font-weight:800}.gs.neg{color:#6bb8ff}.gmini{display:flex;gap:7px;padding:8px 4px 6px;flex-wrap:wrap}.gr3{display:flex;align-items:center;gap:8px;font-size:12px;flex-wrap:wrap}.gd{font-size:18px;color:#ff6b83}.gr3 .ok{color:#21e29a;font-weight:900}.gr3 .btn.sm{margin-left:auto;padding:8px 14px;min-height:0}
 .rules{display:flex;flex-direction:column;gap:8px;margin-top:12px}.rules .rl{text-align:left}
 .peek{text-align:center;padding:20px}.peek .pk{display:flex;gap:16px;justify-content:center}.peek .pkt{margin:16px 0 8px;font-size:15px;color:var(--mute)}.peek .pkt b{font-size:42px;color:#fff;font-family:var(--disp)}
@@ -482,6 +482,9 @@ i.mk{min-width:14px;height:14px;padding:0;font-size:0;vertical-align:-3px;margin
 body.golftheme #modal .box{background:linear-gradient(180deg,#0f3322,#06150d)}
 body.golftheme .btn:not(.ghost):not(.cta):not(.light){}
 .joincard{padding:14px 16px;margin:0 0 12px}.joincard .err{min-height:0}
+.ghud .gsc{flex:none;padding:0 12px;height:36px;min-height:0;font-size:12px}
+.gnote{display:none!important}
+body.golftheme .btn:not(.ghost):not(.light):not(.sm){background:linear-gradient(165deg,#34e8a0,#0a8a55);box-shadow:0 8px 22px rgba(20,190,110,.3)}
 /* creator crown + install screen */
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}.trow .tier{margin-top:0}
 .cbadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:8px;font-weight:800;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(150,170,200,.1));border:1px solid rgba(225,235,250,.6);box-shadow:0 0 12px rgba(200,220,255,.35),inset 0 0 8px rgba(255,255,255,.12);cursor:default;position:relative;overflow:hidden}
@@ -1778,7 +1781,7 @@ function vGolf(){
   const table=`<div class="gtable">
     <div class="gpile ${dr?'tap':''}" ${dr?'data-act="gdraw" data-from="deck"':''} role="button"><div class="gstack">${GOLFBACK}</div><small>DRAW · ${g.deckN}</small></div>
     <div class="gpile ${dr&&top?'tap':''}" ${dr&&top?'data-act="gdraw" data-from="discard"':''} role="button">${top?gCard({up:true,r:top.r,s:top.s,v:top.v}):'<div class="gc dn"></div>'}<small>DISCARD</small></div>
-    ${g.drawn?`<div class="gpile drawn"><div class="dtag">${esc(act.name)} drew</div>${gCard({up:true,r:g.drawn.card.r,s:g.drawn.card.s,v:g.drawn.card.v},'big')}<small>${g.drawn.from==='deck'?'FROM DECK':'FROM DISCARD'}</small></div>`:''}</div>`;
+    ${g.drawn?`<div class="gpile drawn"><div class="dtag">${esc(act.name)} drew</div>${gCard({up:true,r:g.drawn.card.r,s:g.drawn.card.s,v:g.drawn.card.v})}<small>${g.drawn.from==='deck'?'FROM DECK':'FROM DISCARD'}</small></div>`:''}</div>`;
   const acts=[]; if(canCtl&&!g.drawn&&!g.knock) acts.push(`<button class="btn cta gk" data-act="gknock">KNOCK</button>`);
   if(canCtl&&g.drawn&&g.drawn.from==='deck') acts.push(`<button class="btn gk" data-act="gdiscard">Discard it</button>`);
   let main='';
@@ -1790,12 +1793,12 @@ function vGolf(){
       <div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div>
       <div class="gh big"><span>HOLE</span><b>${Math.min(g.hole+1,g.opts.holes)} / ${g.opts.holes}</b></div>
       <div class="gh"><span>PAR</span><b>${g.pars[g.hole]}</b></div>
-      <button class="ico" data-act="gcard" aria-label="Scorecard">${ICON.list||'≡'}</button>
+      <button class="btn ghost sm gsc" data-act="gcard" aria-label="Scorecard">Scorecard</button>
       <button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
     ${g.rule?`<div class="grule">RULE · ${esc(GRULES[g.rule])}</div>`:''}
     ${g.solo?'<div class="grule solo">SOLO · STATS NOT SAVED</div>':''}
     ${ringRow(g,gpanel)}
-    <div class="gbrow">${beer}<button class="btn ghost sm gsc" data-act="gcard">Scorecard</button></div>
+
     <div class="gmain">${main}</div></div>`;
 }
 function gResultsHtml(g){
