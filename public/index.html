@@ -581,8 +581,8 @@ body.crosstheme .mepanel{background:rgba(20,50,110,.5);border-color:rgba(120,180
 .pkc.xcard{width:min(74px,calc((100vw - 80px)/3.4),calc((100dvh - 470px)/3.3*.71))}.pkdeck.xcard{width:calc(min(74px,calc((100vw - 80px)/3.4),calc((100dvh - 470px)/3.3*.71))*.7)}
 .xp.sel{box-shadow:0 0 0 2px #8cc4ff,0 0 24px rgba(74,163,255,.9);background:rgba(74,163,255,.15)}
 .xp.lock .pkc{filter:grayscale(.6) brightness(.7)}.xlk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;z-index:4;text-shadow:0 1px 6px #000}.xlk small{font-size:10px;opacity:.85}
-.xp.xn{grid-area:1/2}.xp.xw{grid-area:2/1}.xp.xc{grid-area:2/2}.xp.xe{grid-area:2/3}.xp.xs{grid-area:3/2}
-.xd{min-height:96px}
+.xp.pN{grid-area:1/2}.xp.pW{grid-area:2/1}.xp.pC{grid-area:2/2}.xp.pE{grid-area:2/3}.xp.pS{grid-area:3/2}
+.xd{min-height:96px}body.crosstheme .pkd{background:linear-gradient(180deg,rgba(26,70,150,.78),rgba(8,20,52,.9))!important;border-color:rgba(130,185,255,.6)!important}body.crosstheme .xcard.fl .pkin{animation-duration:.7s}
 body.bustheme{--red:#ffcc1a;--red2:#fff08a;--mute:#cfc39a}
 body.bustheme #bg{background:radial-gradient(95% 55% at 50% -8%,#5a4a00 0%,rgba(90,74,0,0) 72%),radial-gradient(80% 50% at 105% 105%,#2a2a2a 0%,rgba(42,42,42,0) 70%),#0d0d0d;box-shadow:inset 0 0 170px rgba(0,0,0,.75)}
 body.bustheme #bg::before{background:radial-gradient(circle,rgba(255,204,26,.2),transparent 55%)}
@@ -2275,7 +2275,7 @@ function busSlot(i,g,act){
   if(!ui.bk||ui.bk.code!==session.code){ ui.bk={code:session.code,t:{},first:true}; setTimeout(()=>{ if(ui.bk) ui.bk.first=false; },0); }
   const key='bc'+(act.cards-g.cards.length+i)+act.name, now=performance.now(); let t=ui.bk.t[key]; if(t===undefined) t=ui.bk.t[key]=ui.bk.first?-99999:now;
   const el=now-t, anim=el<2600, last=g.last&&g.last.card&&g.last.card.r===c.r&&g.last.card.s===c.s&&i===g.cards.length-1;
-  return `<div class="pkc bsc${anim?' fl dl big':''}${anim&&last?(g.last.ok?' rbres-ok':' rbres-no'):''}"${anim?` style="--dd:${Math.round(-el)}ms" data-fd="${Math.round(450-el)}"`:''}><div class="pkin"><div class="pkf">${cardSvg(c)}</div><div class="pkf bk">${BUS_BACK}</div></div></div>`;
+  return `<div class="pkc bsc${anim?' fl':''}${anim&&last?(g.last.ok?' rbres-ok':' rbres-no'):''}"${anim?` style="--dd:${Math.round(-el)}ms" data-fd="${Math.round(450-el)}"`:''}><div class="pkin"><div class="pkf">${cardSvg(c)}</div><div class="pkf bk">${BUS_BACK}</div></div></div>`;
 }
 const RB_Q=['Red or black?','Higher or lower than the first card?','Inside or outside the first two?','Which suit?'];
 const RB_NAMES=['Colour','Higher / lower','Inside / outside','Suit'];
@@ -2566,7 +2566,7 @@ function vOverall(){
 /* ============================ DEATH CROSS ============================ */
 const CROSS_BACK=`<svg class="bk" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="xlat" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H12M0 0V12" stroke="#9ec8ff" stroke-opacity=".22" stroke-width="1"/></pattern><linearGradient id="xbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a66d0"/><stop offset="1" stop-color="#0b2257"/></linearGradient><linearGradient id="xsv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#b7c3d4"/><stop offset="1" stop-color="#eef3fa"/></linearGradient></defs><rect width="100" height="140" rx="8" fill="url(#xbg)"/><rect width="100" height="140" rx="8" fill="url(#xlat)"/><rect x="5" y="5" width="90" height="130" rx="5" fill="none" stroke="#d6e4f7" stroke-opacity=".75" stroke-width="1.4"/><path d="M42 30h16v28h26v16H58v36H42V74H16V58h26z" fill="url(#xsv)" stroke="#0b2257" stroke-width="2" stroke-linejoin="round"/><path d="M46 36h8v28h24v4H54v34h-8V68H22v-4h24z" fill="#fff" opacity=".35"/></svg>`;
 const crossLogo=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><defs><linearGradient id="xlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4aa3ff"/><stop offset="1" stop-color="#143a82"/></linearGradient></defs>${[[87,3],[55,44],[119,44],[87,85]].map(([x,y])=>`<rect x="${x}" y="${y}" width="27" height="36" rx="5" fill="url(#xlg)" stroke="#dbe7f7" stroke-width="2.5"/>`).join('')}<rect x="87" y="44" width="27" height="36" rx="5" fill="#eef4fc" stroke="#9ec8ff" stroke-width="2.5"/><path d="M98 52h5v9h9v5h-9v9h-5v-9h-9v-5h9z" fill="#2a66d0"/></svg>`;
-const XSPOT={N:'xn',W:'xw',C:'xc',E:'xe',S:'xs'};
+const XSPOT={N:'pN',W:'pW',C:'pC',E:'pE',S:'pS'};
 function cxCard(card,key,cls){
   if(!card) return `<div class="pkc xcard ph ${cls||''}"></div>`;
   if(!ui.cx||ui.cx.code!==session.code){ ui.cx={code:session.code,t:{},first:true,sel:null}; setTimeout(()=>{ if(ui.cx) ui.cx.first=false; },0); }
@@ -2597,7 +2597,7 @@ function vCross(){
     return `<div class="xp ${XSPOT[k]}${on?' sel':''}" ${mine&&!color?`data-act="xsel" data-p="${k}"`:''}>${cxCard(top,fresh?lastKey:'p'+k+P.length+top.r+top.s,'')}<i class="xn">${P.length}</i></div>`; };
   const ctop=g.center&&g.center[g.center.length-1], cfresh=L.type==='color';
   const lock=!(color||unlocked);
-  const centre=`<div class="xp xc${(mine&&(unlocked||color)&&(sel==='C'||color))?' sel':''}${lock?' lock':''}" ${mine&&!color&&unlocked?'data-act="xsel" data-p="C"':''}>${ctop?cxCard(ctop,cfresh?lastKey:'c'+g.centerN+ctop.r+ctop.s,''):`<div class="pkc xcard cback"><div class="pkin"><div class="pkf">${CROSS_BACK}</div></div></div>`}<i class="xn">${g.centerN}</i>${lock?`<b class="xlk">🔒<small>${g.streak}/2</small></b>`:''}</div>`.replace('🔒','');
+  const centre=`<div class="xp pC${(mine&&(unlocked||color)&&(sel==='C'||color))?' sel':''}${lock?' lock':''}" ${mine&&!color&&unlocked?'data-act="xsel" data-p="C"':''}>${ctop?cxCard(ctop,cfresh?lastKey:'c'+g.centerN+ctop.r+ctop.s,''):`<div class="pkc xcard cback"><div class="pkin"><div class="pkf">${CROSS_BACK}</div></div></div>`}<i class="xn">${g.centerN}</i>${lock?`<b class="xlk">🔒<small>${g.streak}/2</small></b>`:''}</div>`.replace('🔒','');
   const deck=`<div class="xdeck"><div class="pkc xcard pkdeck"><div class="pkin"><div class="pkf">${CROSS_BACK}</div></div></div><span>${g.deckN} left</span></div>`;
   const mult=g.mult;
   let body;
