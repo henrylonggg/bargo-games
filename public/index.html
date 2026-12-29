@@ -752,8 +752,8 @@ const saveProfile = () => store.set(LS_PREFS, JSON.stringify({sound:profile.soun
 const saveSession = () => {};
 const NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
 function applyMe(m){
-  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.bus]);
-  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.bus=m.bus||null; profile.friends=m.friends.map(f=>f.username);
+  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf]);
+  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.friends=m.friends.map(f=>f.username);
   profile.incoming=[]; profile.outgoing=[]; profile.invites=[]; profile.room=m.room;
   remember({username:m.username,avaColor:m.avaColor,stats:m.stats,private:!!m.private,creator:!!m.creator,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
   const changed = sig!==ui.meSig; ui.meSig=sig; return changed;
@@ -1077,8 +1077,8 @@ function beerCard(st,ro,gp){
     ${ro?'<p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">You can look but not change this — only they can log their own beers.</p>':''}
     ${ro?'':`<p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">Hold the glass and let go at the level you really drank: halfway up logs 0.50, full logs 1.00. Tap once to undo your last entry. Your overall ranking uses all the beers you log.</p>`}</div>`;
 }
-const sgKey=()=>ui.sg==='golf'?'golf':ui.sg==='bus'?'bus':'dbx';
-const sgTabs=()=>`<div class="seg2 sgt">${[['dbx','Deathbox'],['golf','Golf'],['bus','Bus']].map(([k,l])=>`<button class="${sgKey()===k?'on':''}" data-act="sgame" data-k="${k}">${l}</button>`).join('')}</div>`;
+const sgKey=()=>ui.sg==='golf'?'golf':'dbx';
+const sgTabs=()=>`<div class="seg2 sgt">${[['dbx','Deathbox'],['golf','Golf']].map(([k,l])=>`<button class="${sgKey()===k?'on':''}" data-act="sgame" data-k="${k}">${l}</button>`).join('')}</div>`;
 function golfStatsHtml(){
   const g=profile.golf||{holes:0,sum:0,low:null,high:null,count:0,beers:0,games:0}, est=g.count/COUNTS_PER_BEER, avg=g.holes?(g.sum/g.holes):null;
   return `<div class="glass p golfsum"><div class="eyebrow">Golf</div><div class="gbig"><b>${g.holes?avg.toFixed(1):'—'}</b><span>avg score per hole</span></div></div>
@@ -1122,7 +1122,7 @@ const GCATS={
   drank:{label:'Total drank',unit:'beers drank',val:st=>st.beers||0,show:st=>(st.beers||0).toFixed(2),ok:st=>(st.beers||0)>0,note:'Ranked by beers players logged as actually drunk, not the estimate.'}
 };
 function gRank(rows,cat,name){
-  const sk=sgKey(), C={dbx:GCATS,golf:GCATS_G,bus:GCATS_B}[sk], c=C[cat], src=r=>sk==='dbx'?r.stats:r[sk];
+  const sk=sgKey(), C={dbx:GCATS,golf:GCATS_G}[sk], c=C[cat], src=r=>sk==='dbx'?r.stats:r[sk];
   const list=rows.filter(r=>src(r)&&c.ok(src(r))).map(r=>({r,v:c.val(src(r))})).sort((a,b)=>(c.asc?a.v-b.v:b.v-a.v)||a.r.username.localeCompare(b.r.username));
   let rk=0; list.forEach((x,i)=>{ x.rk = (i&&Math.abs(x.v-list[i-1].v)<1e-9) ? rk : (rk=i+1); });
   return {list, mine:list.find(x=>ukey(x.r.username)===ukey(name))||null};
@@ -1137,13 +1137,13 @@ function gameLogHtml(kind){
 function globalHtml(){
   const G=ui.gl; if(!G||!G.rows) return '<div class="glass p gl"><div class="eyebrow">Global leaderboard</div><p class="muted" style="margin:8px 0 0">Loading rankings…</p></div>';
   const rows=G.rows.slice(); const mine=rows.find(r=>ukey(r.username)===ukey(profile.username));
-  if(!mine && !profile.private && profile.stats) rows.push({username:profile.username,stats:profile.stats,golf:profile.golf,bus:profile.bus});
-  const sk=sgKey(), C={dbx:GCATS,golf:GCATS_G,bus:GCATS_B}[sk], cat=({dbx:ui.gcat,golf:ui.gcatg,bus:ui.gcatb}[sk])||({dbx:'acc',golf:'avg',bus:'avg'}[sk]), c=C[cat], R=gRank(rows,cat,profile.username);
+  if(!mine && !profile.private && profile.stats) rows.push({username:profile.username,stats:profile.stats,golf:profile.golf});
+  const sk=sgKey(), C={dbx:GCATS,golf:GCATS_G}[sk], cat=({dbx:ui.gcat,golf:ui.gcatg}[sk])||({dbx:'acc',golf:'avg'}[sk]), c=C[cat], R=gRank(rows,cat,profile.username);
   const tiles=Object.keys(C).map(k=>{ const m=gRank(rows,k,profile.username).mine; return `<div><b>${m?'#'+m.rk:'—'}</b><span>${C[k].label}</span></div>`; }).join('');
   const TOPN=50, top=R.list.slice(0,TOPN), inTop=!!(R.mine&&top.some(x=>x===R.mine));
   const row=x=>{ const u=x.r, me=ukey(u.username)===ukey(profile.username); remember(u.stats?u:{username:u.username});
     return `<div class="lb ${me?'me':''} ${x.rk<=3?'g'+x.rk:''}"><div class="rk">${x.rk}</div>${avatar(u.username)}<div class="grow"><div class="nm">@${esc(u.username)}${me?' · you':''}</div>${tierPill(u.stats,u.username)}</div><div class="gv">${c.show(sk==='dbx'?u.stats:u[sk])}<small>${c.unit}</small></div></div>`; };
-  return `<div class="gl"><div class="eyebrow" style="margin:0 2px 10px">${{dbx:'Deathbox',golf:'Golf',bus:'Ride the Bus'}[sk]} leaderboard · top ${Math.min(TOPN,R.list.length)} of ${R.list.length} ranked player${R.list.length===1?'':'s'}</div>
+  return `<div class="gl"><div class="eyebrow" style="margin:0 2px 10px">${{dbx:'Deathbox',golf:'Golf'}[sk]} leaderboard · top ${Math.min(TOPN,R.list.length)} of ${R.list.length} ranked player${R.list.length===1?'':'s'}</div>
     <div class="yr">${tiles}</div>
     <div class="seg2">${Object.keys(C).map(k=>`<button class="${k===cat?'on':''}" data-act="gcat" data-k="${k}">${C[k].label}</button>`).join('')}</div>
     ${top.length?top.map(row).join(''):'<p class="muted">No one is ranked in this category yet — play a game with friends!</p>'}
@@ -1191,7 +1191,7 @@ function vHome(){
     <div class="glass hero bushero">
       ${busLogo()}
       <h2 class="d">Ride the Bus</h2>
-      <p>Red or black, higher or lower, inside or outside, suit. Miss one and you start over. Play solo or with the group.</p>
+      <p>A solo game: red or black, higher or lower, inside or outside, suit. Miss one and you start over.</p>
       <button class="btn cta" style="width:100%" data-act="createbus">Create Room</button>
     </div>
     <div class="minis"><div class="glass mini">${accB(st)}<span>Accuracy</span></div><div class="glass mini">${nb(st.count/COUNTS_PER_BEER,2)}<span>≈ Beers</span></div><div class="glass mini">${nb(gf(st),2)}<span>Games</span></div></div>
@@ -1200,7 +1200,7 @@ function vHome(){
   } else if(ui.tab==='stats'){
     const tot=st.correct+st.wrong, pct= tot? st.correct/tot : 0, C=2*Math.PI*74;
     body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>`
-    + sgTabs() + (ui.sg==='golf' ? golfStatsHtml() : ui.sg==='bus' ? busStatsHtml() : `    <div class="glass p"><div class="ringwrap"><svg viewBox="0 0 170 170"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ff2e4d"/></linearGradient></defs><circle cx="85" cy="85" r="74" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14"/><circle class="draw" cx="85" cy="85" r="74" fill="none" stroke="url(#sg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="--c:${C}"/></svg><div class="c">${accB(st)}<span>ACCURACY</span></div></div></div>
+    + sgTabs() + (ui.sg==='golf' ? golfStatsHtml() : `    <div class="glass p"><div class="ringwrap"><svg viewBox="0 0 170 170"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ff2e4d"/></linearGradient></defs><circle cx="85" cy="85" r="74" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14"/><circle class="draw" cx="85" cy="85" r="74" fill="none" stroke="url(#sg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="--c:${C}"/></svg><div class="c">${accB(st)}<span>ACCURACY</span></div></div></div>
     ${statGrid(st)}
     ${gameLogHtml('dbx')}
     ${globalHtml()}`);
@@ -1349,7 +1349,7 @@ function render(){
   if(s==='game'){ layoutBox(); spinRing(); }
   document.body.classList.toggle('golftheme',!!((session&&session.kind==='golf')||(s==='home'&&ui.tab==='stats'&&ui.sg==='golf')));
   document.body.classList.toggle('towertheme',!!(session&&session.kind==='tower'));
-  document.body.classList.toggle('bustheme',!!((session&&session.kind==='bus')||(s==='home'&&ui.tab==='stats'&&ui.sg==='bus')));
+  document.body.classList.toggle('bustheme',!!((session&&session.kind==='bus')));
   if(s==='bus') spinRing();
   if(s==='golf'){ spinRing(); golfHook(); }
   if(s==='tower'){ spinRing(); towerHook(); } else if(ui.tview||ui.thost){ if(s==='lobby'&&ui.tview) { ui.tview.reset(); ui.tfallDone=false; } else if(s!=='lobby') towerLeave(); }
@@ -1659,8 +1659,8 @@ const ACTIONS = {
   },
   menu(){ if(ui.busy) return; settingsSheet(true); },
   closemodal(){ modal(); },
-  sgame(d){ ui.sg=d.k==='golf'?'golf':d.k==='bus'?'bus':'dbx'; SFX.select&&SFX.select(); render(); },
-  gcat(d){ if(ui.sg==='golf') ui.gcatg=d.k; else if(ui.sg==='bus') ui.gcatb=d.k; else ui.gcat=d.k; SFX.select&&SFX.select(); const el=document.querySelector('.gl'); if(el){ el.outerHTML=globalHtml(); } else render(); },
+  sgame(d){ ui.sg=d.k==='golf'?'golf':'dbx'; SFX.select&&SFX.select(); render(); },
+  gcat(d){ if(ui.sg==='golf') ui.gcatg=d.k; else ui.gcat=d.k; SFX.select&&SFX.select(); const el=document.querySelector('.gl'); if(el){ el.outerHTML=globalHtml(); } else render(); },
   profile(){
     const st=profile.stats, {cur,nxt,g}=tierOf(st), col=profile.avaColor||'#ff2e4d';
     modal(`<h2 class="d">Your profile</h2>
@@ -2149,17 +2149,12 @@ Object.assign(ACTIONS,{
 /* ============================ RIDE THE BUS (game #4) ============================ */
 const busLogo=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><rect x="22" y="30" width="156" height="62" rx="14" fill="#ffcc1a" stroke="#1a1200" stroke-width="3"/><rect x="22" y="64" width="156" height="8" fill="#1a1200" opacity=".85"/>${[0,1,2,3].map(i=>`<rect x="${34+i*34}" y="40" width="26" height="22" rx="4" fill="#bfe6ff" stroke="#1a1200" stroke-width="2.5"/>`).join('')}<rect x="150" y="40" width="20" height="22" rx="4" fill="#bfe6ff" stroke="#1a1200" stroke-width="2.5"/><circle cx="55" cy="94" r="14" fill="#1a1200"/><circle cx="55" cy="94" r="6" fill="#ccc"/><circle cx="146" cy="94" r="14" fill="#1a1200"/><circle cx="146" cy="94" r="6" fill="#ccc"/><rect x="170" y="74" width="10" height="9" rx="3" fill="#fff6a8"/><ellipse cx="100" cy="116" rx="70" ry="4" fill="rgba(0,0,0,.45)"/></svg>`;
 function vBusLobby(){
-  const s=session, n=s.players.length, isHost=s.host===profile.username;
+  const s=session;
   return `<div class="scr enter">
     <div class="top"><button class="btn ghost sm" data-act="leave">← Leave</button><span class="pill">RIDE THE BUS</span></div>
-    <div class="glass p" style="text-align:center"><div class="eyebrow">Room code</div>
-      <div class="codetiles" aria-label="Room code ${esc(s.code)}">${s.code.split('').map(c=>`<div class="ct">${esc(c)}</div>`).join('')}</div>
-      <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
-    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Riders · turn order</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${isHost&&p.test?`<button class="btn ghost sm" data-act="rmseat" data-id="${p.id}">Remove</button>`:''}</div>`).join('')}</div>
-      ${n<8&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
-    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div><div class="muted">Four guesses in a row: <b>red or black</b>, <b>higher or lower</b>, <b>inside or outside</b>, then the <b>suit</b>. Miss and you drink — 1 drink at the first step up to 4 at the last — then start over. Ties count as a miss. Everyone rides in turn; you can also ride alone.</div><hr class="sep">${countCtl(s,isHost)}</div>
-    <div class="muted" style="text-align:center">Your Bus stats — accuracy, correct, wrong and average cards per ride — are saved, even solo.</div>
-    ${isHost?`<button class="btn cta" data-act="start">${n<2?'Ride Solo':'Start the Bus'}</button>`:`<button class="btn cta" disabled>Waiting for @${esc(s.host)} to start…</button>`}
+    <div class="glass p" style="text-align:center">${busLogo()}<h2 class="d" style="margin:0 0 6px">Ride the Bus</h2><div class="muted">A solo game — just for fun, nothing is saved to your stats.</div></div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div><div class="muted">Four guesses in a row: <b>red or black</b>, <b>higher or lower</b>, <b>inside or outside</b>, then the <b>suit</b>. Miss and you drink — 1 drink at the first step up to 4 at the last — then start over. Ties count as a miss. Get all four to get off the bus.</div><hr class="sep">${countCtl(s,true)}</div>
+    <button class="btn cta" data-act="start">Start the Bus</button>
     <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
 }
 const RB_Q=['Red or black?','Higher or lower than the first card?','Inside or outside the first two?','Which suit?'];
@@ -2171,7 +2166,7 @@ function vBus(){
   const B=[[['red','RED','rb-red'],['black','BLACK','rb-blk']],[['higher','HIGHER ▲',''],['lower','LOWER ▼','']],[['inside','INSIDE',''],['outside','OUTSIDE','']],[['S','♠','rb-blk'],['H','♥','rb-red'],['D','♦','rb-red'],['C','♣','rb-blk']]][st];
   let body;
   if(g.over){
-    body=`<div class="twfx"><div class="eyebrow">ALL ABOARD DONE</div><h3 class="d twrule">Everyone’s off the bus</h3><div class="twitems">${g.players.map(p=>`<div class="twi">${avatar(p.name,'sm')}<b>${esc(p.name)}${p.left?' · left':''}</b><span>${p.done?p.cards+' cards':'did not finish'} · <em class="sym ok">✓</em> ${p.correct} <em class="sym no">✗</em> ${p.wrong}</span></div>`).join('')}</div>${session.host===me?'<button class="btn cta" data-act="again">Ride Again</button>':`<div class="muted" style="text-align:center">Waiting for @${esc(session.host)}…</div>`}<button class="btn ghost" data-act="leave">Back to Home</button></div>`;
+    body=`<div class="twfx"><div class="eyebrow">DONE</div><h3 class="d twrule">You’re off the bus</h3><div class="twitems">${g.players.map(p=>`<div class="twi">${avatar(p.name,'sm')}<b>${esc(p.name)}${p.left?' · left':''}</b><span>${p.done?p.cards+' cards':'did not finish'} · <em class="sym ok">✓</em> ${p.correct} <em class="sym no">✗</em> ${p.wrong}</span></div>`).join('')}</div><button class="btn cta" data-act="again">Ride Again</button><button class="btn ghost" data-act="leave">Back to Home</button></div>`;
   } else if(g.pending){
     const can=twMay(act.name);
     body=`<div class="twfx"><div class="twrule" style="color:#ff8a7a">Wrong — @${esc(act.name)} drinks ${g.pending.drinks}</div><div class="muted">Then the ride starts over.</div>${can?`<button class="btn cta" data-act="rbcount">START COUNT · ${g.pending.n}</button>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}</div>`;
@@ -2181,7 +2176,7 @@ function vBus(){
   const panel=`<div class="mepanel twpanel"><div class="mt"><span>THIS RIDE</span></div><div class="twup">${act.cards} card${act.cards===1?'':'s'}</div><div class="mg" style="grid-template-columns:repeat(2,1fr)"><div><b>${act.correct}</b><span class="sym ok">✓</span></div><div><b>${act.wrong}</b><span class="sym no">✗</span></div></div><div class="muted" style="font-size:11px;text-align:center">Fewest cards = best ride (4 is perfect)</div></div>`;
   return `<div class="game rbg ${ui.enter?'enter':''}">
     <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button><div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div><button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
-    ${g.players.length>1?ringRow(g,panel):`<div class="rrow">${panel}</div>`}
+    <div class="rrow">${panel}</div>
     <div class="rbsteps">${dots}</div><div class="rbcards">${slots}</div>
     <div class="twbar">${body}</div></div>`;
 }
@@ -2194,7 +2189,7 @@ function busUpdate(r){
   if(!pg&&g){ SFX.start(); }
   if(pg&&!g){ ui.counting=false; clearOv(); }
   if(g&&g.last&&(!pg||!pg.last||pg.last.card.r!==g.last.card.r||pg.last.card.s!==g.last.card.s||pg.last.by!==g.last.by)&&g.last.by!==profile.username){ SFX.flip&&SFX.flip(); }
-  if(g&&pg&&g.over&&!pg.over){ SFX.over&&SFX.over(); api('GET','/me').then(m=>{ if(m.me&&applyMe(m.me)) softRender(); }); }
+  if(g&&pg&&g.over&&!pg.over){ SFX.over&&SFX.over(); }
   softRender();
 }
 Object.assign(ACTIONS,{
@@ -2206,7 +2201,7 @@ Object.assign(ACTIONS,{
     if(ui.busy) return; ui.busy=true;
     const r=await mutate(()=>api('POST','/room/bus',{op:'guess',guess:d.g})); ui.busy=false;
     if(!r.ok||!r.room){ toast(r.error||'That didn’t go through'); return softRender(); }
-    applyRoom(r.room); if(r.bus) profile.bus=r.bus; const e=r.ev;
+    applyRoom(r.room); const e=r.ev;
     if(e){ SFX.flip&&SFX.flip(); if(!e.ok){ buzz([60,40,120]); SFX.wrong&&SFX.wrong(); } else if(e.finished){ buzz([40,30,90]); SFX.done&&SFX.done(); toast('Off the bus in '+e.ride+' cards!'); } else { buzz(14); } }
     render();
   },
@@ -2219,25 +2214,6 @@ Object.assign(ACTIONS,{
     ui.cntMsg=null; ui.counting=false; ui.busy=false; render();
   }
 });
-const busStatsHtml=()=>{
-  const b=profile.bus||{correct:0,wrong:0,rides:0,cards:0,best:null,drinks:0}, tot=b.correct+b.wrong, avg=b.rides?b.cards/b.rides:null;
-  return `<div class="glass p golfsum"><div class="eyebrow">Ride the Bus</div><div class="gbig"><b>${avg===null?'—':avg.toFixed(1)}</b><span>avg cards to finish a ride</span></div></div>
-    <div class="statgrid">
-      <div class="stat"><b>${tot?(b.correct/tot*100).toFixed(1)+'%':'—'}</b><span>Accuracy</span></div>
-      <div class="stat">${nb(b.correct,0)}<span>Correct</span></div>
-      <div class="stat">${nb(b.wrong,0)}<span>Wrong</span></div>
-      <div class="stat">${nb(b.rides,0)}<span>Rides finished</span></div>
-      <div class="stat"><b>${avg===null?'—':avg.toFixed(1)}</b><span>Avg cards / ride</span></div>
-      <div class="stat"><b>${b.best===null?'—':b.best}</b><span>Best ride (cards)</span></div>
-      <div class="stat">${nb(b.drinks,0)}<span>Drinks owed</span></div>
-    </div><p class="muted" style="margin:6px 2px;font-size:12px">A perfect ride is 4 cards. Solo rides count too.</p>`;
-};
-const GCATS_B={
-  avg:{label:'Avg cards',unit:'cards / ride',asc:true,val:b=>b.cards/b.rides,show:b=>(b.cards/b.rides).toFixed(1),ok:b=>b.rides>=3,note:'Fewest cards per finished ride wins. Needs at least 3 finished rides.'},
-  acc:{label:'Accuracy',unit:'accuracy',val:b=>b.correct/(b.correct+b.wrong),show:b=>(b.correct/(b.correct+b.wrong)*100).toFixed(1)+'%',ok:b=>(b.correct+b.wrong)>=20,note:'Needs at least 20 guesses to qualify.'},
-  best:{label:'Best ride',unit:'cards',asc:true,val:b=>b.best,show:b=>String(b.best),ok:b=>b.best!==null&&b.best!==undefined,note:'Fewest cards in a single ride (4 is perfect).'},
-  rides:{label:'Rides',unit:'rides finished',val:b=>b.rides,show:b=>String(b.rides),ok:b=>b.rides>0,note:''}
-};
 
 /* ============================ GAME FLOW ============================ */
 const sleepUntil = t => sleep(Math.max(0,t-performance.now()));

@@ -16,6 +16,7 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const UP_URL = process.env.UPSTASH_REDIS_REST_URL, UP_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const NAME_RE = /^[A-Za-z0-9_]{3,16}$/, CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const MAX_SEATS = 4;
+const seatsMax = r => r.kind === 'tower' ? 8 : r.kind === 'bus' ? 1 : MAX_SEATS;      // Ride the Bus is a solo game
 
 let DB = { users: {}, tokens: {}, rooms: {} };
 const lastBeer = {};
@@ -64,18 +65,16 @@ process.on('SIGTERM', async () => { await flush(); process.exit(0); });
 /* ---------- helpers ---------- */
 const blankGolf = () => ({ holes: 0, sum: 0, low: null, high: null, count: 0, beers: 0, games: 0 });
 const gst = u => u.golf || (u.golf = blankGolf());
-const blankBus = () => ({ correct: 0, wrong: 0, rides: 0, cards: 0, best: null, drinks: 0 });         // Ride the Bus: cards = cards drawn across finished rides
-const bst = u => u.bus || (u.bus = blankBus());
 const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count: 0, longest: 0, hintGuesses: 0, beers: 0 });   // beers = beers the player says they actually drank
 // What other people may see of an account. Private accounts never show stats (and never appear in search).
 const isCreator = u => key(u.username) === 'henry';
 const cosm = u => ({ creator: isCreator(u), badgePick: isCreator(u) && Number.isInteger(u.badgePick) ? u.badgePick : null, tag: (!isCreator(u) && u.tag) ? String(u.tag) : null });
 const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
-  : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), bus: u.bus || blankBus() }, cosm(u));
+  : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf() }, cosm(u));
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
-  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: gst(u), bus: bst(u), ...cosm(u),
+  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: gst(u), ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -263,7 +262,7 @@ async function api(req, res, url) {
     if (wasMax && rm.kind !== 'golf') st.longest = me.glog.reduce((m, x) => Math.max(m, x.longest), 0);
     save(); return send(res, 200, { me: meView(me) });
   }
-  if (p === '/stats/reset') { me.stats = blankStats(); me.glog = []; me.golf = blankGolf(); me.bus = blankBus(); save(); return send(res, 200, { me: meView(me) }); }
+  if (p === '/stats/reset') { me.stats = blankStats(); me.glog = []; me.golf = blankGolf(); save(); return send(res, 200, { me: meView(me) }); }
   if (p === '/account/delete') {
     if (String(b.confirm || '').trim() !== me.username) return fail(res, 400, 'Type your username exactly to confirm.');
     if (me.room) leaveRoom(me);
@@ -281,7 +280,7 @@ async function api(req, res, url) {
 
   /* global leaderboard: every public profile that has played (private accounts are never listed) */
   if (p === '/leaderboard') {
-    const rows = Object.values(DB.users).filter(u => !u.private && u.stats && ((u.stats.correct + u.stats.wrong) > 0 || (u.golf && u.golf.holes > 0) || (u.bus && (u.bus.correct + u.bus.wrong) > 0))).map(u => pub(u, me));
+    const rows = Object.values(DB.users).filter(u => !u.private && u.stats && ((u.stats.correct + u.stats.wrong) > 0 || (u.golf && u.golf.holes > 0))).map(u => pub(u, me));
     return send(res, 200, { rows, total: rows.length, mePrivate: !!me.private });
   }
 
@@ -306,7 +305,7 @@ async function api(req, res, url) {
     if (!r) return fail(res, 404, 'No room with code ' + code + '. Check the code and try again.');
     if (seatOf(r, me)) { me.room = code; return send(res, 200, { room: roomView(r) }); }
     if (r.game) return fail(res, 409, 'That game has already started.');
-    if (r.players.length >= ((r.kind === 'tower' || r.kind === 'bus') ? 8 : MAX_SEATS)) return fail(res, 409, 'That room is full.');
+    if (r.players.length >= seatsMax(r)) return fail(res, 409, r.kind === 'bus' ? 'Ride the Bus is a solo game.' : 'That room is full.');
     if (me.room) leaveRoom(me);
     r.players.push({ id: uid(), name: me.username }); me.room = code; touch(r);
     return send(res, 200, { room: roomView(r) });
@@ -329,7 +328,7 @@ async function api(req, res, url) {
     touch(r); return send(res, 200, { room: roomView(r) });
   }
   if (p === '/room/addseat') {
-    if (!host() || r.game || r.players.length >= ((r.kind === 'tower' || r.kind === 'bus') ? 8 : MAX_SEATS)) return fail(res, 400, 'Can’t add a seat');
+    if (!host() || r.game || r.players.length >= seatsMax(r)) return fail(res, 400, 'Can’t add a seat');
     const n = r.players.length + 1; r.players.push({ id: uid(), name: 'Test' + n, test: true }); touch(r); return send(res, 200, { room: roomView(r) });
   }
   if (p === '/room/rmseat') {
@@ -339,7 +338,7 @@ async function api(req, res, url) {
   if (p === '/room/start') {
     if (!host() || r.game) return fail(res, 403, 'Only the host can start the game.');
     r.game = (r.kind === 'bus' ? Bus : r.kind === 'tower' ? Tower : r.kind === 'golf' ? Golf : Engine).create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
-    r.game.solo = r.kind === 'tower' || (r.kind !== 'bus' && r.players.length < 2);   /* Tipsy Tower never touches anyone's stats */ r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r) });
+    r.game.solo = r.kind === 'tower' || r.kind === 'bus' || r.players.length < 2;          // Tower and Bus never touch stats   /* Tipsy Tower never touches anyone's stats */ r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r) });
   }
   if (p === '/room/again') { if (!host()) return fail(res, 403, 'Only the host can do that.'); r.game = null; touch(r); return send(res, 200, { room: roomView(r) }); }
 
@@ -352,10 +351,8 @@ async function api(req, res, url) {
     if (op === 'guess') { if (!actorB || !may(actorB.name)) return fail(res, 403, 'Not your turn.'); ev = Bus.guess(g, String(b.guess || '')); }
     else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); ev = Bus.countDone(g, nm); }
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
-    if (ev.kind === 'bus') { const seat = seatB(ev.name), u = seat && !seat.test && user(ev.name);       // stats count even when you ride alone
-      if (u) { const bs = bst(u); if (ev.ok) bs.correct++; else { bs.wrong++; bs.drinks += ev.drinks; } if (ev.finished) { bs.rides++; bs.cards += ev.ride; bs.best = bs.best === null ? ev.ride : Math.min(bs.best, ev.ride); } } }
     const out = evOf(g, ev, actorB.name); for (const k of ['ok', 'card', 'stage', 'finished', 'ride', 'drinks']) if (ev[k] !== undefined) out[k] = ev[k];
-    touch(r); return send(res, 200, { room: roomView(r), ev: out, bus: bst(me) });
+    touch(r); return send(res, 200, { room: roomView(r), ev: out });
   }
   if (p === '/room/tower') {
     if (!g || g.kind !== 'tower') return fail(res, 400, 'Not a Tipsy Tower game.');
