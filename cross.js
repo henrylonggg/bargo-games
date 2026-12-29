@@ -48,11 +48,14 @@ const Cross = {
   color(g, color) {
     if (g.over || g.phase !== 'play' || !['red', 'black'].includes(color) || !Cross.actor(g) || !g.deck.length) return { kind: 'error' };
     if (!(g.mode === 'color' || g.chain || g.streak >= MIN_UNLOCK)) return { kind: 'error' };
-    const card = g.deck.pop(), ok = (color === 'red') === isRed(card); g.chain = true; g.center.push(card); g.last = { type: 'color', ok, card, color };
-    const ev = { kind: 'color', ok, card, color };
-    if (!ok) { const n = fv(card); g.pending = { n, why: 'color', face: n }; g.phase = 'count'; g.streak = 0; g.chain = false; ev.n = n; }
+    const first = !g.chain, card = g.deck.pop(), ok = (color === 'red') === isRed(card);
+    g.center.push(card); g.last = { type: 'color', ok, card, color, first };
+    const ev = { kind: 'color', ok, card, color, first };
+    if (ok) g.chain = true;                                              // right: safe, and you keep calling colours to feed the middle
+    else if (first) { const n = fv(card); g.pending = { n, why: 'color', face: n }; g.phase = 'count'; g.streak = 0; g.chain = false; ev.n = n; }   // the opening call missed: face value
+    else { ev.free = true; Cross._next(g); ev.to = Cross.actor(g).name; } // a miss mid-chain is free, the turn just moves on
     Cross._post(g, ev);
-    if (ok && g.ending) { g.over = true; g.phase = 'over'; ev.over = true; }
+    if (g.ending && g.phase === 'play') { g.over = true; g.phase = 'over'; ev.over = true; }
     return ev;
   },
   pass(g) {

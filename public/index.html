@@ -583,6 +583,21 @@ body.crosstheme .mepanel{background:rgba(20,50,110,.5);border-color:rgba(120,180
 .xp.lock .pkc{filter:grayscale(.6) brightness(.7)}.xlk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;z-index:4;text-shadow:0 1px 6px #000}.xlk small{font-size:10px;opacity:.85}
 .xp.pN{grid-area:1/2}.xp.pW{grid-area:2/1}.xp.pC{grid-area:2/2}.xp.pE{grid-area:2/3}.xp.pS{grid-area:3/2}
 .xd{min-height:96px}body.crosstheme .pkd{background:linear-gradient(180deg,rgba(26,70,150,.78),rgba(8,20,52,.9))!important;border-color:rgba(130,185,255,.6)!important}body.crosstheme .xcard.fl .pkin{animation-duration:.7s}
+
+#xbox{--cw:90px;display:grid;grid-template-columns:repeat(3,var(--cw));gap:8px 10px;justify-content:center;align-content:center;position:relative}
+#xbox .xN{grid-area:1/2}#xbox .xW{grid-area:2/1}#xbox .xC{grid-area:2/2}#xbox .xE{grid-area:2/3}#xbox .xS{grid-area:3/2}
+#xbox .slot .stack{background:#12306a}
+#xbox.forced .slot:not(.xC),#xbox.forced .xdeck{opacity:.45;filter:brightness(.7)}
+#xbox.hasSel .slot:not(.sel):not(.xC){opacity:.55;filter:brightness(.6) saturate(.8)}
+#xbox .slot.lock .stack{filter:brightness(.55) saturate(.6)}
+.xlk{position:absolute;top:42%;left:0;right:0;z-index:6;text-align:center;font-size:10px;font-weight:800;letter-spacing:.12em;color:#fff;text-shadow:0 1px 6px #000;pointer-events:none}.xlk small{display:block;font-size:9px;letter-spacing:.04em;opacity:.85;margin-top:2px}
+.xdeck{grid-area:1/1;align-self:start;justify-self:start;display:flex;flex-direction:column;align-items:center;gap:3px;width:calc(var(--cw)*.62)}
+.xdk{width:100%;aspect-ratio:5/7;border-radius:9%/6.4%;overflow:hidden;box-shadow:0 2px 0 #9db6da,0 4px 0 #b9cdea,0 8px 14px rgba(0,0,0,.55)}.xdk svg{display:block;width:100%;height:100%}.xdeck span{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--mute)}
+#xbox .slot.sel .stack::after{border-color:#fff;box-shadow:0 0 0 1px rgba(74,163,255,.9),0 0 26px 3px rgba(150,200,255,.55),0 0 60px rgba(74,163,255,.4)}
+.xmult{font-family:var(--disp);font-weight:800;font-size:15px;line-height:1;text-align:center;color:#9ec8ff}.xmult small{display:block;font-family:inherit;font-size:8px;letter-spacing:.08em;color:var(--mute);margin-top:2px;font-weight:700}
+.xmsg{text-align:center;padding:6px 4px}.xnote{text-align:center;font-size:12px;color:var(--mute);margin-top:8px;min-height:15px}
+body.crosstheme .hl button.xr{background:linear-gradient(165deg,#ff5a4d,#b3121f);border-color:rgba(255,255,255,.4)}body.crosstheme .hl button.xb{background:linear-gradient(165deg,#3b4150,#07090e);border-color:#8d9bb3}
+body.crosstheme .turnbar.mine{border-color:rgba(33,226,154,.55)}body.crosstheme .turnbar{background:rgba(8,20,48,.6)}
 body.bustheme{--red:#ffcc1a;--red2:#fff08a;--mute:#cfc39a}
 body.bustheme #bg{background:radial-gradient(95% 55% at 50% -8%,#5a4a00 0%,rgba(90,74,0,0) 72%),radial-gradient(80% 50% at 105% 105%,#2a2a2a 0%,rgba(42,42,42,0) 70%),#0d0d0d;box-shadow:inset 0 0 170px rgba(0,0,0,.75)}
 body.bustheme #bg::before{background:radial-gradient(circle,rgba(255,204,26,.2),transparent 55%)}
@@ -1450,7 +1465,7 @@ function render(){
   document.body.classList.toggle('towertheme',!!(session&&session.kind==='tower'));
   document.body.classList.toggle('bustheme',!!((session&&session.kind==='bus')));
   document.body.classList.toggle('crosstheme',!!(session&&session.kind==='cross'));
-  if(s==='cross'){ spinRing(); pokerHook(); }
+  if(s==='cross'){ spinRing(); layoutX(); }
   document.body.classList.toggle('pokertheme',!!((session&&session.kind==='poker')));
   if(s==='bus') spinRing();
   if(s==='poker'||s==='bus') pokerHook();
@@ -2565,15 +2580,8 @@ function vOverall(){
   new MutationObserver(()=>{ if(!q){ q=true; requestAnimationFrame(run); } }).observe(document.body,{childList:true,subtree:true,characterData:true}); })();
 /* ============================ DEATH CROSS ============================ */
 const CROSS_BACK=`<svg class="bk" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="xlat" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H12M0 0V12" stroke="#9ec8ff" stroke-opacity=".22" stroke-width="1"/></pattern><linearGradient id="xbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a66d0"/><stop offset="1" stop-color="#0b2257"/></linearGradient><linearGradient id="xsv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#b7c3d4"/><stop offset="1" stop-color="#eef3fa"/></linearGradient></defs><rect width="100" height="140" rx="8" fill="url(#xbg)"/><rect width="100" height="140" rx="8" fill="url(#xlat)"/><rect x="5" y="5" width="90" height="130" rx="5" fill="none" stroke="#d6e4f7" stroke-opacity=".75" stroke-width="1.4"/><path d="M42 30h16v28h26v16H58v36H42V74H16V58h26z" fill="url(#xsv)" stroke="#0b2257" stroke-width="2" stroke-linejoin="round"/><path d="M46 36h8v28h24v4H54v34h-8V68H22v-4h24z" fill="#fff" opacity=".35"/></svg>`;
-const crossLogo=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><defs><linearGradient id="xlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4aa3ff"/><stop offset="1" stop-color="#143a82"/></linearGradient></defs>${[[87,3],[55,44],[119,44],[87,85]].map(([x,y])=>`<rect x="${x}" y="${y}" width="27" height="36" rx="5" fill="url(#xlg)" stroke="#dbe7f7" stroke-width="2.5"/>`).join('')}<rect x="87" y="44" width="27" height="36" rx="5" fill="#eef4fc" stroke="#9ec8ff" stroke-width="2.5"/><path d="M98 52h5v9h9v5h-9v9h-5v-9h-9v-5h9z" fill="#2a66d0"/></svg>`;
+const crossLogo=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><defs><linearGradient id="xlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#aebbd0"/><stop offset=".7" stop-color="#eef3fa"/><stop offset="1" stop-color="#8795ad"/></linearGradient><filter id="xgl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M88 4h24v34h40v24h-40v58H88V62H48V38h40z" fill="#2a8cff" opacity=".55" filter="url(#xgl)"/><path d="M88 4h24v34h40v24h-40v58H88V62H48V38h40z" fill="url(#xlg)" stroke="#4aa3ff" stroke-width="3" stroke-linejoin="round"/><path d="M94 12h6v32h40v6H94z" fill="#fff" opacity=".55"/></svg>`;
 const XSPOT={N:'pN',W:'pW',C:'pC',E:'pE',S:'pS'};
-function cxCard(card,key,cls){
-  if(!card) return `<div class="pkc xcard ph ${cls||''}"></div>`;
-  if(!ui.cx||ui.cx.code!==session.code){ ui.cx={code:session.code,t:{},first:true,sel:null}; setTimeout(()=>{ if(ui.cx) ui.cx.first=false; },0); }
-  const now=performance.now(); let t=ui.cx.t[key]; if(t===undefined) t=ui.cx.t[key]=ui.cx.first?-99999:now;
-  const el=now-t, anim=el<2400;
-  return `<div class="pkc xcard ${cls||''}${anim?' fl dl big':''}"${anim?` style="--dd:${Math.round(-el)}ms" data-fd="${Math.round(450-el)}"`:''}><div class="pkin"><div class="pkf">${cardSvg(card)}</div><div class="pkf bk">${CROSS_BACK}</div></div></div>`;
-}
 function vCrossLobby(){
   const s=session, n=s.players.length, isHost=s.host===profile.username;
   return `<div class="scr enter">
@@ -2583,47 +2591,74 @@ function vCrossLobby(){
       <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order · 1 to 6</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}${crown(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${p.test?`<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">TEST</span>${isHost?`<button class="ico" data-act="rmseat" data-id="${p.id}" style="width:32px;height:32px;margin-left:auto" aria-label="Remove seat">✕</button>`:''}`:'<span class="live" aria-label="online"></span>'}</div>`).join('')}</div>
       ${n<6&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
-    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div><div class="muted">Four piles in a cross, a stack in the middle. Guess <b>higher or lower</b> on any outer pile like Deathbox — miss and you count the cards in that pile (a tie doubles it). Get <b>2 in a row</b> and the <b>middle</b> unlocks: guess the <b>colour</b> of the next card, and keep guessing until you miss. A miss costs the card’s face value (A = 11, J/Q/K = 10). When the deck runs out the outer piles are reshuffled into four new piles, and every reshuffle multiplies the outer-pile penalty (×1.5, ×2.25, ×3.5, then ×5). With 10 cards or fewer left, it’s colour guessing only. The game ends when every card is in the middle.</div><hr class="sep">${countCtl(s,isHost)}</div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div><div class="muted">Four piles in a cross, a stack in the middle. Guess <b>higher or lower</b> on any outer pile like Deathbox — miss and you count the cards in that pile (a tie doubles it). Get <b>2 in a row</b> and you must then guess the <b>colour</b> of the next card. Wrong costs its face value (A = 11, J/Q/K = 10); right and you’re safe — keep guessing to pile cards into the middle, and a miss from there is free and just ends your turn. When the deck runs out the outer piles are reshuffled into four new piles, and every reshuffle multiplies the outer-pile penalty (×1.5, ×2.25, ×3.5, then ×5). With 10 cards or fewer left, it’s colour guessing only. The game ends when every card is in the middle.</div><hr class="sep">${countCtl(s,isHost)}</div>
     <p class="muted" style="text-align:center;margin:0">Just for fun — nothing is saved to your stats.</p>
     ${isHost?`<button class="btn cta" data-act="start">Start Death Cross</button>`:`<button class="btn cta" disabled>Waiting for @${esc(s.host)} to start…</button>`}
     <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
 }
+const XKEYS=['N','W','C','E','S'];
+function xSlot(g,k,i){
+  const isC=k==='C', cards=isC?(g.center||[]):(g.piles[k]||[]), cnt=isC?g.centerN:cards.length, top=cards[cards.length-1];
+  const forced=g.mode==='color'||g.chain||g.streak>=2, me=ctl(g)&&g.phase==='play'&&!g.over;
+  const d=Math.min(cnt-1,5); let sh=''; for(let j=1;j<=d;j++) sh+=`0 ${j*2.6}px 0 ${j%2?'#b9cdea':'#9db6da'},`; sh+=`0 ${Math.max(0,d)*2.6+6}px 16px rgba(0,0,0,.55)`;
+  const cls=['slot','x'+k]; if(isC){ if(forced&&me) cls.push('sel'); if(!forced&&!g.over) cls.push('lock'); } else if(ui.selected===k) cls.push('sel');
+  if(ui.deal) cls.push('dealin'); if(ui.fx&&ui.fx.id===k) cls.push('fx-'+ui.fx.kind);
+  const face=top?cardSvg(top):'', empty=!top;
+  return `<div class="${cls.join(' ')}" style="--i:${i}" ${!isC&&me&&!forced?`data-act="xsel" data-p="${k}"`:''} role="button">
+    ${cnt>1?`<span class="badge">x${cnt}</span>`:''}
+    ${isC&&!forced&&!g.over?`<span class="xlk">LOCKED<small>${g.streak}/2 in a row</small></span>`:''}
+    ${ui.fx&&ui.fx.id===k?`<span class="float ${ui.fx.kind}">${esc(ui.fx.text)}</span>`:''}
+    <div class="stack" style="box-shadow:${sh}"><div class="card${ui.flip===k?' flip':''}"><div class="inner"><div class="face front">${empty?CROSS_BACK:face}</div><div class="face back">${CROSS_BACK}</div></div></div></div></div>`;
+}
 function vCross(){
-  const g=session.game, me=profile.username, act=g.players[g.turn], play=g.phase==='play'&&!g.over, mine=play&&twMay(act.name);
-  const color=g.mode==='color'||g.chain, unlocked=g.streak>=2, sel=ui.cx&&ui.cx.sel;
-  const lastKey='x'+g.evSeq, L=g.last||{};
-  const pile=(k)=>{ const P=g.piles[k]||[]; if(!P.length) return `<div class="xp ${XSPOT[k]}"><div class="pkc xcard ph"></div></div>`;
-    const fresh=L.type==='hl'&&L.pile===k, top=P[P.length-1], on=mine&&!color&&sel===k;
-    return `<div class="xp ${XSPOT[k]}${on?' sel':''}" ${mine&&!color?`data-act="xsel" data-p="${k}"`:''}>${cxCard(top,fresh?lastKey:'p'+k+P.length+top.r+top.s,'')}<i class="xn">${P.length}</i></div>`; };
-  const ctop=g.center&&g.center[g.center.length-1], cfresh=L.type==='color';
-  const lock=!(color||unlocked);
-  const centre=`<div class="xp pC${(mine&&(unlocked||color)&&(sel==='C'||color))?' sel':''}${lock?' lock':''}" ${mine&&!color&&unlocked?'data-act="xsel" data-p="C"':''}>${ctop?cxCard(ctop,cfresh?lastKey:'c'+g.centerN+ctop.r+ctop.s,''):`<div class="pkc xcard cback"><div class="pkin"><div class="pkf">${CROSS_BACK}</div></div></div>`}<i class="xn">${g.centerN}</i>${lock?`<b class="xlk">🔒<small>${g.streak}/2</small></b>`:''}</div>`.replace('🔒','');
-  const deck=`<div class="xdeck"><div class="pkc xcard pkdeck"><div class="pkin"><div class="pkf">${CROSS_BACK}</div></div></div><span>${g.deckN} left</span></div>`;
-  const mult=g.mult;
-  let body;
+  const g=session.game, me=profile.username, act=g.players[g.turn], mine=ctl(g)&&g.phase==='play'&&!g.over;
+  const forced=g.mode==='color'||g.chain||g.streak>=2, sel=ui.selected, mult=g.mult;
+  const slots=XKEYS.map((k,i)=>{ if(g.mode==='color'&&k!=='C') return `<div class="slot xgap x${k}" style="visibility:hidden"></div>`; return xSlot(g,k,i); }).join('');
+  const deck=`<div class="xdeck x0"><div class="xdk">${CROSS_BACK}</div><span>${g.deckN} left</span></div>`;
+  let dock;
   if(g.over){
-    body=`<div class="twfx pkd xd"><div class="eyebrow">GAME OVER</div><h3 class="d twrule">Every card is in the middle</h3>${session.host===me?'<button class="btn cta" data-act="again">Play Again</button>':'<div class="muted">Waiting for the host…</div>'}</div>`;
+    dock=`<div class="xmsg"><div class="eyebrow">GAME OVER</div><h3 class="d" style="margin:2px 0 8px">Every card is in the middle</h3>${session.host===me?'<button class="btn cta" data-act="again">Play Again</button>':'<div class="muted">Waiting for the host…</div>'}</div>`;
   } else if(g.phase==='count'&&g.pending){
     const why=g.pending.why==='color'?`Wrong colour · the card was worth ${g.pending.face}`:g.pending.why==='tie'?`Tie · ${g.pending.size} cards × 2${mult>1?' × '+mult:''}`:`${g.pending.size} cards in the pile${mult>1?' × '+mult:''}`;
-    body=`<div class="twfx pkd xd"><div class="twrule" style="color:#ff8a9a;font-size:18px">@${esc(act.name)} drinks ${g.pending.n}</div><div class="muted">${esc(why)}</div>${twMay(act.name)?`<button class="btn cta" data-act="xcount">START COUNT · ${g.pending.n}</button>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}</div>`;
-  } else if(mine&&color){
-    body=`<div class="twfx pkd xd"><div class="eyebrow">${g.mode==='color'?'COLOUR ONLY':'THE MIDDLE'} · KEEP GOING UNTIL YOU MISS</div><div class="twgrid"><button class="btn rb-red" data-act="xcolor" data-c="red">RED</button><button class="btn rb-blk" data-act="xcolor" data-c="black">BLACK</button></div><div class="muted" style="font-size:12px">A miss costs the card’s face value.</div></div>`;
-  } else if(mine){
-    const P=sel&&sel!=='C'?g.piles[sel]:null, cost=P?Math.round((P.length+1)*mult):0;
-    body=`<div class="twfx pkd xd"><div class="eyebrow">YOUR TURN · ${g.streak} IN A ROW${unlocked?' · MIDDLE UNLOCKED':''}</div>
-      ${sel==='C'&&unlocked?`<div class="twgrid"><button class="btn rb-red" data-act="xcolor" data-c="red">RED</button><button class="btn rb-blk" data-act="xcolor" data-c="black">BLACK</button></div><div class="muted" style="font-size:12px">Right = safe, and you keep guessing until you miss.</div>`
-      :P?`<div class="twgrid"><button class="btn" data-act="xguess" data-d="higher">HIGHER ▲</button><button class="btn" data-act="xguess" data-d="lower">LOWER ▼</button></div><div class="muted" style="font-size:12px">A miss costs about ${cost} counts · a tie doubles it${mult>1?' · reshuffle ×'+mult:''}</div>`
-      :`<div class="muted">Tap a pile to guess higher or lower${unlocked?', or the middle for colour':''}.</div>`}
-      ${g.streak>=3?`<button class="btn ghost sm" data-act="xpass">PASS THE TURN</button>`:''}</div>`;
+    dock=`<div class="xmsg"><div class="twrule" style="color:#ff8a9a;font-size:18px">@${esc(act.name)} drinks ${g.pending.n}</div><div class="muted" style="margin:2px 0 8px">${esc(why)}</div>${twMay(act.name)?`<button class="btn cta" data-act="xcount">START COUNT · ${g.pending.n}</button>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}</div>`;
+  } else if(forced){
+    const msg=g.chain?'You’re safe — keep guessing to fill the middle. A miss from here is free and ends your turn.':g.mode==='color'?'Colour only. A wrong first guess costs the card’s face value; after a right one you’re safe.':'You’re in! Guess the colour of the next card. Wrong costs its face value; right and you’re safe.';
+    dock=mine?`<div class="hl"><button class="xr" data-act="xcolor" data-c="red"><span class="w">RED</span></button><button class="xb" data-act="xcolor" data-c="black"><span class="w">BLACK</span></button></div><div class="xnote">${msg}</div>`:`<div class="xmsg"><div class="muted">Waiting for @${esc(act.name)}…</div></div>`;
   } else {
-    body=`<div class="twfx pkd xd"><div class="muted">Waiting for @${esc(act.name)}…</div></div>`;
+    const P=sel?g.piles[sel]:null, dis=(!P||!mine||ui.busy)?'disabled':'';
+    dock=`<div class="hl"><button class="lo" data-act="xguess" data-d="lower" ${dis}>${ICON.down}<span class="w">LOWER</span></button><button class="hi" data-act="xguess" data-d="higher" ${dis}>${ICON.up}<span class="w">HIGHER</span></button></div>
+      <div class="xnote">${mine?(P?`A miss costs ${Math.round((P.length+1)*mult)} (tie doubles)${mult>1?' · ×'+mult+' reshuffle':''}`:'Tap a pile, then call higher or lower.'):'Waiting for @'+esc(act.name)+'…'}</div>`;
   }
-  const panel=`<div class="mepanel twpanel"><div class="mt"><span>${g.mode==='color'?'COLOUR ONLY':'IN A ROW'}</span><span>×${mult} · ${g.resh} reshuffle${g.resh===1?'':'s'}</span></div><div class="twup">${act?(act.name===me?'You’re up':'@'+esc(act.name)):''}</div><div class="muted" style="font-size:11px;text-align:center">${g.streak} in a row · middle ${g.streak>=2?'unlocked':'locked'}</div></div>`;
-  return `<div class="game xg ${ui.enter?'enter':''}">
-    <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button><div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div><button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
-    ${ringRow(g,panel)}
-    <div class="xboard">${deck}${g.mode==='color'?'':pile('N')}${g.mode==='color'?'':pile('W')}${centre}${g.mode==='color'?'':pile('E')}${g.mode==='color'?'':pile('S')}</div>
-    <div class="twbar">${body}</div></div>`;
+  const pips=Array.from({length:2},(_,i)=>`<span class="pip ${i<Math.min(g.streak,2)||g.chain?'f':''}"></span>`).join('');
+  return `<div class="game ${ui.enter?'enter':''}">
+    <div class="hud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button>
+      <div class="room"><span>ROOM</span><b>${esc(session.code)}</b></div>
+      <div class="deck"><div class="dl"><span>DECK <b>${g.deckN}</b></span><span>IN MIDDLE <b>${g.centerN}/52</b></span></div><div class="bar"><i style="width:${g.centerN/52*100}%"></i></div></div>
+      <button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
+    <div class="turnbar ${ctl(g)?'mine':''}">${avatar(act.name,'sm')}<div class="who"><small>${ctl(g)?(act.name===me?'YOUR TURN':'TEST SEAT'):'THEIR TURN'}</small><b>${esc(act.name)}${crown(act.name)}</b></div>
+      <div class="xmult">×${mult}<small>${g.resh} reshuffle${g.resh===1?'':'s'}</small></div><div class="pips" aria-label="Streak">${pips}</div></div>
+    ${ringRow(g,'')}
+    <div id="box"><div id="xbox" class="${forced&&mine?'forced':sel?'hasSel':''}">${slots}${deck}</div></div>
+    <div class="dock">${dock}</div></div>`;
+}
+function layoutX(){
+  const box=$('#box'), inn=$('#xbox'); if(!box||!inn) return;
+  const W=box.clientWidth-10, H=box.clientHeight-6, cw=Math.max(40,Math.min(120,(W-20)/3,((H-16)/3-14)*5/7));
+  inn.style.setProperty('--cw',cw+'px');
+}
+window.addEventListener('resize',()=>{ if(screen()==='cross') layoutX(); });
+function crossAnim(g){                          // same flip / float feedback as Deathbox, for the actor and for everyone watching
+  const L=g.last; if(!L) return Promise.resolve();
+  const k=L.type==='hl'?L.pile:'C', good=L.ok;
+  ui.flip=k; ui.deal=false; SFX.flip&&SFX.flip(); render();
+  return sleep(620).then(()=>{
+    if(good){ SFX.correct&&SFX.correct(1,2); buzz(18); flash('ok'); ui.fx={id:k,kind:'ok',text:'+1'}; }
+    else if(L.tie){ SFX.tie&&SFX.tie(); buzz([50,40,50,40,200]); flash('tie'); ui.fx={id:k,kind:'tie',text:'TIE ×2'}; }
+    else if(L.type==='color'&&!L.first){ ui.fx={id:k,kind:'tie',text:'FREE MISS'}; }
+    else { SFX.wrong&&SFX.wrong(); buzz([80,50,200]); flash('bad'); shake(); ui.fx={id:k,kind:'bad',text:'✗ '+RL[L.card.r]}; }
+    ui.flip=null; render();
+    return sleep(900).then(()=>{ ui.fx=null; });
+  });
 }
 function crossUpdate(r){
   const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
@@ -2631,36 +2666,27 @@ function crossUpdate(r){
   applyRoom(r);
   if(!same){ softRender(); return; }
   if(r.notice&&r.notice.seq>((prev.notice&&prev.notice.seq)||0)) toast(r.notice.text);
-  if(!pg&&g){ SFX.start(); }
-  if(pg&&!g){ ui.counting=false; ui.cx=null; clearOv(); }
-  if(g&&pg&&g.evSeq!==pg.evSeq){ SFX.flip&&SFX.flip(); if(ui.cx) ui.cx.sel=null; }
-  if(g&&pg&&g.over&&!pg.over){ SFX.over&&SFX.over(); }
+  if(!pg&&g){ ui.deal=true; ui.selected=null; ui.rg=null; SFX.start(); for(let i=0;i<5;i++) SFX.deal&&SFX.deal(i); setTimeout(()=>{ ui.deal=false; render(); },1100); }
+  if(pg&&!g){ ui.counting=false; ui.fx=null; clearOv(); }
+  if(g&&pg&&g.evSeq!==pg.evSeq&&!ui.busy&&!ui.counting){ ui.busy=true; ui.selected=null; if(g.resh>pg.resh) toast('Reshuffle · outer piles now ×'+g.mult); crossAnim(g).then(()=>{ ui.busy=false; render(); }); return; }
   softRender();
 }
 Object.assign(ACTIONS,{
   async createcross(){
     const r=await mutate(()=>api('POST','/room/create',{kind:'cross'})); if(!r.ok) return toast(r.error||'Couldn’t create a room');
-    applyRoom(r.room); profile.room=r.room.code; ui.seenEv=0; ui.overDone=false; ui.sent={}; ui.cx=null; SFX.join(); render();
+    applyRoom(r.room); profile.room=r.room.code; ui.seenEv=0; ui.overDone=false; ui.sent={}; ui.selected=null; SFX.join(); render();
   },
-  xsel(d){ if(ui.busy) return; if(!ui.cx) ui.cx={code:session.code,t:{},first:false,sel:null}; ui.cx.sel=ui.cx.sel===d.p?null:d.p; SFX.select&&SFX.select(); render(); },
-  async xguess(d){
-    if(ui.busy||!ui.cx||!ui.cx.sel||ui.cx.sel==='C') return; ui.busy=true; const pile=ui.cx.sel;
-    const r=await mutate(()=>api('POST','/room/cross',{op:'guess',pile,dir:d.d})); ui.busy=false;
-    if(!r.ok||!r.room){ toast(r.error||'That didn’t go through'); return softRender(); }
-    ui.cx.sel=null; applyRoom(r.room); const e=r.ev; SFX.flip&&SFX.flip();
-    if(e&&e.ok===false){ buzz([60,40,120]); SFX.wrong&&SFX.wrong(); } else buzz(14);
-    if(e&&e.reshuffle) toast('Reshuffle · outer piles now ×'+session.game.mult);
-    render();
-  },
-  async xcolor(d){
+  xsel(d){ if(ui.busy) return; ui.selected=ui.selected===d.p?null:d.p; SFX.select&&SFX.select(); render(); },
+  async xmove(body){
     if(ui.busy) return; ui.busy=true;
-    const r=await mutate(()=>api('POST','/room/cross',{op:'color',color:d.c})); ui.busy=false;
-    if(!r.ok||!r.room){ toast(r.error||'That didn’t go through'); return softRender(); }
-    if(ui.cx) ui.cx.sel=null; applyRoom(r.room); const e=r.ev; SFX.flip&&SFX.flip();
-    if(e&&e.ok===false){ buzz([60,40,120]); SFX.wrong&&SFX.wrong(); } else buzz(14);
-    render();
+    const r=await mutate(()=>api('POST','/room/cross',body));
+    if(!r.ok||!r.room){ ui.busy=false; toast(r.error||'That didn’t go through'); return softRender(); }
+    ui.selected=null; applyRoom(r.room); const g=r.room.game;
+    if(g.resh>(ui.lastResh||0)){ if(ui.lastResh!==undefined) toast('Reshuffle · outer piles now ×'+g.mult); } ui.lastResh=g.resh;
+    await crossAnim(g); ui.busy=false; render();
   },
-  async xpass(){ if(ui.busy) return; ui.busy=true; const r=await roomOp('cross',{op:'pass'}); ui.busy=false; if(ui.cx) ui.cx.sel=null; render(); },
+  xguess(d){ if(!ui.selected) return; return ACTIONS.xmove({op:'guess',pile:ui.selected,dir:d.d}); },
+  xcolor(d){ return ACTIONS.xmove({op:'color',color:d.c}); },
   async xcount(){
     if(ui.counting||ui.busy) return; const g=session.game, pl=g.players[g.turn]; if(!g.pending||!pl) return;
     const n=g.pending.n; ui.counting=true; ui.busy=true; ui.cntMsg='Back to the cross'; clearOv();

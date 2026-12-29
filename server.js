@@ -199,7 +199,7 @@ function creditProgress(r) {            // fractional-game credit + finished-gam
 function evOf(g, ev, actorName) {
   g.evSeq = (g.evSeq || 0) + 1;
   const o = { seq: g.evSeq, actor: actorName, kind: ev.kind };
-  for (const k of ['slotId', 'card', 'top', 'idx', 'knocked', 'empty', 'hole', 'name', 'rule', 'picker', 'out', 'streak', 'run', 'n', 'size', 'tie', 'from', 'to', 'piles', 'deck', 'kept', 'keep', 'over']) if (ev[k] !== undefined && k !== 'to') o[k] = ev[k];
+  for (const k of ['slotId', 'card', 'ok', 'free', 'reshuffle', 'colorOnly', 'pile', 'dir', 'top', 'idx', 'knocked', 'empty', 'hole', 'name', 'rule', 'picker', 'out', 'streak', 'run', 'n', 'size', 'tie', 'from', 'to', 'piles', 'deck', 'kept', 'keep', 'over']) if (ev[k] !== undefined && k !== 'to') o[k] = ev[k];
   if (ev.kind === 'shrink') o.to = ev.to;
   if (ev.kind === 'swap' || ev.kind === 'discard' || ev.kind === 'knock') o.to = ev.to;
   if (ev.passed) { o.passed = true; o.to = ev.to; }
