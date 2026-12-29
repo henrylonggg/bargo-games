@@ -498,6 +498,20 @@ body.towertheme .btn.sm:not(.ghost){background:linear-gradient(165deg,#ffb53d,#c
 .towerhero .btn.cta{background:linear-gradient(165deg,#ffb53d,#c26a05)!important;color:#2a1500!important;box-shadow:0 10px 26px rgba(255,150,30,.35)!important}
 .lmark{width:84px;height:84px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 
+body.pokertheme{--red:#b48cff;--red2:#e0ccff;--mute:#b9afd6}
+body.pokertheme #bg{background:radial-gradient(95% 55% at 50% -8%,#3c1f7a 0%,rgba(60,31,122,0) 72%),radial-gradient(80% 50% at 105% 105%,#12301f 0%,rgba(18,48,31,0) 70%),#0b0814;box-shadow:inset 0 0 170px rgba(0,0,0,.75)}
+body.pokertheme #bg::before{background:radial-gradient(circle,rgba(180,140,255,.2),transparent 55%)}
+body.pokertheme .ember{background:#e0ccff;box-shadow:0 0 9px 1px #b48cff}
+body.pokertheme .glass{background:rgba(30,20,56,.6)}
+body.pokertheme #modal .box{background:linear-gradient(180deg,#261a4a,#0b0814)}
+body.pokertheme .btn:not(.ghost):not(.light):not(.sm),body.pokertheme .btn.cta,body.pokertheme .btn.sm:not(.ghost){background:linear-gradient(165deg,#c9a8ff,#7b4bd8);color:#13072b;box-shadow:0 8px 22px rgba(150,100,255,.32)}
+body.pokertheme .mepanel{background:rgba(50,34,92,.5);border-color:rgba(180,140,255,.45)}
+body.pokertheme .csl input[type=range]{accent-color:#b48cff}
+.pokerhero{background:radial-gradient(120% 90% at 85% 0%,rgba(180,140,255,.42),rgba(180,140,255,0) 60%),linear-gradient(180deg,rgba(80,50,140,.2),rgba(14,10,30,.45))!important;border-color:rgba(180,140,255,.4)}
+.pokerhero h2{color:#efe4ff;text-shadow:0 0 28px rgba(180,140,255,.6)}
+.pokerhero .btn.cta{background:linear-gradient(165deg,#c9a8ff,#7b4bd8)!important;color:#13072b!important;box-shadow:0 10px 26px rgba(150,100,255,.35)!important}
+.pkl{flex:none;text-align:center;font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--mute);margin-top:2px}
+.pkrow{display:flex;gap:7px;justify-content:center;flex:none}.pkc{width:58px;aspect-ratio:5/7;border-radius:8px}.pkc.sm{width:44px}.pkc svg{width:100%;height:100%;display:block;border-radius:8px}
 body.bustheme{--red:#ffcc1a;--red2:#fff08a;--mute:#cfc39a}
 body.bustheme #bg{background:radial-gradient(95% 55% at 50% -8%,#5a4a00 0%,rgba(90,74,0,0) 72%),radial-gradient(80% 50% at 105% 105%,#2a2a2a 0%,rgba(42,42,42,0) 70%),#0d0d0d;box-shadow:inset 0 0 170px rgba(0,0,0,.75)}
 body.bustheme #bg::before{background:radial-gradient(circle,rgba(255,204,26,.2),transparent 55%)}
@@ -511,6 +525,7 @@ body.bustheme .mepanel{background:rgba(60,52,10,.5);border-color:rgba(255,204,26
 .bushero{background:radial-gradient(120% 90% at 85% 0%,rgba(255,204,26,.42),rgba(255,204,26,0) 60%),linear-gradient(180deg,rgba(120,100,10,.2),rgba(20,20,10,.45))!important;border-color:rgba(255,204,26,.4)}
 .bushero h2{color:#fff6c2;text-shadow:0 0 28px rgba(255,204,26,.6)}
 .bushero .btn.cta{background:linear-gradient(165deg,#ffe14d,#e0a800)!important;color:#1a1200!important;box-shadow:0 10px 26px rgba(255,204,26,.35)!important}
+.game.pkg{display:flex;flex-direction:column;height:100%;min-height:0;padding:6px 10px 10px;gap:7px;overflow-y:auto}
 .game.rbg{display:flex;flex-direction:column;height:100%;min-height:0;padding:6px 10px 10px;gap:10px;overflow-y:auto}
 .rbsteps{display:flex;gap:6px;flex:none}.rbs{flex:1;text-align:center;font-size:10px;color:var(--mute);letter-spacing:.04em}.rbs i{display:flex;width:26px;height:26px;margin:0 auto 4px;border-radius:50%;align-items:center;justify-content:center;font-style:normal;font-weight:800;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff}.rbs.on i{background:#ffcc1a;color:#1a1200;border-color:#fff3a0}.rbs.cur i{border-color:#ffcc1a;box-shadow:0 0 12px rgba(255,204,26,.8)}.rbs.cur{color:#fff}
 .rbcards{display:flex;gap:8px;justify-content:center;flex:none}.rbc{width:68px;aspect-ratio:5/7;border-radius:8px}.rbc svg{width:100%;height:100%;display:block;border-radius:8px}.rbph{width:100%;height:100%;border-radius:8px;border:2px dashed rgba(255,204,26,.45);display:flex;align-items:center;justify-content:center;font-size:30px;color:#ffcc1a;font-weight:800}
@@ -984,7 +999,7 @@ function screen(){
   if(!device.ageOk) return 'age';
   if(ui.forceA2hs || (!device.a2hs && (IS_IOS||IS_ANDROID) && !isStandalone())) return 'a2hs';
   if(!profile.username) return 'auth';
-  if(session){ const g=session.game; if(g&&g.kind==='golf') return g.over?'golfover':'golf'; if(g&&g.kind==='tower') return 'tower'; if(g&&g.kind==='bus') return 'bus'; if(g && g.over) return 'over'; if(g) return 'game'; return 'lobby'; }
+  if(session){ const g=session.game; if(g&&g.kind==='golf') return g.over?'golfover':'golf'; if(g&&g.kind==='tower') return 'tower'; if(g&&g.kind==='bus') return 'bus'; if(g&&g.kind==='poker') return 'poker'; if(g && g.over) return 'over'; if(g) return 'game'; return 'lobby'; }
   return 'home';
 }
 const fanCards = (r) => `<div class="fan">
@@ -1194,6 +1209,12 @@ function vHome(){
       <p>A solo game: red or black, higher or lower, inside or outside, suit. Miss one and you start over.</p>
       <button class="btn cta" style="width:100%" data-act="createbus">Create Room</button>
     </div>
+    <div class="glass hero pokerhero">
+      ${pokerLogo()}
+      <h2 class="d">Poker</h2>
+      <p>Hold’em against the house, no betting rounds. Fold early, or stay and risk a big hand beating you.</p>
+      <button class="btn cta" style="width:100%" data-act="createpoker">Create Room</button>
+    </div>
     <div class="minis"><div class="glass mini">${accB(st)}<span>Accuracy</span></div><div class="glass mini">${nb(st.count/COUNTS_PER_BEER,2)}<span>≈ Beers</span></div><div class="glass mini">${nb(gf(st),2)}<span>Games</span></div></div>
     <div class="soon"><div class="lock">${ICON.lock}</div><div><b style="color:var(--ink)">More games coming</b><div class="muted">New card games drop here. Every one feeds your stats.</div></div></div>
     <p class="muted" style="text-align:center;margin:0">Solo games are just for fun — stats and badges count when you play with 2+ players.</p>`;
@@ -1228,6 +1249,7 @@ function vLobby(){
   if(session.kind==='golf') return vGolfLobby();
   if(session.kind==='tower') return vTowerLobby();
   if(session.kind==='bus') return vBusLobby();
+  if(session.kind==='poker') return vPokerLobby();
   const s=session, n=s.players.length, can=n>=MIN_PLAYERS, isHost=s.host===profile.username;
   return `<div class="scr enter">
     <div class="top"><button class="btn ghost sm" data-act="leave">← Leave</button><span class="pill">☠ DEATHBOX</span></div>
@@ -1235,7 +1257,7 @@ function vLobby(){
       <div class="codetiles" aria-label="Room code ${esc(s.code)}">${s.code.split('').map(c=>`<div class="ct">${esc(c)}</div>`).join('')}</div>
       <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}${crown(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${p.test?`<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">TEST</span>${isHost?`<button class="ico" data-act="rmseat" data-id="${p.id}" style="width:32px;height:32px;margin-left:auto" aria-label="Remove seat">✕</button>`:''}`:'<span class="live" aria-label="online"></span>'}</div>`).join('')}</div>
-      ${n<4&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
+      ${n<6&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">Room rules · set by the host</div>
       <div class="toggle"><div><b>Reshuffle on Shrink</b><div class="muted">${s.opts.reshuffle?'ON · When the deck runs out, whoever is up picks 4 piles to keep (then 1). The other piles are shuffled into a new deck. 3×3 → 2×2 → 1×1.':'OFF · No reshuffle. Once the deck is out, boxes disappear one by one until none are left.'}</div></div><button class="sw ${s.opts.reshuffle?'on':''}" ${isHost?'data-act="opt"':'disabled style="opacity:.55"'} aria-label="Reshuffle on shrink"></button></div>
       <hr class="sep">
@@ -1344,12 +1366,14 @@ function vOver(){
 function render(){
   const s=screen(); ui.enter = (ui.last!==s+(s==='home'?ui.tab:'')); ui.last=s+(s==='home'?ui.tab:'');
   const oldScr=$('#app .scr'), keepTop=(oldScr&&!ui.enter)?oldScr.scrollTop:0;
-  $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver,golf:vGolf,golfover:vGolfOver,tower:vTower,bus:vBus})[s]();
+  $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver,golf:vGolf,golfover:vGolfOver,tower:vTower,bus:vBus,poker:vPoker})[s]();
   if(keepTop){ const ns=$('#app .scr'); if(ns) ns.scrollTop=keepTop; }
   if(s==='game'){ layoutBox(); spinRing(); }
   document.body.classList.toggle('golftheme',!!((session&&session.kind==='golf')||(s==='home'&&ui.tab==='stats'&&ui.sg==='golf')));
   document.body.classList.toggle('towertheme',!!(session&&session.kind==='tower'));
   document.body.classList.toggle('bustheme',!!((session&&session.kind==='bus')));
+  document.body.classList.toggle('pokertheme',!!((session&&session.kind==='poker')));
+  if(s==='poker') spinRing();
   if(s==='bus') spinRing();
   if(s==='golf'){ spinRing(); golfHook(); }
   if(s==='tower'){ spinRing(); towerHook(); } else if(ui.tview||ui.thost){ if(s==='lobby'&&ui.tview) { ui.tview.reset(); ui.tfallDone=false; } else if(s!=='lobby') towerLeave(); }
@@ -1488,6 +1512,7 @@ function onRoomUpdate(r){
   if(r.kind==='golf'||(r.game&&r.game.kind==='golf')) return golfUpdate(r);
   if(r.kind==='tower'||(r.game&&r.game.kind==='tower')) return towerUpdate(r);
   if(r.kind==='bus'||(r.game&&r.game.kind==='bus')) return busUpdate(r);
+  if(r.kind==='poker'||(r.game&&r.game.kind==='poker')) return pokerUpdate(r);
   const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
   const same=!!prev&&prev.code===r.code, g=r.game;
   applyRoom(r);
@@ -1589,7 +1614,7 @@ const ACTIONS = {
   },
   async copy(){ toast(await copyText(session.code)?'Code copied':'Code: '+session.code); },
   async share(){
-    const text=`Join my ${session.kind==='golf'?'Golf':session.kind==='tower'?'Tipsy Tower':session.kind==='bus'?'Ride the Bus':'Deathbox'} game on Bargo — room code ${session.code}`;
+    const text=`Join my ${session.kind==='golf'?'Golf':session.kind==='tower'?'Tipsy Tower':session.kind==='bus'?'Ride the Bus':session.kind==='poker'?'Poker':'Deathbox'} game on Bargo — room code ${session.code}`;
     try{ if(navigator.share){ await navigator.share({text}); return; } }catch(e){}
     toast(await copyText(text)?'Code message copied':'Code: '+session.code);
   },
@@ -1639,7 +1664,7 @@ const ACTIONS = {
       ${st?beerCard(Object.assign({beers:0},st),true,gpOf(typeof n!=='undefined'?n:name)):`<div class="glass p"><div class="muted">${u&&u.private?'This player’s profile is private, so their beers are hidden.':'No beer data for this seat.'}</div></div>`}
       <button class="btn" data-act="closemodal">Close</button>`);
   },
-  ringp(d){ if(session.game&&(session.game.kind==='tower'||session.game.kind==='bus')) return; if(d.n===profile.username) return ACTIONS.beersheet(); if(session.game&&session.game.kind==='golf') return gPlayerSheet(d.n); playerSheet(d.n); },
+  ringp(d){ if(session.game&&(session.game.kind==='tower'||session.game.kind==='bus'||session.game.kind==='poker')) return; if(d.n===profile.username) return ACTIONS.beersheet(); if(session.game&&session.game.kind==='golf') return gPlayerSheet(d.n); playerSheet(d.n); },
   beersheet(){
     modal(`<h2 class="d">Log your beers</h2>
       <div class="muted">Your real beers for the night. This is separate from the game’s estimate.</div>
@@ -2214,6 +2239,100 @@ Object.assign(ACTIONS,{
     ui.cntMsg=null; ui.counting=false; ui.busy=false; render();
   }
 });
+
+/* ============================ POKER (game #5) ============================ */
+const pokerLogo=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><g transform="rotate(-14 70 66)"><rect x="40" y="22" width="60" height="84" rx="8" fill="#fff" stroke="#1b0f33" stroke-width="3"/><text x="52" y="46" font-size="22" font-weight="800" fill="#d4172c" font-family="Georgia,serif">A</text><path d="M70 86c-10-8-14-13-14-18a8 8 0 0 1 14-4 8 8 0 0 1 14 4c0 5-4 10-14 18z" fill="#d4172c"/></g><g transform="rotate(10 120 66)"><rect x="92" y="22" width="60" height="84" rx="8" fill="#fff" stroke="#1b0f33" stroke-width="3"/><text x="104" y="46" font-size="22" font-weight="800" fill="#1b0f33" font-family="Georgia,serif">K</text><path d="M122 62c-8 8-13 12-13 17a7 7 0 0 0 10 4l-2 8h10l-2-8a7 7 0 0 0 10-4c0-5-5-9-13-17z" fill="#1b0f33"/></g><circle cx="158" cy="92" r="22" fill="#b48cff" stroke="#1b0f33" stroke-width="3"/><circle cx="158" cy="92" r="14" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/><circle cx="158" cy="92" r="6" fill="#fff"/></svg>`;
+const fmtDr=x=>{ const v=Math.round(x*100)/100; return (v===1?'1 drink':v+' drinks'); };
+function betCtl(s,isHost){
+  const b=s.opts.bet, nm=b===2?'Easy':b===3?'Standard':b===5?'Hard':'';
+  return `<div class="csl"><div class="top"><div><b>The bet</b><div class="muted" id="bslh">${nm?nm+' · ':''}folding costs ${fmtDr(b*0.75)} before the flop, ${fmtDr(b)} after</div></div><b id="bslv">${b}</b></div>
+    <input id="bsl" type="range" min="1" max="10" step="1" value="${b}" ${isHost?'':'disabled'} aria-label="Drinks for the bet">
+    <div class="marks">${[[2,'Easy<br>2 drinks'],[3,'Standard<br>3 drinks'],[5,'Hard<br>5 drinks']].map(([x,l])=>`<span style="left:${((x-1)/9*100).toFixed(2)}%"><i></i>${l}</span>`).join('')}</div><div class="ends"><span>1 drink</span><span>10 drinks</span></div>
+    <div class="muted" style="font-size:12px">${isHost?'You set the bet for everyone.':'Set by the host.'} Every penalty is this number times a multiplier.</div></div>`;
+}
+function vPokerLobby(){
+  const s=session, n=s.players.length, isHost=s.host===profile.username;
+  return `<div class="scr enter">
+    <div class="top"><button class="btn ghost sm" data-act="leave">← Leave</button><span class="pill">POKER</span></div>
+    <div class="glass p" style="text-align:center"><div class="eyebrow">Room code</div>
+      <div class="codetiles" aria-label="Room code ${esc(s.code)}">${s.code.split('').map(c=>`<div class="ct">${esc(c)}</div>`).join('')}</div>
+      <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · 1 to 4</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}${crown(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${p.test?`<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">TEST</span>${isHost?`<button class="ico" data-act="rmseat" data-id="${p.id}" style="width:32px;height:32px;margin-left:auto" aria-label="Remove seat">✕</button>`:''}`:'<span class="live" aria-label="online"></span>'}</div>`).join('')}</div>
+      ${n<4&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div><div class="muted">Everyone plays against the house. You get 2 hidden cards, the house gets 2, and 5 shared cards come out. <b>No betting rounds</b> — instead you can <b>fold</b> before the flop (0.75× the bet) or after it (1×), or <b>stay</b> to the showdown. Beat the house and you drink just 1. Lose and you drink the bet × the multiplier of the hand that beat you, from 0.75× (high card) up to 12× (royal flush). A tie is a push. You only see your own cards and the board.</div><hr class="sep">${betCtl(s,isHost)}<hr class="sep">${countCtl(s,isHost)}</div>
+    <p class="muted" style="text-align:center;margin:0">Poker is just for fun — nothing is saved to your stats.</p>
+    ${isHost?`<button class="btn cta" data-act="start">Deal the first hand</button>`:`<button class="btn cta" disabled>Waiting for @${esc(s.host)} to deal…</button>`}
+    <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
+}
+const pkCard=c=>c?cardSvg(c):BACK;
+const PK_MULT=[['High card',0.75],['Pair',1],['Two pair',1.5],['Three of a kind',2.5],['Straight',3.25],['Flush',4.5],['Full house',5.25],['Four of a kind',6],['Straight flush',9],['Royal flush',12]];
+function vPoker(){
+  const g=session.game, me=profile.username, act=g.players[g.turn], bet=g.opts.bet, deciding=(g.phase==='pre'||g.phase==='flop')&&!g.over;
+  const may=deciding&&act&&twMay(act.name);
+  const viewP=(may&&act.hole.length?act:g.players.find(p=>p.name===me&&p.hole.length)||g.players.find(p=>twMay(p.name)&&p.hole.length));
+  const board=[0,1,2,3,4].map(i=>`<div class="pkc">${g.board[i]?cardSvg(g.board[i]):BACK}</div>`).join('');
+  const house=[0,1].map(i=>`<div class="pkc sm">${g.dealer[i]?cardSvg(g.dealer[i]):BACK}</div>`).join('');
+  const mine=viewP?viewP.hole.map(c=>`<div class="pkc">${pkCard(c)}</div>`).join(''):'';
+  let body;
+  if(g.over){
+    body=`<div class="twfx"><div class="eyebrow">GAME OVER · ${g.hand} hand${g.hand===1?'':'s'}</div><h3 class="d twrule">Cash out</h3><div class="twitems">${g.players.slice().sort((a,b)=>b.total-a.total).map(p=>`<div class="twi">${avatar(p.name,'sm')}<b>${esc(p.name)}${p.left?' · left':''}</b><span>${fmtDr(p.total)} · ${p.wins} win${p.wins===1?'':'s'} · ${p.folds} fold${p.folds===1?'':'s'}</span></div>`).join('')}</div>${session.host===me?'<button class="btn cta" data-act="again">Play Again</button>':'<div class="muted">Waiting for the host…</div>'}</div>`;
+  } else if(deciding){
+    const fl=g.phase==='flop', cost=bet*(fl?1:0.75);
+    body=`<div class="twfx"><div class="eyebrow">${g.phase==='pre'?'BEFORE THE FLOP':'AFTER THE FLOP'} · ${act.name===me?'YOUR CALL':'@'+esc(act.name)+'’S CALL'}</div>
+      ${may?`<div class="twgrid"><button class="btn" data-act="pkdec" data-c="stay">STAY</button><button class="btn ghost" data-act="pkdec" data-c="fold">FOLD · ${fmtDr(cost)}</button></div><div class="muted" style="font-size:12px">${fl?'Next: the turn and river, then the house shows.':'Next: the flop.'} Staying risks up to ${fmtDr(bet*12)}.</div>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}
+      <div class="twitems">${g.players.filter(p=>p.dealt&&!p.left).map(p=>`<div class="twi">${avatar(p.name,'sm')}<b>${esc(p.name)}</b><span>${p.dec==='stay'?'staying':p.foldAt?'folded':p===act?'deciding…':'waiting'}</span></div>`).join('')}</div></div>`;
+  } else {
+    const R=g.res||{rows:[]}, pend=g.pending||[], myP=pend.find(x=>twMay(x.name));
+    body=`<div class="twfx"><div class="eyebrow">${R.show?'SHOWDOWN · HOUSE HAS '+esc((R.dealerHand||'').toUpperCase()):'EVERYONE FOLDED'}</div>
+      <div class="twitems">${R.rows.map(r=>`<div class="twi">${avatar(r.name,'sm')}<b>${esc(r.name)}</b><span>${r.kind==='fold'?'folded '+(r.foldAt==='pre'?'pre-flop':'after flop'):r.kind==='win'?'<em class="sym ok">✓</em> beat the house with '+esc(r.hand):r.kind==='lose'?'<em class="sym no">✗</em> lost · '+esc(r.by)+' ×'+r.mult:'push · '+esc(r.hand)} · <b>${r.drinks?fmtDr(r.drinks):'0'}</b>${pend.find(x=>x.name===r.name)?' ⏳':''}</span></div>`).join('')}</div>
+      ${myP?`<button class="btn cta" data-act="pkcount" data-n="${esc(myP.name)}">START COUNT · ${esc(myP.name===me?'YOU':myP.name)} · ${myP.n}</button>`:''}
+      ${g.phase==='settle'&&!myP?`<div class="muted">Waiting for ${pend.map(x=>'@'+esc(x.name)).join(', ')} to finish drinking…</div>`:''}
+      ${g.phase==='done'?(session.host===me?`<div class="row"><button class="btn cta grow" data-act="pknext">DEAL NEXT HAND</button><button class="btn ghost grow" data-act="pkend">END GAME</button></div>`:`<div class="muted">Waiting for @${esc(session.host)} to deal…</div>`):''}</div>`;
+  }
+  const panel=`<div class="mepanel twpanel"><div class="mt"><span>HAND ${g.hand} · BET ${bet}</span></div><div class="twup">${esc(act&&deciding?(act.name===me?'You’re up':'@'+act.name):g.phase==='settle'?'Drinking':'Hand over')}</div><div class="muted" style="font-size:11px;text-align:center">Fold ${fmtDr(bet*.75)} / ${fmtDr(bet)} · win 1</div></div>`;
+  return `<div class="game pkg ${ui.enter?'enter':''}">
+    <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button><div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div><button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
+    ${ringRow(g,panel)}
+    <div class="pkl">THE HOUSE</div><div class="pkrow">${house}</div>
+    <div class="pkl">THE BOARD</div><div class="pkrow">${board}</div>
+    ${viewP&&!g.over?`<div class="pkl">${viewP.name===me?'YOUR CARDS':'@'+esc(viewP.name)+'’S CARDS'}${viewP.in||g.phase==='settle'||g.phase==='done'?'':' · FOLDED'}</div><div class="pkrow">${mine}</div>`:''}
+    <div class="twbar">${body}</div></div>`;
+}
+function pokerUpdate(r){
+  const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
+  const same=!!prev&&prev.code===r.code, g=r.game, pg=prev&&prev.game;
+  applyRoom(r);
+  if(!same){ softRender(); return; }
+  if(r.notice&&r.notice.seq>((prev.notice&&prev.notice.seq)||0)) toast(r.notice.text);
+  if(!pg&&g){ SFX.start(); }
+  if(pg&&!g){ ui.counting=false; clearOv(); }
+  if(g&&pg&&(g.hand!==pg.hand||g.board.length!==pg.board.length)){ SFX.flip&&SFX.flip(); }
+  softRender();
+}
+Object.assign(ACTIONS,{
+  async createpoker(){
+    const r=await mutate(()=>api('POST','/room/create',{kind:'poker'})); if(!r.ok) return toast(r.error||'Couldn’t create a room');
+    applyRoom(r.room); profile.room=r.room.code; ui.seenEv=0; ui.overDone=false; ui.sent={}; SFX.join(); render();
+  },
+  async pkdec(d){
+    if(ui.busy) return; ui.busy=true;
+    const r=await mutate(()=>api('POST','/room/poker',{op:'decide',choice:d.c})); ui.busy=false;
+    if(!r.ok||!r.room){ toast(r.error||'That didn’t go through'); return softRender(); }
+    applyRoom(r.room); SFX.flip&&SFX.flip(); buzz(14); render();
+  },
+  async pknext(){ if(ui.busy) return; ui.busy=true; const r=await roomOp('poker',{op:'next'}); ui.busy=false; SFX.start(); render(); },
+  async pkend(){ if(ui.busy) return; ui.busy=true; await roomOp('poker',{op:'end'}); ui.busy=false; render(); },
+  async pkcount(d){
+    if(ui.counting||ui.busy) return; const g=session.game, pl=g.players.find(p=>p.name===d.n), it=(g.pending||[]).find(x=>x.name===d.n); if(!pl||!it) return;
+    ui.counting=true; ui.busy=true; ui.cntMsg='Back to the table'; clearOv();
+    await countGate(pl,{n:it.n,label:'POKER',sub:`${fmtDr(it.drinks)} · ${countSecOf(g)} s a count`}); await runCount(pl,it.n,0);
+    let r=null; for(let i=0;i<4&&!(r&&r.ok);i++){ r=await mutate(()=>api('POST','/room/poker',{op:'countdone',name:pl.name})); if(!r.ok){ if([400,403,404].includes(r.status)) break; await sleep(1200); } }
+    if(r&&r.ok) applyRoom(r.room); else if(r&&r.error) toast(r.error);
+    ui.cntMsg=null; ui.counting=false; ui.busy=false; render();
+  }
+});
+document.addEventListener('input',e=>{ if(e.target&&e.target.id==='bsl'){ const b=+e.target.value; const v=$('#bslv'), h=$('#bslh'); if(v) v.textContent=b; if(h) h.textContent=(b===2?'Easy · ':b===3?'Standard · ':b===5?'Hard · ':'')+'folding costs '+fmtDr(b*0.75)+' before the flop, '+fmtDr(b)+' after'; } });
+document.addEventListener('change',e=>{ if(e.target&&e.target.id==='bsl'){ e.target.blur(); roomOp('opts',{bet:+e.target.value}).then(()=>render()); } });
 
 /* ============================ GAME FLOW ============================ */
 const sleepUntil = t => sleep(Math.max(0,t-performance.now()));

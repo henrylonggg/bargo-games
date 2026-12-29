@@ -10,13 +10,14 @@ const { Engine } = require('./engine.js');
 const { Golf } = require('./golf.js');
 const { Tower } = require('./tower.js');
 const { Bus } = require('./bus.js');
+const { Poker } = require('./poker.js');
 
 const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const UP_URL = process.env.UPSTASH_REDIS_REST_URL, UP_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const NAME_RE = /^[A-Za-z0-9_]{3,16}$/, CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const MAX_SEATS = 4;
-const seatsMax = r => r.kind === 'tower' ? 8 : r.kind === 'bus' ? 1 : MAX_SEATS;      // Ride the Bus is a solo game
+const seatsMax = r => r.kind === 'tower' ? 6 : r.kind === 'bus' ? 1 : r.kind === 'deathbox' || !r.kind ? 6 : MAX_SEATS;      // Ride the Bus is a solo game
 
 let DB = { users: {}, tokens: {}, rooms: {} };
 const lastBeer = {};
@@ -95,12 +96,13 @@ function readBody(req) {
 /* ---------- rooms ---------- */
 function genCode() { for (;;) { let c = ''; for (let i = 0; i < 4; i++) c += CODE_CHARS[crypto.randomInt(CODE_CHARS.length)]; if (!DB.rooms[c]) return c; } }
 const touch = r => { r.v++; r.touched = Date.now(); save(); };
-function roomView(r) {
+function roomView(r, who) {
   const g = r.game; let game = null;
   if (g) {
     if (g.kind === 'golf') game = Golf.view(g);
     else if (g.kind === 'tower') game = Tower.view(g);
     else if (g.kind === 'bus') game = Bus.view(g);
+    else if (g.kind === 'poker') game = Poker.view(g, [who].concat(who && who === r.host ? r.players.filter(p => p.test).map(p => p.name) : []));
     else {
     const { deck, discard, ...rest } = g;
     game = JSON.parse(JSON.stringify(rest));
@@ -129,7 +131,8 @@ function leaveRoom(u) {
   let text = null;
   if (playing) {                                            // anyone else: the game goes on without them, their stats stay on the board
     const gp = g.players.find(p => p.name === u.username);
-    if (gp && g.kind === 'bus') { Bus.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
+    if (gp && g.kind === 'poker') { Poker.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
+    else if (gp && g.kind === 'bus') { Bus.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
     else if (gp && g.kind === 'tower') { Tower.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
     else if (gp && g.kind === 'golf') { Golf.onLeave(g, u.username); text = '@' + u.username + ' left the game'; golfCredit(r); }
     else if (gp) {
@@ -295,20 +298,20 @@ async function api(req, res, url) {
   /* rooms */
   if (p === '/room/create') {
     if (me.room) leaveRoom(me);
-    const kind = ['golf', 'tower', 'bus'].includes(b.kind) ? b.kind : 'deathbox';
-    const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'bus' ? { countSec: 0.75 } : kind === 'tower' ? { countSec: 0.75, custom: ['', '', '', '', ''] } : kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
+    const kind = ['golf', 'tower', 'bus', 'poker'].includes(b.kind) ? b.kind : 'deathbox';
+    const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'bus' ? { countSec: 0.75 } : kind === 'poker' ? { bet: 3, countSec: 0.75 } : kind === 'tower' ? { countSec: 0.75, custom: ['', '', '', '', ''] } : kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
       players: [{ id: uid(), name: me.username }] };
-    DB.rooms[code] = r; me.room = code; save(); return send(res, 200, { room: roomView(r) });
+    DB.rooms[code] = r; me.room = code; save(); return send(res, 200, { room: roomView(r, me.username) });
   }
   if (p === '/room/join') {
     const code = String(b.code || '').toUpperCase().trim(), r = DB.rooms[code];
     if (!r) return fail(res, 404, 'No room with code ' + code + '. Check the code and try again.');
-    if (seatOf(r, me)) { me.room = code; return send(res, 200, { room: roomView(r) }); }
+    if (seatOf(r, me)) { me.room = code; return send(res, 200, { room: roomView(r, me.username) }); }
     if (r.game) return fail(res, 409, 'That game has already started.');
     if (r.players.length >= seatsMax(r)) return fail(res, 409, r.kind === 'bus' ? 'Ride the Bus is a solo game.' : 'That room is full.');
     if (me.room) leaveRoom(me);
     r.players.push({ id: uid(), name: me.username }); me.room = code; touch(r);
-    return send(res, 200, { room: roomView(r) });
+    return send(res, 200, { room: roomView(r, me.username) });
   }
   if (p === '/room/leave') { if (me.room) leaveRoom(me); return send(res, 200, {}); }
 
@@ -316,7 +319,7 @@ async function api(req, res, url) {
   if (!r) { if (p.startsWith('/room')) { const note = me.notice; me.notice = null; if (note) save(); return fail(res, 404, note || 'gone'); } return fail(res, 404, 'Not found'); }
   if (p === '/room') {
     if (+q.get('v') === r.v) return send(res, 200, { same: true });
-    return send(res, 200, { room: roomView(r) });
+    return send(res, 200, { room: roomView(r, me.username) });
   }
   const host = () => r.host === me.username;
   if (p === '/room/opts') {
@@ -324,25 +327,39 @@ async function api(req, res, url) {
     if (r.kind === 'deathbox') { if (typeof b.reshuffle === 'boolean') r.opts.reshuffle = b.reshuffle; if (typeof b.hints === 'boolean') r.opts.hints = b.hints; }
     else if (r.kind === 'golf' && b.holes !== undefined) r.opts.holes = Golf.clampHoles(b.holes);
     if (r.kind === 'tower' && Array.isArray(b.custom)) r.opts.custom = b.custom.slice(0, 5).map(Tower.cleanText);
+    if (r.kind === 'poker' && b.bet !== undefined) r.opts.bet = Poker.clampBet(b.bet);
     if (b.countSec !== undefined) r.opts.countSec = Engine.clampSec(b.countSec);
-    touch(r); return send(res, 200, { room: roomView(r) });
+    touch(r); return send(res, 200, { room: roomView(r, me.username) });
   }
   if (p === '/room/addseat') {
     if (!host() || r.game || r.players.length >= seatsMax(r)) return fail(res, 400, 'Can’t add a seat');
-    const n = r.players.length + 1; r.players.push({ id: uid(), name: 'Test' + n, test: true }); touch(r); return send(res, 200, { room: roomView(r) });
+    const n = r.players.length + 1; r.players.push({ id: uid(), name: 'Test' + n, test: true }); touch(r); return send(res, 200, { room: roomView(r, me.username) });
   }
   if (p === '/room/rmseat') {
     if (!host() || r.game) return fail(res, 400, 'Can’t remove');
-    r.players = r.players.filter(s => !(s.id === b.id && s.test)); touch(r); return send(res, 200, { room: roomView(r) });
+    r.players = r.players.filter(s => !(s.id === b.id && s.test)); touch(r); return send(res, 200, { room: roomView(r, me.username) });
   }
   if (p === '/room/start') {
     if (!host() || r.game) return fail(res, 403, 'Only the host can start the game.');
-    r.game = (r.kind === 'bus' ? Bus : r.kind === 'tower' ? Tower : r.kind === 'golf' ? Golf : Engine).create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
-    r.game.solo = r.kind === 'tower' || r.kind === 'bus' || r.players.length < 2; /* Tower and Bus never touch stats */   /* Tipsy Tower never touches anyone's stats */ r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r) });
+    r.game = (r.kind === 'poker' ? Poker : r.kind === 'bus' ? Bus : r.kind === 'tower' ? Tower : r.kind === 'golf' ? Golf : Engine).create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
+    r.game.solo = r.kind === 'tower' || r.kind === 'bus' || r.kind === 'poker' || r.players.length < 2; /* Tower and Bus never touch stats */   /* Tipsy Tower never touches anyone's stats */ r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r, me.username) });
   }
-  if (p === '/room/again') { if (!host()) return fail(res, 403, 'Only the host can do that.'); r.game = null; touch(r); return send(res, 200, { room: roomView(r) }); }
+  if (p === '/room/again') { if (!host()) return fail(res, 403, 'Only the host can do that.'); r.game = null; touch(r); return send(res, 200, { room: roomView(r, me.username) }); }
 
   const g = r.game;
+  if (p === '/room/poker') {
+    if (!g || g.kind !== 'poker') return fail(res, 400, 'Not a Poker game.');
+    const op = String(b.op || ''), seatP = n => r.players.find(s => s.name === n), actorP = g.players[g.turn];
+    const may = n => { const st = seatP(n); return !!st && (n === me.username || (st.test && host())); };
+    let ev = { kind: 'error' };
+    if (op === 'decide') { if (!actorP || !may(actorP.name)) return fail(res, 403, 'Not your turn.'); ev = Poker.decide(g, actorP.name, String(b.choice || '')); }
+    else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); ev = Poker.countDone(g, nm); }
+    else if (op === 'next') { if (!host()) return fail(res, 403, 'Only the host can deal.'); ev = Poker.next(g); }
+    else if (op === 'end') { if (!host()) return fail(res, 403, 'Only the host can end the game.'); ev = Poker.end(g); }
+    if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
+    const out = evOf(g, ev, me.username);
+    touch(r); return send(res, 200, { room: roomView(r, me.username), ev: out });
+  }
   if (p === '/room/bus') {
     if (!g || g.kind !== 'bus') return fail(res, 400, 'Not a Ride the Bus game.');
     const op = String(b.op || ''), seatB = n => r.players.find(s => s.name === n), actorB = g.players[g.turn];
@@ -352,7 +369,7 @@ async function api(req, res, url) {
     else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); ev = Bus.countDone(g, nm); }
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
     const out = evOf(g, ev, actorB.name); for (const k of ['ok', 'card', 'stage', 'finished', 'ride', 'drinks']) if (ev[k] !== undefined) out[k] = ev[k];
-    touch(r); return send(res, 200, { room: roomView(r), ev: out });
+    touch(r); return send(res, 200, { room: roomView(r, me.username), ev: out });
   }
   if (p === '/room/tower') {
     if (!g || g.kind !== 'tower') return fail(res, 400, 'Not a Tipsy Tower game.');
@@ -371,7 +388,7 @@ async function api(req, res, url) {
     }
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
     const out = evOf(g, ev, actorT.name); if (ev.text) out.text = ev.text; if (ev.block !== undefined) out.block = ev.block; if (ev.loser) out.loser = ev.loser;
-    touch(r); return send(res, 200, { room: roomView(r), ev: out });
+    touch(r); return send(res, 200, { room: roomView(r, me.username), ev: out });
   }
   if (p === '/room/golf') {
     if (!g || g.kind !== 'golf') return fail(res, 400, 'Not a golf game.');
@@ -394,7 +411,7 @@ async function api(req, res, url) {
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
     const out = evOf(g, ev, op === 'countdone' ? String(b.name || me.username) : actor.name);
     if (ev.kind === 'hole' || ev.kind === 'over') golfCredit(r); else creditProgress(r);
-    touch(r); return send(res, 200, { room: roomView(r), ev: out, stats: me.stats });
+    touch(r); return send(res, 200, { room: roomView(r, me.username), ev: out, stats: me.stats });
   }
   if (p === '/room/guess') {
     if (!g || !canAct(r, me)) return fail(res, 403, 'Not your turn.');
@@ -409,19 +426,19 @@ async function api(req, res, url) {
       if (ev.kind === 'wrong') { const q = (ev.eq !== undefined ? ev.eq : ev.n); au.stats.wrong++; en.wrong++; au.stats.count += q; en.count += q; }
     }
     creditProgress(r); const out = evOf(g, ev, actor.name); touch(r);
-    return send(res, 200, { room: roomView(r), ev: out, stats: me.stats });
+    return send(res, 200, { room: roomView(r, me.username), ev: out, stats: me.stats });
   }
   if (p === '/room/keep') {
     if (!g || g.phase !== 'keep' || !canAct(r, me)) return fail(res, 403, 'Not your choice to make.');
     const actor = g.players[g.turn]; const ev = Engine.keep(g, Array.isArray(b.ids) ? b.ids : []);
     if (ev.kind === 'error') return fail(res, 400, 'Pick exactly ' + g.keepN + ' pile' + (g.keepN === 1 ? '' : 's') + '.');
     creditProgress(r); const out = evOf(g, ev, actor.name); touch(r);
-    return send(res, 200, { room: roomView(r), ev: out, stats: me.stats });
+    return send(res, 200, { room: roomView(r, me.username), ev: out, stats: me.stats });
   }
   if (p === '/room/countdone') {
     if (!g || g.phase !== 'count' || !canAct(r, me)) return fail(res, 403, 'Nothing to resolve.');
     const actor = g.players[g.turn]; const ev = Engine.resolveCount(g); creditProgress(r); const out = evOf(g, ev, actor.name); touch(r);
-    return send(res, 200, { room: roomView(r), ev: out, stats: me.stats });
+    return send(res, 200, { room: roomView(r, me.username), ev: out, stats: me.stats });
   }
   return fail(res, 404, 'Not found');
 }
