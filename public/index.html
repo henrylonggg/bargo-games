@@ -816,6 +816,7 @@ if(typeof module!=='undefined') module.exports = {Engine, makeDeck, shuffle, RL}
 const MIN_PLAYERS = 1;            // solo allowed; solo games never touch stats (g.solo)
 const COUNT_MS = 750;             // exact tick length of the penalty count
 const countSecOf = g => (g&&g.opts&&+g.opts.countSec)||0.75;
+const beerBtn=()=>`<button class="ico" data-act="beersheet" aria-label="Log a beer"><svg viewBox="0 0 24 28" width="20" height="23"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="#ffc233" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 3h14v4H5z" fill="#fff" opacity=".85"/></svg></button>`;
 const SEC_PER_BEER = 40;          // 1 beer = 40 seconds of counting, whatever the speed
 const COUNTS_PER_BEER = SEC_PER_BEER/0.75;   // = 53.33 counts at the standard 0.75 s pace (stored counts are normalised to that pace)
 
@@ -1427,7 +1428,7 @@ function vGame(){
     <div class="hud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button>
       <div class="room"><span>ROOM</span><b>${esc(session.code)}</b></div>
       <div class="deck"><div class="dl"><span>DECK <b>${g.deck.length}</b></span><span>TO FINISH <b>${rem}</b></span></div>${g.solo?'<div style="text-align:center;font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--gold);margin-top:3px">SOLO · STATS NOT SAVED</div>':''}<div class="bar"><i style="width:${prog*100}%"></i></div></div>
-      <button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
+      ${beerBtn()}<button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
     <div class="turnbar ${mine?'mine':''}">${avatar(act.name,'sm')}<div class="who"><small>${mine?(act.name===profile.username?'YOUR TURN':'TEST SEAT'):'THEIR TURN'}</small><b>${esc(act.name)}${crown(act.name)}</b></div>
       <div class="pips" aria-label="Streak ${g.streak} of ${min}">${pips}</div></div>
     ${ringRow(g)}
@@ -1985,7 +1986,7 @@ function vGolf(){
       <div class="gh big"><span>HOLE</span><b>${Math.min(g.hole+1,g.opts.holes)} / ${g.opts.holes}</b></div>
       <div class="gh"><span>PAR</span><b>${g.pars[g.hole]}</b></div>
       <button class="btn ghost sm gsc" data-act="gcard" aria-label="Scorecard">Scorecard</button>
-      <button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
+      ${beerBtn()}<button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
     ${g.rule?`<div class="grule">RULE · ${esc(GRULES[g.rule])}</div>`:''}
     ${g.solo?'<div class="grule solo">SOLO · STATS NOT SAVED</div>':''}
     ${ringRow(g,gpanel)}
@@ -2178,7 +2179,7 @@ function vTower(){
   return `<div class="game tower ${ui.enter?'enter':''}">
     <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button>
       <div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div>
-      <button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
+      ${beerBtn()}<button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
     ${ringRow(g,`<div class="mepanel twpanel"><div class="mt"><span>${g.over?'GAME OVER':g.phase==='fx'?'RULE':'UP NOW'}</span></div><div class="twup">${g.over&&g.loser?'@'+esc(g.loser.name):'@'+esc(g.players[g.turn].name)}</div><div class="mg" style="grid-template-columns:repeat(2,1fr)"><div><b>${g.pulls}</b><span>Pulls</span></div><div><b>${Object.keys(g.known).length}</b><span>Rules known</span></div></div><div class="muted" style="font-size:11px;text-align:center">Clockwise: left → right</div></div>`)}
     <div class="twstage" id="tstage"><div id="thost"></div></div>
     <div class="twbar">${twBarHtml(g)}</div></div>`;
@@ -2308,7 +2309,7 @@ function vBus(){
   }
   const panel=`<div class="mepanel twpanel"><div class="mt"><span>THIS RIDE</span></div><div class="twup">${act.cards} card${act.cards===1?'':'s'}</div><div class="mg" style="grid-template-columns:repeat(2,1fr)"><div><b>${act.correct}</b><span class="sym ok">✓</span></div><div><b>${act.wrong}</b><span class="sym no">✗</span></div></div><div class="muted" style="font-size:11px;text-align:center">Fewest cards = best ride (4 is perfect)</div></div>`;
   return `<div class="game rbg ${ui.enter?'enter':''}">
-    <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button><div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div><button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
+    <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button><div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div>${beerBtn()}<button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
     <div class="rrow">${panel}</div>
     <div class="rbsteps">${dots}</div><div class="rbcards"><div class="pkc bsc pkdeck"><div class="pkin"><div class="pkf">${BUS_BACK}</div></div></div>${slots}</div>
     <div class="twbar">${body}</div></div>`;
@@ -2476,7 +2477,7 @@ function vPoker(){
       ${g.phase==='done'?(session.host===me?`<div class="row"><button class="btn cta grow" data-act="pknext">DEAL NEXT HAND</button><button class="btn ghost grow" data-act="pkend">END GAME</button></div>`:`<div class="muted">Waiting for @${esc(session.host)} to deal…</div>`):''}</div>`;
   }
   return `<div class="game pkg ${ui.enter?'enter':''}">
-    <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button><div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div><button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
+    <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button><div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div>${beerBtn()}<button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
     <div class="pktable"><div class="pkfelt"></div>${house}<div class="pkmid"><div class="pkrow2"><div class="pkdisc">${disc}</div><div class="pkdeck pkc board"><div class="pkin"><div class="pkf">${POKER_BACK}</div></div></div><div class="pkrow">${board}</div></div><div class="pkinfo">HAND ${g.hand} · BET ${bet}</div></div>${pkSeats(g,meP,rows,dealIdx,dealEnd)}</div>
     <div class="twbar">${body}</div></div>`;
 }
@@ -2630,7 +2631,7 @@ function vCross(){
     <div class="hud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button>
       <div class="room"><span>ROOM</span><b>${esc(session.code)}</b></div>
       <div class="deck"><div class="dl"><span>DECK <b>${g.deckN}</b></span><span>IN MIDDLE <b>${g.centerN}/52</b></span></div><div class="bar"><i style="width:${g.centerN/52*100}%"></i></div></div>
-      <button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
+      ${beerBtn()}<button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
     <div class="turnbar ${ctl(g)?'mine':''}">${avatar(act.name,'sm')}<div class="who"><small>${ctl(g)?(act.name===me?'YOUR TURN':'TEST SEAT'):'THEIR TURN'}</small><b>${esc(act.name)}${crown(act.name)}</b></div>
       <div class="xmult">×${mult}<small>${g.resh} reshuffle${g.resh===1?'':'s'}</small></div><div class="pips" aria-label="Streak">${pips}</div></div>
     ${ringRow(g,'')}
