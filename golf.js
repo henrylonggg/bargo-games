@@ -118,7 +118,6 @@ const Golf = {
     if (g.phase !== 'results' || !Golf.allDone(g)) return { kind: 'error' };
     g.hole++;
     if (g.hole >= g.opts.holes) { g.over = true; g.phase = 'over'; return { kind: 'over' }; }
-    if (g.hole % 3 === 0 && Golf.active(g).length) { g.phase = 'rule'; g.picker = Golf.leader(g); return { kind: 'rulepick', picker: g.picker }; }
     Golf.startHole(g); return { kind: 'hole-start' };
   },
   setRule(g, id) {
