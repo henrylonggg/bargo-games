@@ -1,6 +1,6 @@
 'use strict';
 /* Ride the Bus engine (server-authoritative). Four guesses in a row: colour → higher/lower → inside/outside → suit.
-   A wrong guess means drinking (1 drink at stage 1 … 4 at stage 4, 2 s each) and starting again. One player is fine. */
+   A wrong guess means drinking (½ a drink at stage 1 … 2 at stage 4, 2 s each) and starting again. One player is fine. */
 const SEC_PER_DRINK = 2;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const makeDeck = () => { const d = []; for (const s of 'SHDC') for (let r = 2; r <= 14; r++) d.push({ r, s }); return shuffle(d); };
@@ -31,7 +31,7 @@ const Bus = {
     p.cards++; g.cards.push(c); g.last = { ok, card: c, stage: st, by: p.name };
     const ev = { kind: 'bus', ok, card: c, stage: st, name: p.name };
     if (ok) p.correct++; else p.wrong++;
-    if (!ok) { const d = st + 1; g.pending = { drinks: d, n: counts(d, g.opts.countSec) }; ev.drinks = d; }
+    if (!ok) { const d = (st + 1) / 2; g.pending = { drinks: d, n: counts(d, g.opts.countSec) }; ev.drinks = d; }
     else if (st === 3) { p.done = true; ev.finished = true; ev.ride = p.cards; Bus._next(g); ev.to = g.over ? null : Bus.actor(g).name; }
     else g.stage++;
     return ev;

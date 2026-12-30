@@ -139,10 +139,14 @@ const Golf = {
     else if (g.phase === 'rule' && g.picker === name) { g.picker = Golf.leader(g); }
   },
   progress(g) { if (g.over) return 1; return Math.min(1, g.card.length / g.opts.holes); },
-  view(g) {                          // what everyone may see: face-up cards only, the top discard, the drawn card
+  view(g, vis) {                     // what this viewer may see: face-up cards, the top discard, and the card drawn from the deck only if it's theirs
     const { deck, discard, hands, peeked, ...rest } = g, v = JSON.parse(JSON.stringify(rest));
     v.deckN = deck.length; v.top = discard.length ? Object.assign({ v: value(discard[discard.length - 1], g.rule) }, discard[discard.length - 1]) : null;
-    if (v.drawn) v.drawn.card.v = value(g.drawn.card, g.rule);
+    if (v.drawn) {
+      const mine = !vis || vis.includes(Golf.actor(g) && Golf.actor(g).name);
+      if (v.drawn.from === 'deck' && !mine) v.drawn.card = null; else v.drawn.card.v = value(g.drawn.card, g.rule);
+    }
+    if (v.ev && v.ev.kind === 'draw' && v.ev.from === 'deck' && !(!vis || vis.includes(v.ev.actor))) delete v.ev.card;
     v.hands = {};
     for (const n of Object.keys(hands)) v.hands[n] = hands[n].map(x => x.up ? { up: true, r: x.c.r, s: x.c.s, v: value(x.c, g.rule) } : { up: false });
     v.peeked = Object.keys(peeked).length;

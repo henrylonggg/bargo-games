@@ -8,19 +8,18 @@ const NB = 54;
 /* rule table: t = what the rule does, w = how common (weight) */
 const R = [];
 const add = (id, w, o) => R.push(Object.assign({ id, w }, o));
-for (const [a, w] of [['d1', 5], ['d2', 5], ['d3', 3]]) add('you_' + a, w, { t: 'you', a, text: 'You drink ' + AMT[a] });
-add('you_full', 0, { t: 'you', a: 'full', text: 'FINISH YOUR BEER' });          // exactly one of each on the tower
-add('you_half', 0, { t: 'you', a: 'half', text: 'FINISH HALF YOUR BEER' });
+for (const [a, w] of [['d1', 6], ['d2', 5]]) add('you_' + a, w, { t: 'you', a, text: 'You drink ' + AMT[a] });
+add('you_half', 0, { t: 'you', a: 'half', text: 'HALF A BEER — drink half of yours' });   // the only big one: exactly one on the tower
 for (const [a, w] of [['d1', 3], ['d2', 3]]) { add('left_' + a, w, { t: 'left', a, text: 'Player to your left drinks ' + AMT[a] }); add('right_' + a, w, { t: 'right', a, text: 'Player to your right drinks ' + AMT[a] }); }
-for (const [a, w] of [['d2', 3], ['d3', 2]]) add('across_' + a, w, { t: 'across', a, text: 'The player across from you drinks ' + AMT[a] });
+for (const [a, w] of [['d1', 2], ['d2', 3]]) add('across_' + a, w, { t: 'across', a, text: 'The player across from you drinks ' + AMT[a] });
 for (const [a, w] of [['d1', 3], ['d2', 2]]) add('all_' + a, w, { t: 'all', a, text: 'Everybody drinks ' + AMT[a] });
-for (const [a, w] of [['d1', 2], ['d2', 3], ['d3', 3]]) add('give_' + a, w, { t: 'give', a, text: 'Give out ' + AMT[a] + ' — you pick who' });
-add('waterfall', 3, { t: 'waterfall', text: 'WATERFALL — everyone drinks, you stop first' });
+for (const [a, w] of [['d1', 3], ['d2', 4]]) add('give_' + a, w, { t: 'give', a, text: 'Give out ' + AMT[a] + ' — you pick who' });
+add('waterfall', 3, { t: 'waterfall', text: 'WATERFALL — everyone drinks together, you stop first' });
 for (const [n, w] of [[4, 1], [5, 2], [6, 2], [7, 2], [8, 1]]) add('len' + n, w, { t: 'name', f: 'len', n, a: 'd2', text: n === 4 ? 'Usernames of 4 letters or fewer drink 2' : n === 8 ? 'Usernames of 8 letters or more drink 2' : 'Usernames exactly ' + n + ' letters long drink 2' });
 add('vowel', 2, { t: 'name', f: 'vowel', a: 'd2', text: 'Usernames starting with a vowel drink 2' });
 add('am', 2, { t: 'name', f: 'am', a: 'd2', text: 'Usernames starting A–M drink 2' });
 add('nz', 2, { t: 'name', f: 'nz', a: 'd2', text: 'Usernames starting N–Z drink 2' });
-add('fewest', 2, { t: 'name', f: 'fewest', a: 'd3', text: 'Whoever has drunk the least this game drinks 3' });
+add('fewest', 2, { t: 'name', f: 'fewest', a: 'd2', text: 'Whoever has drunk the least this game drinks 2' });
 add('most', 2, { t: 'name', f: 'most', a: 'd1', text: 'Whoever has drunk the most this game takes a breather — everyone else drinks 1' });
 add('thumb', 2, { t: 'text', text: 'THUMB MASTER — last one to put a thumb on the table drinks 2', a: 'd2' });
 add('category', 2, { t: 'text', text: 'CATEGORIES — you pick one, go around; whoever fails drinks 2', a: 'd2' });
@@ -69,7 +68,7 @@ const Tower = {
       case 'across': push(n === 2 ? names[1 - i] : names[(i + Math.floor(n / 2)) % n], sec); break;
       case 'all': names.forEach(x => push(x, sec)); break;
       case 'give': give = { sec, label: AMT[rule.a] }; break;
-      case 'waterfall': for (let k = 0; k < n; k++) push(names[(i + k) % n], 6 * (k + 1)); note = 'Everyone drinks at once — nobody stops until the person before them stops.'; break;
+      case 'waterfall': ack = true; note = 'Everyone drinks at once — nobody stops until the person before them stops. Tap Done when it’s over.'; break;
       case 'name': {
         const f = rule.f; let hit = [];
         if (f === 'len') hit = names.filter(x => rule.n === 4 ? x.length <= 4 : rule.n === 8 ? x.length >= 8 : x.length === rule.n);
@@ -108,7 +107,7 @@ const Tower = {
   _maybeAdvance(g) { if (g.phase === 'fx' && Tower._settled(g)) { g.fx.finished = true; g.lastFx = g.fx; g.fx = null; g.phase = 'pull'; Tower.next(g); g.sel = null; } },
   collapse(g, poses) {                        // the tower fell on the current player's pull: they finish their beer, game over
     if (g.phase !== 'pull' || !okPoses(poses)) return { kind: 'error' };
-    const a = Tower.actor(g); g.fall = poses; g.poses = poses; g.loser = { name: a.name, n: counts(SEC.full, g.opts.countSec), done: false };
+    const a = Tower.actor(g); g.fall = poses; g.poses = poses; g.loser = { name: a.name, n: counts(SEC.half, g.opts.countSec), done: false };
     g.phase = 'over'; g.over = true; g.sel = null; return { kind: 'collapse', loser: a.name };
   },
   loserDone(g) { if (!g.loser) return { kind: 'error' }; g.loser.done = true; return { kind: 'counted', name: g.loser.name }; },

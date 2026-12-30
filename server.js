@@ -109,7 +109,7 @@ const touch = r => { r.v++; r.touched = Date.now(); save(); };
 function roomView(r, who) {
   const g = r.game; let game = null;
   if (g) {
-    if (g.kind === 'golf') game = Golf.view(g);
+    if (g.kind === 'golf') game = Golf.view(g, [who].concat(who && who === r.host ? r.players.filter(p => p.test).map(p => p.name) : []));
     else if (g.kind === 'tower') game = Tower.view(g);
     else if (g.kind === 'bus') game = Bus.view(g);
     else if (g.kind === 'cross') game = Cross.view(g);
