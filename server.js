@@ -3,7 +3,7 @@
    - serves the game page from ./public
    - JSON API under /api (accounts, friends, invites, rooms)
    - runs the Deathbox engine itself, so players can't cheat
-   Storage: a JSON file (DATA_DIR) by default, or Upstash Redis (UPSTASH_REDIS_REST_URL/TOKEN) so data
+   Storage: a JSON file (DATA_DIR) by default, or Supabase (SUPABASE_URL + SUPABASE_SERVICE_KEY) or Upstash Redis so data
    survives restarts on hosts with no persistent disk (e.g. Render free). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { Engine } = require('./engine.js');
@@ -16,6 +16,8 @@ const { Cross } = require('./cross.js');
 const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const UP_URL = process.env.UPSTASH_REDIS_REST_URL, UP_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+const SB_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, ''), SB_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const REMOTE = !!((SB_URL && SB_KEY) || UP_URL), STORE = SB_URL && SB_KEY ? 'supabase' : UP_URL ? 'upstash' : 'file';
 const NAME_RE = /^[A-Za-z0-9_]{3,16}$/, CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const MAX_SEATS = 4;
 const seatsMax = r => r.kind === 'tower' ? 6 : r.kind === 'bus' ? 1 : r.kind === 'deathbox' || r.kind === 'cross' || !r.kind ? 6 : MAX_SEATS;      // Ride the Bus is a solo game
@@ -34,22 +36,40 @@ async function upstash(cmd) {
   if (!r.ok || j.error) throw new Error('upstash ' + r.status + ' ' + (j.error || ''));
   return j.result;
 }
+/* Supabase: one table, bargo_kv(key text primary key, value text). Uses the REST API with the server-only service key. */
+const sbHead = () => ({ apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' });
+async function kvGet(k) {
+  if (STORE === 'supabase') {
+    const r = await fetch(SB_URL + '/rest/v1/bargo_kv?select=value&key=eq.' + encodeURIComponent(k), { headers: sbHead() });
+    if (!r.ok) throw new Error('supabase ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 160));
+    const j = await r.json(); return j.length ? j[0].value : null;
+  }
+  return upstash(['GET', k]);
+}
+async function kvSet(k, v) {
+  if (STORE === 'supabase') {
+    const r = await fetch(SB_URL + '/rest/v1/bargo_kv?on_conflict=key', { method: 'POST', headers: Object.assign(sbHead(), { Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify([{ key: k, value: v }]) });
+    if (!r.ok) throw new Error('supabase ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 160));
+    return;
+  }
+  return upstash(['SET', k, v]);
+}
 async function load() {
   let raw = null;
-  if (UP_URL) {
+  if (REMOTE) {
     // Never start empty when the database is configured: a failed read followed by a save would wipe every account.
     let err = null;
-    for (let i = 0; i < 6; i++) { try { raw = await upstash(['GET', 'bargo:data']); err = null; break; } catch (e) { err = e; await new Promise(r => setTimeout(r, 1000 * (i + 1))); } }
-    if (err) { console.error('FATAL: could not read the Upstash database, refusing to start empty:', err.message); process.exit(1); }
+    for (let i = 0; i < 6; i++) { try { raw = await kvGet('bargo:data'); err = null; break; } catch (e) { err = e; await new Promise(r => setTimeout(r, 1000 * (i + 1))); } }
+    if (err) { console.error('FATAL: could not read the ' + STORE + ' database, refusing to start empty:', err.message); process.exit(1); }
   } else {
     try { const f = path.join(DATA_DIR, 'bargo-data.json'); if (fs.existsSync(f)) raw = fs.readFileSync(f, 'utf8'); } catch (e) { console.error('file read failed:', e.message); }
-    if (process.env.RENDER) console.warn('WARNING: no Upstash configured — accounts and stats are lost on every redeploy. Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN.');
+    if (process.env.RENDER) console.warn('WARNING: no database configured — accounts and stats are lost on every redeploy. Set SUPABASE_URL and SUPABASE_SERVICE_KEY (see README).');
   }
   if (raw) {
     const d = JSON.parse(raw); DB = Object.assign({ users: {}, tokens: {}, rooms: {} }, d);
-    if (UP_URL && Object.keys(DB.users).length) { try { await upstash(['SET', 'bargo:backup', raw]); } catch (e) { console.error('backup failed:', e.message); } }   // copy of the data as it was at boot
+    if (REMOTE && Object.keys(DB.users).length) { try { await kvSet('bargo:backup', raw); } catch (e) { console.error('backup failed:', e.message); } }   // copy of the data as it was at boot
   }
-  console.log('loaded', Object.keys(DB.users).length, 'users,', Object.keys(DB.rooms).length, 'rooms', UP_URL ? '(Upstash)' : '(file)');
+  console.log('loaded', Object.keys(DB.users).length, 'users,', Object.keys(DB.rooms).length, 'rooms', '(' + STORE + ')');
 }
 let saveTimer = null, saving = false, dirty = false;
 function save() { dirty = true; if (saveTimer) return; saveTimer = setTimeout(flush, 600); }
@@ -57,7 +77,7 @@ async function flush() {
   saveTimer = null; if (saving) { save(); return; } if (!dirty) return; dirty = false; saving = true;
   const raw = JSON.stringify(DB);
   try {
-    if (UP_URL) await upstash(['SET', 'bargo:data', raw]);
+    if (REMOTE) await kvSet('bargo:data', raw);
     else { fs.mkdirSync(DATA_DIR, { recursive: true }); const f = path.join(DATA_DIR, 'bargo-data.json'); fs.writeFileSync(f + '.tmp', raw); fs.renameSync(f + '.tmp', f); }
   } catch (e) { console.error('save failed:', e.message); dirty = true; }
   saving = false;
@@ -509,7 +529,7 @@ const PUB = path.join(__dirname, 'public'), gzCache = {}, zlib = require('zlib')
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
-    if (url.pathname === '/health') return send(res, 200, { ok: true, storage: UP_URL ? 'upstash' : 'file', persistent: !!UP_URL, users: Object.keys(DB.users).length, rooms: Object.keys(DB.rooms).length });
+    if (url.pathname === '/health') return send(res, 200, { ok: true, storage: STORE, persistent: REMOTE, users: Object.keys(DB.users).length, rooms: Object.keys(DB.rooms).length });
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
     const f = path.join(PUB, url.pathname === '/' ? 'index.html' : path.normalize(url.pathname).replace(/^(\.\.[/\\])+/, ''));
     if (!f.startsWith(PUB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('Not found'); }
@@ -524,4 +544,4 @@ const server = http.createServer(async (req, res) => {
   } catch (e) { console.error(e); if (!res.headersSent) fail(res, 500, 'Server error'); }
 });
 setInterval(() => { const cut = Date.now() - 12 * 3600e3; Object.values(DB.rooms).forEach(r => { if ((r.touched || 0) < cut) deleteRoom(r.code); }); }, 600000).unref();
-load().then(() => server.listen(PORT, () => console.log('Bargo server on :' + PORT + (UP_URL ? ' (Upstash storage)' : ' (file storage: ' + DATA_DIR + ')'))));
+load().then(() => server.listen(PORT, () => console.log('Bargo server on :' + PORT + (REMOTE ? ' (' + STORE + ' storage)' : ' (file storage: ' + DATA_DIR + ')'))));
