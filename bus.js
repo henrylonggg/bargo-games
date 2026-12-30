@@ -22,7 +22,7 @@ const Bus = {
   guess(g, guess) {
     const p = Bus.actor(g); if (g.over || g.pending || !p || p.left || p.done) return { kind: 'error' };
     const st = g.stage; if (!STAGES[st].includes(guess)) return { kind: 'error' };
-    if (g.deck.length < 8) g.deck = makeDeck();
+    if (!g.deck.length) g.deck = makeDeck().filter(x => !g.cards.some(y => y.r === x.r && y.s === x.s));   // use all 52 before reshuffling (keeping this ride's face-up cards out)
     const c = g.deck.pop(); let ok;
     if (st === 0) ok = (guess === 'red') === (c.s === 'H' || c.s === 'D');
     else if (st === 1) { const a = g.cards[0].r; ok = guess === 'higher' ? c.r > a : c.r < a; }               // a tie is a miss
