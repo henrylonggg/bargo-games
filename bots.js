@@ -2,7 +2,7 @@
 /* Robot opponents. Pure decision helpers: the server calls these on a robot's turn and plays the result through the normal game engines. */
 const { Golf } = require('./golf');
 const { Poker } = require('./poker');
-const NAMES = ['docket', 'remi', 'parlo'];
+const NAMES = ['milo', 'juno', 'bram'];
 const isBotName = n => NAMES.some(x => x.toLowerCase() === String(n || '').toLowerCase());
 const MEM = new WeakMap();          // per-game robot memory (what each robot has peeked at / placed) — never sent to clients
 
