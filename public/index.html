@@ -668,6 +668,13 @@ body.crosstheme .turnbar.mine{border-color:rgba(33,226,154,.55)}body.crosstheme 
 .rbscene:not(.drive) .rbarm{opacity:1;transform:perspective(220px) rotateX(0) translateY(6px) scale(.85)}
 .rbscene.won .rbarm{opacity:0!important}
 .rbcards{margin-top:2px}
+
+.rbwh{transform-box:view-box}
+.rbscene.drive .rbwh{animation:rbspin .5s linear infinite}.rbscene.drive.back .rbwh{animation-direction:reverse}.rbscene.drive.back .rbline{animation-direction:reverse}
+@keyframes rbspin{to{transform:rotate(360deg)}}
+.rbscene.drive .rbbus3d .rbsvg{animation:rbbump .25s ease-in-out infinite}
+.rbarm{left:52%!important}
+.rbbus3d{width:158px!important}
 body.bustheme{--red:#ffcc1a;--red2:#fff08a;--mute:#cfc39a}
 body.bustheme #bg{background:radial-gradient(95% 55% at 50% -8%,#5a4a00 0%,rgba(90,74,0,0) 72%),radial-gradient(80% 50% at 105% 105%,#2a2a2a 0%,rgba(42,42,42,0) 70%),#0d0d0d;box-shadow:inset 0 0 170px rgba(0,0,0,.75)}
 body.bustheme #bg::before{background:radial-gradient(circle,rgba(255,204,26,.2),transparent 55%)}
@@ -2370,16 +2377,19 @@ function busSlot(i,g,act){
   return `<div class="pkc bsc${anim?' fl':''}${anim&&last?(g.last.ok?' rbres-ok':' rbres-no'):''}"${anim?` style="--dd:${Math.round(-el)}ms" data-fd="${Math.round(450-el)}"`:''}><div class="pkin"><div class="pkf">${cardSvg(c)}</div><div class="pkf bk">${BUS_BACK}</div></div></div>`;
 }
 const RB_DR=['½','1','1½','2'], fmtDb=d=>d===0.5?'½ a drink':d===1?'1 drink':d===1.5?'1½ drinks':d+' drinks';
-const BUS3D=`<svg class="rbsvg" viewBox="0 0 170 84" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bsr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe45c"/><stop offset="1" stop-color="#f2b200"/></linearGradient><linearGradient id="bss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4a000"/><stop offset="1" stop-color="#9c6a00"/></linearGradient></defs>
-<rect x="9" y="52" width="26" height="22" rx="6" fill="#0c0c0c"/><rect x="103" y="52" width="26" height="22" rx="6" fill="#0c0c0c"/>
-<rect x="6" y="40" width="150" height="30" rx="7" fill="url(#bss)" stroke="#2a1a00" stroke-width="2"/>
-${[0,1,2,3,4,5].map(i=>`<rect x="${14+i*20}" y="46" width="15" height="12" rx="2.5" fill="#9fd8ff" stroke="#2a1a00" stroke-width="1.6"/>`).join('')}<rect x="6" y="62" width="150" height="4" fill="#1a1200" opacity=".85"/>
-<path d="M10 40 L22 8 H138 L148 22 L156 40 Z" fill="url(#bsr)" stroke="#2a1a00" stroke-width="2.4" stroke-linejoin="round"/>
-<rect x="30" y="14" width="26" height="10" rx="3" fill="#fff6b0" opacity=".7"/><rect x="66" y="14" width="26" height="10" rx="3" fill="#fff6b0" opacity=".7"/><rect x="102" y="14" width="26" height="10" rx="3" fill="#fff6b0" opacity=".7"/>
-<path d="M30 31H128" stroke="#2a1a00" stroke-width="3" opacity=".75"/>
-<path d="M140 22 L154 36 H142 Z" fill="#274a6b" stroke="#2a1a00" stroke-width="1.6"/>
-<circle cx="34" cy="11" r="4.2" fill="#ff2b2b" class="rbl l1"/><circle cx="126" cy="11" r="4.2" fill="#ff2b2b" class="rbl l2"/>
-<rect x="150" y="42" width="9" height="9" rx="2" fill="#fffbd0" stroke="#2a1a00" stroke-width="1.5"/></svg>`;
+const BUS3D=`<svg class="rbsvg" viewBox="0 0 200 92" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bsy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe566"/><stop offset=".55" stop-color="#ffc20e"/><stop offset="1" stop-color="#e29b00"/></linearGradient></defs>
+<path d="M6 22 Q6 12 16 12 H128 Q138 12 144 22 L148 40 H182 Q192 40 194 50 V66 H6 Z" fill="url(#bsy)" stroke="#2a1a00" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="9" y="14" width="132" height="5" rx="2.5" fill="#fff3a0" opacity=".75"/>
+${[0,1,2,3,4,5].map(i=>`<rect x="${14+i*19.5}" y="23" width="15.5" height="16" rx="2.5" fill="#8fd0f5" stroke="#2a1a00" stroke-width="1.8"/>`).join('')}
+<path d="M131 22 L140 22 L146 40 L131 40 Z" fill="#1f4468" stroke="#2a1a00" stroke-width="1.8" stroke-linejoin="round"/><path d="M134 25 L139 25 L142 36 L134 36 Z" fill="#7fb5de" opacity=".55"/>
+<rect x="6" y="44" width="188" height="3.5" fill="#1a1200"/><rect x="6" y="58" width="188" height="3.5" fill="#1a1200"/>
+<text x="62" y="55.6" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="7.6" letter-spacing="1.1" fill="#1a1200" text-anchor="middle">SCHOOL BUS</text>
+<path d="M6 66 H194 V72 Q194 75 191 75 H9 Q6 75 6 72 Z" fill="#14100a" stroke="#2a1a00" stroke-width="1.4"/>
+<path d="M32 66 a16 16 0 0 1 32 0 Z M134 66 a16 16 0 0 1 32 0 Z" fill="#0b0b0b"/>
+<g class="rbwh" style="transform-origin:48px 70px"><circle cx="48" cy="70" r="12.5" fill="#101010"/><circle cx="48" cy="70" r="7.5" fill="#c9ced6" stroke="#6b7078" stroke-width="1.2"/><line x1="48" y1="70" x2="54.4" y2="70.0" stroke="#6b7078" stroke-width="1.5"/><line x1="48" y1="70" x2="50.0" y2="76.1" stroke="#6b7078" stroke-width="1.5"/><line x1="48" y1="70" x2="42.8" y2="73.8" stroke="#6b7078" stroke-width="1.5"/><line x1="48" y1="70" x2="42.8" y2="66.2" stroke="#6b7078" stroke-width="1.5"/><line x1="48" y1="70" x2="50.0" y2="63.9" stroke="#6b7078" stroke-width="1.5"/><circle cx="48" cy="70" r="2.2" fill="#3a3d44"/></g><g class="rbwh" style="transform-origin:150px 70px"><circle cx="150" cy="70" r="12.5" fill="#101010"/><circle cx="150" cy="70" r="7.5" fill="#c9ced6" stroke="#6b7078" stroke-width="1.2"/><line x1="150" y1="70" x2="156.4" y2="70.0" stroke="#6b7078" stroke-width="1.5"/><line x1="150" y1="70" x2="152.0" y2="76.1" stroke="#6b7078" stroke-width="1.5"/><line x1="150" y1="70" x2="144.8" y2="73.8" stroke="#6b7078" stroke-width="1.5"/><line x1="150" y1="70" x2="144.8" y2="66.2" stroke="#6b7078" stroke-width="1.5"/><line x1="150" y1="70" x2="152.0" y2="63.9" stroke="#6b7078" stroke-width="1.5"/><circle cx="150" cy="70" r="2.2" fill="#3a3d44"/></g>
+<rect x="183" y="46" width="9" height="8" rx="2" fill="#fffbd0" stroke="#2a1a00" stroke-width="1.4"/><rect x="2" y="48" width="5" height="10" rx="1.5" fill="#c91818"/>
+<rect x="24" y="5" width="22" height="6" rx="3" fill="#ffd21f" stroke="#2a1a00" stroke-width="1.5"/><circle cx="30" cy="8" r="3" fill="#ff2b2b" class="rbl l1"/><circle cx="40" cy="8" r="3" fill="#ff8a00" class="rbl l2"/>
+<rect x="104" y="5" width="22" height="6" rx="3" fill="#ffd21f" stroke="#2a1a00" stroke-width="1.5"/><circle cx="110" cy="8" r="3" fill="#ff8a00" class="rbl l1"/><circle cx="120" cy="8" r="3" fill="#ff2b2b" class="rbl l2"/></svg>`;
 const RB_SHORT=['Color','Hi / Lo','In / Out','Suit'];
 const RB_Q=['Red or black?','Higher or lower than the first card?','Inside or outside the first two?','Which suit?'];
 const RB_NAMES=['Color','Higher / lower','Inside / outside','Suit'];
@@ -2412,7 +2422,7 @@ function busHook(){
   const sc=document.querySelector('.rbscene'), bus=document.querySelector('.rbbus3d'); if(!sc||!bus) return;
   const from=+bus.dataset.px, to=ui.rbTo; ui.rbX=to;
   if(Math.abs(from-to)<0.5) return;
-  sc.classList.add('drive');
+  sc.classList.toggle('back',to<from); sc.classList.add('drive');
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ bus.style.left=to+'%'; }));
   clearTimeout(ui._rbT); ui._rbT=setTimeout(()=>{ const e=document.querySelector('.rbscene'); if(e) e.classList.remove('drive'); },1050);
 }
