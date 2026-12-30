@@ -777,7 +777,6 @@ body.towertheme .mepanel{background:rgba(90,52,14,.5);border-color:rgba(255,190,
 .twmsg{text-align:center;font-size:14px;line-height:1.4;padding:8px 6px}.twmsg small{display:block;color:var(--mute);font-size:11px;margin-top:3px}
 .twfx{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;background:rgba(40,22,8,.82);border:1px solid rgba(255,190,100,.3);text-align:center}
 .twrule{margin:0;font-size:20px;line-height:1.15;color:#fff1d8}
-.twico{display:inline-block;margin-right:6px;filter:drop-shadow(0 0 10px rgba(255,150,30,.7))}
 .twitems{display:flex;flex-direction:column;gap:6px}.twi{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.06);text-align:left}.twi b{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.twi span{font-size:12px;color:var(--mute)}.twi.done{opacity:.55}.twi .ok{color:#7dff9a;font-style:normal;font-weight:800}.twi .wt{color:var(--mute);font-style:normal}
 
 .twfx{background:linear-gradient(180deg,rgba(70,38,10,.92),rgba(28,14,4,.94))!important;border:1.5px solid rgba(255,190,100,.55)!important;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 30px rgba(255,150,30,.28),inset 0 1px 0 rgba(255,230,170,.25);animation:twpop .35s cubic-bezier(.2,1.2,.3,1) both}
@@ -2370,7 +2369,6 @@ function vTowerLobby(){
     <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
 }
 const twMay=name=>{ const s=session.players.find(x=>x.name===name); return name===profile.username||!!(s&&s.test&&(!s.bot||session.kind==='tower')&&session.host===profile.username); };
-const TW_ICON={you:'🍻',left:'⬅️',right:'➡️',across:'🔀',all:'👥',give:'🎁',waterfall:'🌊',name:'🔤',text:'☝️',blank:'❓'};
 const TOWER_MAXTILES=54;
 function twFxHtml(g){
   const f=g.fx; if(!f) return '';
@@ -2382,7 +2380,7 @@ function twFxHtml(g){
     extra=pm?`<div class="twgive"><div class="eyebrow">${f.give.loser?'Who lost? They drink':'Give out'} ${esc(f.give.label)}</div><div class="twgrid">${pl.map(p=>`<button class="btn sm" data-act="tgive" data-n="${esc(p.name)}">${esc(p.name)}</button>`).join('')}</div></div>`:`<div class="muted" style="text-align:center">@${esc(f.puller)} is choosing who drinks…</div>`; }
   if(f.write) extra+=pm?`<div class="twgive"><div class="eyebrow">Write the new rule</div><input id="twtext" class="field" maxlength="80" value="${esc(ui.twdraft||'')}" placeholder="e.g. Everyone drinks with their left hand" autocomplete="off" aria-label="New rule"><button class="btn cta" data-act="twwrite">Save rule · next player</button></div>`:`<div class="muted" style="text-align:center">@${esc(f.puller)} is writing a rule…</div>`;
   if(f.ack) extra+=pm?`<button class="btn cta" data-act="tack">Done — next player</button>`:`<div class="muted" style="text-align:center">@${esc(f.puller)} taps Done when it’s sorted</div>`;
-  return `<div class="twfx"><div class="eyebrow">@${esc(f.puller)} pulled a block</div><h3 class="d twrule"><span class="twico">${TW_ICON[f.kind]||'🪵'}</span>${esc(f.text)}</h3>${f.note?`<div class="muted" style="text-align:center">${esc(f.note)}</div>`:''}${items?`<div class="twitems">${items}</div>`:''}${extra}</div>`;
+  return `<div class="twfx"><div class="eyebrow">@${esc(f.puller)} pulled a block</div><h3 class="d twrule">${esc(f.text)}</h3>${f.note?`<div class="muted" style="text-align:center">${esc(f.note)}</div>`:''}${items?`<div class="twitems">${items}</div>`:''}${extra}</div>`;
 }
 function twBarHtml(g){
   const act=g.players[g.turn], me=profile.username, mine=ctl(g);
