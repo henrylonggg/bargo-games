@@ -1461,6 +1461,7 @@ function vHome(){
       <h2 class="d">Tipsy Tower</h2>
       <p>Drinking Jenga with real physics. Pull a block, follow its secret rule — and don’t be the one who drops it.</p>
       <button class="btn cta" style="width:100%" data-act="createtower">Create Room</button>
+      <button class="btn ghost sm" style="width:100%;margin-top:8px" data-act="twsetsopen">Create your own rule set</button>
     </div>
     <div class="glass hero bushero">
       ${busLogo()}
@@ -2347,6 +2348,30 @@ function twSetsHtml(){
   const chips=sets.map(s=>`<div class="twc" data-act="twsetload" data-n="${esc(s.name)}" role="button" style="cursor:pointer"><b>${esc(s.name)}</b><span style="margin-left:2px" data-act="twsetdel" data-n="${esc(s.name)}" role="button" aria-label="Delete ${esc(s.name)}">✕</span></div>`).join('');
   return `<div class="twchips" style="margin:10px 0">${chips}<button class="btn ghost sm" style="flex:none" data-act="twsetsave">+ Save as…</button></div>`;
 }
+function syncTwEdit(){
+  if(!ui.twedit) return;
+  const nameEl=$('#twset_name'); if(nameEl) ui.twedit.name=nameEl.value;
+  document.querySelectorAll('.tweditTile').forEach(el=>{ const i=+el.dataset.i; ui.twedit.tiles[i]=el.value; });
+}
+function twSetsModalHtml(){
+  if(ui.twedit){
+    const e=ui.twedit;
+    return `<h2 class="d">${e.orig?'Edit':'New'} rule set</h2>
+      <div class="muted">Up to ${TOWER_MAXTILES} tiles, in any order — leave one blank and write it in during the game.</div>
+      <input id="twset_name" class="field" maxlength="30" value="${esc(e.name)}" autocomplete="off" placeholder="e.g. Family Rules" aria-label="Rule set name" style="margin-top:10px">
+      <div class="row" style="margin:10px 0;align-items:center;justify-content:space-between"><b>${e.tiles.length} tile${e.tiles.length===1?'':'s'}</b><div class="row" style="gap:8px;flex:none"><button class="hb" data-act="twedittilen" data-d="-1" aria-label="Remove a tile">−</button><button class="hb" data-act="twedittilen" data-d="1" aria-label="Add a tile">+</button></div></div>
+      <div style="max-height:40vh;overflow:auto">${e.tiles.map((t,i)=>`<input class="field tweditTile" data-i="${i}" maxlength="80" value="${esc(t)}" placeholder="Blank — written in the game" autocomplete="off" aria-label="Tile ${i+1}" style="margin-bottom:6px">`).join('')}</div>
+      <div class="err" id="twset_err"></div>
+      <button class="btn cta" data-act="twseteditsave">Save</button>
+      <button class="btn ghost" data-act="twsetsopen">Cancel</button>`;
+  }
+  const sets=profile.towerSets||[];
+  return `<h2 class="d">Your rule sets</h2>
+    <div class="muted">Write up to ${TOWER_MAXTILES} tiles, save the list under a name, then load it into any Tipsy Tower room you host.</div>
+    ${sets.length?sets.map(s=>`<div class="row" style="align-items:center;gap:8px;margin:12px 0"><div class="grow"><b>${esc(s.name)}</b><div class="muted" style="font-size:12px">${s.tiles.filter(Boolean).length}/${s.tiles.length} written</div></div><button class="btn ghost sm" data-act="twsetedit" data-n="${esc(s.name)}">Edit</button><button class="btn ghost sm" data-act="twsetdel2" data-n="${esc(s.name)}">Delete</button></div>`).join(''):'<div class="muted" style="margin:14px 0">No saved rule sets yet.</div>'}
+    <button class="btn cta" style="width:100%;margin-top:6px" data-act="twsetnew">+ New rule set</button>
+    <button class="btn ghost" style="width:100%;margin-top:8px" data-act="closemodal">Close</button>`;
+}
 function vTowerLobby(){
   const s=session, n=s.players.length, isHost=s.host===profile.username;
   return `<div class="scr enter">
@@ -2482,6 +2507,18 @@ Object.assign(ACTIONS,{
     if(!name){ if(e) e.textContent='Give it a name.'; return; }
     const r=await api('POST','/towersets',{op:'save',name,tiles:session.opts.custom||[]});
     if(r.me){ applyMe(r.me); modal(); toast('Saved “'+name+'”'); render(); } else if(e) e.textContent=r.error||'Couldn’t save that.';
+  },
+  twsetsopen(){ ui.twedit=null; modal(twSetsModalHtml()); },
+  twsetnew(){ ui.twedit={name:'',tiles:[''],orig:null}; modal(twSetsModalHtml()); },
+  twsetedit(d){ const s=(profile.towerSets||[]).find(x=>x.name===d.n); if(!s) return; ui.twedit={name:s.name,tiles:s.tiles.length?s.tiles.slice():[''],orig:s.name}; modal(twSetsModalHtml()); },
+  async twsetdel2(d){ const r=await api('POST','/towersets',{op:'delete',name:d.n}); if(r.me){ applyMe(r.me); toast('Deleted “'+d.n+'”'); modal(twSetsModalHtml()); } },
+  twedittilen(d){ if(!ui.twedit) return; syncTwEdit(); const n=Math.max(1,Math.min(TOWER_MAXTILES,ui.twedit.tiles.length+(+d.d))); while(ui.twedit.tiles.length<n) ui.twedit.tiles.push(''); ui.twedit.tiles.length=n; modal(twSetsModalHtml()); },
+  async twseteditsave(){
+    if(!ui.twedit) return; syncTwEdit();
+    const name=(($('#twset_name')||{}).value||'').trim(), e=$('#twset_err');
+    if(!name){ if(e) e.textContent='Give it a name.'; return; }
+    const r=await api('POST','/towersets',{op:'save',name,tiles:ui.twedit.tiles});
+    if(r.me){ applyMe(r.me); ui.twedit=null; modal(twSetsModalHtml()); toast('Saved “'+name+'”'); } else if(e) e.textContent=r.error||'Couldn’t save that.';
   }
 });
 
