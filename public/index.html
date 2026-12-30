@@ -1714,7 +1714,7 @@ async function enterApp(me){
   ui.selected=null; ui.busy=false; ui.counting=false; ui.err=''; ui.seenEv=0; ui.overDone=false;
   if(me.room){ const r=await api('GET','/room?v=0'); if(r.room){ applyRoom(r.room); const g=r.room.game; ui.seenEv=g?(g.evSeq||0):0; ui.overDone=!!(g&&g.over); } }
   SFX.join(); startPolling(); render();
-  if(session&&session.game&&session.game.phase==='count'&&ctl(session.game)) runPendingCount();
+  if(session&&session.game&&ctl(session.game)) runPendingCount();
 }
 function resetClient(){ setToken(null); profile=stubProfile(); session=null; ui.auth=newAuth(); ui.tab='play'; ui.friendOpen=null; ui.selected=null; ui.busy=false; ui.counting=false; ui.meSig=''; clearOv(); modal(); }
 function signOut(){ const t=token; resetClient(); render(); if(t) fetch(API_BASE+'/api/logout',{method:'POST',headers:{Authorization:'Bearer '+t}}).catch(()=>{}); }
@@ -2536,7 +2536,7 @@ function vBus(){
     body=`<div class="twfx"><div class="eyebrow">DONE</div><h3 class="d twrule">You’re off the bus</h3><div class="twitems">${g.players.map(p=>`<div class="twi">${avatar(p.name,'sm')}<b>${esc(p.name)}${p.left?' · left':''}</b><span>${p.done?p.cards+' cards':'did not finish'} · <em class="sym ok">✓</em> ${p.correct} <em class="sym no">✗</em> ${p.wrong}</span></div>`).join('')}</div><button class="btn cta" data-act="again">Ride Again</button><button class="btn ghost" data-act="leave">Back to Home</button></div>`;
   } else if(g.pending){
     const can=twMay(act.name);
-    body=`<div class="twfx"><div class="twrule" style="color:#ff8a7a">Wrong — @${esc(act.name)} drinks ${fmtDb(g.pending.drinks)}</div><div class="muted">Then the ride starts over.</div>${can?`<button class="btn cta" data-act="rbcount">START COUNT · ${g.pending.n}</button>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}</div>`;
+    body=`<div class="twfx"><div class="twrule" style="color:#ff8a7a">Wrong — @${esc(act.name)} drinks ${fmtDb(g.pending.drinks)}</div><div class="muted">Then the ride starts over.</div><div class="muted">${can?'Starting the count…':'Waiting for @'+esc(act.name)+'…'}</div></div>`;
   } else {
     body=`<div class="twfx"><div class="eyebrow">${act.name===me?'YOUR RIDE':'@'+esc(act.name)+'’S RIDE'} · STEP ${st+1}/4</div><h3 class="d twrule">${RB_Q[st]}</h3>${mine?`<div class="twgrid rbbtn">${B.map(([v,l,c])=>`<button class="btn ${c}" data-act="rbguess" data-g="${v}">${l}</button>`).join('')}</div>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}</div>`;
   }
@@ -2556,7 +2556,7 @@ function busHook(){
   clearTimeout(ui._rbT); ui._rbT=setTimeout(()=>{ const e=document.querySelector('.rbscene'); if(e) e.classList.remove('drive'); },1050);
 }
 function busReveal(e){
-  if(!e||!e.card) return; const old=document.getElementById('rvx'); if(old) old.remove();
+  if(!e||!e.card) return Promise.resolve(); const old=document.getElementById('rvx'); if(old) old.remove();
   const ok=!!e.ok, face=cardSvg(e.card), who=e.name===profile.username?'You':'@'+esc(e.name);
   const d=document.createElement('div'); d.id='rvx'; d.className='rvx '+(ok?'ok':'no');
   d.innerHTML=`<div class="rvdim"></div><div class="rvbox"><div class="rvcard"><div class="rvwhole"><div class="rvface">${face}</div></div>
@@ -2566,7 +2566,7 @@ function busReveal(e){
   setTimeout(()=>{ try{ SFX.flip&&SFX.flip(); }catch(_){} },30);
   if(!ok) setTimeout(()=>{ try{ SFX.wrong&&SFX.wrong(); buzz([40,30,140]); }catch(_){} },1450);
   else setTimeout(()=>{ try{ SFX.select&&SFX.select(); }catch(_){} },800);
-  setTimeout(()=>{ d.remove(); },ok?2000:3300);
+  return new Promise(res=>setTimeout(()=>{ d.remove(); res(); },ok?2000:3300));
 }
 function busUpdate(r){
   const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
@@ -2579,6 +2579,7 @@ function busUpdate(r){
   if(g&&g.last&&(!pg||!pg.last||pg.last.card.r!==g.last.card.r||pg.last.card.s!==g.last.card.s||pg.last.by!==g.last.by)&&g.last.by!==profile.username){ busReveal({card:g.last.card,ok:g.last.ok,name:g.last.by,drinks:g.pending?g.pending.drinks:0,finished:g.last.ok&&g.last.stage===3}); }
   if(g&&pg&&g.over&&!pg.over){ SFX.over&&SFX.over(); }
   softRender();
+  if(g&&g.pending&&ctl(g)&&!ui.counting&&!ui.busy) ACTIONS.rbcount();
 }
 Object.assign(ACTIONS,{
   async createbus(){
@@ -2589,9 +2590,10 @@ Object.assign(ACTIONS,{
     if(ui.busy) return; ui.busy=true;
     const r=await mutate(()=>api('POST','/room/bus',{op:'guess',guess:d.g})); ui.busy=false;
     if(!r.ok||!r.room){ toast(r.error||'That didn’t go through'); return softRender(); }
-    applyRoom(r.room); const e=r.ev;
-    if(e){ busReveal(e); if(!e.ok){ } else if(e.finished){ buzz([40,30,90]); SFX.done&&SFX.done(); toast('Off the bus in '+e.ride+' cards!'); } else { buzz(14); } }
+    applyRoom(r.room); const e=r.ev, g=r.room.game; let revealDone=Promise.resolve();
+    if(e){ revealDone=busReveal(e); if(!e.ok){ } else if(e.finished){ buzz([40,30,90]); SFX.done&&SFX.done(); toast('Off the bus in '+e.ride+' cards!'); } else { buzz(14); } }
     render();
+    if(e&&!e.ok){ await revealDone; if(g.pending&&ctl(g)&&!ui.counting&&!ui.busy) ACTIONS.rbcount(); }
   },
   async rbcount(){
     if(ui.counting||ui.busy) return; const g=session.game, pl=g.players[g.turn]; if(!g.pending||!pl) return;
@@ -3043,7 +3045,9 @@ async function doGuess(dir){
   await runPendingCount();
 }
 async function runPendingCount(){
-  const g=session&&session.game; if(!g||g.phase!=='count'||!ctl(g)||ui.counting) return;
+  const g=session&&session.game; if(!g||ui.counting) return;
+  if(g.kind==='bus') return g.pending&&ctl(g)&&ACTIONS.rbcount();
+  if(g.phase!=='count'||!ctl(g)) return;
   if(g.kind==='cross') return ACTIONS.xcount();
   ui.counting=true; ui.busy=true; clearOv(); render();
   const actor=g.players[g.turn], p=g.pending;
