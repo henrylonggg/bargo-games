@@ -936,7 +936,7 @@ let profile = stubProfile();
 let session = null;                                 // the room we're in (mirror of the server's copy)
 const saveProfile = () => store.set(LS_PREFS, JSON.stringify({sound:profile.sound,haptics:profile.haptics}));
 const saveSession = () => {};
-const NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
+const NAME_RE = /^[a-z0-9_]{3,16}$/;
 function applyMe(m){
   const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.dryDefault,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv]);
   profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.dryDefault=!!m.dryDefault; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.ctext=m.ctext||null; profile.friends=m.friends.map(f=>f.username);
@@ -1055,7 +1055,9 @@ function cardSvg(c){
 const GOLFBACK = `<svg class="bk" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="lat2" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H14M0 0V14" stroke="#2fe9a1" stroke-opacity=".34" stroke-width="1"/></pattern><radialGradient id="bkg2" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#0d4a2a"/><stop offset="1" stop-color="#03120a"/></radialGradient><pattern id="gdim" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".9" fill="#b9cdc2"/><circle cx="4.5" cy="4.5" r=".9" fill="#b9cdc2"/></pattern><radialGradient id="gsh" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a4a38" stop-opacity=".45"/></radialGradient></defs><rect width="100" height="140" fill="#fbf6ee"/><rect x="4" y="4" width="92" height="132" rx="6" fill="url(#bkg2)"/><rect x="4" y="4" width="92" height="132" rx="6" fill="url(#lat2)"/><rect x="9" y="9" width="82" height="122" rx="4" fill="none" stroke="#2fe9a1" stroke-opacity=".85" stroke-width="1.2"/><circle cx="50" cy="70" r="22" fill="#06140c" stroke="#2fe9a1" stroke-width="1.5"/><circle cx="50" cy="70" r="17" fill="#f8fffb"/><circle cx="50" cy="70" r="17" fill="url(#gdim)"/><circle cx="50" cy="70" r="17" fill="url(#gsh)"/></svg>`;
 const BACK = `<svg class="bk" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="lat" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H14M0 0V14" stroke="#ff2e4d" stroke-opacity=".38" stroke-width="1"/></pattern><radialGradient id="bkg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#4a0816"/><stop offset="1" stop-color="#0d0104"/></radialGradient></defs><rect width="100" height="140" fill="#fbf6ee"/><rect x="4" y="4" width="92" height="132" rx="6" fill="url(#bkg)"/><rect x="4" y="4" width="92" height="132" rx="6" fill="url(#lat)"/><rect x="9" y="9" width="82" height="122" rx="4" fill="none" stroke="#ff2e4d" stroke-opacity=".85" stroke-width="1.2"/><circle cx="50" cy="70" r="22" fill="#0d0104" stroke="#ff2e4d" stroke-width="1.5"/><g fill="#f7efe4" transform="translate(50 69) scale(.62)"><path d="M0-17c-10 0-17 7-17 16 0 6 3 10 7 12v5c0 2 1 3 3 3h14c2 0 3-1 3-3v-5c4-2 7-6 7-12 0-9-7-16-17-16z"/></g><g fill="#0d0104" transform="translate(50 69) scale(.62)"><circle cx="-6" cy="-2" r="4.200"/><circle cx="6" cy="-2" r="4.200"/><path d="M0 4l-2.500 5h5z"/></g></svg>`;
 const SKULL = `<svg viewBox="0 0 64 64" width="84" height="84"><defs><linearGradient id="skg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffd2d8"/></linearGradient></defs><path fill="url(#skg)" d="M32 6C19 6 10 15 10 27c0 8 4 13 9 16v7c0 2 1 4 4 4h18c3 0 4-2 4-4v-7c5-3 9-8 9-16C54 15 45 6 32 6z"/><circle cx="23" cy="29" r="6.500" fill="#150206"/><circle cx="41" cy="29" r="6.500" fill="#150206"/><path d="M32 36l-4 8h8z" fill="#150206"/><path d="M25 50v6M32 50v6M39 50v6" stroke="#150206" stroke-width="2.400" stroke-linecap="round"/></svg>`;
+document.addEventListener('input',e=>{ const t=e.target; if(t&&(t.id==='uname'||t.id==='fsearch'||t.id==='admto')&&t.value!==t.value.toLowerCase()){ const p=t.selectionStart; t.value=t.value.toLowerCase(); try{ t.setSelectionRange(p,p); }catch(_){} } },true);
 const ICON = {
+  users:'<svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm0 6h16v2H4zm0 6h16v2H4z"/></svg>',
   play:'<svg viewBox="0 0 24 24"><path d="M7 4.500v15a1 1 0 001.5.9l12-7.500a1 1 0 000-1.800l-12-7.500A1 1 0 007 4.500z"/></svg>',
   stats:'<svg viewBox="0 0 24 24"><path d="M4 20V11h4v9zm6 0V4h4v16zm6 0v-6h4v6z"/></svg>',
   friends:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M1.500 21c0-4 3.300-7 7.500-7s7.500 3 7.500 7zM17 4.200a4 4 0 010 7.600 6 6 0 013.500 3.200c1.300.8 2 2.100 2 4h-4.200c0-2.400-.9-4.600-2.300-5.700z"/></svg>',
@@ -1217,9 +1219,9 @@ function vAge(){
 const newAuth = () => ({mode:'new',step:'name',name:'',first:'',code:'',err:'',fails:0,lockUntil:0});
 function availHtml(a){
   if(a.mode!=='new'||!a.name) return '';
-  if(!NAME_RE.test(a.name)) return '<span class="muted">3–16 letters, numbers or underscores</span>';
+  if(!NAME_RE.test(a.name)) return '<span class="muted">3–16 lowercase letters, numbers or underscores</span>';
   if(a.availFor!==a.name) return '<span class="muted">Checking…</span>';
-  return a.avail==='ok'?'<span style="color:var(--green)">✓ @'+esc(a.name)+' is available</span>':a.avail==='taken'?'<span style="color:#ff8095">✗ @'+esc(a.name)+' is already taken</span>':'<span class="muted">3–16 letters, numbers or underscores</span>';
+  return a.avail==='ok'?'<span style="color:var(--green)">✓ @'+esc(a.name)+' is available</span>':a.avail==='taken'?'<span style="color:#ff8095">✗ @'+esc(a.name)+' is already taken</span>':'<span class="muted">3–16 lowercase letters, numbers or underscores</span>';
 }
 function vAuth(){
   const a=ui.auth||(ui.auth=newAuth());
@@ -1242,10 +1244,15 @@ function vAuth(){
       <div class="err" id="err" style="min-height:20px">${esc(a.err)}</div></div>
     <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(key).join('')}<span></span>${key(0)}<button class="key del" data-act="keydel" aria-label="Delete">⌫</button></div></div>`;
 }
+async function admLoad(){ ui.adm=ui.adm||{users:[]}; const r=await api('POST','/admin/users',{}); if(r&&r.users){ ui.adm.users=r.users; if(screen()==='home'&&ui.tab==='users') softRender(); } }
+function vAdmin(){
+  const us=(ui.adm&&ui.adm.users)||[];
+  return `<div class="scr"><div class="eyebrow" style="margin:6px 4px 10px">All users · ${us.length}</div>${us.map(u=>`<div class="lb" data-act="admopen" data-n="${esc(u.username)}" style="cursor:pointer">${avatar(u.username,'sm')}<b class="grow">@${esc(u.username)}</b>${u.tag?tagBadge(u.tag):''}<span class="muted">${u.games} games</span></div>`).join('')||'<div class="muted" style="padding:14px">Loading…</div>'}</div>`;
+}
 function tabbar(){
   const bd={};
   const t=(k,l)=>`<button class="${ui.tab===k?'on':''}" data-act="tab" data-k="${k}" aria-label="${l}">${ICON[k]}${l}${bd[k]?`<span class="nbdg">${bd[k]}</span>`:''}</button>`;
-  return `<div class="tabbar">${t('play','PLAY')}${t('stats','STATS')}${t('friends','FRIENDS')}</div>`;
+  return `<div class="tabbar">${t('play','PLAY')}${t('stats','STATS')}${t('friends','FRIENDS')}${profile.creator?t('users','USERS'):''}</div>`;
 }
 const gdiff = p => (p.beers||0) - p.count/COUNTS_PER_BEER;      // beers logged this game minus this game's estimate
 const fmtDiff = d => (d>0.005?'+':d<-0.005?'−':'')+Math.abs(d).toFixed(2);
@@ -1399,6 +1406,8 @@ function vHome(){
     <div class="minis"><div class="glass mini">${accB(st)}<span>Accuracy</span></div><div class="glass mini">${nb(st.count/COUNTS_PER_BEER,2)}<span>≈ Beers</span></div><div class="glass mini">${nb(gf(st),2)}<span>Games</span></div></div>
     <div class="soon"><div class="lock">${ICON.lock}</div><div><b style="color:var(--ink)">More games coming</b><div class="muted">New card games drop here. Every one feeds your stats.</div></div></div>
     <p class="muted" style="text-align:center;margin:0">Solo games are just for fun — stats and badges count when you play with 2+ players.</p>`;
+  } else if(ui.tab==='users'&&profile.creator){
+    body = vAdmin();
   } else if(ui.tab==='stats'){
     body = vOverall();
   } else {
@@ -1773,7 +1782,7 @@ const ACTIONS = {
   authmode(d){ const a=ui.auth||(ui.auth=newAuth()); a.mode=d.m; a.err=''; render(); },
   async authnext(){
     const a=ui.auth, v=($('#uname').value||'').trim(); a.name=v; a.err='';
-    if(!NAME_RE.test(v)) return setAuthErr('3–16 letters, numbers or underscores.');
+    if(!NAME_RE.test(v)) return setAuthErr('3–16 lowercase letters, numbers or underscores.');
     const r=await api('GET','/check?u='+encodeURIComponent(v));
     if(r.status===0) return setAuthErr(r.error);
     if(a.mode==='new'){ if(r.state==='taken') return setAuthErr('@'+v+' is already taken. Try another.'); }
@@ -1787,7 +1796,20 @@ const ACTIONS = {
     if(a.code.length===6) setTimeout(passDone,140);
   },
   keydel(){ const a=ui.auth; if(!a||a.busy) return; a.code=a.code.slice(0,-1); updDots(); },
-  tab(d){ ui.tab=d.k; ui.err=''; render(); },
+  tab(d){ ui.tab=d.k; ui.err=''; if(d.k==='users') admLoad(); render(); },
+  admopen(d){ const u=(ui.adm&&ui.adm.users||[]).find(x=>x.username===d.n); if(!u) return; modal(`<h3 style="margin:0 0 4px">@${esc(u.username)}</h3>
+      <div class="muted" style="margin-bottom:10px">${u.games} games · ${u.online?'in a game now':'offline'}</div>
+      <div class="eyebrow">Banner</div>
+      <input id="admtag" class="field" maxlength="16" value="${esc(u.tag||'')}" autocomplete="off" placeholder="Banner text, e.g. LEGEND" aria-label="Banner text">
+      <div class="row" style="gap:8px;margin-top:8px"><button class="btn grow" data-act="admtag" data-n="${esc(u.username)}">Save banner</button><button class="btn ghost" data-act="admtag" data-n="${esc(u.username)}" data-clear="1">Remove</button></div>
+      <div class="eyebrow" style="margin-top:14px">Change username</div>
+      <input id="admto" class="field" maxlength="16" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="new username" aria-label="New username">
+      <div class="err" id="adm_err"></div>
+      <button class="btn" data-act="admrename" data-n="${esc(u.username)}">Change username</button>
+      <button class="btn ghost" data-act="closemodal">Done</button>`); },
+  async admtag(d){ const text=d.clear?'':(($('#admtag')||{}).value||''); const r=await api('POST','/admin/tag',{u:d.n,text}); if(r&&r.users){ ui.adm.users=r.users; toast(text?'Banner saved':'Banner removed'); modal(); render(); } else { const e=$('#adm_err'); if(e) e.textContent=(r&&r.error)||'Couldn’t save that.'; } },
+  async admrename(d){ const to=(($('#admto')||{}).value||'').trim().toLowerCase(), e=$('#adm_err'); if(!NAME_RE.test(to)){ if(e) e.textContent='3–16 lowercase letters, numbers or underscores.'; return; }
+    const r=await api('POST','/admin/rename',{u:d.n,to}); if(r&&r.users){ ui.adm.users=r.users; toast('@'+d.n+' is now @'+to); modal(); render(); } else if(e) e.textContent=(r&&r.error)||'Couldn’t change that.'; },
   settings(){ settingsSheet(false); },
   sfxtoggle(d){ profile[d.k]=!profile[d.k]; saveProfile(); SFX.toggle(profile[d.k]); buzz(12); settingsSheet(screen()==='game'); if(screen()==='game'||d.k==='hints') { /* refresh behind sheet */ const m=$('#modal').innerHTML; render(); $('#modal').innerHTML=m; } },
   async create(){
@@ -1898,12 +1920,7 @@ const ACTIONS = {
       <div class="bpick"><div class="half"><button class="${profile.badgePick==null?'on':''}" data-act="pickbadge" data-i="auto">Automatic (earned)</button><button class="${profile.badgePick===-1?'on':''}" data-act="pickbadge" data-i="-1">No rank badge</button></div>
       ${LADDER.map((e,i)=>`<button class="${profile.badgePick===i?'on':''}" data-act="pickbadge" data-i="${i}" aria-label="${e.label}">${badgeSvg(e,34)}<span>${e.label}</span></button>`).join('')}</div>`:''}
       ${profile.creator?`<div class="eyebrow" style="margin-top:10px">Creator badge text</div><div class="row" style="gap:8px"><input id="ctxt" class="field grow" maxlength="14" value="${esc(profile.ctext||'')}" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Creator" aria-label="Creator badge text"><button class="btn sm" data-act="savectext">Save</button></div>`:''}
-      ${profile.creator?`<div class="eyebrow" style="margin-top:10px">Give a player a tag</div>
-      <input id="tagu" class="field" maxlength="16" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Their username" aria-label="Username to tag">
-      <input id="tagt" class="field" maxlength="16" autocomplete="off" placeholder="Tag text, e.g. LEGEND" aria-label="Tag text">
-      <div class="err" id="tagerr"></div>
-      <button class="btn" data-act="givetag">Give tag</button>
-      ${(profile.tagged||[]).map(x=>`<div class="tagrow"><b class="grow">@${esc(x.username)}</b>${tagBadge(x.tag)}<button class="btn ghost sm mini2" data-act="rmtag" data-n="${esc(x.username)}">Remove</button></div>`).join('')}`:''}
+
       <button class="btn" data-act="badge" data-n="${esc(profile.username)}">View my badge</button>
       <button class="btn ghost" data-act="closemodal">Done</button>`);
   },

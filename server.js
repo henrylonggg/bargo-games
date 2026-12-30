@@ -19,7 +19,7 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const UP_URL = process.env.UPSTASH_REDIS_REST_URL, UP_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const SB_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, ''), SB_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const REMOTE = !!((SB_URL && SB_KEY) || UP_URL), STORE = SB_URL && SB_KEY ? 'supabase' : UP_URL ? 'upstash' : 'file';
-const NAME_RE = /^[A-Za-z0-9_]{3,16}$/, CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const NAME_RE = /^[a-z0-9_]{3,16}$/, CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const MAX_SEATS = 4;
 const seatsMax = r => r.kind === 'tower' ? 6 : r.kind === 'bus' ? 1 : r.kind === 'deathbox' || r.kind === 'cross' || !r.kind ? 6 : MAX_SEATS;      // Ride the Bus is a solo game
 
@@ -283,10 +283,10 @@ async function api(req, res, url) {
     const buf = Buffer.from(u.photo.split(',')[1], 'base64');
     res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=31536000, immutable' }); return res.end(buf);
   }
-  if (p === '/check') { const v = (q.get('u') || '').trim(); return send(res, 200, { state: !NAME_RE.test(v) ? 'invalid' : (user(v) || Bots.isBotName(v)) ? 'taken' : 'ok' }); }
+  if (p === '/check') { const v = (q.get('u') || '').trim().toLowerCase(); return send(res, 200, { state: !NAME_RE.test(v) ? 'invalid' : (user(v) || Bots.isBotName(v)) ? 'taken' : 'ok' }); }
   if (p === '/signup') {
-    const name = String(b.username || '').trim(), pass = String(b.passcode || '');
-    if (!NAME_RE.test(name)) return fail(res, 400, '3–16 letters, numbers or underscores.');
+    const name = String(b.username || '').trim().toLowerCase(), pass = String(b.passcode || '');
+    if (!NAME_RE.test(name)) return fail(res, 400, '3–16 lowercase letters, numbers or underscores.');
     if (!/^\d{6}$/.test(pass)) return fail(res, 400, 'Passcode must be 6 digits.');
     if (user(name) || Bots.isBotName(name)) return fail(res, 409, '@' + name + ' is already taken.');
     const salt = crypto.randomBytes(16).toString('hex');
@@ -308,6 +308,30 @@ async function api(req, res, url) {
   if (!me) return fail(res, 401, 'Signed out');
 
   if (p === '/me') return send(res, 200, { me: meView(me) });
+  if (p.startsWith('/admin/')) {
+    if (!isCreator(me)) return fail(res, 403, 'Creator only.');
+    if (p === '/admin/users') return send(res, 200, { users: Object.values(DB.users).map(x => ({ username: x.username, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)) });
+    const t = user(String(b.u || '').trim());
+    if (!t) return fail(res, 404, 'No such user.');
+    if (p === '/admin/tag') {
+      if (isCreator(t)) return fail(res, 400, 'The creator doesn’t take a tag.');
+      const text = String(b.text || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16); t.tag = text || null; save();
+      return send(res, 200, { users: Object.values(DB.users).map(x => ({ username: x.username, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)) });
+    }
+    if (p === '/admin/rename') {
+      const to = String(b.to || '').trim().toLowerCase();
+      if (isCreator(t)) return fail(res, 400, 'The creator’s username can’t be changed.');
+      if (!NAME_RE.test(to)) return fail(res, 400, '3–16 lowercase letters, numbers or underscores.');
+      if (to === 'henry' || Bots.isBotName(to) || (user(to) && key(to) !== key(t.username))) return fail(res, 409, '@' + to + ' is already taken.');
+      if (t.room) return fail(res, 400, '@' + t.username + ' is in a game right now. Try again when they’re out.');
+      const old = t.username; delete DB.users[key(old)]; t.username = to; DB.users[key(to)] = t;
+      Object.keys(DB.tokens).forEach(k => { if (key(DB.tokens[k]) === key(old)) DB.tokens[k] = to; });
+      Object.values(DB.users).forEach(x => { x.friends = (x.friends || []).map(f => key(f) === key(old) ? to : f); });
+      save();
+      return send(res, 200, { users: Object.values(DB.users).map(x => ({ username: x.username, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)) });
+    }
+    return fail(res, 404, 'Not found.');
+  }
   if (p === '/logout') { delete DB.tokens[tok]; save(); return send(res, 200, {}); }
   if (p === '/profile') {
     if (/^#[0-9a-fA-F]{6}$/.test(b.avaColor || '')) me.avaColor = b.avaColor;
