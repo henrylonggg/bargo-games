@@ -106,7 +106,7 @@ const pub = (u, viewer) => (u.private && u !== viewer)
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u) }, cosm(u));
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
-  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), ...cosm(u),
+  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -347,6 +347,21 @@ async function api(req, res, url) {
     if (isCreator(me) && 'creatorText' in b) { const t = String(b.creatorText || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14); me.creatorText = t || null; }
     save(); return send(res, 200, { me: meView(me) });
   }
+  if (p === '/towersets') {           // named, saved Tipsy Tower tile sets (e.g. "Family Rules") — up to the full deck, blanks allowed
+    if (!Array.isArray(me.towerSets)) me.towerSets = [];
+    const op = String(b.op || '');
+    if (op === 'save') {
+      const name = String(b.name || '').trim().slice(0, 30);
+      if (!name) return fail(res, 400, 'Give it a name.');
+      const tiles = (Array.isArray(b.tiles) ? b.tiles : []).slice(0, Tower.MAXC).map(Tower.cleanText);
+      const i = me.towerSets.findIndex(s => s.name.toLowerCase() === name.toLowerCase());
+      if (i >= 0) me.towerSets[i] = { name, tiles }; else { if (me.towerSets.length >= 20) return fail(res, 400, 'You’ve saved 20 sets already — delete one first.'); me.towerSets.push({ name, tiles }); }
+    } else if (op === 'delete') {
+      const name = String(b.name || '');
+      me.towerSets = me.towerSets.filter(s => s.name !== name);
+    } else return fail(res, 400, 'Bad request');
+    save(); return send(res, 200, { me: meView(me) });
+  }
   if (p === '/beer') {
     { const rr0 = me.room && DB.rooms[me.room]; if (rr0 && rr0.game && rr0.opts && rr0.opts.noDrink) return fail(res, 400, 'Drinking is off in this game.'); }            // manual beer log. 'add' takes an amount 0.01–1 (hold the glass: halfway = 0.5); 'remove' undoes the last entry
     const now = Date.now(), r2 = v => Math.round(v * 100) / 100; me.stats.beers = Math.max(0, r2(+me.stats.beers || 0));
@@ -447,7 +462,7 @@ async function api(req, res, url) {
     if (!host() || r.game) return fail(res, 403, 'Only the host can change rules before the game starts.');
     if (r.kind === 'deathbox') { if (typeof b.reshuffle === 'boolean') r.opts.reshuffle = b.reshuffle; if (typeof b.hints === 'boolean') r.opts.hints = b.hints; }
     else if (r.kind === 'golf' && b.holes !== undefined) r.opts.holes = Golf.clampHoles(b.holes);
-    if (r.kind === 'tower' && Array.isArray(b.custom)) r.opts.custom = b.custom.slice(0, 5).map(Tower.cleanText);
+    if (r.kind === 'tower' && Array.isArray(b.custom)) r.opts.custom = b.custom.slice(0, Tower.MAXC).map(Tower.cleanText);
     if (r.kind === 'poker' && b.bet !== undefined) r.opts.bet = Poker.clampBet(b.bet);
     if (typeof b.noDrink === 'boolean') { r.opts.noDrink = b.noDrink; if (!b.noDrink && r.kind !== 'golf') r.players = r.players.filter(p => !p.bot); }
     if (b.countSec !== undefined) r.opts.countSec = Engine.clampSec(b.countSec);
@@ -530,9 +545,7 @@ async function api(req, res, url) {
     else if (op === 'ack') { if (!g.fx || !may(g.fx.puller)) return fail(res, 403, 'Not yours.'); ev = Tower.ack(g); }
     else if (op === 'countdone') {
       const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.');
-      const tn = g.over ? (g.loser && g.loser.name === nm && !g.loser.done ? g.loser.n : 0) : ((g.fx && g.fx.items.find(x => x.name === nm && !x.done)) || {}).n;
       ev = g.over ? (g.loser && g.loser.name === nm ? Tower.loserDone(g) : { kind: 'error' }) : Tower.countDone(g, nm);
-      if (ev.kind === 'counted' && tn) gxCount(r, nm, 'tower', tn, g.opts.countSec);
     }
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
     if (g.over && !g.counted && g.players.length >= 2) {      // a finished multiplayer Tipsy Tower game counts toward badges

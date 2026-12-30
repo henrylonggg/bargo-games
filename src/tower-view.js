@@ -28,13 +28,16 @@ export async function createTowerView(container, cb) {
   scene.add(new THREE.HemisphereLight(0xfff0d8, 0x2a1a0c, 0.85));
   const sun = new THREE.DirectionalLight(0xffe2b8, 2.1); sun.position.set(3.2, 7, 2.4); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536);
   Object.assign(sun.shadow.camera, { left: -3.4, right: 3.4, top: 4, bottom: -2.5, near: 1, far: 20 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.01; scene.add(sun);
-  const rim = new THREE.PointLight(0xff9a3c, 14, 12, 1.6); rim.position.set(-3, 2.4, -2.6); scene.add(rim);
+  const rim = new THREE.PointLight(0xff8a2c, 16, 12, 1.6); rim.position.set(-3, 2.4, -2.6); scene.add(rim);
+  const rim2 = new THREE.PointLight(0xff5a1a, 7, 10, 2); rim2.position.set(2.6, 1.1, 2.8); scene.add(rim2);
   // table
   const tTex = woodTex(2); tTex.wrapS = tTex.wrapT = THREE.RepeatWrapping; tTex.repeat.set(10, 5);
-  const table = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 0.16, 64), new THREE.MeshStandardMaterial({ map: tTex, color: 0x7a5233, roughness: 0.75 }));
+  const table = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 0.16, 64), new THREE.MeshStandardMaterial({ map: tTex, color: 0x8a5a33, roughness: 0.75 }));
   table.position.y = -0.08; table.receiveShadow = true; scene.add(table);
-  const felt = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.012, 48), new THREE.MeshStandardMaterial({ color: 0x1b4d36, roughness: 1 }));
+  const felt = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.012, 48), new THREE.MeshStandardMaterial({ color: 0x3a1c08, roughness: 1 }));
   felt.position.y = 0.006; felt.receiveShadow = true; scene.add(felt);
+  const glowRing = new THREE.Mesh(new THREE.RingGeometry(1.14, 1.22, 64), new THREE.MeshBasicMaterial({ color: 0xff8a1f, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
+  glowRing.rotation.x = -Math.PI / 2; glowRing.position.y = 0.013; scene.add(glowRing);
   // blocks
   const texs = [0, 1, 2, 3].map(woodTex), geo = new THREE.BoxGeometry(L, H, W), meshes = [];
   const mats = texs.map(t => new THREE.MeshStandardMaterial({ map: t, roughness: 0.62, metalness: 0 }));
@@ -84,7 +87,7 @@ export async function createTowerView(container, cb) {
   function advCarry(dt) {
     const k = v.carry; if (!k) return; k.t += dt / 1.25; const c = cur[k.i], t = Math.min(1, k.t);
     if (t < 0.3) c.p.lerpVectors(k.p0, k.out, t / 0.3); else if (t < 0.6) c.p.lerpVectors(k.out, k.up, (t - 0.3) / 0.3); else c.p.lerpVectors(k.up, k.p1, (t - 0.6) / 0.4);
-    c.q.slerp(tgt[k.i].q, Math.min(1, dt * 5)); if (t >= 1) { c.p.copy(k.p1); v.carry = null; }
+    c.q.slerp(tgt[k.i].q, Math.min(1, dt * 5)); if (t >= 1) { c.p.copy(k.p1); v.carry = null; v.flash = { id: k.i, t0: performance.now() }; }
   }
 
   // ---------- the puller's turn
@@ -133,7 +136,10 @@ export async function createTowerView(container, cb) {
       if (v.mode === 'falling') { v.fallT += dt; if (!v.fallDone && v.fallT > 3.6) { v.fallDone = true; cb.onFallDone && cb.onFallDone(); } }
     } else { for (let i = 0; i < NBLOCKS; i++) { if (v.carry && v.carry.i === i) continue; const k = Math.min(1, dt * 7); cur[i].p.lerp(tgt[i].p, k); cur[i].q.slerp(tgt[i].q, k); } advCarry(dt); }
     if (v.mode === 'placing' && v.carry2) advCarry2(dt);
-    for (let i = 0; i < NBLOCKS; i++) { const m = meshes[i]; m.position.copy(cur[i].p); m.quaternion.copy(cur[i].q); const sel = (v.mode === 'mine' ? v.sel : v.st && v.st.sel) === i; const mm = m.material; mm.emissive.setHex(sel ? 0xff9a1f : 0); mm.emissiveIntensity = sel ? 0.28 + 0.14 * Math.sin(now / 160) : 0; }
+    const flashT = v.flash ? (now - v.flash.t0) / 1000 : 9; if (flashT > 1) v.flash = null;
+    for (let i = 0; i < NBLOCKS; i++) { const m = meshes[i]; m.position.copy(cur[i].p); m.quaternion.copy(cur[i].q); const sel = (v.mode === 'mine' ? v.sel : v.st && v.st.sel) === i; const flashing = v.flash && v.flash.id === i; const mm = m.material;
+      if (sel) { mm.emissive.setHex(0xff9a1f); mm.emissiveIntensity = 0.28 + 0.14 * Math.sin(now / 160); } else if (flashing) { mm.emissive.setHex(0xffcf6a); mm.emissiveIntensity = Math.max(0, 0.6 * (1 - flashT)); } else mm.emissiveIntensity = 0; }
+    glowRing.material.opacity = 0.65 + 0.2 * Math.sin(now / 900);
     if (v.shake > 0) { v.shake = Math.max(0, v.shake - dt); const s = v.shake * 0.05; cam.position.x += (Math.random() - 0.5) * s; cam.position.y += (Math.random() - 0.5) * s; }
     else placeCam();
     renderer.render(scene, cam);
@@ -150,7 +156,7 @@ export async function createTowerView(container, cb) {
     const k = v.carry2; k.t += dt / 0.95; const t = Math.min(1, k.t), c = cur[k.id];
     if (t < 0.5) c.p.lerpVectors(k.p0, k.up, t / 0.5); else c.p.lerpVectors(k.up, k.p1, (t - 0.5) / 0.5);
     c.q.slerpQuaternions(k.q0, k.q1, Math.min(1, t * 1.6));
-    if (t >= 1) { const id = k.id; v.carry2 = null; v.sim.place(id); v.settle = { t: 0, id }; }
+    if (t >= 1) { const id = k.id; v.carry2 = null; v.sim.place(id); v.settle = { t: 0, id }; v.flash = { id, t0: performance.now() }; }
   }
   function stepPlacing(dt) {
     const s = v.settle; if (!s) return; s.t += dt; v.lastCheck += dt;

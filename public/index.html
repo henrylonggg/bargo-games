@@ -521,14 +521,18 @@ body.golftheme .btn:not(.ghost):not(.cta):not(.light){}
 .ghud .gsc{flex:none;padding:0 12px;height:36px;min-height:0;font-size:12px}
 .gnote{display:none!important}
 body.golftheme .btn:not(.ghost):not(.light):not(.sm){background:linear-gradient(165deg,#34e8a0,#0a8a55);box-shadow:0 8px 22px rgba(20,190,110,.3)}
-body.towertheme{--red:#ff9a1f;--red2:#ffd067;--mute:#d6bd98}
-body.towertheme #bg{background:radial-gradient(95% 55% at 50% -8%,#7a4a14 0%,rgba(122,74,20,0) 72%),radial-gradient(80% 50% at 105% 105%,#4a2a0a 0%,rgba(74,42,10,0) 70%),#150b04;box-shadow:inset 0 0 170px rgba(0,0,0,.7)}
-body.towertheme #bg::before{background:radial-gradient(circle,rgba(255,170,60,.22),transparent 55%)}
-body.towertheme .ember{background:#ffd89a;box-shadow:0 0 9px 1px #ffb04a}
-body.towertheme .glass{background:rgba(50,28,10,.55)}
-body.towertheme #modal .box{background:linear-gradient(180deg,#3a2410,#150b04)}
+body.towertheme{--red:#ff9a1f;--red2:#ffd067;--mute:#e8c79a}
+body.towertheme #bg{background:radial-gradient(100% 60% at 50% -10%,#d9610c 0%,rgba(217,97,12,0) 70%),radial-gradient(85% 55% at 105% 105%,#b4440a 0%,rgba(180,68,10,0) 68%),#1c0d02;box-shadow:inset 0 0 170px rgba(0,0,0,.65)}
+body.towertheme #bg::before{background:radial-gradient(circle,rgba(255,140,30,.32),transparent 55%)}
+body.towertheme .ember{background:#ffc877;box-shadow:0 0 10px 2px #ff8a1f}
+body.towertheme .glass{background:rgba(70,34,8,.55);border-color:rgba(255,160,50,.22)}
+body.towertheme #modal .box{background:linear-gradient(180deg,#4a2810,#1c0d02)}
 body.towertheme .btn:not(.ghost):not(.light):not(.sm),body.towertheme .btn.cta{background:linear-gradient(165deg,#ffb53d,#c26a05);color:#2a1500;box-shadow:0 8px 22px rgba(255,150,30,.3)}
 body.towertheme .btn.sm:not(.ghost){background:linear-gradient(165deg,#ffb53d,#c26a05);color:#2a1500}
+body.towertheme .pill{background:rgba(255,140,30,.22);color:#ffb95e;border-color:rgba(255,140,30,.55)}
+body.towertheme .ct{text-shadow:0 0 22px rgba(255,140,30,.9)}
+body.towertheme .rc.act{background:linear-gradient(180deg,#ffb53d,#c2660a);border-color:#ffd896;box-shadow:0 0 16px rgba(255,150,30,.65);color:#2a1500}
+body.towertheme .rc.act.me{background:linear-gradient(180deg,#2ff0a8,#0c9a63);border-color:#9bffd6;color:#04210f}
 .towerhero{background:radial-gradient(120% 90% at 85% 0%,rgba(255,165,50,.42),rgba(255,165,50,0) 60%),linear-gradient(180deg,rgba(190,120,40,.16),rgba(50,28,10,.4))!important;border-color:rgba(255,170,60,.38)}
 .towerhero h2{color:#fff1d8;text-shadow:0 0 28px rgba(255,160,40,.65)}
 .towerhero .btn.cta{background:linear-gradient(165deg,#ffb53d,#c26a05)!important;color:#2a1500!important;box-shadow:0 10px 26px rgba(255,150,30,.35)!important}
@@ -767,12 +771,13 @@ body.bustheme .mepanel{background:rgba(60,52,10,.5);border-color:rgba(255,204,26
 .twc.act{background:linear-gradient(180deg,#ffd45e,#c58a10);border-color:#ffe9a8;box-shadow:0 0 14px rgba(255,200,80,.6);color:#2a1a00;opacity:1}.twc.me b::after{content:" ·you";font-weight:600;opacity:.7}.twc.left{opacity:.35;text-decoration:line-through}
 body.towertheme .mepanel{background:rgba(90,52,14,.5);border-color:rgba(255,190,100,.4)}
 .twup{font-weight:800;font-size:18px;text-align:center;margin:4px 0 6px;color:#fff1d8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.twstage{flex:1 1 auto;min-height:150px;position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(90% 70% at 50% 40%,rgba(255,170,70,.12),rgba(0,0,0,.35));border:1px solid rgba(255,190,100,.18)}
+.twstage{flex:1 1 auto;min-height:150px;position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(90% 70% at 50% 40%,rgba(255,150,40,.18),rgba(0,0,0,.35));border:1px solid rgba(255,170,70,.3);box-shadow:inset 0 0 40px rgba(255,120,20,.12)}
 #thost,.twhost{position:absolute;inset:0}.twload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--mute);font-size:14px}
 .twbar{flex:none;max-height:46%;overflow:auto}
 .twmsg{text-align:center;font-size:14px;line-height:1.4;padding:8px 6px}.twmsg small{display:block;color:var(--mute);font-size:11px;margin-top:3px}
 .twfx{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;background:rgba(40,22,8,.82);border:1px solid rgba(255,190,100,.3);text-align:center}
 .twrule{margin:0;font-size:20px;line-height:1.15;color:#fff1d8}
+.twico{display:inline-block;margin-right:6px;filter:drop-shadow(0 0 10px rgba(255,150,30,.7))}
 .twitems{display:flex;flex-direction:column;gap:6px}.twi{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.06);text-align:left}.twi b{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.twi span{font-size:12px;color:var(--mute)}.twi.done{opacity:.55}.twi .ok{color:#7dff9a;font-style:normal;font-weight:800}.twi .wt{color:var(--mute);font-style:normal}
 
 .twfx{background:linear-gradient(180deg,rgba(70,38,10,.92),rgba(28,14,4,.94))!important;border:1.5px solid rgba(255,190,100,.55)!important;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 30px rgba(255,150,30,.28),inset 0 1px 0 rgba(255,230,170,.25);animation:twpop .35s cubic-bezier(.2,1.2,.3,1) both}
@@ -1005,8 +1010,8 @@ const saveProfile = () => store.set(LS_PREFS, JSON.stringify({sound:profile.soun
 const saveSession = () => {};
 const NAME_RE = /^[a-z0-9_]{3,16}$/;
 function applyMe(m){
-  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.dryDefault,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv]);
-  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.dryDefault=!!m.dryDefault; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.ctext=m.ctext||null; profile.friends=m.friends.map(f=>f.username);
+  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.dryDefault,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv,m.towerSets]);
+  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.dryDefault=!!m.dryDefault; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.ctext=m.ctext||null; profile.friends=m.friends.map(f=>f.username); profile.towerSets=m.towerSets||[];
   profile.incoming=[]; profile.outgoing=[]; profile.invites=[]; profile.room=m.room;
   remember({username:m.username,avaColor:m.avaColor,pv:m.pv||0,stats:m.stats,private:!!m.private,creator:!!m.creator,ctext:m.ctext||null,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
   const changed = sig!==ui.meSig; ui.meSig=sig; return changed;
@@ -1489,11 +1494,11 @@ function vHome(){
   }
   return `<div class="scr ${ui.enter?'enter':''}">${body}</div>${tabbar()}`;
 }
-function countCtl(s,isHost){
-  const off=!!(s.opts&&s.opts.noDrink);
-  const tog=`<div class="toggle"><div><b>Drinking</b><div class="muted">${off?'OFF · No counts, no beers logged — just play. Tipsy Tower becomes regular Jenga.':'ON · Wrong guesses mean counts, and beers are tracked.'}</div></div><button class="sw ${off?'':'on'}" ${isHost?'data-act="optdrink"':'disabled style="opacity:.55"'} aria-label="Drinking"></button></div>`;
+function countCtl(s,isHost,opts){
+  const off=!!(s.opts&&s.opts.noDrink), noSpeed=!!(opts&&opts.noSpeed);
+  const tog=`<div class="toggle"><div><b>Drinking</b><div class="muted">${off?'OFF · No drinks, no beers logged — just play. Tipsy Tower becomes regular Jenga.':noSpeed?'ON · Rules decide who drinks, and beers are tracked.':'ON · Wrong guesses mean counts, and beers are tracked.'}</div></div><button class="sw ${off?'':'on'}" ${isHost?'data-act="optdrink"':'disabled style="opacity:.55"'} aria-label="Drinking"></button></div>`;
   const bc=botCtl(s,isHost);
-  if(off) return tog+bc;
+  if(off||noSpeed) return tog+bc;
   return tog+bc+'<hr class="sep">'+countCtlSlider(s,isHost);
 }
 function botCtl(s,isHost){
@@ -2338,6 +2343,11 @@ const towerFan=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"
   ${[0,1,2,3,4].map(l=>l%2===0?[0,1,2].map(k=>`<rect x="${58+k*28}" y="${100-l*18}" width="26" height="15" rx="2.5" fill="url(#twg)" stroke="#5a3513" stroke-width="1.2" transform="rotate(${l===3&&k===1?-3:0} ${71+k*28} ${107-l*18})" opacity="${l===3&&k===1?.0:1}"/>`).join(''):`<rect x="${52}" y="${100-l*18}" width="96" height="15" rx="3" fill="url(#twg)" stroke="#5a3513" stroke-width="1.2"/><path d="M80 ${100-l*18}v15M108 ${100-l*18}v15" stroke="#5a3513" stroke-width="1"/>`).join('')}
   <rect x="116" y="${100-3*18-2}" width="26" height="15" rx="2.5" fill="url(#twg)" stroke="#5a3513" stroke-width="1.2" transform="translate(58 -6) rotate(10 128 52)"/>
   <ellipse cx="100" cy="118" rx="62" ry="5" fill="rgba(0,0,0,.45)"/></svg>`;
+function twSetsHtml(){
+  const sets=profile.towerSets||[];
+  const chips=sets.map(s=>`<div class="twc" data-act="twsetload" data-n="${esc(s.name)}" role="button" style="cursor:pointer"><b>${esc(s.name)}</b><span style="margin-left:2px" data-act="twsetdel" data-n="${esc(s.name)}" role="button" aria-label="Delete ${esc(s.name)}">✕</span></div>`).join('');
+  return `<div class="twchips" style="margin:10px 0">${chips}<button class="btn ghost sm" style="flex:none" data-act="twsetsave">+ Save as…</button></div>`;
+}
 function vTowerLobby(){
   const s=session, n=s.players.length, isHost=s.host===profile.username;
   return `<div class="scr enter">
@@ -2347,29 +2357,32 @@ function vTowerLobby(){
       <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${isHost&&p.bot?'<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">ROBOT</span>':p.test?`<button class="btn ghost sm" data-act="rmseat" data-id="${p.id}">Remove</button>`:''}</div>`).join('')}</div>
       ${n<6&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
-    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">Custom tiles · up to 5</div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">Custom tiles · up to ${TOWER_MAXTILES}</div>
       <div class="muted">Blank tiles do nothing when pulled — the puller types a rule and the tile goes back on top. A rule only fires when its tile is pulled again. Pre-write some here or leave them blank. They’re saved for Play Again.</div>
+      ${isHost?twSetsHtml():''}
       <div class="row" style="margin:10px 0;align-items:center;justify-content:space-between"><b>${(s.opts.custom||[]).length} tile${(s.opts.custom||[]).length===1?'':'s'}</b>${isHost?`<div class="row" style="gap:8px"><button class="hb" style="flex:none;width:44px" data-act="tilen" data-d="-1">−</button><button class="hb" style="flex:none;width:44px" data-act="tilen" data-d="1">+</button></div>`:''}</div>
       ${(s.opts.custom||[]).map((t,i)=>`<input class="field tileinp" data-i="${i}" maxlength="80" value="${esc(t)}" placeholder="Blank — written in game" ${isHost?'':'disabled'} autocomplete="off" aria-label="Tile ${i+1}" style="margin-bottom:6px">`).join('')}</div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div>
       <div class="muted">A real, physical Jenga tower. Tap a block, then drag it out slowly along its length — it goes back on top and its secret rule fires. Top 3 rows are off limits. If the tower falls, whoever pulled finishes their beer.</div>
-      <hr class="sep">${countCtl(s,isHost)}</div>
+      <hr class="sep">${countCtl(s,isHost,{noSpeed:true})}</div>
     <div class="muted" style="text-align:center">Just for fun — Tipsy Tower never touches your stats.</div>
     ${isHost?`<button class="btn cta" data-act="start">${n<2?'Start Solo Tower':'Build the Tower'}</button>`:`<button class="btn cta" disabled>Waiting for @${esc(s.host)} to start…</button>`}
     <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
 }
 const twMay=name=>{ const s=session.players.find(x=>x.name===name); return name===profile.username||!!(s&&s.test&&(!s.bot||session.kind==='tower')&&session.host===profile.username); };
+const TW_ICON={you:'🍻',left:'⬅️',right:'➡️',across:'🔀',all:'👥',give:'🎁',waterfall:'🌊',name:'🔤',text:'☝️',blank:'❓'};
+const TOWER_MAXTILES=54;
 function twFxHtml(g){
   const f=g.fx; if(!f) return '';
   const pm=twMay(f.puller);
   const items=f.items.map(it=>{ const can=!it.done&&twMay(it.name);
-    return `<div class="twi ${it.done?'done':''}">${avatar(it.name,'sm')}<b>${esc(it.name)}${it.name===profile.username?' · you':''}</b><span>${it.n} count${it.n===1?'':'s'}</span>${it.done?'<i class="ok">✓</i>':can?`<button class="btn cta sm" data-act="tcount" data-n="${esc(it.name)}">START COUNT</button>`:'<i class="wt">…</i>'}</div>`; }).join('');
+    return `<div class="twi ${it.done?'done':''}">${avatar(it.name,'sm')}<b>${esc(it.name)}${it.name===profile.username?' · you':''}</b><span>${esc(it.label||'')}</span>${it.done?'<i class="ok">✓</i>':can?`<button class="btn cta sm" data-act="tdone" data-n="${esc(it.name)}">DONE</button>`:'<i class="wt">…</i>'}</div>`; }).join('');
   let extra='';
   if(f.give){ const pl=g.players.filter(p=>!p.left&&(f.give.loser||p.name!==f.puller||g.players.filter(x=>!x.left).length===1));
     extra=pm?`<div class="twgive"><div class="eyebrow">${f.give.loser?'Who lost? They drink':'Give out'} ${esc(f.give.label)}</div><div class="twgrid">${pl.map(p=>`<button class="btn sm" data-act="tgive" data-n="${esc(p.name)}">${esc(p.name)}</button>`).join('')}</div></div>`:`<div class="muted" style="text-align:center">@${esc(f.puller)} is choosing who drinks…</div>`; }
   if(f.write) extra+=pm?`<div class="twgive"><div class="eyebrow">Write the new rule</div><input id="twtext" class="field" maxlength="80" value="${esc(ui.twdraft||'')}" placeholder="e.g. Everyone drinks with their left hand" autocomplete="off" aria-label="New rule"><button class="btn cta" data-act="twwrite">Save rule · next player</button></div>`:`<div class="muted" style="text-align:center">@${esc(f.puller)} is writing a rule…</div>`;
   if(f.ack) extra+=pm?`<button class="btn cta" data-act="tack">Done — next player</button>`:`<div class="muted" style="text-align:center">@${esc(f.puller)} taps Done when it’s sorted</div>`;
-  return `<div class="twfx"><div class="eyebrow">@${esc(f.puller)} pulled a block</div><h3 class="d twrule">${esc(f.text)}</h3>${f.note?`<div class="muted" style="text-align:center">${esc(f.note)}</div>`:''}${items?`<div class="twitems">${items}</div>`:''}${extra}</div>`;
+  return `<div class="twfx"><div class="eyebrow">@${esc(f.puller)} pulled a block</div><h3 class="d twrule"><span class="twico">${TW_ICON[f.kind]||'🪵'}</span>${esc(f.text)}</h3>${f.note?`<div class="muted" style="text-align:center">${esc(f.note)}</div>`:''}${items?`<div class="twitems">${items}</div>`:''}${extra}</div>`;
 }
 function twBarHtml(g){
   const act=g.players[g.turn], me=profile.username, mine=ctl(g);
@@ -2377,7 +2390,7 @@ function twBarHtml(g){
     const L=g.loser;
     if(!ui.tfallDone) return `<div class="twmsg"><b>The tower is coming down…</b></div>`;
     const lm=twMay(L.name);
-    if(!L.done) return `<div class="twfx"><div class="eyebrow">TIMBER</div><h3 class="d twrule">@${esc(L.name)} knocked it over</h3><div class="muted" style="text-align:center">Drink half your beer — ${L.n} counts.</div>${lm?`<button class="btn cta" data-act="tloser">START COUNT</button><button class="btn ghost sm" data-act="tskip">Skip</button>`:`<div class="muted" style="text-align:center">Waiting for @${esc(L.name)}…</div>`}</div>`;
+    if(!L.done) return `<div class="twfx"><div class="eyebrow">TIMBER</div><h3 class="d twrule">@${esc(L.name)} knocked it over</h3><div class="muted" style="text-align:center">Drink half your beer.</div>${lm?`<button class="btn cta" data-act="tloser">DONE</button>`:`<div class="muted" style="text-align:center">Waiting for @${esc(L.name)}…</div>`}</div>`;
     return `<div class="twfx"><div class="eyebrow">GAME OVER</div><h3 class="d twrule">@${esc(L.name)} finished their beer</h3>${session.host===me?'<button class="btn cta" data-act="again">Play Again</button>':`<div class="muted" style="text-align:center">Waiting for @${esc(session.host)}…</div>`}<button class="btn ghost" data-act="leave">Back to Home</button></div>`;
   }
   if(g.phase==='fx') return twFxHtml(g);
@@ -2412,7 +2425,7 @@ const TWCB={
     if(r&&r.ok&&r.room){ applyRoom(r.room); } else toast((r&&r.error)||'Couldn’t reach the server');
   },
   onFallStart(){ SFX.over&&SFX.over(); buzz([80,40,120,40,200]); },
-  onFallDone(){ ui.tfallDone=true; if(screen()==='tower'){ render(); towerLoserPrompt(); } }
+  onFallDone(){ ui.tfallDone=true; if(screen()==='tower') render(); }
 };
 document.addEventListener('input',e=>{ if(e.target&&e.target.id==='twtext') ui.twdraft=e.target.value; });
 document.addEventListener('change',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('tileinp')&&session&&session.host===profile.username&&!session.game){ const c=[...document.querySelectorAll('.tileinp')].map(x=>x.value.trim().slice(0,80)); roomOp('opts',{custom:c}); } });
@@ -2429,13 +2442,8 @@ function towerHook(){
     ensureTowerLib().then(()=>window.TowerView.create(ui.thost,TWCB)).then(v=>{ ui.tviewLoading=false; if(!ui.thost){ v.destroy(); return; } const l=ui.thost.querySelector('.twload'); if(l) l.remove(); ui.tview=v; towerSync(); })
       .catch(e=>{ ui.tviewLoading=false; const l=ui.thost&&ui.thost.querySelector('.twload'); if(l) l.textContent='The 3D tower couldn’t load — check your connection and re-open the room.'; });
   } else towerSync();
-  towerLoserPrompt();
 }
 function towerLeave(){ if(ui.tview){ ui.tview.destroy(); ui.tview=null; } ui.thost=null; ui.tviewLoading=false; ui.tfallDone=false; ui.tposting=false; }
-function towerLoserPrompt(){
-  const g=session&&session.game; if(!g||g.kind!=='tower'||!g.over||!ui.tfallDone||!g.loser||g.loser.done||g.loser.name!==profile.username||ui.counting||ui.tprompted===session.code+g.pulls) return;
-  ui.tprompted=session.code+g.pulls; ACTIONS.tloser();
-}
 function towerUpdate(r){
   const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
   const same=!!prev&&prev.code===r.code, g=r.game, pg=prev&&prev.game;
@@ -2458,29 +2466,25 @@ Object.assign(ACTIONS,{
     const r=await mutate(()=>api('POST','/room/create',{kind:'tower'})); if(!r.ok) return toast(r.error||'Couldn’t create a room');
     applyRoom(r.room); profile.room=r.room.code; ui.seenEv=0; ui.overDone=false; ui.sent={}; SFX.join(); render();
   },
-  async tilen(d){ const c=(session.opts.custom||[]).slice(); const n=Math.max(0,Math.min(5,c.length+(+d.d))); while(c.length<n) c.push(''); c.length=n; await roomOp('opts',{custom:c}); render(); },
+  async tilen(d){ const c=(session.opts.custom||[]).slice(); const n=Math.max(0,Math.min(TOWER_MAXTILES,c.length+(+d.d))); while(c.length<n) c.push(''); c.length=n; await roomOp('opts',{custom:c}); render(); },
   async twwrite(){ const el=$('#twtext'), t=(el&&el.value||'').trim(); if(!t) return toast('Type a rule first'); ui.twdraft=''; await towerPost('write',{text:t}); },
   async tgive(d){ await towerPost('give',{name:d.n}); },
   async tack(){ await towerPost('ack'); },
-  async tcount(d){
-    if(ui.counting||ui.busy) return; const g=session.game, it=g.fx&&g.fx.items.find(x=>x.name===d.n&&!x.done), pl=g.players.find(p=>p.name===d.n); if(!it||!pl) return;
-    ui.counting=true; ui.busy=true; ui.cntMsg='Back to the tower'; clearOv();
-    await countGate(pl,{n:it.n,label:g.fx.kind==='waterfall'?'WATERFALL':'TIPSY TOWER',sub:`${g.fx.text} · ${countSecOf(g)} s a count`});
-    await runCount(pl,it.n,0);
-    let r=null; for(let i=0;i<4&&!(r&&r.ok);i++){ r=await mutate(()=>api('POST','/room/tower',{op:'countdone',name:d.n})); if(!r.ok){ if(r.status===403||r.status===404||r.status===400) break; await sleep(1200); } }
-    if(r&&r.ok) applyRoom(r.room); else if(r&&r.error) toast(r.error);
-    ui.cntMsg=null; ui.counting=false; ui.busy=false; render();
-  },
-  async tloser(){
-    if(ui.counting||ui.busy) return; const g=session.game, L=g&&g.loser; if(!L||L.done) return; const pl=g.players.find(p=>p.name===L.name);
-    ui.counting=true; ui.busy=true; ui.cntMsg='Cheers — that’s the game'; clearOv();
-    await countGate(pl,{n:L.n,label:'THE TOWER FELL',sub:`Drink half your beer · ${countSecOf(g)} s a count`});
-    await runCount(pl,L.n,0);
-    let r=null; for(let i=0;i<4&&!(r&&r.ok);i++){ r=await mutate(()=>api('POST','/room/tower',{op:'countdone',name:L.name})); if(!r.ok){ if(r.status===403||r.status===404||r.status===400) break; await sleep(1200); } }
-    if(r&&r.ok) applyRoom(r.room);
-    ui.cntMsg=null; ui.counting=false; ui.busy=false; render();
-  },
-  async tskip(){ const g=session.game; await towerPost('countdone',{name:g.loser.name}); }
+  async tdone(d){ await towerPost('countdone',{name:d.n}); },
+  async tloser(){ const g=session.game; await towerPost('countdone',{name:g.loser.name}); },
+  async twsetload(d){ const s=(profile.towerSets||[]).find(x=>x.name===d.n); if(!s) return; await roomOp('opts',{custom:s.tiles.slice()}); toast('Loaded “'+d.n+'”'); render(); },
+  async twsetdel(d){ const r=await api('POST','/towersets',{op:'delete',name:d.n}); if(r.me){ applyMe(r.me); toast('Deleted “'+d.n+'”'); render(); } },
+  twsetsave(){ modal(`<h2 class="d">Save rule set</h2><div class="muted">Saves the ${(session.opts.custom||[]).length} tile${(session.opts.custom||[]).length===1?'':'s'} above (blanks included) under a name you can reload in any Tipsy Tower room.</div>
+    <input id="twsetname" class="field" maxlength="30" autocomplete="off" placeholder="e.g. Family Rules" aria-label="Rule set name">
+    <div class="err" id="twset_err"></div>
+    <button class="btn cta" data-act="twsetsaveconfirm">Save</button>
+    <button class="btn ghost" data-act="closemodal">Cancel</button>`); },
+  async twsetsaveconfirm(){
+    const name=(($('#twsetname')||{}).value||'').trim(), e=$('#twset_err');
+    if(!name){ if(e) e.textContent='Give it a name.'; return; }
+    const r=await api('POST','/towersets',{op:'save',name,tiles:session.opts.custom||[]});
+    if(r.me){ applyMe(r.me); modal(); toast('Saved “'+name+'”'); render(); } else if(e) e.textContent=r.error||'Couldn’t save that.';
+  }
 });
 
 
