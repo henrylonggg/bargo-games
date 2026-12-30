@@ -635,6 +635,39 @@ body.crosstheme .turnbar.mine{border-color:rgba(33,226,154,.55)}body.crosstheme 
 .rbcards{flex:1!important;min-height:0;align-items:center!important}
 .pkc.bsc{width:min(84px,calc((100vw - 112px)/4.2))!important}.rbcards .pkdeck.bsc{width:min(54px,calc((100vw - 112px)/6.5))!important}
 .game.rbg .twbar{margin-top:auto}
+
+/* ---- Ride the Bus: aerial road scene ---- */
+.rbscene{position:relative;height:240px;margin:6px 10px 0;border-radius:22px;overflow:hidden;flex:none;border:1.5px solid rgba(255,204,26,.45);box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 40px rgba(0,0,0,.5);background:#0b0d14}
+.rbsky{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 0%,#2b3a66 0%,#101528 62%,#07090f 100%)}
+.rbcity{position:absolute;left:0;right:0;top:22px;height:44px;opacity:.55;background:linear-gradient(90deg,transparent 0 3%,#1a2140 3% 9%,transparent 9% 12%,#151b36 12% 20%,transparent 20% 24%,#1c2447 24% 30%,transparent 30% 36%,#141a33 36% 47%,transparent 47% 50%,#1a2140 50% 57%,transparent 57% 62%,#161d3a 62% 71%,transparent 71% 75%,#1c2447 75% 83%,transparent 83% 88%,#151b36 88% 96%,transparent 96%);-webkit-mask:linear-gradient(0deg,#000 40%,transparent);mask:linear-gradient(0deg,#000 40%,transparent)}
+.rbplane{position:absolute;left:-12%;right:-12%;bottom:-6px;height:150px;transform:perspective(380px) rotateX(58deg);transform-origin:50% 100%;background:linear-gradient(180deg,#242831,#3b404c);border-top:6px solid #55a14b;border-bottom:8px solid #8b8f99;box-shadow:0 -20px 40px rgba(0,0,0,.4)}
+.rbline{position:absolute;left:0;right:0;top:50%;height:7px;margin-top:-3px;background:repeating-linear-gradient(90deg,#ffe14d 0 38px,transparent 38px 76px);background-size:76px 100%}
+.rbscene.drive .rbline{animation:rbroll .35s linear infinite}
+@keyframes rbroll{to{background-position:-76px 0}}
+.rbpost{position:absolute;top:50px;transform:translateX(-50%);width:78px;text-align:center;z-index:2;pointer-events:none}
+.rbsign{width:34px;height:34px;margin:0 auto;background:#d4141f;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+.rbsign b{font-size:9px;color:#fff;letter-spacing:.03em;font-weight:900;display:block;line-height:1}
+.rbpost .pole{display:block;width:3px;height:14px;margin:-1px auto 0;background:#b9bcc4}
+.rbpost span{display:block;font-size:9px;font-weight:800;letter-spacing:.03em;color:#cfd3e0;margin-top:2px;white-space:nowrap;text-shadow:0 1px 3px #000}
+.rbpost em{display:block;font-style:normal;font-size:9px;font-weight:800;color:#ff9a8a}
+.rbpost.cur .rbsign{animation:rbsignp 1.2s ease-in-out infinite}.rbpost.cur span{color:#ffe14d}
+.rbpost.done .rbsign{background:#18a86b}.rbpost.done em{color:#7dffcb}
+@keyframes rbsignp{50%{transform:scale(1.14);filter:drop-shadow(0 0 10px rgba(255,60,60,.9))}}
+.rbbus3d{position:absolute;bottom:38px;width:146px;transform:translateX(-50%);transition:left .95s cubic-bezier(.45,.05,.25,1);z-index:4;filter:drop-shadow(0 8px 6px rgba(0,0,0,.55))}
+.rbscene.drive .rbbus3d .rbsvg{animation:rbbump .32s ease-in-out infinite}
+@keyframes rbbump{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.rbsvg{display:block;width:100%;height:auto}
+.rbshadow{position:absolute;left:6%;right:6%;bottom:-6px;height:12px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(4px)}
+.rbheadl{position:absolute;right:-60px;top:46%;width:80px;height:32px;margin-top:-14px;background:radial-gradient(ellipse at 0 50%,rgba(255,244,170,.75),rgba(255,244,170,0) 70%);transform:skewX(-18deg);pointer-events:none}
+.rbl{animation:rbblink .7s steps(1) infinite}.rbl.l2{animation-delay:.35s}.rbscene:not(.drive) .rbl{filter:drop-shadow(0 0 5px #ff2b2b)}.rbscene.drive .rbl{animation:none;opacity:.35}
+@keyframes rbblink{50%{opacity:.25}}
+.rbarm{position:absolute;left:34%;top:60%;width:42px;transform-origin:50% 0;transform:perspective(220px) rotateX(-95deg) translateY(0);opacity:0;transition:transform .45s cubic-bezier(.2,1.5,.4,1) .15s,opacity .2s .15s;z-index:3}
+.rbarm i{display:block;width:4px;height:12px;margin:0 auto;background:#222}
+.rbstop{width:40px;height:40px;margin:0 auto;background:#e0121e;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 4px rgba(0,0,0,.7));border:2px solid #fff}
+.rbstop b{font-size:9px;color:#fff;font-weight:900}
+.rbscene:not(.drive) .rbarm{opacity:1;transform:perspective(220px) rotateX(0) translateY(6px) scale(.85)}
+.rbscene.won .rbarm{opacity:0!important}
+.rbcards{margin-top:2px}
 body.bustheme{--red:#ffcc1a;--red2:#fff08a;--mute:#cfc39a}
 body.bustheme #bg{background:radial-gradient(95% 55% at 50% -8%,#5a4a00 0%,rgba(90,74,0,0) 72%),radial-gradient(80% 50% at 105% 105%,#2a2a2a 0%,rgba(42,42,42,0) 70%),#0d0d0d;box-shadow:inset 0 0 170px rgba(0,0,0,.75)}
 body.bustheme #bg::before{background:radial-gradient(circle,rgba(255,204,26,.2),transparent 55%)}
@@ -1511,7 +1544,7 @@ function render(){
   document.body.classList.toggle('crosstheme',!!(session&&session.kind==='cross'));
   if(s==='cross'){ spinRing(); layoutX(); }
   document.body.classList.toggle('pokertheme',!!((session&&session.kind==='poker')));
-  if(s==='bus') spinRing();
+  if(s==='bus'){ spinRing(); busHook(); }
   if(s==='poker'||s==='bus') pokerHook();
   if(s==='golf'){ spinRing(); golfHook(); }
   if(s==='tower'){ spinRing(); towerHook(); } else if(ui.tview||ui.thost){ if(s==='lobby'&&ui.tview) { ui.tview.reset(); ui.tfallDone=false; } else if(s!=='lobby') towerLeave(); }
@@ -2337,11 +2370,26 @@ function busSlot(i,g,act){
   return `<div class="pkc bsc${anim?' fl':''}${anim&&last?(g.last.ok?' rbres-ok':' rbres-no'):''}"${anim?` style="--dd:${Math.round(-el)}ms" data-fd="${Math.round(450-el)}"`:''}><div class="pkin"><div class="pkf">${cardSvg(c)}</div><div class="pkf bk">${BUS_BACK}</div></div></div>`;
 }
 const RB_DR=['½','1','1½','2'], fmtDb=d=>d===0.5?'½ a drink':d===1?'1 drink':d===1.5?'1½ drinks':d+' drinks';
+const BUS3D=`<svg class="rbsvg" viewBox="0 0 170 84" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bsr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe45c"/><stop offset="1" stop-color="#f2b200"/></linearGradient><linearGradient id="bss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4a000"/><stop offset="1" stop-color="#9c6a00"/></linearGradient></defs>
+<rect x="9" y="52" width="26" height="22" rx="6" fill="#0c0c0c"/><rect x="103" y="52" width="26" height="22" rx="6" fill="#0c0c0c"/>
+<rect x="6" y="40" width="150" height="30" rx="7" fill="url(#bss)" stroke="#2a1a00" stroke-width="2"/>
+${[0,1,2,3,4,5].map(i=>`<rect x="${14+i*20}" y="46" width="15" height="12" rx="2.5" fill="#9fd8ff" stroke="#2a1a00" stroke-width="1.6"/>`).join('')}<rect x="6" y="62" width="150" height="4" fill="#1a1200" opacity=".85"/>
+<path d="M10 40 L22 8 H138 L148 22 L156 40 Z" fill="url(#bsr)" stroke="#2a1a00" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="30" y="14" width="26" height="10" rx="3" fill="#fff6b0" opacity=".7"/><rect x="66" y="14" width="26" height="10" rx="3" fill="#fff6b0" opacity=".7"/><rect x="102" y="14" width="26" height="10" rx="3" fill="#fff6b0" opacity=".7"/>
+<path d="M30 31H128" stroke="#2a1a00" stroke-width="3" opacity=".75"/>
+<path d="M140 22 L154 36 H142 Z" fill="#274a6b" stroke="#2a1a00" stroke-width="1.6"/>
+<circle cx="34" cy="11" r="4.2" fill="#ff2b2b" class="rbl l1"/><circle cx="126" cy="11" r="4.2" fill="#ff2b2b" class="rbl l2"/>
+<rect x="150" y="42" width="9" height="9" rx="2" fill="#fffbd0" stroke="#2a1a00" stroke-width="1.5"/></svg>`;
+const RB_SHORT=['Colour','Hi / Lo','In / Out','Suit'];
 const RB_Q=['Red or black?','Higher or lower than the first card?','Inside or outside the first two?','Which suit?'];
 const RB_NAMES=['Colour','Higher / lower','Inside / outside','Suit'];
 function vBus(){
   const g=session.game, me=profile.username, act=g.players[g.turn], mine=!g.over&&twMay(act.name)&&!g.pending, st=g.stage;
-  const road=`<div class="rbroad"><div class="rbtrack"><i style="width:${g.over?100:st/3*100}%"></i></div>${RB_NAMES.map((n,i)=>`<div class="rbs ${g.over?'on':i<st?'on':i===st?'cur':''}" style="left:${i/3*100}%"><i>${i<st||g.over?'✓':i+1}</i><span>${n}</span><em>miss = ${RB_DR[i]}</em></div>`).join('')}<div class="rbbus" style="left:${g.over?100:st/3*100}%">${busLogo()}</div></div>`;
+  const BX=i=>22+i*18.67, bx=g.over?106:BX(st), px=ui.rbX===undefined?bx:ui.rbX; ui.rbTo=bx;
+  const road=`<div class="rbscene${g.over?' won':''}"><div class="rbsky"></div><div class="rbcity"></div>
+    <div class="rbplane"><div class="rbline"></div></div>
+    ${RB_NAMES.map((n,i)=>`<div class="rbpost ${g.over||i<st?'done':i===st?'cur':''}" style="left:${BX(i)}%"><div class="rbsign"><b>${g.over||i<st?'✓':'STOP'}</b></div><i class="pole"></i><span>${RB_SHORT[i]}</span><em>miss ${RB_DR[i]}</em></div>`).join('')}
+    <div class="rbbus3d" data-px="${px}" style="left:${px}%"><div class="rbshadow"></div><div class="rbheadl"></div>${BUS3D}<div class="rbarm"><div class="rbstop"><b>STOP</b></div><i></i></div></div></div>`;
   const slots=[0,1,2,3].map(i=>busSlot(i,g,act)).join('');
   const B=[[['red','RED','rb-red'],['black','BLACK','rb-blk']],[['higher','HIGHER ▲',''],['lower','LOWER ▼','']],[['inside','INSIDE',''],['outside','OUTSIDE','']],[['S','♠','rb-blk'],['H','♥','rb-red'],['D','♦','rb-red'],['C','♣','rb-blk']]][st];
   let body;
@@ -2359,6 +2407,14 @@ function vBus(){
     <div class="rrow">${panel}</div>
     ${road}<div class="rbcards"><div class="pkc bsc pkdeck"><div class="pkin"><div class="pkf">${BUS_BACK}</div></div></div>${slots}</div>
     <div class="twbar">${body}</div></div>`;
+}
+function busHook(){
+  const sc=document.querySelector('.rbscene'), bus=document.querySelector('.rbbus3d'); if(!sc||!bus) return;
+  const from=+bus.dataset.px, to=ui.rbTo; ui.rbX=to;
+  if(Math.abs(from-to)<0.5) return;
+  sc.classList.add('drive');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ bus.style.left=to+'%'; }));
+  clearTimeout(ui._rbT); ui._rbT=setTimeout(()=>{ const e=document.querySelector('.rbscene'); if(e) e.classList.remove('drive'); },1050);
 }
 function busUpdate(r){
   const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
