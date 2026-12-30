@@ -12,6 +12,7 @@ const { Tower } = require('./tower.js');
 const { Bus } = require('./bus.js');
 const { Poker } = require('./poker.js');
 const { Cross } = require('./cross.js');
+const Bots = require('./bots.js');
 
 const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -105,7 +106,7 @@ const pub = (u, viewer) => (u.private && u !== viewer)
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u) }, cosm(u));
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
-  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: gst(u), gx: gxs(u), ...cosm(u),
+  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -136,15 +137,45 @@ function autoDrink(r) {              // "drinking off": nobody counts, so every 
     else if (g.phase === 'count' && g.pending) { const ev = Engine.resolveCount(g); if (ev && (ev.kind === 'shrink' || ev.kind === 'over')) evOf(g, ev, a ? a.name : ''); }
   } catch (e) { console.error('autoDrink', e); }
 }
-const touch = r => { if (r.opts && r.opts.noDrink) autoDrink(r); r.v++; r.touched = Date.now(); save(); };
+const BOTT = new Set();
+function botNeeded(r) {
+  const g = r.game; if (!g || g.over || !r.players.some(p => p.bot)) return false;
+  const bot = n => r.players.some(p => p.bot && p.name === n);
+  if (g.kind === 'golf') return g.phase === 'play' ? bot(g.players[g.turn].name) : g.phase === 'results' ? r.players.some(p => p.bot && !g.done[p.name]) : g.phase === 'rule' ? bot(g.picker) : false;
+  if (g.kind === 'poker') return g.phase === 'settle' ? g.pending.some(x => bot(x.name)) : ['pre', 'flop', 'turn', 'river'].includes(g.phase) && bot(g.players[g.turn].name);
+  return false;
+}
+function botSched(r) {
+  if (BOTT.has(r.code) || !botNeeded(r)) return; BOTT.add(r.code);
+  const g = r.game, quick = (g.kind === 'golf' && g.phase !== 'play') || g.phase === 'settle';
+  setTimeout(() => { BOTT.delete(r.code); try { botTick(r); } catch (e) { console.error('bot', e); } }, quick ? 450 : 1100 + Math.random() * 900);
+}
+function botTick(r) {
+  if (!DB.rooms[r.code] || !botNeeded(r)) return; const g = r.game, bot = n => r.players.some(p => p.bot && p.name === n);
+  if (g.kind === 'golf') {
+    if (g.phase === 'results') { r.players.filter(p => p.bot && !g.done[p.name]).forEach(p => Golf.countDone(g, p.name)); }
+    else if (g.phase === 'rule') { const ev = Golf.setRule(g, Bots.golfRule()); evOf(g, ev, g.picker || 'bot'); }
+    else {
+      const a = g.players[g.turn], mv = Bots.golfMove(g, a.name); if (!mv) return;
+      const ev = mv.op === 'draw' ? Golf.draw(g, mv.from) : mv.op === 'swap' ? Golf.swap(g, mv.idx) : mv.op === 'discard' ? Golf.discard(g) : Golf.knock(g);
+      if (ev.kind === 'error') return; evOf(g, ev, a.name);
+      if (ev.kind === 'hole' || ev.kind === 'over') golfCredit(r); else creditProgress(r);
+    }
+  } else if (g.kind === 'poker') {
+    if (g.phase === 'settle') { g.pending.filter(x => bot(x.name)).map(x => x.name).forEach(n => Poker.countDone(g, n)); }
+    else { const a = g.players[g.turn], ev = Poker.decide(g, a.name, Bots.pokerChoice(g, a)); if (ev.kind === 'error') return; evOf(g, ev, a.name); if (g.res && g.credHand !== g.hand) pokerCredit(r); }
+  }
+  touch(r);
+}
+const touch = r => { if (r.opts && r.opts.noDrink) autoDrink(r); r.v++; r.touched = Date.now(); save(); botSched(r); };
 function roomView(r, who) {
   const g = r.game; let game = null;
   if (g) {
-    if (g.kind === 'golf') game = Golf.view(g, [who].concat(who && who === r.host ? r.players.filter(p => p.test).map(p => p.name) : []));
+    if (g.kind === 'golf') game = Golf.view(g, [who].concat(who && who === r.host ? r.players.filter(p => p.test && !p.bot).map(p => p.name) : []));
     else if (g.kind === 'tower') game = Tower.view(g);
     else if (g.kind === 'bus') game = Bus.view(g);
     else if (g.kind === 'cross') game = Cross.view(g);
-    else if (g.kind === 'poker') game = Poker.view(g, [who].concat(who && who === r.host ? r.players.filter(p => p.test).map(p => p.name) : []));
+    else if (g.kind === 'poker') game = Poker.view(g, [who].concat(who && who === r.host ? r.players.filter(p => p.test && !p.bot).map(p => p.name) : []));
     else {
     const { deck, discard, ...rest } = g;
     game = JSON.parse(JSON.stringify(rest));
@@ -153,7 +184,7 @@ function roomView(r, who) {
   }
   return { code: r.code, v: r.v, kind: r.kind || 'deathbox', host: r.host, opts: r.opts, game, notice: r.notice || null,
     players: r.players.map(p => { const u = p.test ? null : user(p.name);
-      return { id: p.id, name: p.name, test: !!p.test, avaColor: u ? (u.avaColor || null) : null,
+      return { id: p.id, name: p.name, test: !!p.test, bot: !!p.bot, avaColor: u ? (u.avaColor || null) : null,
         private: !!(u && u.private), stats: (u && !u.private) ? u.stats : null, ...(u ? cosm(u) : { creator: false, badgePick: null }) }; }) };
 }
 function deleteRoom(code) {
@@ -195,6 +226,10 @@ function leaveRoom(u) {
   if (r.host === u.username) r.host = real[0].name;         // (lobby or finished game) hand the host role on
   touch(r);
 }
+function pokerCredit(r) {
+  const g = r.game; g.credHand = g.hand;
+  g.res.rows.forEach(row => { const u = realUser(r, row.name); if (!u) return; const k = gxs(u).poker[g.house ? 'solo' : 'multi'], en = entry(u, r).pk; k.h++; en[g.house ? 'sh' : 'mh']++; if (row.kind === 'win') { k.w++; en[g.house ? 'sw' : 'mw']++; } });
+}
 function golfCredit(r) {                // hole just finished? hand its drinks to the real players' stats and game log
   const g = r.game; if (!g || g.kind !== 'golf' || g.solo) return;
   const done = g.card.length; g.credHoles = g.credHoles || 0;
@@ -212,7 +247,7 @@ function seatOf(r, u) { return r.players.find(p => p.name === u.username); }
 function canAct(r, u) {
   const g = r.game; if (!g || g.over) return false;
   const actor = g.players[g.turn], seat = r.players.find(p => p.id === actor.id);
-  return actor.name === u.username || !!(seat && seat.test && r.host === u.username);
+  return actor.name === u.username || !!(seat && seat.test && !seat.bot && r.host === u.username);
 }
 function entry(u, r) {                 // this player's log row for the game in room r (created on first activity)
   const g = r.game; g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
@@ -248,12 +283,12 @@ async function api(req, res, url) {
     const buf = Buffer.from(u.photo.split(',')[1], 'base64');
     res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=31536000, immutable' }); return res.end(buf);
   }
-  if (p === '/check') { const v = (q.get('u') || '').trim(); return send(res, 200, { state: !NAME_RE.test(v) ? 'invalid' : user(v) ? 'taken' : 'ok' }); }
+  if (p === '/check') { const v = (q.get('u') || '').trim(); return send(res, 200, { state: !NAME_RE.test(v) ? 'invalid' : (user(v) || Bots.isBotName(v)) ? 'taken' : 'ok' }); }
   if (p === '/signup') {
     const name = String(b.username || '').trim(), pass = String(b.passcode || '');
     if (!NAME_RE.test(name)) return fail(res, 400, '3–16 letters, numbers or underscores.');
     if (!/^\d{6}$/.test(pass)) return fail(res, 400, 'Passcode must be 6 digits.');
-    if (user(name)) return fail(res, 409, '@' + name + ' is already taken.');
+    if (user(name) || Bots.isBotName(name)) return fail(res, 409, '@' + name + ' is already taken.');
     const salt = crypto.randomBytes(16).toString('hex');
     const u = { username: name, salt, hash: hashPass(pass, salt), avaColor: null, stats: blankStats(), friends: [], room: null, created: Date.now() };
     DB.users[key(name)] = u; const token = newToken(u); save();
@@ -277,6 +312,7 @@ async function api(req, res, url) {
   if (p === '/profile') {
     if (/^#[0-9a-fA-F]{6}$/.test(b.avaColor || '')) me.avaColor = b.avaColor;
     if (typeof b.private === 'boolean') me.private = b.private;
+    if (typeof b.dryDefault === 'boolean') me.dryDefault = b.dryDefault;
     // Only the creator account may hand-pick which badge is shown (null = automatic, -1 = none, 0..14 = a specific tier).
     if (isCreator(me) && 'badgePick' in b) me.badgePick = (b.badgePick === null) ? null : (Number.isInteger(b.badgePick) && b.badgePick >= -1 && b.badgePick <= 14 ? b.badgePick : me.badgePick);
     if ('photo' in b) {
@@ -361,6 +397,7 @@ async function api(req, res, url) {
     const kind = ['golf', 'tower', 'bus', 'poker', 'cross'].includes(b.kind) ? b.kind : 'deathbox';
     const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'bus' || kind === 'cross' ? { countSec: 0.75 } : kind === 'poker' ? { bet: 3, countSec: 0.75 } : kind === 'tower' ? { countSec: 0.75, custom: ['', '', '', '', ''] } : kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
       players: [{ id: uid(), name: me.username }] };
+    if (me.dryDefault && kind !== 'bus') r.opts.noDrink = true;
     DB.rooms[code] = r; me.room = code; save(); return send(res, 200, { room: roomView(r, me.username) });
   }
   if (p === '/room/join') {
@@ -388,13 +425,21 @@ async function api(req, res, url) {
     else if (r.kind === 'golf' && b.holes !== undefined) r.opts.holes = Golf.clampHoles(b.holes);
     if (r.kind === 'tower' && Array.isArray(b.custom)) r.opts.custom = b.custom.slice(0, 5).map(Tower.cleanText);
     if (r.kind === 'poker' && b.bet !== undefined) r.opts.bet = Poker.clampBet(b.bet);
-    if (typeof b.noDrink === 'boolean') r.opts.noDrink = b.noDrink;
+    if (typeof b.noDrink === 'boolean') { r.opts.noDrink = b.noDrink; if (!b.noDrink && r.kind !== 'golf') r.players = r.players.filter(p => !p.bot); }
     if (b.countSec !== undefined) r.opts.countSec = Engine.clampSec(b.countSec);
     touch(r); return send(res, 200, { room: roomView(r, me.username) });
   }
   if (p === '/room/addseat') {
     if (!host() || r.game || r.players.length >= seatsMax(r)) return fail(res, 400, 'Can’t add a seat');
     const n = r.players.length + 1; r.players.push({ id: uid(), name: 'Test' + n, test: true }); touch(r); return send(res, 200, { room: roomView(r, me.username) });
+  }
+  if (p === '/room/bots') {
+    const ok = r.kind === 'golf' || ((r.kind === 'poker' || r.kind === 'tower') && r.opts.noDrink);
+    if (!host() || r.game || !ok) return fail(res, 400, 'Robots can’t join this game right now.');
+    const want = Math.max(0, Math.min(3, Math.round(+b.n) || 0)), humans = r.players.filter(p => !p.bot);
+    const n = Math.min(want, seatsMax(r) - humans.length), keep = r.players.filter(p => !p.bot);
+    const bots = Bots.NAMES.slice(0, Math.max(0, n)).map(nm => ({ id: uid(), name: nm, test: true, bot: true }));
+    r.players = keep.concat(bots); touch(r); return send(res, 200, { room: roomView(r, me.username) });
   }
   if (p === '/room/rmseat') {
     if (!host() || r.game) return fail(res, 400, 'Can’t remove');
@@ -425,10 +470,10 @@ async function api(req, res, url) {
   if (p === '/room/poker') {
     if (!g || g.kind !== 'poker') return fail(res, 400, 'Not a Poker game.');
     const op = String(b.op || ''), seatP = n => r.players.find(s => s.name === n), actorP = g.players[g.turn];
-    const may = n => { const st = seatP(n); return !!st && (n === me.username || (st.test && host())); };
+    const may = n => { const st = seatP(n); return !!st && (n === me.username || (st.test && !st.bot && host())); };
     let ev = { kind: 'error' };
     if (op === 'decide') { if (!actorP || !may(actorP.name)) return fail(res, 403, 'Not your turn.'); ev = Poker.decide(g, actorP.name, String(b.choice || ''));
-      if (ev.kind !== 'error' && g.res && g.credHand !== g.hand) { g.credHand = g.hand; g.res.rows.forEach(row => { const u = realUser(r, row.name); if (!u) return; const k = gxs(u).poker[g.house ? 'solo' : 'multi'], en = entry(u, r).pk; k.h++; en[g.house ? 'sh' : 'mh']++; if (row.kind === 'win') { k.w++; en[g.house ? 'sw' : 'mw']++; } }); } }
+      if (ev.kind !== 'error' && g.res && g.credHand !== g.hand) pokerCredit(r); }
     else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); const pi = g.pending.find(x => x.name === nm); ev = Poker.countDone(g, nm); if (ev.kind === 'counted' && pi) gxCount(r, nm, 'poker', pi.n, g.opts.countSec); }
     else if (op === 'next') { if (!host()) return fail(res, 403, 'Only the host can deal.'); ev = Poker.next(g); }
     else if (op === 'end') { if (!host()) return fail(res, 403, 'Only the host can end the game.'); ev = Poker.end(g); }
@@ -481,12 +526,12 @@ async function api(req, res, url) {
       ev = op === 'draw' ? Golf.draw(g, b.from) : op === 'swap' ? Golf.swap(g, +b.idx) : op === 'discard' ? Golf.discard(g) : Golf.knock(g);
     } else if (op === 'countdone') {
       const nm = String(b.name || me.username), seat = seatOf2(nm);
-      if (!seat || !(nm === me.username || (seat.test && host()))) return fail(res, 403, 'Not yours to finish.');
+      if (!seat || !(nm === me.username || (seat.test && !seat.bot && host()))) return fail(res, 403, 'Not yours to finish.');
       ev = Golf.countDone(g, nm);
     } else if (op === 'next') { if (!host()) return fail(res, 403, 'Only the host moves on.'); ev = Golf.advance(g); }
     else if (op === 'rule') {
       const pk = g.picker, seat = seatOf2(pk);
-      if (g.phase !== 'rule' || !(pk === me.username || (seat && seat.test && host()))) return fail(res, 403, 'Not your pick.');
+      if (g.phase !== 'rule' || !(pk === me.username || (seat && seat.test && !seat.bot && host()))) return fail(res, 403, 'Not your pick.');
       ev = Golf.setRule(g, b.id ? String(b.id) : null);
     }
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
@@ -544,4 +589,4 @@ const server = http.createServer(async (req, res) => {
   } catch (e) { console.error(e); if (!res.headersSent) fail(res, 500, 'Server error'); }
 });
 setInterval(() => { const cut = Date.now() - 12 * 3600e3; Object.values(DB.rooms).forEach(r => { if ((r.touched || 0) < cut) deleteRoom(r.code); }); }, 600000).unref();
-load().then(() => server.listen(PORT, () => console.log('Bargo server on :' + PORT + (REMOTE ? ' (' + STORE + ' storage)' : ' (file storage: ' + DATA_DIR + ')'))));
+load().then(() => { Object.values(DB.rooms).forEach(botSched); return server.listen(PORT, () => console.log('Bargo server on :' + PORT + (REMOTE ? ' (' + STORE + ' storage)' : ' (file storage: ' + DATA_DIR + ')'))); });

@@ -938,8 +938,8 @@ const saveProfile = () => store.set(LS_PREFS, JSON.stringify({sound:profile.soun
 const saveSession = () => {};
 const NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
 function applyMe(m){
-  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv]);
-  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.ctext=m.ctext||null; profile.friends=m.friends.map(f=>f.username);
+  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.dryDefault,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv]);
+  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.dryDefault=!!m.dryDefault; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.ctext=m.ctext||null; profile.friends=m.friends.map(f=>f.username);
   profile.incoming=[]; profile.outgoing=[]; profile.invites=[]; profile.room=m.room;
   remember({username:m.username,avaColor:m.avaColor,pv:m.pv||0,stats:m.stats,private:!!m.private,creator:!!m.creator,ctext:m.ctext||null,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
   const changed = sig!==ui.meSig; ui.meSig=sig; return changed;
@@ -1416,8 +1416,16 @@ function vHome(){
 function countCtl(s,isHost){
   const off=!!(s.opts&&s.opts.noDrink);
   const tog=`<div class="toggle"><div><b>Drinking</b><div class="muted">${off?'OFF · No counts, no beers logged — just play. Tipsy Tower becomes regular Jenga.':'ON · Wrong guesses mean counts, and beers are tracked.'}</div></div><button class="sw ${off?'':'on'}" ${isHost?'data-act="optdrink"':'disabled style="opacity:.55"'} aria-label="Drinking"></button></div>`;
-  if(off) return tog;
-  return tog+'<hr class="sep">'+countCtlSlider(s,isHost);
+  const bc=botCtl(s,isHost);
+  if(off) return tog+bc;
+  return tog+bc+'<hr class="sep">'+countCtlSlider(s,isHost);
+}
+function botCtl(s,isHost){
+  const k=s.kind, off=!!(s.opts&&s.opts.noDrink);
+  if(!(k==='golf'||((k==='poker'||k==='tower')&&off))) return '';
+  const n=s.players.filter(p=>p.bot).length, humans=s.players.length-n, mx=k==='tower'?6:4;
+  return `<hr class="sep"><div><b>Robot opponents</b><div class="muted">${k==='golf'&&!off?'Play solo against the house. ':''}Medium-to-hard robots take their own turns. Pick 0–3.</div>
+    <div style="display:flex;gap:8px;margin-top:10px">${[0,1,2,3].map(i=>`<button class="btn ${n===i?'cta':'ghost'} sm" style="flex:1" ${isHost&&humans+i<=mx?`data-act="setbots" data-n="${i}"`:'disabled style="flex:1;opacity:.5"'}>${i}</button>`).join('')}</div></div>`;
 }
 function countCtlSlider(s,isHost){
   const v=countSecOf(s), pos=x=>((x-0.3)/1.7*100).toFixed(2)+'%';
@@ -1439,7 +1447,7 @@ function vLobby(){
     <div class="glass p" style="text-align:center"><div class="eyebrow">Room code</div>
       <div class="codetiles" aria-label="Room code ${esc(s.code)}">${s.code.split('').map(c=>`<div class="ct">${esc(c)}</div>`).join('')}</div>
       <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
-    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}${crown(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${p.test?`<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">TEST</span>${isHost?`<button class="ico" data-act="rmseat" data-id="${p.id}" style="width:32px;height:32px;margin-left:auto" aria-label="Remove seat">✕</button>`:''}`:'<span class="live" aria-label="online"></span>'}</div>`).join('')}</div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}${crown(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${p.test?`<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">${p.bot?'ROBOT':'TEST'}</span>${isHost&&!p.bot?`<button class="ico" data-act="rmseat" data-id="${p.id}" style="width:32px;height:32px;margin-left:auto" aria-label="Remove seat">✕</button>`:''}`:'<span class="live" aria-label="online"></span>'}</div>`).join('')}</div>
       ${n<6&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">Room rules · set by the host</div>
       <div class="toggle"><div><b>Reshuffle on Shrink</b><div class="muted">${s.opts.reshuffle?'ON · When the deck runs out, whoever is up picks 4 piles to keep (then 1). The other piles are shuffled into a new deck. 3×3 → 2×2 → 1×1.':'OFF · No reshuffle. Once the deck is out, boxes disappear one by one until none are left.'}</div></div><button class="sw ${s.opts.reshuffle?'on':''}" ${isHost?'data-act="opt"':'disabled style="opacity:.55"'} aria-label="Reshuffle on shrink"></button></div>
@@ -1656,7 +1664,7 @@ async function passDone(){
 /* ---- room sync ---- */
 function ctl(g){                                    // can this device act for the player whose turn it is?
   const a=g.players[g.turn], seat=session.players.find(s=>s.id===a.id);
-  return a.name===profile.username || !!(seat&&seat.test&&session.host===profile.username);
+  return a.name===profile.username || !!(seat&&seat.test&&(!seat.bot||g.kind==='tower')&&session.host===profile.username);
 }
 function applyRoom(r){
   if(!r){ session=null; return; }
@@ -1803,6 +1811,7 @@ const ACTIONS = {
     try{ if(navigator.share){ await navigator.share({text}); return; } }catch(e){}
     toast(await copyText(text)?'Code message copied':'Code: '+session.code);
   },
+  async setbots(d){ await roomOp('bots',{n:+d.n}); SFX.join(); render(); },
   async addseat(){ await roomOp('addseat'); SFX.join(); render(); },
   async rmseat(d){ await roomOp('rmseat',{id:d.id}); render(); },
   async optdrink(){ await roomOp('opts',{noDrink:!(session.opts&&session.opts.noDrink)}); SFX.toggle(!(session.opts&&session.opts.noDrink)); render(); },
@@ -1884,6 +1893,7 @@ const ACTIONS = {
       <div class="swatches">${AVA_COLORS.map(c=>`<button class="sw2 ${profile.avaColor===c?'on':''}" data-act="avacolor" data-c="${c}" style="background:linear-gradient(145deg,${shade(c,.12)},${shade(c,-.42)})" aria-label="Color ${c}"></button>`).join('')}</div>
       <label class="colorpick"><input type="color" id="avacustom" value="${col}" aria-label="Custom color"><span class="muted">Pick any custom color</span></label>
       <div class="toggle"><div><b>Public profile</b><div class="muted">${profile.private?'OFF · Private: you don’t show up in search and nobody can see your stats.':'ON · Anyone can find you by username and see your stats.'}</div></div><button class="sw ${profile.private?'':'on'}" data-act="privtoggle" aria-label="Public profile"></button></div>
+      <div class="toggle"><div><b>Drinking</b><div class="muted">${profile.dryDefault?'OFF · New rooms you create start with drinking off (no counts, no beer tracking).':'ON · New rooms start with drinking on. You can still switch it per room.'}</div></div><button class="sw ${profile.dryDefault?'':'on'}" data-act="drytoggle" aria-label="Drinking default"></button></div>
       ${profile.creator?`<div class="eyebrow" style="margin-top:6px">Creator badge · show whichever you want</div>
       <div class="bpick"><div class="half"><button class="${profile.badgePick==null?'on':''}" data-act="pickbadge" data-i="auto">Automatic (earned)</button><button class="${profile.badgePick===-1?'on':''}" data-act="pickbadge" data-i="-1">No rank badge</button></div>
       ${LADDER.map((e,i)=>`<button class="${profile.badgePick===i?'on':''}" data-act="pickbadge" data-i="${i}" aria-label="${e.label}">${badgeSvg(e,34)}<span>${e.label}</span></button>`).join('')}</div>`:''}
@@ -1909,6 +1919,10 @@ const ACTIONS = {
     const v=d.i==='auto'?null:parseInt(d.i,10);
     profile.badgePick=v; remember({username:profile.username,badgePick:v}); SFX.select&&SFX.select(); buzz(10); render(); ACTIONS.profile();
     const r=await api('POST','/profile',{badgePick:v}); if(r.me){ applyMe(r.me); render(); ACTIONS.profile(); }
+  },
+  async drytoggle(){
+    profile.dryDefault=!profile.dryDefault; SFX.toggle(!profile.dryDefault); buzz(10); ACTIONS.profile();
+    const r=await api('POST','/profile',{dryDefault:profile.dryDefault}); if(r.me){ applyMe(r.me); ACTIONS.profile(); }
   },
   async privtoggle(){
     profile.private=!profile.private; remember({username:profile.username,private:profile.private}); SFX.toggle(!profile.private); buzz(10); ACTIONS.profile();
@@ -2033,7 +2047,7 @@ function vGolfLobby(){
     <div class="glass p" style="text-align:center"><div class="eyebrow">Room code</div>
       <div class="codetiles" aria-label="Room code ${esc(s.code)}">${s.code.split('').map(c=>`<div class="ct">${esc(c)}</div>`).join('')}</div>
       <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
-    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${isHost&&p.test?`<button class="btn ghost sm" data-act="rmseat" data-id="${p.id}">Remove</button>`:''}</div>`).join('')}</div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${isHost&&p.bot?'<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">ROBOT</span>':p.test?`<button class="btn ghost sm" data-act="rmseat" data-id="${p.id}">Remove</button>`:''}</div>`).join('')}</div>
       ${n<4&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">Room rules · set by the host</div>
       <div><b>Holes</b><div class="muted">Par 3, 4 and 5 holes mix in (a 9-hole round has two par 3s and two par 5s). Par = how many cards you hold.</div>
@@ -2089,7 +2103,7 @@ function vGolf(){
 }
 function gResultsHtml(g){
   const h=g.card[g.card.length-1], me=profile.username, isHost=session.host===me, rows=Object.keys(h.rows).sort((a,b)=>h.rows[a].score-h.rows[b].score);
-  const mineSeat=n=>{ const s=session.players.find(x=>x.name===n); return n===me||!!(s&&s.test&&isHost); };
+  const mineSeat=n=>{ const s=session.players.find(x=>x.name===n); return n===me||!!(s&&s.test&&!s.bot&&isHost); };
   return `<div class="glass p gres"><div class="eyebrow">Hole ${h.hole+1} · Par ${h.par}${h.rule?' · '+esc(GRULES[h.rule]):''}</div>
     ${rows.map(n=>{ const r=h.rows[n], done=g.done[n]||r.left;
       return `<div class="grow ${r.win?'win':''}"><div class="gr1">${avatar(n,'sm')}<b>${esc(n)}${r.left?' · left':''}</b><span class="gs">${gMk(r.score,h.par)}</span></div>
@@ -2099,7 +2113,7 @@ function gResultsHtml(g){
     ${isHost?`<button class="btn cta" data-act="gnext" ${gAllDone(g)?'':'disabled'}>${g.hole+1>=g.opts.holes?'Final results →':'Next hole →'}</button>`:`<button class="btn" disabled>${gAllDone(g)?'Waiting for @'+esc(session.host)+'…':'Waiting for the counts…'}</button>`}</div>`;
 }
 function gRuleHtml(g){
-  const me=profile.username, seat=session.players.find(x=>x.name===g.picker), mine=g.picker===me||!!(seat&&seat.test&&session.host===me), last=g.card.slice(-3);
+  const me=profile.username, seat=session.players.find(x=>x.name===g.picker), mine=g.picker===me||!!(seat&&seat.test&&!seat.bot&&session.host===me), last=g.card.slice(-3);
   const tot=n=>last.reduce((s,h)=>s+((h.rows[n]||{}).score||0),0);
   return `<div class="glass p gres"><div class="eyebrow">Rule pick · after hole ${g.hole}</div>
     <h2 class="d" style="margin:6px 0">@${esc(g.picker)} leads the last ${last.length} holes</h2><div class="muted">Lowest total over the previous ${last.length} holes (${tot(g.picker)}). They pick a house rule for the next holes.${g.rule?` Current: ${esc(GRULES[g.rule])}.`:''}</div>
@@ -2225,7 +2239,7 @@ function vTowerLobby(){
     <div class="glass p" style="text-align:center"><div class="eyebrow">Room code</div>
       <div class="codetiles" aria-label="Room code ${esc(s.code)}">${s.code.split('').map(c=>`<div class="ct">${esc(c)}</div>`).join('')}</div>
       <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
-    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${isHost&&p.test?`<button class="btn ghost sm" data-act="rmseat" data-id="${p.id}">Remove</button>`:''}</div>`).join('')}</div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${isHost&&p.bot?'<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">ROBOT</span>':p.test?`<button class="btn ghost sm" data-act="rmseat" data-id="${p.id}">Remove</button>`:''}</div>`).join('')}</div>
       ${n<6&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">Custom tiles · up to 5</div>
       <div class="muted">Blank tiles do nothing when pulled — the puller types a rule and the tile goes back on top. A rule only fires when its tile is pulled again. Pre-write some here or leave them blank. They’re saved for Play Again.</div>
@@ -2238,7 +2252,7 @@ function vTowerLobby(){
     ${isHost?`<button class="btn cta" data-act="start">${n<2?'Start Solo Tower':'Build the Tower'}</button>`:`<button class="btn cta" disabled>Waiting for @${esc(s.host)} to start…</button>`}
     <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
 }
-const twMay=name=>{ const s=session.players.find(x=>x.name===name); return name===profile.username||!!(s&&s.test&&session.host===profile.username); };
+const twMay=name=>{ const s=session.players.find(x=>x.name===name); return name===profile.username||!!(s&&s.test&&(!s.bot||session.kind==='tower')&&session.host===profile.username); };
 function twFxHtml(g){
   const f=g.fx; if(!f) return '';
   const pm=twMay(f.puller);
@@ -2298,7 +2312,7 @@ document.addEventListener('input',e=>{ if(e.target&&e.target.id==='twtext') ui.t
 document.addEventListener('change',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('tileinp')&&session&&session.host===profile.username&&!session.game){ const c=[...document.querySelectorAll('.tileinp')].map(x=>x.value.trim().slice(0,80)); roomOp('opts',{custom:c}); } });
 function towerSync(){
   const g=session&&session.game; if(!ui.tview||!g||g.kind!=='tower') return;
-  ui.tview.update({ poses:g.poses, sel:g.sel, over:g.over, canPlay:g.phase==='pull'&&ctl(g)&&!ui.tposting&&!ui.counting, fall:g.over?g.fall:null, fallKey:g.over?(session.code+':'+g.pulls):null });
+  ui.tview.update({ poses:g.poses, sel:g.sel, over:g.over, canPlay:g.phase==='pull'&&ctl(g)&&!ui.tposting&&!ui.counting, bot:!!((session.players.find(x=>x.id===g.players[g.turn].id)||{}).bot), fall:g.over?g.fall:null, fallKey:g.over?(session.code+':'+g.pulls):null });
 }
 function towerHook(){
   const ph=$('#thost'); if(!ph) return;
@@ -2521,7 +2535,7 @@ function vPokerLobby(){
     <div class="glass p" style="text-align:center"><div class="eyebrow">Room code</div>
       <div class="codetiles" aria-label="Room code ${esc(s.code)}">${s.code.split('').map(c=>`<div class="ct">${esc(c)}</div>`).join('')}</div>
       <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
-    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · 1 to 4</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}${crown(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${p.test?`<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">TEST</span>${isHost?`<button class="ico" data-act="rmseat" data-id="${p.id}" style="width:32px;height:32px;margin-left:auto" aria-label="Remove seat">✕</button>`:''}`:'<span class="live" aria-label="online"></span>'}</div>`).join('')}</div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · 1 to 4</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}${crown(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${p.test?`<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">${p.bot?'ROBOT':'TEST'}</span>${isHost&&!p.bot?`<button class="ico" data-act="rmseat" data-id="${p.id}" style="width:32px;height:32px;margin-left:auto" aria-label="Remove seat">✕</button>`:''}`:'<span class="live" aria-label="online"></span>'}</div>`).join('')}</div>
       ${n<4&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div><div class="muted">You get 2 hidden cards and 5 shared cards come out. With 2–4 players you play each other; alone, you play the house. <b>No betting rounds</b> — instead you can <b>fold</b> before the flop (0.75× the bet) or after it (1×), or <b>stay</b> to the showdown. The best hand among everyone who stayed wins and drinks nothing. Playing alone, you face the house: it needs at least a pair to beat you, and if it only has a high card that beats yours it's a draw — a flat 3 count. Everyone else drinks the bet × the multiplier of the winning hand, from 0.75× (high card) up to 12× (royal flush). If everyone else folds, the last player standing wins. A tie for best is a push. You only see your own cards and the board.</div>${dry()?'':`<hr class="sep">${betCtl(s,isHost)}`}<hr class="sep">${countCtl(s,isHost)}</div>
     <p class="muted" style="text-align:center;margin:0">Poker is just for fun — nothing is saved to your stats.</p>
@@ -2707,7 +2721,7 @@ function vCrossLobby(){
     <div class="glass p" style="text-align:center"><div class="eyebrow">Room code</div>
       <div class="codetiles" aria-label="Room code ${esc(s.code)}">${s.code.split('').map(c=>`<div class="ct">${esc(c)}</div>`).join('')}</div>
       <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
-    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order · 1 to 6</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}${crown(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${p.test?`<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">TEST</span>${isHost?`<button class="ico" data-act="rmseat" data-id="${p.id}" style="width:32px;height:32px;margin-left:auto" aria-label="Remove seat">✕</button>`:''}`:'<span class="live" aria-label="online"></span>'}</div>`).join('')}</div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order · 1 to 6</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}${crown(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${p.test?`<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">${p.bot?'ROBOT':'TEST'}</span>${isHost&&!p.bot?`<button class="ico" data-act="rmseat" data-id="${p.id}" style="width:32px;height:32px;margin-left:auto" aria-label="Remove seat">✕</button>`:''}`:'<span class="live" aria-label="online"></span>'}</div>`).join('')}</div>
       ${n<6&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div><div class="muted">Four piles in a cross, a stack in the middle. Guess <b>higher or lower</b> on any outer pile like Deathbox — miss and you count the cards in that pile (a tie doubles it). Get <b>2 in a row</b> and you must then guess the <b>color</b> of the next card. Wrong costs its face value (A = 11, J/Q/K = 10); right and you’re safe — keep guessing to pile cards into the middle, and a miss from there is free and just ends your turn. When the deck runs out the outer piles are reshuffled into four new piles, and every reshuffle multiplies the outer-pile penalty (×1.5, ×2.25, ×3.5, then ×5). With 10 cards or fewer left, it’s color guessing only. The game ends when every card is in the middle.</div><hr class="sep">${countCtl(s,isHost)}</div>
     <p class="muted" style="text-align:center;margin:0">${n<2?'Solo is just for fun — add a friend (2+ players) so it counts toward your stats.':'With 2+ players this game counts toward your Overall Stats.'}</p>

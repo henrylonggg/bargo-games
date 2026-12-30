@@ -63,7 +63,7 @@ export async function createTowerView(container, cb) {
     v.st = st; v.sel = st.sel === undefined ? null : st.sel; v.over = !!st.over;
     if (st.poses && !(v.mode === 'mine' || v.mode === 'placing' || v.mode === 'falling')) setTargets(st.poses);
     if (!st.poses && !st.fall && v.mode === 'watch' && v.poses) { v.poses = null; resetTargets(); }
-    v.canPlay = !!st.canPlay && !st.over;
+    v.canPlay = !!st.canPlay && !st.over; v.botMode = !!st.bot;
     if (st.fall && v.mode !== 'falling' && v.fallKey !== st.fallKey && v.fallKey !== 'local') { v.fallKey = st.fallKey; startFall(st.fall); }
     if (v.canPlay && v.mode === 'watch') startTurn();
     if (!v.canPlay && v.mode === 'mine' && !v.grab) endTurnToWatch();
@@ -91,7 +91,18 @@ export async function createTowerView(container, cb) {
   function startTurn() {
     const sim = new TowerSim(RAPIER); if (v.poses) sim.load(v.poses); else { sim.build(); }
     for (let i = 0; i < 240; i++) sim.world.step();
-    v.sim = sim; v.mode = 'mine'; v.base = sim.bodies.map(b => b.translation().y); v.grab = null; v.settle = null;
+    v.bot = null; v.sim = sim; v.mode = 'mine'; v.base = sim.bodies.map(b => b.translation().y); v.grab = null; v.settle = null;
+  }
+  function botPick() {                                   // a robot picks the safest block it can: a full row's middle block, nearest the tower's axis
+    const arr = v.sim.bodies.map(b => { const t = b.translation(); return [t.x, t.y, t.z]; }), lo = layoutOf(arr), c = [];
+    for (let i = 0; i < NBLOCKS; i++) { if (allowed(i)) continue; const p = arr[i]; c.push({ i, s: (lo.cnt[lo.lay[i]] === 3 ? 0 : 10) + Math.hypot(p[0], p[2]) + Math.random() * 0.25 }); }
+    c.sort((a, b) => a.s - b.s); return c.length ? c[Math.random() < 0.2 && c.length > 1 ? 1 : 0].i : null;
+  }
+  function botDrive(dt) {
+    const sim = v.sim, b = v.bot || (v.bot = { t: 0, ph: 0, id: null, d0: 0 }); b.t += dt;
+    if (b.ph === 0) { if (b.t < 1.3) return; const id = botPick(); if (id === null) { b.ph = 9; return; } b.id = id; v.sel = id; cb.onSelect && cb.onSelect(id); b.ph = 1; b.t = 0; }
+    else if (b.ph === 1) { if (b.t < 0.9) return; sim.grab(b.id); const ap = axisPx(b.id); v.grab = { id: b.id, ...ap, px0: 0, py0: 0, d0: sim.hold.d }; b.d0 = sim.hold.d; v.lastCheck = 0; b.ph = 2; b.t = 0; }
+    else if (b.ph === 2 && sim.hold) sim.pullTo(Math.min(L + 0.3, b.d0 + b.t * 0.7));
   }
   function endTurnToWatch() { if (v.sim) { v.poses = v.sim.snapshot(); setTargets(v.poses); } v.sim = null; v.mode = 'watch'; v.grab = null; }
   function startFall(poses) {
@@ -112,6 +123,7 @@ export async function createTowerView(container, cb) {
     if (sim && (v.mode === 'mine' || v.mode === 'placing' || v.mode === 'falling')) {
       sim.step(dt);
       for (let i = 0; i < NBLOCKS; i++) { const b = sim.bodies[i]; if (!b) continue; const t = b.translation(), q = b.rotation(); cur[i].p.set(t.x, t.y, t.z); cur[i].q.set(q.x, q.y, q.z, q.w); }
+      if (v.mode === 'mine' && v.botMode && !v.settle) botDrive(dt);
       if (v.mode === 'mine' && v.grab) {
         const h = sim.hold; v.lastCheck += dt;
         if (v.lastCheck > 0.08) { v.lastCheck = 0; if (sim.fallen(v.base) >= 0) { collapseNow(); } }
@@ -164,7 +176,7 @@ export async function createTowerView(container, cb) {
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); r0 = o.r; act = 'pinch'; if (v.grab) v.grab.hold = false; return; }
     act = 'orbit';
     if (v.mode === 'mine' && v.sel !== null && !v.settle) {
-      const id = pick(e.clientX, e.clientY);
+      const id = v.botMode ? null : pick(e.clientX, e.clientY);
       if (id === v.sel) { const sim = v.sim; if (!sim.hold) sim.grab(id); const ap = axisPx(id); v.grab = { id, ...ap, px0: e.clientX, py0: e.clientY, d0: sim.hold.d }; act = 'pull'; v.lastCheck = 0; cb.onPullStart && cb.onPullStart(); }
     }
   });
@@ -184,6 +196,7 @@ export async function createTowerView(container, cb) {
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', e => { e.preventDefault(); o.r = Math.max(2.6, Math.min(9.5, o.r * (1 + Math.sign(e.deltaY) * 0.08))); }, { passive: false });
   function tap(x, y) {
+    if (v.botMode) return;
     const id = pick(x, y);
     if (v.mode === 'mine' && !v.settle && !(v.sim && v.sim.hold)) {
       if (id === null) { if (v.sel !== null) { v.sel = null; cb.onSelect && cb.onSelect(null); } return; }
