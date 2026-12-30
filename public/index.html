@@ -2117,7 +2117,7 @@ function vGolf(){
   const won=g.card.filter(c=>c.rows[me]&&c.rows[me].win).length;
   const gtot={}; g.players.forEach(p=>{ gtot[p.name]=g.card.reduce((a,h)=>a+((h.rows[p.name]||{}).score||0),0); });
   const sorted=Object.values(gtot).sort((a,b)=>a-b), place=sorted.indexOf(gtot[me])+1, ORD=['1st','2nd','3rd','4th'], PCL=['gold','silver','bronze','gray'];
-  const lastS=g.card.length&&g.card[g.card.length-1].rows[me]?g.card[g.card.length-1].rows[me].score:'—';
+  const lh=g.card.length&&g.card[g.card.length-1].rows[me]?g.card[g.card.length-1]:null, lastS=lh?(lh.rows[me].score-lh.par===0?'E':(lh.rows[me].score-lh.par>0?'+':'−')+Math.abs(lh.rows[me].score-lh.par)):'—';
   const gpanel=dry()?(g.players.some(p=>p.name===me)?`<div class="mepanel"><div class="mt"><span class="plc ${PCL[Math.min(place,4)-1]}">${ORD[Math.min(place,4)-1]}<small>of ${g.players.length}</small></span><span>THIS ROUND</span></div>
     <div class="mg" style="grid-template-columns:repeat(2,1fr)"><div><b>${gtot[me]}</b><span>Total score</span></div><div><b>${lastS}</b><span>Last hole</span></div><div><b>${g.pars[g.hole]}</b><span>Par</span></div><div><b>${won}</b><span>Holes won</span></div></div></div>`:''):mp?`<div class="mepanel" data-act="beersheet" role="button"><div class="mt"><span>YOU · THIS ROUND</span><span class="mb">${glass(mp.count,13)}${fmtBeers(mp.count)}</span></div>
     <div class="mg"><div><b>${lastS}</b><span>Last hole</span></div><div><b>${g.pars[g.hole]}</b><span>Par</span></div><div><b>${won}</b><span>Holes won</span></div>
