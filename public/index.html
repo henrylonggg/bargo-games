@@ -453,6 +453,19 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .game.golf .btn.gdis.on{background-image:linear-gradient(180deg,#2ff0a8,#0c9a63)!important;border-color:#9bffd6;color:#04210f;box-shadow:0 0 18px rgba(33,226,154,.7)}
 .btn.gdis[disabled]{opacity:1;filter:none}
 .ghud .gh b{white-space:nowrap}
+.kfx{position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:kshake .78s linear 1}
+.kfx .kfl{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,46,77,.55),rgba(120,0,20,.7) 70%);animation:kflash 2.2s ease-out forwards}
+.kfx .kring{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:6px solid #ff5a6e;box-shadow:0 0 30px #ff2e4d,inset 0 0 30px #ff2e4d;opacity:0;animation:kring .9s ease-out forwards}
+.kfx .r2{animation-delay:.26s}.kfx .r3{animation-delay:.52s}
+.kfx .kbox{position:relative;text-align:center;animation:kslam 2.2s cubic-bezier(.2,1.4,.4,1) forwards}
+.kfx .kfist{width:110px;height:110px;filter:drop-shadow(0 0 22px #ff2e4d);animation:kpunch .78s ease-out 1}
+.kfx .ktxt{font-family:var(--disp);font-weight:800;font-size:64px;line-height:1;letter-spacing:.06em;color:#fff;text-shadow:0 0 30px #ff2e4d,0 4px 0 #a3122a}
+.kfx .kwho{margin-top:8px;font-size:22px;font-weight:800;color:#ffd0d6;text-shadow:0 0 14px rgba(255,46,77,.9)}
+@keyframes kflash{0%{opacity:0}8%{opacity:1}22%{opacity:.35}30%{opacity:.9}45%{opacity:.3}52%{opacity:.8}100%{opacity:0}}
+@keyframes kring{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(5)}}
+@keyframes kslam{0%{opacity:0;transform:scale(2.6)}12%{opacity:1;transform:scale(.92)}20%{transform:scale(1.06)}30%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(1)}}
+@keyframes kpunch{0%{transform:translateX(-40px) rotate(-14deg)}20%{transform:translateX(0) rotate(0)}30%{transform:translateX(-26px) rotate(-8deg)}45%{transform:translateX(0) rotate(0)}55%{transform:translateX(-26px) rotate(-8deg)}70%,100%{transform:translateX(0) rotate(0)}}
+@keyframes kshake{0%,100%{transform:translate(0)}8%{transform:translate(-7px,3px)}16%{transform:translate(6px,-3px)}34%{transform:translate(-6px,2px)}42%{transform:translate(5px,-2px)}60%{transform:translate(-5px,2px)}68%{transform:translate(4px,-2px)}}
 .plc{display:inline-flex;align-items:baseline;gap:5px;font-family:var(--disp);font-weight:800;font-size:20px;letter-spacing:.02em}.plc small{font-size:10px;font-weight:800;letter-spacing:.1em;opacity:.8}
 .plc.gold{color:#ffd24a;text-shadow:0 0 12px rgba(255,200,60,.6)}.plc.silver{color:#d6dde8}.plc.bronze{color:#d9893f}.plc.gray{color:#8a8a94}
 .gacts{display:flex;gap:10px;width:100%}.gacts .gk{flex:1;min-height:0;height:40px;padding:0 12px;font-size:15px;border-radius:16px}
@@ -2190,11 +2203,21 @@ async function gop(op,body){
   if(!r.ok||!r.ev){ toast(r.error||'That didn’t go through'); softRender(); return null; }
   ui.seenEv=Math.max(ui.seenEv,r.ev.seq); applyRoom(r.room); if(r.stats) profile.stats=r.stats;  gfx(r.ev,true); render(); return r;
 }
+function knockFx(name){
+  const old=document.getElementById('kfx'); if(old) old.remove();
+  const d=document.createElement('div'); d.id='kfx'; d.className='kfx';
+  d.innerHTML=`<div class="kfl"></div><div class="kring r1"></div><div class="kring r2"></div><div class="kring r3"></div>
+    <div class="kbox"><svg class="kfist" viewBox="0 0 120 120" aria-hidden="true"><rect x="22" y="40" width="70" height="52" rx="16" fill="#ff2e4d" stroke="#fff" stroke-width="5"/><path d="M40 40v-4a8 8 0 0116 0v4M56 40v-6a8 8 0 0116 0v6M72 40v-4a8 8 0 0116 0v4" fill="#ff2e4d" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="82" y="52" width="26" height="22" rx="10" fill="#c4132e" stroke="#fff" stroke-width="5"/></svg>
+    <div class="ktxt">KNOCK!</div><div class="kwho">@${esc(name)}</div></div>`;
+  document.body.appendChild(d);
+  [0,260,520].forEach(t=>setTimeout(()=>{ try{ SFX.pass(); buzz(t?[30]:[50]); }catch(_){} },t));
+  setTimeout(()=>{ d.remove(); },2300);
+}
 function gfx(ev,mine){
   if(ev.kind==='draw'){ SFX.flip(); }
   else if(ev.kind==='swap'){ SFX.select(); if(ev.knocked) toast('@'+ev.actor+' turned every card — last turns!'); }
   else if(ev.kind==='discard'){ SFX.flip(); if(ev.knocked) toast('@'+ev.actor+' turned every card — last turns!'); }
-  else if(ev.kind==='knock'){ SFX.pass(); buzz([40,30,80]); toast('@'+ev.actor+' knocked — everyone gets one more turn'); }
+  else if(ev.kind==='knock'){ knockFx(ev.actor); toast('@'+ev.actor+' knocked — everyone gets one more turn'); }
   else if(ev.kind==='hole'){ SFX.done(); buzz([60,40,120]); if(ev.empty) toast('The deck ran out — hole over'); }
   else if(ev.kind==='rulepick'){ toast('@'+ev.picker+' picks a house rule'); }
   else if(ev.kind==='rule'){ SFX.start(); toast(ev.rule?'New rule: '+GRULES[ev.rule]:'No rule change'); }
