@@ -1,5 +1,5 @@
 'use strict';
-/* Ride the Bus engine (server-authoritative). Four guesses in a row: colour → higher/lower → inside/outside → suit.
+/* Ride the Bus engine (server-authoritative). Four guesses in a row: color → higher/lower → inside/outside → suit.
    A wrong guess means drinking (½ a drink at stage 1 … 2 at stage 4, 2 s each) and starting again. One player is fine. */
 const SEC_PER_DRINK = 2;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

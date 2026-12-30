@@ -1,8 +1,8 @@
 'use strict';
 /* Death Cross engine (server-authoritative). Four outer piles (N, W, E, S) and a centre pile.
    Outer piles: guess higher / lower like Deathbox (miss = the cards in the pile, a tie doubles it).
-   After 2 correct in a row you may use the centre: guess the colour of the next card, and keep guessing until you miss (miss = the card's face value, A = 11).
-   Each reshuffle multiplies the outer-pile penalty. With 10 or fewer cards left after a reshuffle it's colour guessing only. The game ends when every card is in the centre. */
+   After 2 correct in a row you may use the centre: guess the color of the next card, and keep guessing until you miss (miss = the card's face value, A = 11).
+   Each reshuffle multiplies the outer-pile penalty. With 10 or fewer cards left after a reshuffle it's color guessing only. The game ends when every card is in the centre. */
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const makeDeck = () => { const d = []; for (const s of 'SHDC') for (let r = 2; r <= 14; r++) d.push({ r, s }); return shuffle(d); };
 const RESH = [1, 1.5, 2.25, 3.5, 5];            // outer-pile multiplier after 0,1,2,3,4+ reshuffles
@@ -51,7 +51,7 @@ const Cross = {
     const first = !g.chain, card = g.deck.pop(), ok = (color === 'red') === isRed(card);
     g.center.push(card); g.last = { type: 'color', ok, card, color, first };
     const ev = { kind: 'color', ok, card, color, first };
-    if (ok) g.chain = true;                                              // right: safe, and you keep calling colours to feed the middle
+    if (ok) g.chain = true;                                              // right: safe, and you keep calling colors to feed the middle
     else if (first) { const n = fv(card); g.pending = { n, why: 'color', face: n }; g.phase = 'count'; g.streak = 0; g.chain = false; ev.n = n; }   // the opening call missed: face value
     else { ev.free = true; Cross._next(g); ev.to = Cross.actor(g).name; } // a miss mid-chain is free, the turn just moves on
     Cross._post(g, ev);
