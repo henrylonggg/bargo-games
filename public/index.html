@@ -1016,12 +1016,14 @@ function applyMe(m){
   const changed = sig!==ui.meSig; ui.meSig=sig; return changed;
 }
 async function api(method,path,body){
+  const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),12000);     // a hung request (flaky wifi) must not leave the UI stuck forever
   try{
-    const r=await fetch(API_BASE+'/api'+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
+    const r=await fetch(API_BASE+'/api'+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,signal:ctrl.signal});
     let j={}; try{ j=await r.json(); }catch(e){}
     if(r.status===401 && token && !/^\/(login|signup)/.test(path)){ forceSignOut(); }
     j.status=r.status; j.ok=r.ok; return j;
   }catch(e){ return {ok:false,status:0,error:"Can’t reach the Bargo server. Check your connection."}; }
+  finally{ clearTimeout(timer); }
 }
 async function mutate(fn){ ui.mut++; try{ return await fn(); } finally{ ui.mut--; } }
 function friendObjs(){ return profile.friends.map(dbUser).filter(Boolean).map(u=>({name:u.username,stats:u.stats||null,private:!!u.private,demo:false})); }
