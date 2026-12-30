@@ -901,7 +901,8 @@ if(typeof module!=='undefined') module.exports = {Engine, makeDeck, shuffle, RL}
 const MIN_PLAYERS = 1;            // solo allowed; solo games never touch stats (g.solo)
 const COUNT_MS = 750;             // exact tick length of the penalty count
 const countSecOf = g => (g&&g.opts&&+g.opts.countSec)||0.75;
-const beerBtn=()=>`<button class="ico" data-act="beersheet" aria-label="Log a beer"><svg viewBox="0 0 24 28" width="20" height="23"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="#ffc233" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 3h14v4H5z" fill="#fff" opacity=".85"/></svg></button>`;
+const dry=()=>!!(session&&session.opts&&session.opts.noDrink);
+const beerBtn=()=>dry()?'':`<button class="ico" data-act="beersheet" aria-label="Log a beer"><svg viewBox="0 0 24 28" width="20" height="23"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="#ffc233" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 3h14v4H5z" fill="#fff" opacity=".85"/></svg></button>`;
 const SEC_PER_BEER = 40;          // 1 beer = 40 seconds of counting, whatever the speed
 const COUNTS_PER_BEER = SEC_PER_BEER/0.75;   // = 53.33 counts at the standard 0.75 s pace (stored counts are normalised to that pace)
 
@@ -1413,6 +1414,12 @@ function vHome(){
   return `<div class="scr ${ui.enter?'enter':''}">${body}</div>${tabbar()}`;
 }
 function countCtl(s,isHost){
+  const off=!!(s.opts&&s.opts.noDrink);
+  const tog=`<div class="toggle"><div><b>Drinking</b><div class="muted">${off?'OFF · No counts, no beers logged — just play. Tipsy Tower becomes regular Jenga.':'ON · Wrong guesses mean counts, and beers are tracked.'}</div></div><button class="sw ${off?'':'on'}" ${isHost?'data-act="optdrink"':'disabled style="opacity:.55"'} aria-label="Drinking"></button></div>`;
+  if(off) return tog;
+  return tog+'<hr class="sep">'+countCtlSlider(s,isHost);
+}
+function countCtlSlider(s,isHost){
   const v=countSecOf(s), pos=x=>((x-0.3)/1.7*100).toFixed(2)+'%';
   const nm=x=>Math.abs(x-0.45)<.026?'Easy':Math.abs(x-0.75)<.026?'Standard':Math.abs(x-1.25)<.026?'Hard':x<0.45?'Faster than easy':x>1.25?'Harder than hard':x<0.75?'Easier':x<1.25?'Harder':'';
   return `<div class="csl"><div class="top"><div><b>Count speed</b><div class="muted" id="cslh">${nm(v)} · 1 beer ≈ ${Math.round(SEC_PER_BEER/v)} counts</div></div><b id="cslv">${v.toFixed(2)}s</b></div>
@@ -1798,6 +1805,7 @@ const ACTIONS = {
   },
   async addseat(){ await roomOp('addseat'); SFX.join(); render(); },
   async rmseat(d){ await roomOp('rmseat',{id:d.id}); render(); },
+  async optdrink(){ await roomOp('opts',{noDrink:!(session.opts&&session.opts.noDrink)}); SFX.toggle(!(session.opts&&session.opts.noDrink)); render(); },
   async opthints(){ await roomOp('opts',{hints:!session.opts.hints}); SFX.toggle(!!session.opts.hints); render(); },
   async opt(){ await roomOp('opts',{reshuffle:!session.opts.reshuffle}); SFX.toggle(!!session.opts.reshuffle); render(); },
   async start(){
@@ -1844,7 +1852,8 @@ const ACTIONS = {
       <button class="btn" data-act="closemodal">Close</button>`);
   },
   ringp(d){ if(session.game&&(session.game.kind==='tower'||session.game.kind==='bus'||session.game.kind==='poker'||session.game.kind==='cross')){ if(d.n===profile.username) ACTIONS.beersheet(); return; } if(d.n===profile.username) return ACTIONS.beersheet(); if(session.game&&session.game.kind==='golf') return gPlayerSheet(d.n); playerSheet(d.n); },
-  beersheet(){
+  beersheet(){ if(dry()) return toast('Drinking is off in this game');
+  
     modal(`<h2 class="d">Log your beers</h2>
       <div class="muted">Your real beers for the night. This is separate from the game’s estimate.</div>
       ${beerCard(profile.stats,false,gpOf(profile.username))}
@@ -2085,8 +2094,8 @@ function gResultsHtml(g){
     ${rows.map(n=>{ const r=h.rows[n], done=g.done[n]||r.left;
       return `<div class="grow ${r.win?'win':''}"><div class="gr1">${avatar(n,'sm')}<b>${esc(n)}${r.left?' · left':''}</b><span class="gs">${gMk(r.score,h.par)}</span></div>
         <div class="gmini">${r.hand.map(c=>gCard(Object.assign({up:true},c),'mini')).join('')}</div>
-        <div class="gr3">${r.win?'<span class="pill gold">★ LOWEST — NO DRINKS</span>':r.drinks>0?`<span class="muted">drinks ${r.score} − ${r.best} =</span> <b class="gd">${r.drinks}</b> <span class="muted">${r.drinks===1?'count':'counts'}</span>`:'<span class="muted">No drinks</span>'}
-        ${r.drinks>0?(done?'<span class="ok">✓</span>':(mineSeat(n)?`<button class="btn cta sm" data-act="gcount" data-n="${esc(n)}">START COUNT</button>`:'<span class="muted">counting…</span>')):''}</div></div>`; }).join('')}
+        <div class="gr3">${r.win?`<span class="pill gold">★ LOWEST${dry()?'':' — NO DRINKS'}</span>`:dry()?'':r.drinks>0?`<span class="muted">drinks ${r.score} − ${r.best} =</span> <b class="gd">${r.drinks}</b> <span class="muted">${r.drinks===1?'count':'counts'}</span>`:'<span class="muted">No drinks</span>'}
+        ${!dry()&&r.drinks>0?(done?'<span class="ok">✓</span>':(mineSeat(n)?`<button class="btn cta sm" data-act="gcount" data-n="${esc(n)}">START COUNT</button>`:'<span class="muted">counting…</span>')):''}</div></div>`; }).join('')}
     ${isHost?`<button class="btn cta" data-act="gnext" ${gAllDone(g)?'':'disabled'}>${g.hole+1>=g.opts.holes?'Final results →':'Next hole →'}</button>`:`<button class="btn" disabled>${gAllDone(g)?'Waiting for @'+esc(session.host)+'…':'Waiting for the counts…'}</button>`}</div>`;
 }
 function gRuleHtml(g){
@@ -2514,7 +2523,7 @@ function vPokerLobby(){
       <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · 1 to 4</div><div class="plist">${s.players.map((p,i)=>`<div class="pl">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}${crown(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${p.test?`<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">TEST</span>${isHost?`<button class="ico" data-act="rmseat" data-id="${p.id}" style="width:32px;height:32px;margin-left:auto" aria-label="Remove seat">✕</button>`:''}`:'<span class="live" aria-label="online"></span>'}</div>`).join('')}</div>
       ${n<4&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
-    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div><div class="muted">You get 2 hidden cards and 5 shared cards come out. With 2–4 players you play each other; alone, you play the house. <b>No betting rounds</b> — instead you can <b>fold</b> before the flop (0.75× the bet) or after it (1×), or <b>stay</b> to the showdown. The best hand among everyone who stayed wins and drinks nothing. Playing alone, you face the house: it needs at least a pair to beat you, and if it only has a high card that beats yours it's a draw — a flat 3 count. Everyone else drinks the bet × the multiplier of the winning hand, from 0.75× (high card) up to 12× (royal flush). If everyone else folds, the last player standing wins. A tie for best is a push. You only see your own cards and the board.</div><hr class="sep">${betCtl(s,isHost)}<hr class="sep">${countCtl(s,isHost)}</div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div><div class="muted">You get 2 hidden cards and 5 shared cards come out. With 2–4 players you play each other; alone, you play the house. <b>No betting rounds</b> — instead you can <b>fold</b> before the flop (0.75× the bet) or after it (1×), or <b>stay</b> to the showdown. The best hand among everyone who stayed wins and drinks nothing. Playing alone, you face the house: it needs at least a pair to beat you, and if it only has a high card that beats yours it's a draw — a flat 3 count. Everyone else drinks the bet × the multiplier of the winning hand, from 0.75× (high card) up to 12× (royal flush). If everyone else folds, the last player standing wins. A tie for best is a push. You only see your own cards and the board.</div>${dry()?'':`<hr class="sep">${betCtl(s,isHost)}`}<hr class="sep">${countCtl(s,isHost)}</div>
     <p class="muted" style="text-align:center;margin:0">Poker is just for fun — nothing is saved to your stats.</p>
     ${isHost?`<button class="btn cta" data-act="start">Deal the first hand</button>`:`<button class="btn cta" disabled>Waiting for @${esc(s.host)} to deal…</button>`}
     <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
@@ -2579,11 +2588,11 @@ function vPoker(){
     body=`<div class="twfx pkd" style="min-height:150px;justify-content:center"><div class="eyebrow">DEALING…</div><div class="muted">Hand ${g.hand}</div></div>`;
   } else if(deciding){
     body=`<div class="twfx pkd"><div class="eyebrow">${PKLBL[g.phase]} · ${act.name===me?'YOUR CALL':'@'+esc(act.name)+'’S CALL'}</div>
-      ${hline}${odds}${may?`<div class="twgrid"><button class="btn" data-act="pkdec" data-c="stay">STAY</button><button class="btn ghost" data-act="pkdec" data-c="fold">FOLD · ${fmtCt(fc(g.phase),g)}</button></div>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}</div>`;
+      ${hline}${odds}${may?`<div class="twgrid"><button class="btn" data-act="pkdec" data-c="stay">STAY</button><button class="btn ghost" data-act="pkdec" data-c="fold">FOLD${dry()?'':' · '+fmtCt(fc(g.phase),g)}</button></div>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}</div>`;
   } else {
     const R=g.res||{rows:[]}, pend=g.pending||[], myP=pend.find(x=>twMay(x.name));
     body=`<div class="twfx pkd"><div class="eyebrow">${R.show?(g.house?'HOUSE '+esc((R.dealerHand||'').toUpperCase())+' · ':'')+'BEST '+esc((R.topHand||'').toUpperCase()):'EVERYONE FOLDED'}</div>
-      ${hline}<div class="twitems">${R.rows.map(r=>`<div class="twi"><b>${esc(r.name)}</b><span>${r.kind==='fold'?'folded':r.kind==='draw'?'draw':r.kind==='win'?'<em class="sym ok">✓</em> won':r.kind==='lose'?'<em class="sym no">✗</em> lost to '+esc(r.by):'push'} · <b>${r.drinks?fmtCt(r.drinks,g):'no penalty'}</b>${pend.find(x=>x.name===r.name)?' ⏳':''}</span></div>`).join('')}</div>
+      ${hline}<div class="twitems">${R.rows.map(r=>`<div class="twi"><b>${esc(r.name)}</b><span>${r.kind==='fold'?'folded':r.kind==='draw'?'draw':r.kind==='win'?'<em class="sym ok">✓</em> won':r.kind==='lose'?'<em class="sym no">✗</em> lost to '+esc(r.by):'push'} · ${dry()?'':`· <b>${r.drinks?fmtCt(r.drinks,g):'no penalty'}</b>`}${pend.find(x=>x.name===r.name)?' ⏳':''}</span></div>`).join('')}</div>
       ${myP?`<button class="btn cta" data-act="pkcount" data-n="${esc(myP.name)}">START COUNT · ${esc(myP.name===me?'YOU':myP.name)} · ${myP.n}</button>`:''}
       ${g.phase==='settle'&&!myP?`<div class="muted">Waiting for ${pend.map(x=>'@'+esc(x.name)).join(', ')} to finish drinking…</div>`:''}
       ${g.phase==='done'?(session.host===me?`<div class="row"><button class="btn cta grow" data-act="pknext">DEAL NEXT HAND</button><button class="btn ghost grow" data-act="pkend">END GAME</button></div>`:`<div class="muted">Waiting for @${esc(session.host)} to deal…</div>`):''}</div>`;
@@ -2736,7 +2745,7 @@ function vCross(){
   } else {
     const P=sel?g.piles[sel]:null, dis=(!P||!mine||ui.busy)?'disabled':'';
     dock=`<div class="hl"><button class="lo" data-act="xguess" data-d="lower" ${dis}>${ICON.down}<span class="w">LOWER</span></button><button class="hi" data-act="xguess" data-d="higher" ${dis}>${ICON.up}<span class="w">HIGHER</span></button></div>
-      <div class="xnote">${mine?(P?`A miss costs ${Math.round((P.length+1)*mult)} (tie doubles)${mult>1?' · ×'+mult+' reshuffle':''}`:'Tap a pile, then call higher or lower.'):'Waiting for @'+esc(act.name)+'…'}</div>`;
+      <div class="xnote">${mine?(P?(dry()?'A miss just adds the card to the pile.':`A miss costs ${Math.round((P.length+1)*mult)} (tie doubles)${mult>1?' · ×'+mult+' reshuffle':''}`):'Tap a pile, then call higher or lower.'):'Waiting for @'+esc(act.name)+'…'}</div>`;
   }
   const pips=Array.from({length:2},(_,i)=>`<span class="pip ${i<Math.min(g.streak,2)||g.chain?'f':''}"></span>`).join('');
   return `<div class="game ${ui.enter?'enter':''}">

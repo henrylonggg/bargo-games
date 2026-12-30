@@ -46,7 +46,7 @@ const Tower = {
   clampSec(v) { v = +v; if (!isFinite(v) || v <= 0) return 0.75; return Math.round(Math.max(0.3, Math.min(2, v)) * 20) / 20; },
   create(players, opts) {
     const custom = (opts && Array.isArray(opts.custom) ? opts.custom : []).slice(0, 5).map(cleanText);
-    return { kind: 'tower', custom, players: players.map(p => ({ id: p.id, name: p.name, left: false, drank: 0 })), opts: { countSec: Tower.clampSec(opts && opts.countSec) },
+    return { kind: 'tower', custom, players: players.map(p => ({ id: p.id, name: p.name, left: false, drank: 0 })), opts: { countSec: Tower.clampSec(opts && opts.countSec), noDrink: !!(opts && opts.noDrink) },
       turn: 0, phase: 'pull', over: false, evSeq: 0, rules: makeRules(custom.length), known: {}, poses: null, sel: null, pulls: 0, fx: null, loser: null, fall: null, fxSeq: 0, solo: true };
   },
   active(g) { return g.players.filter(p => !p.left); },
@@ -56,6 +56,10 @@ const Tower = {
   pose(g, poses) { if (g.phase !== 'pull' || !okPoses(poses)) return { kind: 'error' }; g.poses = poses; return { kind: 'pose' }; },
   pulled(g, id, poses) {                      // a block came out cleanly and went back on top → its rule fires
     if (g.phase !== 'pull' || !Number.isInteger(id) || id < 0 || id >= NB || !okPoses(poses)) return { kind: 'error' };
+    if (g.opts.noDrink) {                      // drinking off: plain Jenga — the block goes back on top and the turn moves on
+      const a0 = Tower.actor(g); g.poses = poses; g.sel = null; g.pulls++; g.fx = null; Tower.next(g);
+      return { kind: 'pulled', block: id, rule: null, text: '', puller: a0.name, plain: true };
+    }
     const a = Tower.actor(g), rule = Tower.ruleFor(g, g.rules[id]), act = Tower.active(g), names = act.map(p => p.name), n = names.length, i = names.indexOf(a.name);
     g.poses = poses; g.sel = null; g.pulls++; g.known[id] = g.rules[id];
     const items = [], push = (name, sec) => { const ex = items.find(x => x.name === name); if (ex) ex.sec += sec; else items.push({ name, sec, n: 0, done: false }); };
@@ -107,7 +111,7 @@ const Tower = {
   _maybeAdvance(g) { if (g.phase === 'fx' && Tower._settled(g)) { g.fx.finished = true; g.lastFx = g.fx; g.fx = null; g.phase = 'pull'; Tower.next(g); g.sel = null; } },
   collapse(g, poses) {                        // the tower fell on the current player's pull: they finish their beer, game over
     if (g.phase !== 'pull' || !okPoses(poses)) return { kind: 'error' };
-    const a = Tower.actor(g); g.fall = poses; g.poses = poses; g.loser = { name: a.name, n: counts(SEC.half, g.opts.countSec), done: false };
+    const a = Tower.actor(g); g.fall = poses; g.poses = poses; g.loser = { name: a.name, n: g.opts.noDrink ? 0 : counts(SEC.half, g.opts.countSec), done: !!g.opts.noDrink };
     g.phase = 'over'; g.over = true; g.sel = null; return { kind: 'collapse', loser: a.name };
   },
   loserDone(g) { if (!g.loser) return { kind: 'error' }; g.loser.done = true; return { kind: 'counted', name: g.loser.name }; },

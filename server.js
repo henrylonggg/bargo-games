@@ -74,7 +74,7 @@ const gxs = u => { const x = u.gx || (u.gx = {});
   fill(x, def()); return x; };
 const realUser = (r, name) => { const st = r.players.find(s => s.name === name); return (st && !st.test) ? user(name) : null; };
 const keepStats = (r, kind) => (kind !== 'tower' && kind !== 'cross') || (r.game && r.game.players.length >= 2);   // only Ride the Bus and Poker save stats when played alone
-const gxCount = (r, name, kind, n, countSec) => { const u = realUser(r, name); if (!u || !keepStats(r, kind)) return; const c = (+n || 0) * countSec / 0.75; gxs(u)[kind].count += c; entry(u, r).gxc += c; };
+const gxCount = (r, name, kind, n, countSec) => { if (r.opts && r.opts.noDrink) return; const u = realUser(r, name); if (!u || !keepStats(r, kind)) return; const c = (+n || 0) * countSec / 0.75; gxs(u)[kind].count += c; entry(u, r).gxc += c; };
 const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count: 0, longest: 0, hintGuesses: 0, beers: 0 });   // beers = beers the player says they actually drank
 // What other people may see of an account. Private accounts never show stats (and never appear in search).
 const isCreator = u => key(u.username) === 'henry';
@@ -105,7 +105,18 @@ function readBody(req) {
 
 /* ---------- rooms ---------- */
 function genCode() { for (;;) { let c = ''; for (let i = 0; i < 4; i++) c += CODE_CHARS[crypto.randomInt(CODE_CHARS.length)]; if (!DB.rooms[c]) return c; } }
-const touch = r => { r.v++; r.touched = Date.now(); save(); };
+function autoDrink(r) {              // "drinking off": nobody counts, so every penalty resolves itself and the game just keeps moving
+  const g = r.game; if (!g || g.over) return; const a = g.players && g.players[g.turn];
+  try {
+    if (g.kind === 'golf') { if (g.phase === 'results') g.players.forEach(p => { g.done[p.name] = true; }); }
+    else if (g.kind === 'bus') { if (g.pending && a) Bus.countDone(g, a.name); }
+    else if (g.kind === 'cross') { if (g.phase === 'count' && g.pending && a) Cross.countDone(g, a.name); }
+    else if (g.kind === 'poker') { if (g.phase === 'settle') { g.pending = []; g.phase = 'done'; } }
+    else if (g.kind === 'tower') { /* the Tower engine handles it */ }
+    else if (g.phase === 'count' && g.pending) { const ev = Engine.resolveCount(g); if (ev && (ev.kind === 'shrink' || ev.kind === 'over')) evOf(g, ev, a ? a.name : ''); }
+  } catch (e) { console.error('autoDrink', e); }
+}
+const touch = r => { if (r.opts && r.opts.noDrink) autoDrink(r); r.v++; r.touched = Date.now(); save(); };
 function roomView(r, who) {
   const g = r.game; let game = null;
   if (g) {
@@ -170,8 +181,8 @@ function golfCredit(r) {                // hole just finished? hand its drinks t
   while (g.credHoles < done) {
     const h = g.card[g.credHoles++];
     for (const n of Object.keys(h.rows)) { const seat = r.players.find(s => s.name === n), u = seat && !seat.test && user(n); if (!u) continue;
-      const rw = h.rows[n]; u.stats.count += rw.eq; const en = entry(u, r); en.count += rw.eq;
-      if (!rw.left) { const gs = gst(u); gs.holes++; gs.sum += rw.score; gs.count += rw.eq; gs.low = gs.low === null ? rw.score : Math.min(gs.low, rw.score); gs.high = gs.high === null ? rw.score : Math.max(gs.high, rw.score);
+      const rw = h.rows[n], eqq = (r.opts && r.opts.noDrink) ? 0 : rw.eq; u.stats.count += eqq; const en = entry(u, r); en.count += eqq;
+      if (!rw.left) { const gs = gst(u); gs.holes++; gs.sum += rw.score; gs.count += eqq; gs.low = gs.low === null ? rw.score : Math.min(gs.low, rw.score); gs.high = gs.high === null ? rw.score : Math.max(gs.high, rw.score);
         en.gh++; en.gs += rw.score; en.gl = en.gl === null ? rw.score : Math.min(en.gl, rw.score); en.gx = en.gx === null ? rw.score : Math.max(en.gx, rw.score); } }
   }
   creditProgress(r);
@@ -256,7 +267,8 @@ async function api(req, res, url) {
     if (isCreator(me) && 'creatorText' in b) { const t = String(b.creatorText || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14); me.creatorText = t || null; }
     save(); return send(res, 200, { me: meView(me) });
   }
-  if (p === '/beer') {            // manual beer log. 'add' takes an amount 0.01–1 (hold the glass: halfway = 0.5); 'remove' undoes the last entry
+  if (p === '/beer') {
+    { const rr0 = me.room && DB.rooms[me.room]; if (rr0 && rr0.game && rr0.opts && rr0.opts.noDrink) return fail(res, 400, 'Drinking is off in this game.'); }            // manual beer log. 'add' takes an amount 0.01–1 (hold the glass: halfway = 0.5); 'remove' undoes the last entry
     const now = Date.now(), r2 = v => Math.round(v * 100) / 100; me.stats.beers = Math.max(0, r2(+me.stats.beers || 0));
     if (!Array.isArray(me.beerLog)) me.beerLog = [];
     if (b.op === 'add') {
@@ -356,6 +368,7 @@ async function api(req, res, url) {
     else if (r.kind === 'golf' && b.holes !== undefined) r.opts.holes = Golf.clampHoles(b.holes);
     if (r.kind === 'tower' && Array.isArray(b.custom)) r.opts.custom = b.custom.slice(0, 5).map(Tower.cleanText);
     if (r.kind === 'poker' && b.bet !== undefined) r.opts.bet = Poker.clampBet(b.bet);
+    if (typeof b.noDrink === 'boolean') r.opts.noDrink = b.noDrink;
     if (b.countSec !== undefined) r.opts.countSec = Engine.clampSec(b.countSec);
     touch(r); return send(res, 200, { room: roomView(r, me.username) });
   }
@@ -471,7 +484,7 @@ async function api(req, res, url) {
       const en = entry(au, r);
       if (hinted && (ev.kind === 'correct' || ev.kind === 'wrong')) { au.stats.hintGuesses++; en.hints++; }
       if (ev.kind === 'correct') { au.stats.correct++; en.correct++; au.stats.longest = Math.max(au.stats.longest, ev.run || ev.streak); en.longest = Math.max(en.longest, ev.run || ev.streak); }
-      if (ev.kind === 'wrong') { const q = (ev.eq !== undefined ? ev.eq : ev.n); au.stats.wrong++; en.wrong++; au.stats.count += q; en.count += q; }
+      if (ev.kind === 'wrong') { const q = (ev.eq !== undefined ? ev.eq : ev.n); au.stats.wrong++; en.wrong++; if (!(r.opts && r.opts.noDrink)) { au.stats.count += q; en.count += q; } }
     }
     creditProgress(r); const out = evOf(g, ev, actor.name); touch(r);
     return send(res, 200, { room: roomView(r, me.username), ev: out, stats: me.stats });
