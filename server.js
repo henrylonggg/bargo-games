@@ -38,7 +38,7 @@ async function upstash(cmd) {
   return j.result;
 }
 /* Supabase: one table, bargo_kv(key text primary key, value text). Uses the REST API with the server-only service key. */
-const sbHead = () => ({ apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' });
+const sbHead = () => SB_KEY.startsWith('sb_') ? { apikey: SB_KEY, 'Content-Type': 'application/json' } : { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };   // new sb_secret_ keys aren't JWTs, so no Bearer header
 async function kvGet(k) {
   if (STORE === 'supabase') {
     const r = await fetch(SB_URL + '/rest/v1/bargo_kv?select=value&key=eq.' + encodeURIComponent(k), { headers: sbHead() });
