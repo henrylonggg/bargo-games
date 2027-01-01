@@ -2724,7 +2724,7 @@ async function poll(){
         else if(r.room) onRoomUpdate(r.room);
       }
     }
-    if(meTick%3===0){ const m=await api('GET','/me'); if(ui.mut===0&&m.me&&applyMe(m.me)) softRender(); }
+    if(meTick%((session&&session.game)?2:3)===0){ const m=await api('GET','/me'); if(ui.mut===0&&m.me&&applyMe(m.me)) softRender(); }
   } finally{ pollBusy=false; }
 }
 const evq=[]; let evRun=false;
