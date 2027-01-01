@@ -1008,6 +1008,39 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .whtopl{position:absolute;z-index:3}.whrot{z-index:1}
 .whx .whrays{width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;will-change:transform}
 .whx.spinning .whbl,.whx.spinning .whw{animation:none}.whx .whw{animation:none;fill-opacity:.4}
+/* ---- daily chests ---- */
+.cvx{position:fixed;inset:0;z-index:9600;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:#fff;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--cc) 28%,#150622) 0%,#0a0212 70%);animation:cdin .3s both;touch-action:manipulation}
+.cvx .cvrays{position:absolute;left:50%;top:40%;width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--cc) 30%,transparent) 0 5deg,transparent 5deg 14deg);animation:whrot 30s linear infinite;opacity:.55;will-change:transform;-webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%)}
+.cvx.leg .cvrays{background:repeating-conic-gradient(from 0deg,#ff3d81 0 5deg,#ffb627 5deg 10deg,#3fe0ff 10deg 15deg,#7fd94f 15deg 20deg,#b45cff 20deg 25deg);opacity:0;transition:opacity .5s}.cvx.leg.pop .cvrays{opacity:.5;animation-duration:9s}
+.cvclose{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 10px);z-index:30;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,4,20,.7);color:#fff;display:flex;align-items:center;justify-content:center}
+.cvtop{position:relative;z-index:5;text-align:center;min-height:72px;margin-top:-20px}.cvtop em{font-style:normal;font-size:10px;letter-spacing:.32em;font-weight:800;color:var(--cc)}.cvtop b{display:block;font-family:var(--disp);font-size:26px;margin:3px 0;text-shadow:0 0 22px color-mix(in srgb,var(--cc) 70%,transparent)}.cvtop span{font-size:12px;color:#d9c3ee}
+.cvstage{position:relative;width:260px;height:230px;margin-top:10px;cursor:pointer}
+.cvchest{position:absolute;left:30px;top:30px;width:200px;height:170px;animation:cvbob 1.6s ease-in-out infinite alternate;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6));will-change:transform}
+.cvchest svg{width:100%;height:100%;overflow:visible}
+@keyframes cvbob{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-9px) rotate(1deg)}}
+.cvglow{position:absolute;left:-40px;top:-30px;width:340px;height:300px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--cc) 80%,#fff) 0,color-mix(in srgb,var(--cc) 40%,transparent) 35%,transparent 68%);opacity:.35;animation:cvpulse 1.4s ease-in-out infinite alternate;will-change:opacity,transform}
+@keyframes cvpulse{from{opacity:.25;transform:scale(.92)}to{opacity:.55;transform:scale(1.05)}}
+.cvx.charge .cvchest{animation:cvshake .09s linear infinite}.cvx.charge.t2 .cvchest{animation-duration:.07s}.cvx.charge.t3 .cvchest{animation-duration:.05s}
+@keyframes cvshake{0%{transform:translate(-3px,0) rotate(-2deg)}25%{transform:translate(3px,-2px) rotate(2deg)}50%{transform:translate(-2px,2px) rotate(-1.5deg)}75%{transform:translate(3px,1px) rotate(1.5deg)}100%{transform:translate(-3px,0) rotate(-2deg)}}
+.cvx.charge .cvglow{animation:cvcharge var(--ct,1s) ease-in forwards}@keyframes cvcharge{from{opacity:.3;transform:scale(.8)}to{opacity:1;transform:scale(1.5)}}
+.cvx.charge.leg{animation:cdin .3s both,cvscr .12s linear infinite}@keyframes cvscr{0%{transform:translate(0,0)}25%{transform:translate(2px,-2px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,2px)}}
+.cvlid{transform-box:view-box;transform-origin:100px 76px;transition:transform .5s cubic-bezier(.2,1.9,.4,.8)}.cvx.pop .cvlid{transform:rotate(-112deg) translate(-6px,-4px)}
+.cvx.pop .cvchest{animation:none;transform:translateY(8px) scale(1.04);transition:transform .3s}
+.cvbeam{position:absolute;left:50%;bottom:110px;width:120px;height:0;margin-left:-60px;background:linear-gradient(to top,rgba(255,255,255,.95),color-mix(in srgb,var(--cc) 60%,transparent) 50%,transparent);clip-path:polygon(28% 100%,72% 100%,100% 0,0 0);opacity:0;transition:height .35s ease-out,opacity .3s;pointer-events:none;z-index:4}.cvx.pop .cvbeam{height:420px;opacity:.85}.cvx.done .cvbeam{opacity:.25}
+.cvflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:25}.cvflash.go{animation:cvfl .6s ease-out}.cvx.leg .cvflash.go{animation-duration:1.1s}@keyframes cvfl{0%{opacity:.95}100%{opacity:0}}
+.cvring{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:4px solid var(--cc);opacity:0;pointer-events:none;z-index:3}.cvring.go{animation:cvr .9s ease-out forwards}@keyframes cvr{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(9)}}
+.cvp{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--pc);pointer-events:none;z-index:6;animation:cvpt var(--pd) cubic-bezier(.1,.7,.3,1) forwards;will-change:transform,opacity}
+@keyframes cvpt{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--px),var(--py)) scale(.2);opacity:0}}
+.cvbolt{position:absolute;left:50%;top:50%;width:6px;height:170px;margin:-170px 0 0 -3px;transform-origin:50% 100%;background:linear-gradient(#fff,#ffe9a0,transparent);clip-path:polygon(50% 0,100% 30%,40% 40%,100% 70%,30% 100%,0 60%,60% 50%,0 25%);opacity:0;pointer-events:none;z-index:7}.cvbolt.go{animation:cvbz .5s steps(2) 2}@keyframes cvbz{0%{opacity:1}100%{opacity:0}}
+.cvtap{position:relative;z-index:5;font-family:var(--disp);font-size:18px;letter-spacing:.16em;color:#fff;margin-top:6px;animation:cvtp .8s ease-in-out infinite alternate;text-shadow:0 0 16px var(--cc)}@keyframes cvtp{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:scale(1.05)}}
+.cvitems{position:relative;z-index:10;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:360px;padding:0 14px;min-height:0}
+.cvit{position:relative;min-width:96px;padding:10px 14px;border-radius:16px;text-align:center;background:color-mix(in srgb,var(--ic) 22%,#12041c);border:2px solid var(--ic);box-shadow:0 0 22px color-mix(in srgb,var(--ic) 55%,transparent);animation:cvit .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes cvit{0%{transform:translateY(120px) scale(.2);opacity:0}100%{transform:none;opacity:1}}
+.cvit em{display:block;font-style:normal;font-size:9px;letter-spacing:.24em;font-weight:800;color:var(--ic)}.cvit b{display:block;font-family:var(--disp);font-size:24px;line-height:1.1}.cvit span{font-size:11px;color:#dccdf0}
+.cvit.card{width:100%;display:flex;gap:10px;align-items:center;text-align:left}.cvit.card .whci{font-size:34px;color:var(--ic)}
+.cvit.holo{overflow:hidden}.cvit.holo::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:cvholo 1.6s ease-in-out .6s infinite}@keyframes cvholo{to{transform:translateX(120%)}}
+.cvbtns{position:relative;z-index:12;width:min(320px,86vw);margin-top:14px;display:none}.cvx.done .cvbtns{display:block}
+.cvx.done .cvstage{transform:scale(.62);margin:-46px 0 -50px;transition:transform .5s}
 </style>
 </head>
 <body>
@@ -1213,8 +1246,8 @@ const saveProfile = () => store.set(LS_PREFS, JSON.stringify({sound:profile.soun
 const saveSession = () => {};
 const NAME_RE = /^[a-z0-9_]{3,16}$/;
 function applyMe(m){
-  const sig=JSON.stringify([m.level,m.coins,m.boost,m.cardUp,m.cards,m.chest,m.seen,m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag,f.br,(f.cards||[]).length,(f.seen||[]).length]),m.room,m.avaColor,m.private,m.dryDefault,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv,m.towerSets]);
-  profile.username=m.username; profile.gamble=m.gamble||[]; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.dryDefault=!!m.dryDefault; profile.level=m.level||null; profile.br=m.br||null; profile.cards=m.cards||[]; profile.cardCat=m.cardCatalog||[]; profile.cardBonus=m.cardBonus||[]; profile.cardAll=m.cardAll||[]; profile.seen=m.seen||[]; profile.chest=m.chest||null; profile.coins=m.coins||0; profile.shop=m.shop||[]; profile.boost=m.boost||null; profile.cardUp=m.cardUp||{}; profile.cardCost=m.cardCost||{}; profile.cardStat=m.cardStat||{}; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.ctext=m.ctext||null; profile.friends=m.friends.map(f=>f.username); profile.towerSets=m.towerSets||[];
+  const sig=JSON.stringify([m.boostInv,m.level,m.coins,m.boost,m.cardUp,m.cards,m.chest,m.seen,m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag,f.br,(f.cards||[]).length,(f.seen||[]).length]),m.room,m.avaColor,m.private,m.dryDefault,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv,m.towerSets]);
+  profile.username=m.username; profile.gamble=m.gamble||[]; profile.boostInv=m.boostInv||[]; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.dryDefault=!!m.dryDefault; profile.level=m.level||null; profile.br=m.br||null; profile.cards=m.cards||[]; profile.cardCat=m.cardCatalog||[]; profile.cardBonus=m.cardBonus||[]; profile.cardAll=m.cardAll||[]; profile.seen=m.seen||[]; profile.chest=m.chest||null; profile.coins=m.coins||0; profile.shop=m.shop||[]; profile.boost=m.boost||null; profile.cardUp=m.cardUp||{}; profile.cardCost=m.cardCost||{}; profile.cardStat=m.cardStat||{}; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.ctext=m.ctext||null; profile.friends=m.friends.map(f=>f.username); profile.towerSets=m.towerSets||[];
   profile.incoming=[]; profile.outgoing=[]; profile.invites=[]; profile.room=m.room;
   remember({username:m.username,br:m.br||null,lv:m.lv||1,avaColor:m.avaColor,pv:m.pv||0,stats:m.stats,private:!!m.private,creator:!!m.creator,ctext:m.ctext||null,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
   const changed = sig!==ui.meSig; ui.meSig=sig; return changed;
@@ -1703,7 +1736,7 @@ function lvpOpen(){
     const look=rew?(CARD_LOOK[cardDef0.id]||['#ffc861',`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor" fill-opacity=".3"/></svg>`]):null, col=T?T.t.c[1]:'#9a9aa8';
     const node=`<div class="lvpn ${done?'done':''} ${cur?'cur':''} ${rew?'big':''}" style="--c:${col}">${done&&!cur&&!rew?`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`:L}</div>`;
     let body=`<div class="lvpl"><b>Level ${L}</b><span>${xpForLv(L).toLocaleString()} XP${L>1?' · +'+(xpForLv(L)-xpForLv(L-1)).toLocaleString():''}</span></div>`;
-    if(tier) body+=`<div class="lvpt" style="--c:${tier.t.c[1]}"><div>${badgeSvg(tier,46,'',L)}</div><div><b>${tier.label} badge</b><span>Your ring and bubble turn ${tier.label.toLowerCase()} · +${LADDER.indexOf(tier)+1} free spin${LADDER.indexOf(tier)?'s':''}</span></div></div>`;
+    if(tier) body+=`<div class="lvpt" style="--c:${tier.t.c[1]}"><div>${badgeSvg(tier,46,'',L)}</div><div><b>${tier.label} badge</b><span>Your ring and bubble turn ${tier.label.toLowerCase()} · +${LADDER.indexOf(tier)+1} free chest${LADDER.indexOf(tier)?'s':''}</span></div></div>`;
     if(rew) body+=`<div class="lvpc ${done?'got':''}" style="--cc:${look[0]};--c:${col}"><div class="lvpci">${look[1]}</div><div class="lvpcm"><em>${rarTag(cardDef0.id)} CARD${done?' · UNLOCKED':''}</em><b>${esc(cardDef0.name)}</b><span>${esc(cardDef0.text||'')}</span></div><div class="lvpcu"><b>${usesAtLv(L)}</b><span>uses</span></div></div>`;
     const mn=(L%5===3&&L<=98)?minorAtLv(L):null;
     if(mn){ const ml=CARD_LOOK[mn.id]||['#9fb0c8','']; body+=`<div class="lvpc minor ${done?'got':''}" style="--cc:${ml[0]};--c:${ml[0]}"><div class="lvpci">${ml[1]}</div><div class="lvpcm"><em>${rarTag(mn.id)} CARD${done?' · UNLOCKED':''}</em><b>${esc(mn.name)}</b><span>${esc(mn.text)}</span></div><div class="lvpcu"><b>${minorUsesLv(L)}</b><span>use${minorUsesLv(L)===1?'':'s'}</span></div></div>`; }
@@ -1721,20 +1754,20 @@ function tierOf2(L){ let t=null; LADDER.forEach(e=>{ if(L>=e.min) t=e; }); retur
 const LOCKSVG='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 function colTile(c,all,own,seen,tap){
   const lk=CARD_LOOK[c.id]||['#ffc861',''], o=own[c.id], got=seen.has(c.id), rar=c.rar||rarOfId(c.id), R=RAR[rar];
-  const i=all.filter(x=>x.kind===c.kind).indexOf(c), lockTxt=c.kind==='major'?'Level '+((i+1)*5):c.kind==='bonus'?'Level '+c.lvl:c.kind==='minor'?'Level '+(3+i*5):'Daily spin';
+  const i=all.filter(x=>x.kind===c.kind).indexOf(c), lockTxt=c.kind==='major'?'Level '+((i+1)*5):c.kind==='bonus'?'Level '+c.lvl:c.kind==='minor'?'Level '+(3+i*5):'Daily chest';
   return `<div class="ctl ${c.kind} r-${rar} ${got?'got':'locked'} ${o?'own':''}" style="--cc:${R.c}" ${tap&&got&&c.id!=='curse'?`data-act="carddet" data-id="${c.id}"`:''}><div class="ctr">${R.n.toUpperCase()}</div><div class="cti">${got?lk[1]:LOCKSVG}</div><b>${got?esc(c.name):'???'}</b><span>${got?esc(c.text):esc(lockTxt)}</span><div class="ctu">${o?o.left+' left':got?'used up':''}</div>${tap&&got&&c.kind!=='special'||tap&&got&&c.id==='wild'?'<div class="ctup">UPGRADE ›</div>':''}</div>`;
 }
 function rarKey(){ return `<div class="rarkey">${['common','rare','epic','legendary','mythic','cursed'].map(k=>`<span style="--cc:${RAR[k].c}"><i></i>${RAR[k].n}</span>`).join('')}</div>`; }
 function colGroups(own,seen,tap){
   const all=profile.cardAll||[], by=r=>all.filter(c=>(c.rar||rarOfId(c.id))===r);
   const grp=(title,sub,list,col)=>list.length?`<div class="cgh" style="--cc:${col}"><b>${title}</b><span>${sub}</span></div><div class="cgrid">${list.map(c=>colTile(c,all,own,seen,tap)).join('')}</div>`:'';
-  return grp('Mythic and cursed','Only from the daily spin',by('mythic').concat(by('cursed')),RAR.mythic.c)+grp('Legendary','One time only · between badge tiers',by('legendary'),RAR.legendary.c)+grp('Epic','Levels 30 to 50, then repeating',by('epic'),RAR.epic.c)+grp('Rare','Levels 5 to 25',by('rare'),RAR.rare.c)+grp('Common','Between every pair of big cards',by('common'),RAR.common.c);
+  return grp('Mythic and cursed','Only from chests and the card wheel',by('mythic').concat(by('cursed')),RAR.mythic.c)+grp('Legendary','One time only · between badge tiers',by('legendary'),RAR.legendary.c)+grp('Epic','Levels 30 to 50, then repeating',by('epic'),RAR.epic.c)+grp('Rare','Levels 5 to 25',by('rare'),RAR.rare.c)+grp('Common','Between every pair of big cards',by('common'),RAR.common.c);
 }
 function vCollect(){
   const all=profile.cardAll||[], own={}; (profile.cards||[]).forEach(c=>own[c.id]=c); const seen=new Set(profile.seen||[]);
   const found=all.filter(c=>seen.has(c.id)).length, banked=(profile.cards||[]).reduce((a,c)=>a+c.left,0);
   const ch=profile.chest, left=ch&&!ch.ready?Math.max(0,ch.next-Date.now()):0, hh=Math.floor(left/3600000), mm=Math.floor(left%3600000/60000);
-  const sub=ch&&ch.ready?`${ch.total} spin${ch.total===1?'':'s'} ready on the Play tab`:ch?`${ch.next===ch.start?'Wheel opens in':'Next daily spin in'} <b data-until="${ch.next}">${fmtCd(ch.next-Date.now())}</b>`:'';
+  const sub=ch&&ch.ready?`${ch.total} chest${ch.total===1?'':'s'} ready on the Play tab`:ch?`${ch.next===ch.start?'Chests open in':'Next daily chest in'} <b data-until="${ch.next}">${fmtCd(ch.next-Date.now())}</b>`:'';
   return `<div class="scr colscr"><div class="colhero"><div class="colring" style="--p:${(found/Math.max(1,all.length)*100).toFixed(0)}"><b>${found}</b><span>of ${all.length}</span></div><div class="colm"><em>YOUR COLLECTION</em><b>${banked} card use${banked===1?'':'s'} banked</b><span>${sub}</span><div class="colcoin">${COIN_SVG}<b>${(profile.coins||0).toLocaleString()}</b> bottle caps · tap a card to upgrade it</div></div></div>${rarKey()}${colGroups(own,seen,true)}</div>`;
 }
 /* a friend's (or, for the creator, any player's) profile with Stats and Cards tabs */
@@ -1787,10 +1820,10 @@ function homeChips(){
 const unitTxt=(u,v)=>u==='x'?'×'+v:u==='sec'?v+' sec':u==='pen'?v+(v===1?' penalty':' penalties'):v+' '+u+(v===1?'':'s');
 function shopModal(){
   const coins=profile.coins||0, b=profile.boost&&profile.boost.until>Date.now()?profile.boost:null;
-  const ico={spin1:WHEEL_ICO,spin5:WHEEL_ICO,boost2:'<b class="shx x2">2X</b>',boost3:'<b class="shx x3">3X</b>',boost4:'<b class="shx x4">4X</b>'};
+  const ico={spin1:CHEST_ICO,spin5:CHEST_ICO,boost2:'<b class="shx x2">2X</b>',boost3:'<b class="shx x3">3X</b>',boost4:'<b class="shx x4">4X</b>'};
   const items=(profile.shop||[]).map(it=>`<div class="uprow"><div class="shi">${ico[it.id]||''}</div><div class="upm"><b>${esc(it.name)}</b><span style="font-size:12px;color:var(--mute)">${esc(it.desc)}</span></div><button class="btn ${coins>=it.cost?'cta':'ghost'} sm upb" data-act="buy" data-id="${it.id}" ${coins>=it.cost?'':'disabled'}>${COIN_SVG} ${it.cost.toLocaleString()}</button></div>`).join('');
   modal(`<h2 class="d">Bottle caps</h2><div class="updc" style="margin-top:0">${COIN_SVG}<b>${coins.toLocaleString()}</b> bottle caps</div><div class="upnote">You earn 100 bottle caps every level (250 every 5th), 25 per wheel spin, and more from playing and on the wheels.${b?` Your ${b.mult}X XP booster is active.`:''}</div>
-    <div class="uprow"><div class="shi"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#ffd66a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="12" height="16" rx="2"/><path d="M9 21h10a2 2 0 002-2V8"/></svg></div><div class="upm"><b>Upgrade your cards</b><span style="font-size:12px;color:var(--mute)">More sips, more players, more plays, more uses</span></div><button class="btn cta sm upb" data-act="tabgo" data-k="collect">Open</button></div>${(profile.gamble||[]).map(g=>`<div class="uprow"><div class="shi">${WHEEL_ICO}</div><div class="upm"><b>${esc(g.name)}</b><span style="font-size:12px;color:var(--mute)">${esc(g.desc)}. 25% of spins win nothing</span></div><button class="btn ${coins>=g.cost?'cta':'ghost'} sm upb" data-act="gamble" data-k="${g.id}" ${coins>=g.cost?'':'disabled'}>${COIN_SVG} ${g.cost}</button></div>`).join('')}${items}<button class="btn ghost" data-act="closemodal" style="margin-top:12px">Close</button>`);
+    ${(profile.boostInv||[]).map((m,i)=>`<div class="uprow"><div class="shi"><b class="shx x2" style="font-size:15px">${m}X</b></div><div class="upm"><b>${m}x XP booster</b><span style="font-size:12px;color:var(--mute)">From a chest · lasts 2 hours once activated</span></div><button class="btn cta sm upb" data-act="boostgo" data-i="${i}">Activate</button></div>`).join('')}<div class="uprow"><div class="shi"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#ffd66a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="12" height="16" rx="2"/><path d="M9 21h10a2 2 0 002-2V8"/></svg></div><div class="upm"><b>Upgrade your cards</b><span style="font-size:12px;color:var(--mute)">More sips, more players, more plays, more uses</span></div><button class="btn cta sm upb" data-act="tabgo" data-k="collect">Open</button></div>${(profile.gamble||[]).map(g=>`<div class="uprow"><div class="shi">${WHEEL_ICO}</div><div class="upm"><b>${esc(g.name)}</b><span style="font-size:12px;color:var(--mute)">${esc(g.desc)}. 25% of spins win nothing</span></div><button class="btn ${coins>=g.cost?'cta':'ghost'} sm upb" data-act="gamble" data-k="${g.id}" ${coins>=g.cost?'':'disabled'}>${COIN_SVG} ${g.cost}</button></div>`).join('')}${items}<button class="btn ghost" data-act="closemodal" style="margin-top:12px">Close</button>`);
 }
 function cardDetail(id){
   const def=cardDef(id), R=RAR[rarOfId(id)], lk=CARD_LOOK[id]||[R.c,''], up=(profile.cardUp||{})[id]||{p:0,t:1,g:1,ub:0}, cost=(profile.cardCost||{})[id]||{}, st=(profile.cardStat||{})[id], own=(profile.cards||[]).find(c=>c.id===id), coins=profile.coins||0;
@@ -1805,20 +1838,77 @@ function cardDetail(id){
   modal(`<div class="updh" style="--cc:${R.c}"><div class="updi">${lk[1]}</div><div class="updm"><em>${R.n.toUpperCase()} CARD</em><b>${esc(def.name)}</b><span>${esc(def.text||'')}</span></div></div><div class="updc">${COIN_SVG}<b>${coins.toLocaleString()}</b> bottle caps</div><div class="upnote">Higher rarity cards cost more to upgrade. Bottle caps come from playing, every wheel spin, and the wheel itself.</div>${rows}<button class="btn ghost" data-act="closemodal" style="margin-top:12px">Close</button>`);
 }
 const coinShort=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','')+'M':n>=1e4?(n/1e3).toFixed(1).replace('.0','')+'K':n.toLocaleString();
+/* ---- daily chests ---- */
+const CV={common:{c:'#aab4c8',body:'#3a2a1c',body2:'#241810',n:'COMMON CHEST',ct:.95,pc:16},rare:{c:'#3fa7ff',body:'#173455',body2:'#0d2038',n:'RARE CHEST',ct:1.2,pc:28},epic:{c:'#b45cff',body:'#3b1a66',body2:'#220f3e',n:'EPIC CHEST',ct:1.5,pc:46},legendary:{c:'#ffb627',body:'#5a3408',body2:'#34200a',n:'LEGENDARY CHEST',ct:2.2,pc:90}};
+function chestSvg(t){ const T=CV[t], c=T.c, leg=t==='legendary', epic=t==='epic';
+  const bands=`<rect x="48" y="0" width="14" height="200" fill="url(#cb${t})"/><rect x="138" y="0" width="14" height="200" fill="url(#cb${t})"/>`;
+  return `<svg viewBox="0 0 200 170"><defs><linearGradient id="cb${t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".55"/></linearGradient><linearGradient id="cw${t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.body}"/><stop offset="1" stop-color="${T.body2}"/></linearGradient><radialGradient id="ci${t}" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="${c}"/><stop offset="1" stop-color="${T.body2}"/></radialGradient><clipPath id="cc${t}"><rect x="28" y="78" width="144" height="74" rx="8"/></clipPath><clipPath id="cl${t}"><path d="M26 80V60Q26 30 100 30Q174 30 174 60V80Z"/></clipPath></defs>
+  <ellipse cx="100" cy="158" rx="82" ry="9" fill="#000" opacity=".4"/>
+  <rect x="28" y="74" width="144" height="78" rx="8" fill="url(#ci${t})"/>
+  <g class="cvbody"><rect x="28" y="84" width="144" height="68" rx="8" fill="url(#cw${t})"/><g clip-path="url(#cc${t})">${bands}<path d="M28 100H172M28 118H172M28 136H172" stroke="#000" stroke-opacity=".25" stroke-width="1.5"/><rect x="28" y="142" width="144" height="10" fill="url(#cb${t})"/></g>${leg?`<circle cx="55" cy="125" r="4" fill="#ffe9a0"/><circle cx="145" cy="125" r="4" fill="#ffe9a0"/>`:''}</g>
+  <g class="cvlid"><path d="M24 84V62Q24 28 100 28Q176 28 176 62V84Z" fill="url(#cw${t})"/><g clip-path="url(#cl${t})">${bands}<path d="M24 50Q100 30 176 50M24 66Q100 46 176 66" stroke="#000" stroke-opacity=".22" stroke-width="1.5" fill="none"/></g><rect x="22" y="76" width="156" height="12" rx="5" fill="url(#cb${t})" stroke="#000" stroke-opacity=".3"/>${leg?`<path d="M100 30L112 46L100 62L88 46Z" fill="#ff3d81" stroke="#fff" stroke-width="1.5"/><circle cx="60" cy="54" r="5" fill="#3fe0ff"/><circle cx="140" cy="54" r="5" fill="#7fd94f"/>`:epic?`<path d="M100 32L108 48L100 60L92 48Z" fill="#fff" fill-opacity=".85"/>`:''}<rect x="86" y="74" width="28" height="30" rx="6" fill="#ffd66a" stroke="#7a4e05" stroke-width="2"/><circle cx="100" cy="86" r="4.5" fill="#3a1c04"/><rect x="98" y="88" width="4" height="9" rx="2" fill="#3a1c04"/></g></svg>`; }
+let CVS=null;
+async function cvOpen(){
+  if(CVS||ui.busy) return; ui.busy=true; const br=await api('POST','/chest/board',{}); ui.busy=false; if(!br||!br.tier){ toast((br&&br.error)||'No chest ready'); return; }
+  const t=br.tier, T=CV[t], d=document.createElement('div'); d.id='cvx'; d.className='cvx'+(t==='legendary'?' leg':''); d.style.setProperty('--cc',T.c); CVS={tier:t,phase:'idle',me:null,dead:false};
+  const left=(profile.chest&&profile.chest.total)||1;
+  d.innerHTML=`<div class="cvrays"></div><button class="cvclose" type="button" data-v="close" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="cvtop"><em>${profile.chest&&profile.chest.test?'TEST CHEST':'DAILY CHEST'}</em><b id="cvt">${T.n}</b><span id="cvs">${left} chest${left===1?'':'s'} ready</span></div>
+  <div class="cvstage" data-v="tap"><div class="cvglow"></div><div class="cvchest">${chestSvg(t)}</div><div class="cvbeam"></div></div>
+  <div class="cvtap" id="cvtap">TAP TO OPEN</div><div class="cvitems" id="cvitems"></div><div class="cvbtns" id="cvbtns"></div><div class="cvflash" id="cvflash"></div>`;
+  d.addEventListener('click',cvClick); document.body.appendChild(d); try{ SFX.init(); SFX.start(); buzz(20); }catch(_){}
+}
+function cvClick(e){ const t=e.target.closest('[data-v]'); if(!t||!CVS) return; const k=t.dataset.v;
+  if(k==='close'){ const me=CVS.me; cvClose(); if(me){ applyMe(me); toast('Your chest was collected'); } render(); return; }
+  if(k==='tap'&&CVS.phase==='idle') cvCharge();
+  if(k==='next'){ const me=CVS.me; cvClose(); if(me) applyMe(me); render(); setTimeout(cvOpen,150); return; }
+  if(k==='done'){ const me=CVS.me; cvClose(); if(me) applyMe(me); render(); return; } }
+function cvClose(){ const d=document.getElementById('cvx'); if(d) d.remove(); if(CVS) CVS.dead=true; CVS=null; try{ SFX.stop&&SFX.stop(); }catch(_){} }
+const cvWait=ms=>new Promise(r=>setTimeout(r,ms));
+function cvBurst(n,col){ const st=document.querySelector('#cvx .cvstage'); if(!st) return; const cols=[col,'#fff','#ffe14a',col]; const fr=document.createDocumentFragment();
+  for(let i=0;i<n;i++){ const p=document.createElement('i'); p.className='cvp'; const a=Math.random()*Math.PI*2, r=90+Math.random()*(CVS&&CVS.tier==='legendary'?300:190); p.style.setProperty('--px',(Math.cos(a)*r).toFixed(0)+'px'); p.style.setProperty('--py',(Math.sin(a)*r-60).toFixed(0)+'px'); p.style.setProperty('--pd',(.7+Math.random()*.9).toFixed(2)+'s'); p.style.setProperty('--pc',CVS&&CVS.tier==='legendary'&&i%3===0?['#ff3d81','#3fe0ff','#7fd94f','#b45cff'][i%4]:cols[i%4]); p.style.width=p.style.height=(5+Math.random()*8).toFixed(0)+'px'; fr.appendChild(p); }
+  st.appendChild(fr); setTimeout(()=>{ if(st) st.querySelectorAll('.cvp').forEach(x=>x.remove()); },1900); }
+function cvRing(){ const st=document.querySelector('#cvx .cvstage'); if(!st) return; const r=document.createElement('div'); r.className='cvring go'; st.appendChild(r); setTimeout(()=>r.remove(),1000); }
+function cvFlash(){ const f=document.getElementById('cvflash'); if(!f) return; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+async function cvCharge(){
+  const S=CVS, x=document.getElementById('cvx'), T=CV[S.tier]; S.phase='charge'; document.getElementById('cvtap').style.display='none';
+  const ct=T.ct; x.style.setProperty('--ct',ct+'s'); x.classList.add('charge'); document.getElementById('cvs').textContent='Opening…';
+  const pr=api('POST','/chest/open',{}); buzz([30,30,30]);
+  const tk=setInterval(()=>{ try{ SFX.tone(260+Math.random()*180+(performance.now()%1000)/5,.05,'square',.04); buzz(8); }catch(_){} },150);
+  setTimeout(()=>{ if(x) x.classList.add('t2'); },ct*500); setTimeout(()=>{ if(x) x.classList.add('t3'); },ct*800);
+  const r=await pr; await cvWait(ct*1000); clearInterval(tk); if(!CVS||S.dead) return;
+  if(!r||!r.reward){ x.classList.remove('charge','t2','t3'); S.phase='idle'; document.getElementById('cvtap').style.display=''; toast((r&&r.error)||'Couldn’t open'); document.getElementById('cvs').textContent='Try again'; return; }
+  S.me=r.me; const R=r.reward; S.phase='pop'; x.classList.remove('charge','t2','t3'); x.classList.add('pop'); cvFlash(); cvRing(); cvBurst(T.pc,T.c); buzz([60,40,120]); try{ SFX.tone(520,.2,'triangle',.08); SFX.tone(780,.3,'triangle',.07); }catch(_){}
+  if(S.tier==='legendary'||S.tier==='epic'){ setTimeout(cvRing,180); setTimeout(()=>cvBurst(T.pc,T.c),200); setTimeout(cvRing,380); }
+  if(S.tier==='legendary'){ const st=x.querySelector('.cvstage'); for(let i=0;i<6;i++){ const b=document.createElement('div'); b.className='cvbolt'; b.style.transform='rotate('+(i*60+Math.random()*30)+'deg)'; b.style.animationDelay=(i*.07)+'s'; st.appendChild(b); void b.offsetWidth; b.classList.add('go'); setTimeout(()=>b.remove(),1500); } setTimeout(cvFlash,450); setTimeout(()=>cvBurst(80,T.c),500); try{ [660,880,1100,1320].forEach((f,i)=>setTimeout(()=>SFX.tone(f,.35,'triangle',.08),i*110)); }catch(_){} }
+  await cvWait(700); if(!CVS||S.dead) return;
+  document.getElementById('cvt').textContent=T.n; document.getElementById('cvs').textContent='';
+  const box=document.getElementById('cvitems'), add=async(html,col,holo)=>{ if(!CVS||S.dead) return; const d=document.createElement('div'); d.className='cvit'+(holo?' holo':''); d.style.setProperty('--ic',col); d.innerHTML=html; box.appendChild(d); buzz(15); try{ SFX.tone(700+box.children.length*140,.12,'triangle',.07); }catch(_){} cvBurst(10,col); await cvWait(520); };
+  if(R.caps) await add(`<em>BOTTLE CAPS</em><b>${COIN_SVG} +${R.caps}</b>`,'#ffd66a');
+  if(R.xp) await add(`<em>XP</em><b>+${R.xp}</b>`,'#c6ff3d');
+  if(R.boost) await add(`<em>XP BOOSTER</em><b>${R.boost}X</b><span>2 hours · activate it in the shop</span>`,'#ff5fd2',true);
+  for(const c of R.cards){ const def=cardDef(c.card), rr=rarOfId(c.card), RR=RAR[rr], lk=CARD_LOOK[c.card]||[RR.c,''];
+    if(rr==='legendary'||rr==='mythic'){ cvFlash(); cvRing(); cvBurst(50,RR.c); }
+    await add(`<div class="whci">${lk[1]}</div><div style="flex:1"><em>${RR.n.toUpperCase()} CARD</em><b style="font-size:19px">${esc(def.name)}</b><span>${esc(def.text||'')}</span></div><div class="whcu"><b>${c.uses}</b><span>use${c.uses===1?'':'s'}</span></div>`,RR.c,rr!=='common'); box.lastChild.classList.add('card'); }
+  if(!CVS||S.dead) return; S.phase='done'; x.classList.add('done');
+  const more=(S.me&&S.me.chest&&S.me.chest.total)||0;
+  document.getElementById('cvbtns').innerHTML=(more?`<button class="btn cta" data-v="next" style="width:100%">Next chest · ${more} left</button><button class="btn ghost" data-v="done" style="width:100%;margin-top:8px">Done</button>`:`<button class="btn cta" data-v="done" style="width:100%">Collect</button>`);
+}
+const CHEST_ICO=`<svg viewBox="0 0 48 48" width="50" height="50"><ellipse cx="24" cy="42" rx="17" ry="3" fill="#000" opacity=".35"/><path d="M6 20V15Q6 7 24 7Q42 7 42 15V20Z" fill="#8a5a2b" stroke="#3a1c04" stroke-width="2"/><rect x="6" y="20" width="36" height="20" rx="2" fill="#6b4220" stroke="#3a1c04" stroke-width="2"/><rect x="11" y="7" width="5" height="33" fill="#ffc861" opacity=".9"/><rect x="32" y="7" width="5" height="33" fill="#ffc861" opacity=".9"/><rect x="20" y="17" width="8" height="10" rx="2" fill="#ffd66a" stroke="#3a1c04" stroke-width="1.5"/></svg>`;
 function fmtCd(ms){ ms=Math.max(0,ms); const t=Math.floor(ms/1000), p=n=>String(n).padStart(2,'0'); return p(Math.floor(t/3600))+':'+p(Math.floor(t%3600/60))+':'+p(t%60); }
-function giftCard(){   // always on the Play tab: live when you have a spin, blurred with a live 24h clock when you don't
+function giftCard(){   // always on the Play tab: live when you have a chest, blurred with a live 24h clock when you don't
   const c=profile.chest; if(!c) return '';
-  if(c.ready){ const parts=[]; if(c.welcome) parts.push(c.welcome+' welcome spin'+(c.welcome===1?'':'s')); if(c.bonus) parts.push(c.bonus+' level spin'+(c.bonus===1?'':'s')); if(c.daily) parts.push('daily spin');
-    return `<button class="gift" data-act="chestopen"><div class="giftglow"></div><div class="gifti">${WHEEL_ICO}</div><div class="giftm"><em>${c.test?'TEST SPINS':'FREE SPINS'}</em><b>${c.total} spin${c.total===1?'':'s'} ready</b><span>${parts.join(' · ')}</span></div><div class="giftgo">SPIN</div></button>`; }
+  if(c.ready){ const parts=[]; if(c.welcome) parts.push(c.welcome+' welcome chest'+(c.welcome===1?'':'es')); if(c.bonus) parts.push(c.bonus+' level chest'+(c.bonus===1?'':'es')); if(c.daily) parts.push('daily chest');
+    return `<button class="gift" data-act="chestopen"><div class="giftglow"></div><div class="gifti">${CHEST_ICO}</div><div class="giftm"><em>${c.test?'TEST CHESTS':'FREE CHESTS'}</em><b>${c.total} chest${c.total===1?'':'s'} ready</b><span>${parts.join(' · ')}</span></div><div class="giftgo">OPEN</div></button>`; }
   const wait=c.next===c.start;
-  return `<div class="giftw"><div class="gift off" aria-hidden="true"><div class="gifti">${WHEEL_ICO}</div><div class="giftm"><em>DAILY SPIN</em><b>Your free spin</b><span>Win XP, coins, boosters and cards</span></div><div class="giftgo">SPIN</div></div><div class="giftcd"><em>${wait?'WHEEL OPENS IN':'NEXT SPIN IN'}</em><b data-until="${c.next}">${fmtCd(c.next-Date.now())}</b></div></div>`;
+  return `<div class="giftw"><div class="gift off" aria-hidden="true"><div class="gifti">${CHEST_ICO}</div><div class="giftm"><em>DAILY CHEST</em><b>Your free chest</b><span>Bottle caps, XP, boosters and cards</span></div><div class="giftgo">OPEN</div></div><div class="giftcd"><em>${wait?'CHESTS OPEN IN':'NEXT CHEST IN'}</em><b data-until="${c.next}">${fmtCd(c.next-Date.now())}</b></div></div>`;
 }
 setInterval(()=>{ try{ document.querySelectorAll('[data-until]').forEach(e=>{ const ms=+e.dataset.until-Date.now(); e.textContent=fmtCd(ms); if(ms<=0&&profile.chest&&!profile.chest.ready&&!e.dataset.done){ e.dataset.done=1; profile.chest.ready=true; profile.chest.daily=1; profile.chest.total=(profile.chest.total||0)+1; if(screen()==='home') softRender(); } }); }catch(_){} },1000);
 let W=null;
 function whClose(){ if(!W) return; W.dead=true; cancelAnimationFrame(W.raf); const d=document.getElementById('whx'); if(d) d.remove(); W=null; }
 function whSet(p,s){ const a=document.getElementById('whprompt'), b=document.getElementById('whsub'); if(a) a.innerHTML=p; if(b) b.textContent=s||''; }
 async function chestopen(kind){
-  kind=typeof kind==='string'?kind:''; if(W||ui.busy) return; ui.busy=true; const br=kind?await api('POST','/gamble/board',{kind}):await api('POST','/chest/board',{}); ui.busy=false; if(!br||!br.board){ toast((br&&br.error)||'Couldn’t open the wheel'); return; }
+  kind=typeof kind==='string'?kind:''; if(!kind) return cvOpen(); if(W||ui.busy) return; ui.busy=true; const br=kind?await api('POST','/gamble/board',{kind}):await api('POST','/chest/board',{}); ui.busy=false; if(!br||!br.board){ toast((br&&br.error)||'Couldn’t open the wheel'); return; }
   const ord=br.board, ws=Math.max(.55,Math.min(1.15,(innerHeight-270)/400,(innerWidth-4)/340));
   W={kind,cost:br.cost,ord,seg:whSegs(ord),R:0,phase:'ready',A:0,arrow:'main',anim:null,t:0,flick:0,tk:0,idx:0,lastBuzz:0,raf:0};
   const d=document.createElement('div'); d.id='whx'; d.className='whx';
@@ -2506,7 +2596,7 @@ const ACTIONS = {
       <div class="swatches">${AVA_COLORS.map(c=>`<button class="sw2 ${profile.avaColor===c?'on':''}" data-act="avacolor" data-c="${c}" style="background:linear-gradient(145deg,${shade(c,.12)},${shade(c,-.42)})" aria-label="Color ${c}"></button>`).join('')}</div>
       <label class="colorpick"><input type="color" id="avacustom" value="${col}" aria-label="Custom color"><span class="muted">Pick any custom color</span></label>
       <div class="toggle"><div><b>Drinking</b><div class="muted">${profile.dryDefault?'OFF · New rooms you create start with drinking off (no counts, no beer tracking).':'ON · New rooms start with drinking on. You can still switch it per room.'}</div></div><button class="sw ${profile.dryDefault?'':'on'}" data-act="drytoggle" aria-label="Drinking default"></button></div>
-      ${profile.creator?`<button class="btn ghost sm" data-act="chestreset" style="margin-top:6px">Test: give me 10 more spins</button>`:''}
+      ${profile.creator?`<button class="btn ghost sm" data-act="chestreset" style="margin-top:6px">Test: give me 10 more chests</button>`:''}
       ${profile.creator?`<div class="eyebrow" style="margin-top:6px">Creator · show any level you want</div>
       <div class="lvpick"><div class="lvp-row"><button class="btn ghost sm" data-act="lvstep" data-d="-10">−10</button><button class="btn ghost sm" data-act="lvstep" data-d="-1">−1</button><input id="lvin" class="field" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${(profile.level&&profile.level.L)||1}" aria-label="Level"><button class="btn ghost sm" data-act="lvstep" data-d="1">+1</button><button class="btn ghost sm" data-act="lvstep" data-d="10">+10</button></div>
       <div class="row" style="gap:8px"><button class="btn sm grow" data-act="lvset">Show this level</button><button class="btn ghost sm grow" data-act="lvauto">Back to my real level${profile.level?' · '+profile.level.real:''}</button></div>
@@ -2569,6 +2659,7 @@ const ACTIONS = {
     const inTop=r.me&&r.top.some(x=>x.username===r.me.username);
     modal(`<h2 class="d">XP leaderboard</h2><div class="muted" style="margin-bottom:8px">Top 10 of ${r.total} players by total XP.</div>${r.top.map(row).join('')}${r.me&&!inTop?`<div class="xldiv"><i></i><span>your rank</span><i></i></div>${row(r.me)}`:''}<button class="btn ghost" data-act="closemodal" style="margin-top:12px">Close</button>`); },
   chestopen(){ chestopen(); },
+  async boostgo(d){ const r=await api('POST','/boost/activate',{i:+d.i}); if(r&&r.me){ applyMe(r.me); toast('Booster activated for 2 hours'); render(); shopModal(); } else toast((r&&r.error)||'Couldn’t activate'); },
   gamble(d){ modal(); chestopen(d.k); },
   async chestreset(){ const r=await api('POST','/profile',{chestReset:true}); if(r&&r.me){ applyMe(r.me); render(); ACTIONS.profile(); toast('Daily gift is ready again'); } },
   lvpcol(){ ACTIONS.lvpclose(); ui.tab='collect'; render(); },

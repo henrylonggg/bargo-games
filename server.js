@@ -49,7 +49,7 @@ function useSpin(u) {
 const baseXp = u => Lv.xpOf(u, gst, gxs) - (u.xpBonus || 0);
 const playCoins = u => Math.floor(Math.max(0, baseXp(u)) / 10);                  // playing earns coins automatically: 1 per 10 XP of play
 function levelCoins(u) { let t = 0; const L = realLv(u); for (let i = 1; i <= L; i++) t += i % 5 === 0 ? 250 : 100; return t; }          // every level pays 100 bottle caps, every 5th pays 250
-function coinsOf(u) { u.coinPeak = Math.max(u.coinPeak || 0, playCoins(u)); u.lvCoinPeak = Math.max(u.lvCoinPeak || 0, levelCoins(u)); return Math.max(0, u.coinPeak + u.lvCoinPeak + (u.coinBonus || 0) - (u.coinSpent || 0)); }
+function coinsOf(u) { u.coinPeak = Math.max(u.coinPeak || 0, playCoins(u)); u.lvCoinPeak = Math.max(u.lvCoinPeak || 0, levelCoins(u)); return Math.max(0, u.coinPeak + u.lvCoinPeak + (u.coinBonus || 0) - (u.coinSpent || 0) + (u.coinOffset || 0)); }
 function syncBoost(u) {                  // while a booster is active, XP earned from playing is multiplied (the extra goes into xpBonus)
   const b = baseXp(u), now = Date.now(); let changed = false;
   if (u.xpSeen === undefined) { u.xpSeen = b; u.xpSeenAt = now; return; }
@@ -64,7 +64,7 @@ function addBoost(u, mult, hours) {
 }
 const boostView = u => u.boost && u.boost.until > Date.now() ? { mult: u.boost.mult, until: u.boost.until } : null;
 /* coin shop */
-const SHOP = [{ id: 'spin1', name: '1 spin', desc: 'An instant extra spin of the wheel', cost: 400 }, { id: 'spin5', name: '5 spins', desc: 'Five extra spins, 300 bottle caps cheaper', cost: 1700 },
+const SHOP = [{ id: 'spin1', name: '1 chest', desc: 'An instant extra chest', cost: 120 }, { id: 'spin5', name: '5 chests', desc: 'Five extra chests, 100 bottle caps cheaper', cost: 500 },
   { id: 'boost2', name: '2x XP booster', desc: 'Double XP from playing for 2 hours', cost: 900 }, { id: 'boost3', name: '3x XP booster', desc: 'Triple XP from playing for 2 hours', cost: 2250 }, { id: 'boost4', name: '4x XP booster', desc: 'Quadruple XP from playing for 2 hours', cost: 4000 }];
 /* daily wheel: 50 slots, odds = slots/50 */
 const SPIN_COINS = 25;                                                              // every spin also pays this automatically
@@ -89,17 +89,33 @@ function wheelGrant(u, type, mult) {       // returns a list of items; mult come
   }
   return out;
 }
+/* ---- daily chests (replace the wheel): every chest always has caps + XP, and may have a booster and a card ---- */
+const CHEST_TIERS = [       // every part is rolled on its own, so a chest can be just caps, just XP, any mix, and hold several cards
+  { id: 'common',    p: 62, caps: [25, 50],  capsP: .8,  xp: [10, 20], xpP: .7,  boostP: .05, boost: [1.25, 1.5],  n: [.55, .38, .07],      cards: { common: 86, rare: 13.5, epic: .5 } },
+  { id: 'rare',      p: 24, caps: [45, 80],  capsP: .85, xp: [18, 30], xpP: .75, boostP: .10, boost: [1.25, 1.75], n: [.35, .45, .17, .03], cards: { common: 62, rare: 31, epic: 6.5, legendary: .5 } },
+  { id: 'epic',      p: 10, caps: [70, 115], capsP: .9,  xp: [28, 43], xpP: .85, boostP: .20, boost: [1.5, 2],     n: [.15, .4, .33, .12],  cards: { common: 38, rare: 42, epic: 17, legendary: 2.5, mythic: .25, cursed: .75 } },
+  { id: 'legendary', p: 4,  caps: [110, 150], capsP: 1,  xp: [40, 50], xpP: 1,   boostP: .45, boost: [1.75, 2.5],  n: [0, .3, .4, .3],      cards: { common: 18, rare: 38, epic: 31, legendary: 10, mythic: 1.5, cursed: 1.5 } }
+];
+const rint = (a, b, step) => a + step * Math.floor(Math.random() * ((b - a) / step + 1));
+function wpick(o) { const t = Object.values(o).reduce((a, b) => a + b, 0); let r = Math.random() * t; for (const k in o) { if ((r -= o[k]) < 0) return k; } return Object.keys(o)[0]; }
+function chestTierOf(u) { if (!u.chestTier) u.chestTier = wpick(Object.fromEntries(CHEST_TIERS.map(t => [t.id, t.p]))); return u.chestTier; }
+function chestCard(u, type) {
+  if (type === 'mythic') { Lv.grantCard(u, 'wild', 1); return [{ type: 'mythic', card: 'wild', uses: 1 }]; }
+  if (type === 'cursed') { Lv.grantCard(u, 'curse', 1); return [{ type: 'cursed', card: 'curse', uses: 1 }]; }
+  return wheelGrant(u, type, 1);
+}
 function chestOpen(u) {
   syncBoost(u);
-  const board = boardOf(u), idxs = [], spins = []; let mult = 1, t;
-  for (;;) {                                                       // the winner is a random slot; Double can be hit again and again
-    const idx = Wheel.pickIdx(board, idxs.length < 8);
-    idxs.push(idx); t = board[idx]; spins.push(t); if (t !== 'double') break; mult *= 2;
-  }
-  const items = wheelGrant(u, t, mult);
-  u.coinBonus = (u.coinBonus || 0) + SPIN_COINS;
-  u.board = null;                                                  // next spin deals a fresh wheel
-  return { board, idxs, spins, mult, items, bonus: SPIN_COINS };
+  const T = CHEST_TIERS.find(t => t.id === chestTierOf(u));
+  let caps = Math.random() < T.capsP ? rint(T.caps[0], T.caps[1], 5) : 0, xp = Math.random() < T.xpP ? rint(T.xp[0], T.xp[1], 5) : 0, boost = null, cards = [];
+  if (Math.random() < T.boostP) boost = +(T.boost[0] + .25 * Math.floor(Math.random() * ((T.boost[1] - T.boost[0]) / .25 + 1))).toFixed(2);
+  let r = Math.random(), n = 0; for (let k = 0; k < T.n.length; k++) { if ((r -= T.n[k]) < 0) { n = k; break; } }
+  for (let k = 0; k < n; k++) cards = cards.concat(chestCard(u, wpick(T.cards)));
+  if (!caps && !xp && !boost && !cards.length) caps = rint(T.caps[0], T.caps[1], 5);            // never an empty chest
+  if (caps) u.coinBonus = (u.coinBonus || 0) + caps; if (xp) u.xpBonus = (u.xpBonus || 0) + xp;
+  if (boost) u.boostInv = (u.boostInv || []).concat([boost]).slice(-20);
+  const tier = T.id; u.chestTier = null;
+  return { tier, caps, xp, boost, cards };
 }
 const GAMBLE = { xp: { cost: 80, name: 'XP Wheel', desc: 'Win 25 to 150 XP, and Double can multiply it' }, caps: { cost: 120, name: 'Bottle Cap Wheel', desc: 'Win 40 to 400 bottle caps, and Double can multiply it' }, card: { cost: 250, name: 'Card Wheel', desc: 'A chance at a card of any rarity, and Double can multiply it' } };
 function gambleSpin(u, kind) {
@@ -214,10 +230,10 @@ const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u), cards: cardsPub(u), seen: u.seenCards || [] }, cosm(u));
 function meView(u) {
-  resetCreatorRewards(u); resetCreatorXpCaps(u); syncSpins(u); syncBoost(u);
+  resetCreatorRewards(u); resetCreatorXpCaps(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } syncSpins(u); syncBoost(u);
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   resetTestCards(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
-  return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, gamble: Object.entries(GAMBLE).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardStat: Lv.STAT, cardUp: Object.fromEntries((u.seenCards || []).map(id => [id, Lv.upPeek(u, id)])), cardCost: Object.fromEntries((u.seenCards || []).map(id => { const st = Lv.upPeek(u, id); return [id, { power: Lv.upCost(id, 'power', st), targets: Lv.upCost(id, 'targets', st), plays: Lv.upCost(id, 'plays', st), uses: Lv.upCost(id, 'uses', st) }]; })), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
+  return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], gamble: Object.entries(GAMBLE).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardStat: Lv.STAT, cardUp: Object.fromEntries((u.seenCards || []).map(id => [id, Lv.upPeek(u, id)])), cardCost: Object.fromEntries((u.seenCards || []).map(id => { const st = Lv.upPeek(u, id); return [id, { power: Lv.upCost(id, 'power', st), targets: Lv.upCost(id, 'targets', st), plays: Lv.upCost(id, 'plays', st), uses: Lv.upCost(id, 'uses', st) }]; })), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -442,11 +458,15 @@ async function api(req, res, url) {
   if (!me) return fail(res, 401, 'Signed out');
 
   if (p === '/chest/board') {
-    syncSpins(me); if (!spinView(me).ready) return fail(res, 400, 'No spins ready right now.');
-    const board = boardOf(me); save(); return send(res, 200, { board, odds: Wheel.boardOdds(board) });
+    syncSpins(me); if (!spinView(me).ready) return fail(res, 400, 'No chests ready right now.');
+    const tier = chestTierOf(me); save(); return send(res, 200, { tier });
+  }
+  if (p === '/boost/activate') {
+    const i = +b.i, inv = me.boostInv || []; if (!(i >= 0 && i < inv.length)) return fail(res, 400, 'That booster is gone.');
+    const m = inv.splice(i, 1)[0]; me.boostInv = inv; addBoost(me, m, 2); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/chest/open') {
-    syncSpins(me); if (!spinView(me).ready) return fail(res, 400, 'No spins ready right now.');
+    syncSpins(me); if (!spinView(me).ready) return fail(res, 400, 'No chests ready right now.');
     const out = chestOpen(me); useSpin(me); save();
     return send(res, 200, { reward: out, me: meView(me) });
   }
