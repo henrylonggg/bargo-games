@@ -1513,7 +1513,7 @@ function badgesFor(name){
   if(!st && u && u.private && !isCreatorName(name) && !u.tag) return '';
   return tierPill(st,name);
 }
-function rankBadge(name){ const u=dbUser(name), r=name===profile.username?profile.br:(u&&u.br); if(!r) return ''; const X=[({1:'1st',2:'2nd',3:'3rd'})[r]||r+'th'];
+function rankBadge(name){ const u=dbUser(name), r=name===profile.username?profile.br:(u&&u.br); if(!r) return ''; const v=r%100, X=[r+(v>=11&&v<=13?'th':({1:'st',2:'nd',3:'rd'})[r%10]||'th')];
   return `<div class="rkb r${r}" data-act="xplb" style="cursor:pointer" title="${X[0]} place"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>${X[0]}</div>`; }
 function tierPill(st,name){
   const T=effTier(st,name), cur=T.cur, u0=dbUser(name), cb=rankBadge(name);

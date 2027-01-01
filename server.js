@@ -311,7 +311,7 @@ const realLv = u => Lv.levelOf(Lv.xpOf(u, gst, gxs));
 const shownLv = u => (Lv.xpOf(u, gst, gxs) > 0 ? realLv(u) : 0);   // 0 = hasn't earned anything yet (black ring)   // only the creator can pin a different level; null = earned
 let _br = { t: 0, m: {} };      // top three by total XP across every account (cached a few seconds)
 function beerRank(u) {
-  if (Date.now() - _br.t > 4000) { const m = {}; Object.values(DB.users).map(x => ({ x, xp: Lv.xpOf(x, gst, gxs) })).filter(r => r.xp > 0).sort((a, b) => (b.xp - a.xp) || ((a.x.created || 0) - (b.x.created || 0))).slice(0, 10).forEach((r, i) => { m[key(r.x.username)] = i + 1; }); _br = { t: Date.now(), m }; }
+  if (Date.now() - _br.t > 4000) { const m = {}; Object.values(DB.users).map(x => ({ x, xp: Lv.xpOf(x, gst, gxs) })).filter(r => r.xp > 0).sort((a, b) => (b.xp - a.xp) || ((a.x.created || 0) - (b.x.created || 0))).forEach((r, i) => { m[key(r.x.username)] = i + 1; }); _br = { t: Date.now(), m }; }
   return _br.m[key(u.username)] || null;
 }
 const cosm = u => ({ creator: isCreator(u), badgePick: null, br: beerRank(u), tag: (!isCreator(u) && u.tag) ? String(u.tag) : null, ctext: isCreator(u) && u.creatorText ? String(u.creatorText) : null, pv: u.photo ? (u.photoV || 1) : 0, lv: shownLv(u) });
