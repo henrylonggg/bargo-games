@@ -23,7 +23,7 @@ function resetCreatorRewards(u) {         // one-time clean slate for the creato
   if (!isCreator(u) || u.rewardsReset === 2) return; u.rewardsReset = 2;
   u.xpBonus = 0; u.coinBonus = 0; u.coinSpent = 0; u.coinPeak = 0; u.lvCoinPeak = 0; u.boost = null; u.xpSeen = undefined;
   u.cards = []; u.seenCards = []; u.minorG = []; u.bonusG = []; u.cardUp = {};
-  u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = 0; u.bonusSpins = 0; u.tierSpinG = TIER_AT.filter(l => realLv(u) >= l).length;
+  u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = Date.now(); u.bonusSpins = 0; u.tierSpinG = TIER_AT.filter(l => realLv(u) >= l).length;
 }
 /* ---- XP multipliers: collected as uses, upgraded per tier (longer, stronger, more uses) ---- */
 const MULT_TIERS = [1.25, 1.5, 1.75, 2, 2.25, 2.5, 3, 4], MULT_D = 4, MULT_P = 2;
@@ -60,18 +60,20 @@ function welcomeToThree(u) {              // one-time: welcome chests are 3 for 
   if (u.welcome3) return; u.welcome3 = 1; if ((u.welcomeLeft || 0) > 3) u.welcomeLeft = 3;
 }
 function syncSpins(u) {
-  if (!u.welcomeG) { u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = 0; }
+  if (!u.welcomeG) { u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = Date.now(); }
+  if (!u.clock2) { u.clock2 = 1; u.chestAt = Date.now(); }            // one-time: everyone's 24h daily clock starts right now, no matter how many welcome chests are left
+  if (!u.chestAt) u.chestAt = Date.now();
   const n = TIER_AT.filter(l => realLv(u) >= l).length; u.tierSpinG = u.tierSpinG || 0;
   while (u.tierSpinG < n) { u.tierSpinG++; u.bonusSpins = (u.bonusSpins || 0) + u.tierSpinG; }   // reaching tier n gives n spins
 }
-const dailyNext = u => ((u.welcomeLeft || 0) > 0 || !u.chestAt) ? 0 : u.chestAt + CHEST_MS;   // the 24h ticker only starts once the welcome spins are used
-const dailyReady = u => (u.welcomeLeft || 0) === 0 && Date.now() >= dailyNext(u);
+const dailyNext = u => (u.chestAt || Date.now()) + CHEST_MS;   // the 24h clock runs from the start, alongside the welcome chests
+const dailyReady = u => Date.now() >= dailyNext(u);
 function spinView(u) {
   const gate = spinGate(u), w = gate ? (u.welcomeLeft || 0) : 0, bo = gate ? (u.bonusSpins || 0) : 0, d = gate && dailyReady(u) ? 1 : 0;
   return { ready: w + bo + d > 0, welcome: w, bonus: bo, daily: d, total: w + bo + d, next: gate ? dailyNext(u) : WHEEL_START, start: WHEEL_START, test: isCreator(u) && Date.now() < WHEEL_START };
 }
 function useSpin(u) {
-  if ((u.welcomeLeft || 0) > 0) { u.welcomeLeft--; if (u.welcomeLeft === 0) u.chestAt = Date.now(); }   // the last welcome spin starts the 24h ticker
+  if ((u.welcomeLeft || 0) > 0) u.welcomeLeft--;   // the last welcome spin starts the 24h ticker
   else if ((u.bonusSpins || 0) > 0) u.bonusSpins--;
   else u.chestAt = Date.now();
 }
@@ -257,7 +259,7 @@ function meView(u) {
   resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } syncSpins(u); syncBoost(u);
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   resetTestCards(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
-  return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardStat: Lv.STAT, cardUp: Object.fromEntries((u.seenCards || []).map(id => [id, Lv.upPeek(u, id)])), cardCost: Object.fromEntries((u.seenCards || []).map(id => { const st = Lv.upPeek(u, id); return [id, { power: Lv.upCost(id, 'power', st), targets: Lv.upCost(id, 'targets', st), plays: Lv.upCost(id, 'plays', st), uses: Lv.upCost(id, 'uses', st) }]; })), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
+  return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), multSell: Object.fromEntries(MULT_TIERS.map(m => [m, Math.round(usePrice(m) * .25)])), bulkTiers: [[15, 6.5], [30, 8], [50, 10]], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardStat: Lv.STAT, cardUp: Object.fromEntries((u.seenCards || []).map(id => [id, Lv.upPeek(u, id)])), cardCost: Object.fromEntries((u.seenCards || []).map(id => { const st = Lv.upPeek(u, id); return [id, { power: Lv.upCost(id, 'power', st), targets: Lv.upCost(id, 'targets', st), plays: Lv.upCost(id, 'plays', st), uses: Lv.upCost(id, 'uses', st) }]; })), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -503,8 +505,19 @@ async function api(req, res, url) {
     return send(res, 200, { reward: out, me: meView(me) });
   }
   if (p === '/schest/open') {
-    const k = String(b.kind || ''), G = SCHEST[k]; if (!G) return fail(res, 400, 'Unknown chest.'); if (coinsOf(me) < G.cost) return fail(res, 400, 'Not enough bottle caps.');
-    me.coinSpent = (me.coinSpent || 0) + G.cost; const out = shopChestOpen(me, k); out.cost = G.cost; save(); return send(res, 200, { reward: out, me: meView(me) });
+    const k = String(b.kind || ''), G = SCHEST[k]; if (!G) return fail(res, 400, 'Unknown chest.'); const n = Math.floor(+b.n || 1); if (!(n >= 1 && n <= 50)) return fail(res, 400, 'Pick 1 to 50 chests.');
+    const cost = Math.round(G.cost * n * (1 - bulkDisc(n))); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottle caps.');
+    me.coinSpent = (me.coinSpent || 0) + cost;
+    const out = { tier: k, caps: 0, xp: 0, boost: null, boosts: [], cards: [], cost, n };
+    for (let i = 0; i < n; i++) { const r = shopChestOpen(me, k); out.xp += r.xp; if (r.boost) out.boosts.push(r.boost);
+      r.cards.forEach(c => { const e = out.cards.find(x => x.card === c.card); if (e) e.uses += c.uses; else out.cards.push({ ...c }); }); }
+    save(); return send(res, 200, { reward: out, me: meView(me) });
+  }
+  if (p === '/mult/sell') {
+    const m = +b.m, inv = me.boostInv || [], have = inv.filter(x => x === m).length; if (!MULT_TIERS.includes(m) || !have) return fail(res, 400, 'You don’t have that multiplier.');
+    const n = b.n === 'all' ? have : Math.floor(+b.n); if (!(n >= 1 && n <= have)) return fail(res, 400, 'Pick how many to sell.');
+    const gain = n * Math.round(usePrice(m) * .25); let left = n; me.boostInv = inv.filter(x => x !== m || (left-- <= 0));
+    me.coinBonus = (me.coinBonus || 0) + gain; save(); return send(res, 200, { me: meView(me), gain, sold: n });
   }
   if (p === '/shop/bulk') {
     const n = Math.floor(+b.n); if (!(n >= 1 && n <= 50)) return fail(res, 400, 'Pick 1 to 50 chests.');
@@ -592,7 +605,7 @@ async function api(req, res, url) {
     // Only the creator account may hand-pick which badge is shown (null = automatic, -1 = none, 0..14 = a specific tier).
     if (isCreator(me) && 'lvPick' in b) me.lvPick = (b.lvPick === null) ? null : (Number.isInteger(b.lvPick) && b.lvPick >= 1 && b.lvPick <= Lv.MAXL ? b.lvPick : me.lvPick);
     me.badgePick = null;
-    if (isCreator(me) && b.chestReset === true) { me.welcomeLeft = 10; me.chestAt = 0; }
+    if (isCreator(me) && b.chestReset === true) { me.welcomeLeft = 10; me.chestAt = Date.now(); }
     if ('photo' in b) {
       if (b.photo === null) { me.photo = null; me.photoV = 0; }
       else if (typeof b.photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(b.photo) && b.photo.length <= 24000) { me.photo = b.photo; me.photoV = (me.photoV || 0) + 1; }
