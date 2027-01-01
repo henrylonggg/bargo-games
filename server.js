@@ -577,7 +577,7 @@ function gemAdjust(t, txt) {               // "50" adds, "-50" subtracts, never 
   const base = (t.coinPeak || 0) + (t.lvCoinPeak || 0) + (t.coinBonus || 0) - (t.coinSpent || 0);
   t.coinOffset = target - base; return true;
 }
-function adminList() { return Object.values(DB.users).map(x => ({ username: x.username, gems: coinsOf(x), lv: shownLv(x), xp: Lv.xpOf(x, gst, gxs), avaColor: x.avaColor || null, cb: cosShown(x, 'b'), cl: cosShown(x, 'l'), premium: !!x.premium, own: cosOwned(x), games: gamesOwned(x), pv: x.photo ? (x.photoV || 1) : 0, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)); }
+function adminList() { return Object.values(DB.users).map(x => ({ username: x.username, gems: coinsOf(x), lv: shownLv(x), xp: Lv.xpOf(x, gst, gxs), avaColor: x.avaColor || null, cb: cosShown(x, 'b'), cl: cosShown(x, 'l'), premium: !!x.premium, own: cosOwned(x), gopen: gamesOwned(x), pv: x.photo ? (x.photoV || 1) : 0, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)); }
 function deleteUser(u) {
   if (u.room) leaveRoom(u);
   const k = key(u.username); delete DB.users[k];
