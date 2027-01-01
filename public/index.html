@@ -1392,6 +1392,28 @@ body.kingstheme #bg{display:none}body.kingstheme #app{pointer-events:none}body.k
 #objtab.on{transform:none;animation:objtabp 1.6s 1s ease-in-out infinite}#objtab i{position:absolute;left:-7px;top:-7px;min-width:20px;height:20px;border-radius:10px;background:#ff4d68;color:#fff;font:800 11px/20px var(--body,Arial);font-style:normal;text-align:center}
 #objtab .oc{fill:rgba(43,240,154,.18);stroke:#2bf09a;stroke-width:2.5;stroke-dasharray:107;stroke-dashoffset:107;animation:obdraw .5s .35s ease forwards}#objtab .ok{fill:none;stroke:#2bf09a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:32;stroke-dashoffset:32;animation:obdraw .3s .8s forwards}
 @keyframes objtabp{50%{box-shadow:-4px 6px 20px rgba(0,0,0,.5),0 0 26px rgba(43,240,154,.85)}}
+
+/* speed bump: red sports car, eight piles, two face-down bumps */
+body.bumptheme{--red:#ff3b4e;--red2:#ff9aa5;--mute:#d9b3b8}
+body.bumptheme #bg{background:radial-gradient(95% 55% at 50% -8%,#6a0d1c 0%,rgba(106,13,28,0) 72%),radial-gradient(80% 50% at 105% 105%,#2a0a10 0%,rgba(42,10,16,0) 70%),#0d0406}
+body.bumptheme #bg::before{background:radial-gradient(circle,rgba(255,59,78,.22),transparent 55%)}body.bumptheme .ember{background:#ffd0d5;box-shadow:0 0 9px 1px #ff3b4e}
+.bpscene{height:250px;border-color:rgba(255,59,78,.55)}.bpscene .rbsky{background:radial-gradient(120% 90% at 50% 100%,#ff5a3c 0%,#8a1530 28%,#1a0a24 70%,#07040b 100%)}
+.bpscene .rbcity{opacity:.7;top:34px;height:54px}.bpscene .rbplane{height:120px;background:linear-gradient(180deg,#1d1f27,#34373f)}
+.bpmk{position:absolute;top:22px;transform:translateX(-50%);text-align:center;z-index:2;pointer-events:none;width:44px}.bpmk b{display:block;width:22px;height:22px;margin:0 auto;border-radius:50%;background:#1a0a10;border:2px solid #ff9aa5;color:#fff;font:800 11px/18px Arial;text-align:center}.bpmk i{display:block;width:3px;height:16px;margin:0 auto;background:#b9bcc4}.bpmk span{display:block;font-size:8px;font-weight:800;color:#ffd0d5;margin-top:1px;text-shadow:0 1px 3px #000;white-space:nowrap}
+.bpmk.done b{background:#18a86b;border-color:#7dffcb}.bpmk.cur b{animation:rbsignp 1.2s ease-in-out infinite;border-color:#ffe14d}.bpmk.bump span{color:#ffe14d}
+.bpbump{position:absolute;bottom:34px;width:58px;height:17px;transform:translateX(-50%);border-radius:50% 50% 4px 4px/100% 100% 0 0;background:repeating-linear-gradient(90deg,#ffd21f 0 9px,#14100a 9px 18px);border:2px solid #14100a;box-shadow:0 5px 6px rgba(0,0,0,.6);z-index:3}
+.bpcar{position:absolute;bottom:38px;width:132px;transform:translateX(-50%);transition:left .95s cubic-bezier(.3,.05,.2,1);z-index:4;filter:drop-shadow(0 8px 6px rgba(0,0,0,.6))}
+.bpcar svg{display:block;width:100%;transform-origin:50% 90%}.bpscene.drive .bpcar svg{animation:bpbob .22s ease-in-out infinite,bplean .95s ease-in-out 1}.bpcar.hop svg{animation:bphop .55s ease-out 1}
+.bpscene.back .bpcar svg{transform:scaleX(1)}@keyframes bpbob{50%{transform:translateY(-2px)}}@keyframes bplean{0%{rotate:0deg}25%{rotate:-3deg}70%{rotate:1deg}100%{rotate:0deg}}
+@keyframes bphop{0%{transform:translateY(0)}30%{transform:translateY(-16px) rotate(-5deg)}60%{transform:translateY(0) rotate(2deg)}80%{transform:translateY(-4px)}100%{transform:none}}
+.bpcar .spd{position:absolute;right:100%;top:38%;width:0;height:3px;opacity:0;background:linear-gradient(90deg,transparent,#fff)}.bpscene.drive .bpcar .spd{animation:bpspd .35s linear infinite;width:70px}.bpscene.drive .bpcar .spd.b{top:56%;animation-delay:.12s}.bpscene.drive .bpcar .spd.c{top:70%;animation-delay:.2s;width:48px}
+@keyframes bpspd{0%{opacity:0;transform:translateX(24px)}40%{opacity:.85}100%{opacity:0;transform:translateX(-30px)}}
+.bpscene.won .bpcar{transition:left 1.1s cubic-bezier(.6,0,.9,.5)}.bpscene .bpbeam{position:absolute;left:96%;top:48%;width:120px;height:26px;background:linear-gradient(90deg,rgba(255,250,200,.55),transparent);clip-path:polygon(0 35%,100% 0,100% 100%,0 65%);pointer-events:none}
+.bpcards{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:12px 10px 0}.bpc{position:relative;aspect-ratio:5/7;border-radius:9%/6.4%;min-width:0}
+.bpc.ph{border:1.5px dashed rgba(255,154,165,.4);display:grid;place-items:center;color:rgba(255,200,205,.55);font:800 13px Arial}.bpc.ph.nx{border-color:#ffe14d;color:#ffe14d;animation:rbsignp 1.2s ease-in-out infinite}
+.bpc svg{display:block;width:100%;height:100%}.bpc.at{box-shadow:0 0 0 2px #ff3b4e,0 0 14px 2px rgba(255,59,78,.9)}.bpc.bk{box-shadow:0 0 0 1.5px #ffd21f}.bpc .bpn{position:absolute;left:0;right:0;bottom:-14px;text-align:center;font:800 8px Arial;color:#ffd0d5;letter-spacing:.04em}
+.bpcards{padding-bottom:16px}.bpcur{display:flex;align-items:center;justify-content:center;gap:12px}.bpcur .bpc{width:44px;flex:none}
+.kside{flex:1;min-width:0;align-self:flex-start;display:flex;flex-direction:column;gap:6px}.kside .krules{flex:none;align-self:stretch}.kruleb{background:rgba(34,6,14,.72);border:1px solid rgba(255,200,90,.45);border-radius:10px;padding:5px 8px;font-size:10.5px;line-height:1.35;color:#f5e6cc;pointer-events:auto;word-break:break-word}.kruleb b{color:#ffd24a;font-family:var(--disp)}.kruleb i{display:block;font-style:normal;color:#ffcf8a;opacity:.75;font-size:9px}
 </style>
 </head>
 <body>
@@ -1562,7 +1584,7 @@ const COUNT_MS = 750;             // exact tick length of the penalty count
 const countSecOf = g => (g&&g.opts&&+g.opts.countSec)||0.75;
 const dry=()=>!!(session&&session.opts&&session.opts.noDrink);
 const cardsBtn=()=>`<button class="ico" data-act="cards" aria-label="Your cards"><svg viewBox="0 0 24 24" width="21" height="21"><rect x="3" y="6" width="12" height="15" rx="2.5" fill="#1a1016" stroke="#fff" stroke-width="1.6" transform="rotate(-10 9 13)"/><rect x="9" y="3" width="12" height="15" rx="2.5" fill="#ff2e4d" stroke="#fff" stroke-width="1.6" transform="rotate(8 15 10)"/><path d="M15 7.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#fff"/></svg>${(profile.cards||[]).length?`<span class="nbdg">${(profile.cards||[]).reduce((a,c)=>a+c.left,0)}</span>`:''}</button>`;
-const beerBtn=()=>dry()?'':cardsBtn()+`<button class="ico" data-act="beersheet" aria-label="Log a beer"><svg viewBox="0 0 24 28" width="20" height="23"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="#ffc233" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 3h14v4H5z" fill="#fff" opacity=".85"/></svg></button>`;
+const beerBtn=()=>dry()||(session&&(session.kind==='tower'||session.kind==='kings'))?'':cardsBtn()+`<button class="ico" data-act="beersheet" aria-label="Log a beer"><svg viewBox="0 0 24 28" width="20" height="23"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="#ffc233" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 3h14v4H5z" fill="#fff" opacity=".85"/></svg></button>`;
 const SEC_PER_BEER = 40;          // 1 beer = 40 seconds of counting, whatever the speed
 const COUNTS_PER_BEER = SEC_PER_BEER/0.75;   // = 53.33 counts at the standard 0.75 s pace (stored counts are normalised to that pace)
 
@@ -1854,7 +1876,7 @@ function screen(){
   if(!device.ageOk) return 'age';
   if(ui.forceA2hs || (!device.a2hs && (IS_IOS||IS_ANDROID) && !isStandalone())) return 'a2hs';
   if(!profile.username) return 'auth';
-  if(session){ const g=session.game; if(g&&g.kind==='golf') return g.over?'golfover':'golf'; if(g&&g.kind==='tower') return 'tower'; if(g&&g.kind==='bus') return 'bus'; if(g&&g.kind==='poker') return 'poker'; if(g&&g.kind==='cross') return 'cross'; if(g&&g.kind==='kings') return 'kings'; if(g && g.over) return 'over'; if(g) return 'game'; return 'lobby'; }
+  if(session){ const g=session.game; if(g&&g.kind==='golf') return g.over?'golfover':'golf'; if(g&&g.kind==='tower') return 'tower'; if(g&&g.kind==='bus') return 'bus'; if(g&&g.kind==='bump') return 'bump'; if(g&&g.kind==='poker') return 'poker'; if(g&&g.kind==='cross') return 'cross'; if(g&&g.kind==='kings') return 'kings'; if(g && g.over) return 'over'; if(g) return 'game'; return 'lobby'; }
   return 'home';
 }
 const fanCards = (r) => `<div class="fan">
@@ -1953,10 +1975,10 @@ const GLASS_SVG=`<svg viewBox="0 0 24 28" width="84" height="98"><defs><clipPath
     <path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
 function beerCard(st,ro,gp,all){
   if(gp&&gp.count===undefined) gp=null;
-  const gk=(!all&&session&&session.game&&['tower','bus','poker','cross','kings'].includes(session.game.kind))?session.game.kind:null, GX=gk&&profile.gx&&profile.gx[gk];
+  const gk=(!all&&session&&session.game&&['tower','bus','bump','poker','cross','kings'].includes(session.game.kind))?session.game.kind:null, GX=gk&&profile.gx&&profile.gx[gk];
   const est=gk?((GX&&GX.count)||0)/COUNTS_PER_BEER:(gp?gp.count:st.count)/COUNTS_PER_BEER, act=gk?((GX&&GX.beers)||0):gp?(gp.beers||0):(st.beers||0), d=act-est, c=d>0.005?'up':d<-0.005?'dn':'';
   const glassSvg=GLASS_SVG;
-  return `<div class="glass p beercard" ${ro?'':'data-own="1"'}><div class="eyebrow" style="margin-bottom:10px">${gk?({tower:'Tipsy Tower',bus:'Ride the Bus',poker:'Poker'})[gk]+' · all time':gp?'This game':'Beers'} · estimate vs actually drank</div>
+  return `<div class="glass p beercard" ${ro?'':'data-own="1"'}><div class="eyebrow" style="margin-bottom:10px">${gk?({tower:'Tipsy Tower',bus:'Ride the Bus',bump:'Speed Bump',poker:'Poker',cross:'Death Cross',kings:'King\u2019s Cup'})[gk]+' · all time':gp?'This game':'Beers'} · estimate vs actually drank</div>
     <div class="bc3"><div><b>${est.toFixed(2)}</b><span>≈ Estimated</span></div>
       ${ro?`<div class="beerhold ro">${glassSvg.replace(/bhclip|bhg|bhfill/g,m=>m+'x')}</div>`:`<button class="beerhold" id="beerhold" aria-label="Hold until the glass fills to log a beer you drank. Tap to remove one.">${glassSvg}<em id="bhlab">HOLD</em></button>`}
       <div><b>${act.toFixed(2)}</b><span>Actually drank</span></div></div>
@@ -2454,6 +2476,7 @@ function vHome(){
       <button class="glass hero towerhero gt" data-act="${gOwn('tower')?'createtower':'gamelock'}" data-id="tower" aria-label="Play Tipsy Tower">${gOwn('tower')?'':LOCKCH}${towerFan()}<b class="gtn">Tipsy Tower</b></button>
       <div class="tdiv"></div>
       <button class="glass hero bushero gt" data-act="${gOwn('bus')?'createbus':'gamelock'}" data-id="bus" aria-label="Play Ride the Bus">${gOwn('bus')?'':LOCKCH}${busLogo()}<b class="gtn">Ride the Bus</b></button>
+      <button class="glass hero gt bumphero" data-act="createbump" aria-label="Play Speed Bump">${bumpLogo()}<b class="gtn">Speed Bump</b></button>
     </div>
     <div class="soon"><div class="lock">${ICON.lock}</div><div><b style="color:var(--ink)">More games coming</b><div class="muted">New card games drop here. Every one feeds your stats.</div></div></div>
     <p class="muted" style="text-align:center;margin:0">Solo games are just for fun — stats and XP count when you play with 2+ players.</p>`;
@@ -2503,6 +2526,7 @@ function vLobby(){
   if(session.kind==='golf') return vGolfLobby();
   if(session.kind==='tower') return vTowerLobby();
   if(session.kind==='bus') return vBusLobby();
+  if(session.kind==='bump') return vBumpLobby();
   if(session.kind==='poker') return vPokerLobby();
   if(session.kind==='cross') return vCrossLobby();
   if(session.kind==='kings') return vKingsLobby();
@@ -2622,17 +2646,19 @@ function vOver(){
 function render(){
   const s=screen(); ui.enter = (ui.last!==s+(s==='home'?ui.tab:'')); ui.last=s+(s==='home'?ui.tab:'');
   const oldScr=$('#app .scr'), keepTop=(oldScr&&!ui.enter)?oldScr.scrollTop:0;
-  $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver,golf:vGolf,golfover:vGolfOver,tower:vTower,bus:vBus,poker:vPoker,cross:vCross,kings:vKings})[s]();
+  $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver,golf:vGolf,golfover:vGolfOver,tower:vTower,bus:vBus,bump:vBump,poker:vPoker,cross:vCross,kings:vKings})[s]();
   if(keepTop){ const ns=$('#app .scr'); if(ns) ns.scrollTop=keepTop; }
   if(s==='game'){ layoutBox(); spinRing(); }
   document.body.classList.toggle('golftheme',!!((session&&session.kind==='golf')));
   document.body.classList.toggle('towertheme',!!(session&&session.kind==='tower'));
   document.body.classList.toggle('bustheme',!!((session&&session.kind==='bus')));
+  document.body.classList.toggle('bumptheme',!!((session&&session.kind==='bump')));
   document.body.classList.toggle('crosstheme',!!(session&&session.kind==='cross'));
   kingsLayer(s==='kings');
   if(s==='cross'){ spinRing(); layoutX(); }
   document.body.classList.toggle('pokertheme',!!((session&&session.kind==='poker')));
   if(s==='bus'){ spinRing(); busHook(); }
+  if(s==='bump') bumpHook();
   if(s==='poker'||s==='bus') pokerHook();
   if(s==='golf'){ spinRing(); golfHook(); }
   if(s==='tower'){ spinRing(); towerHook(); } else if(ui.tview||ui.thost){ if(s==='lobby'&&ui.tview) { ui.tview.reset(); ui.tfallDone=false; } else if(s!=='lobby') towerLeave(); }
@@ -2775,6 +2801,7 @@ function onRoomUpdate(r){
   if(r.kind==='golf'||(r.game&&r.game.kind==='golf')) return golfUpdate(r);
   if(r.kind==='tower'||(r.game&&r.game.kind==='tower')) return towerUpdate(r);
   if(r.kind==='bus'||(r.game&&r.game.kind==='bus')) return busUpdate(r);
+  if(r.kind==='bump'||(r.game&&r.game.kind==='bump')) return bumpUpdate(r);
   if(r.kind==='poker'||(r.game&&r.game.kind==='poker')) return pokerUpdate(r);
   if(r.kind==='cross'||(r.game&&r.game.kind==='cross')) return crossUpdate(r);
   if(r.kind==='kings'||(r.game&&r.game.kind==='kings')) return kingsUpdate(r);
@@ -2939,7 +2966,7 @@ const ACTIONS = {
   },
   async copy(){ toast(await copyText(session.code)?'Code copied':'Code: '+session.code); },
   async share(){
-    const text=`Join my ${session.kind==='golf'?'Golf':session.kind==='tower'?'Tipsy Tower':session.kind==='bus'?'Ride the Bus':session.kind==='poker'?'Poker':session.kind==='cross'?'Death Cross':session.kind==='kings'?'King\u2019s Cup':'Deathbox'} game on Bargo — room code ${session.code}`;
+    const text=`Join my ${session.kind==='golf'?'Golf':session.kind==='tower'?'Tipsy Tower':session.kind==='bus'?'Ride the Bus':session.kind==='bump'?'Speed Bump':session.kind==='poker'?'Poker':session.kind==='cross'?'Death Cross':session.kind==='kings'?'King\u2019s Cup':'Deathbox'} game on Bargo — room code ${session.code}`;
     try{ if(navigator.share){ await navigator.share({text}); return; } }catch(e){}
     toast(await copyText(text)?'Code message copied':'Code: '+session.code);
   },
@@ -2992,8 +3019,8 @@ const ACTIONS = {
       ${st?beerCard(Object.assign({beers:0},st),true,gpOf(typeof n!=='undefined'?n:name)):`<div class="glass p"><div class="muted">${u&&u.private?'This player’s profile is private, so their beers are hidden.':'No beer data for this seat.'}</div></div>`}
       <button class="btn" data-act="closemodal">Close</button>`);
   },
-  ringp(d){ if(session.game&&(session.game.kind==='tower'||session.game.kind==='bus'||session.game.kind==='poker'||session.game.kind==='cross'||session.game.kind==='kings')){ if(d.n===profile.username) ACTIONS.beersheet(); return; } if(d.n===profile.username) return ACTIONS.beersheet(); if(session.game&&session.game.kind==='golf') return gPlayerSheet(d.n); playerSheet(d.n); },
-  beersheet(){ if(dry()) return toast('Drinking is off in this game');
+  ringp(d){ if(session.game&&(session.game.kind==='tower'||session.game.kind==='bus'||session.game.kind==='bump'||session.game.kind==='poker'||session.game.kind==='cross'||session.game.kind==='kings')){ if(d.n===profile.username) ACTIONS.beersheet(); return; } if(d.n===profile.username) return ACTIONS.beersheet(); if(session.game&&session.game.kind==='golf') return gPlayerSheet(d.n); playerSheet(d.n); },
+  beersheet(){ if(session&&(session.kind==='tower'||session.kind==='kings')) return toast('Beers aren’t tracked in this game'); if(dry()) return toast('Drinking is off in this game');
   
     modal(`<h2 class="d">Log your beers</h2>
       <div class="muted">Your real beers for the night. This is separate from the game’s estimate.</div>
@@ -3441,8 +3468,8 @@ ACTIONS.admgame=async d=>{ const a=((ui.adm&&ui.adm.users)||[]).find(x=>x.userna
 ACTIONS.prembuy=async d=>{ const sk=!!(d&&d.skip); const pp=profile.prices||{prem:11000,plus:20000}, need=sk?(profile.prem?pp.plus-pp.prem:pp.plus):pp.prem; if((profile.coins||0)<need){ toast('You need '+need.toLocaleString()+' gems'); return; } const r=await api('POST','/premium/buy',{skip:sk}); if(r&&r.me){ applyMe(r.me); toast(sk?'Premium+ unlocked':'Premium unlocked'); if(document.getElementById('lvp')) lvpOpen(); modal(''); render(); } else toast((r&&r.error)||'Couldn’t unlock'); };
 const deathLogo=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><defs><linearGradient id="dbk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e8d6bd"/></linearGradient><radialGradient id="dbg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff2e4d" stop-opacity=".55"/><stop offset="1" stop-color="#ff2e4d" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="58" rx="92" ry="58" fill="url(#dbg)"/><g stroke="#3a0a16" stroke-width="3" stroke-linejoin="round" fill="url(#dbk)"><g transform="rotate(24 100 82)"><rect x="34" y="77" width="132" height="11" rx="5.5"/><circle cx="34" cy="76" r="8"/><circle cx="34" cy="90" r="8"/><circle cx="166" cy="76" r="8"/><circle cx="166" cy="90" r="8"/></g><g transform="rotate(-24 100 82)"><rect x="34" y="77" width="132" height="11" rx="5.5"/><circle cx="34" cy="76" r="8"/><circle cx="34" cy="90" r="8"/><circle cx="166" cy="76" r="8"/><circle cx="166" cy="90" r="8"/></g></g><g stroke="#3a0a16" stroke-width="3.2" stroke-linejoin="round"><path d="M100 8c-26 0-42 17-42 38 0 14 7 24 17 30v14c0 4 3 7 7 7h36c4 0 7-3 7-7V76c10-6 17-16 17-30C142 25 126 8 100 8z" fill="url(#dbk)"/></g><ellipse cx="84" cy="50" rx="11" ry="13" fill="#1a0308"/><ellipse cx="116" cy="50" rx="11" ry="13" fill="#1a0308"/><circle cx="84" cy="50" r="3.4" fill="#ff2e4d"/><circle cx="116" cy="50" r="3.4" fill="#ff2e4d"/><path d="M100 62l-6 12h12z" fill="#1a0308"/><path d="M86 82v12M95 83v12M105 83v12M114 82v12" stroke="#3a0a16" stroke-width="2.6" stroke-linecap="round"/><path d="M78 22c6-6 14-9 22-9" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
 const golfLogo=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><defs><radialGradient id="glg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#21e29a" stop-opacity=".5"/><stop offset="1" stop-color="#21e29a" stop-opacity="0"/></radialGradient><linearGradient id="glh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8c98"/><stop offset=".18" stop-color="#3d4954"/><stop offset="1" stop-color="#0d1115"/></linearGradient><linearGradient id="glc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd8df"/><stop offset="1" stop-color="#7b8894"/></linearGradient><linearGradient id="glf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27d68b"/><stop offset="1" stop-color="#0a5a38"/></linearGradient><linearGradient id="gls" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9aa6b0"/></linearGradient><radialGradient id="glb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef0f2"/><stop offset="1" stop-color="#b4bcc4"/></radialGradient></defs><ellipse cx="100" cy="62" rx="96" ry="58" fill="url(#glg)"/><path d="M2 108c34-7 76-9 112-7 34 2 62 7 84 12v11H2z" fill="url(#glf)" stroke="#06301e" stroke-width="3"/><path d="M2 108c34-7 76-9 112-7" stroke="#7dffc3" stroke-opacity=".5" stroke-width="2" fill="none"/><path d="M16 6L82 66" stroke="#0b0e11" stroke-width="7.5" stroke-linecap="round"/><path d="M16 6L82 66" stroke="url(#gls)" stroke-width="4" stroke-linecap="round"/><path d="M13 4L32 20" stroke="#0b0e11" stroke-width="11" stroke-linecap="round"/><path d="M13 4L32 20" stroke="#23272c" stroke-width="7.5" stroke-linecap="round"/><path d="M17 8l4-3M22 12l4-3M27 16l4-3" stroke="#545c64" stroke-width="1.6" stroke-linecap="round"/><path d="M80 62l8 3-3 9-9-3z" fill="#aeb9c3" stroke="#0b0e11" stroke-width="2.4" stroke-linejoin="round"/><path d="M68 78C70 66 88 60 104 64c9 2 13 8 13 16l-1 15c-1 7-9 11-22 11-16 0-26-6-27-17 0-5 0-9 1-11z" fill="url(#glh)" stroke="#05080a" stroke-width="3" stroke-linejoin="round"/><path d="M75 72c8-6 22-8 33-4" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M104 64c9 2 13 8 13 16l-1 15c-.5 3-3 6-8 8l-3-36z" fill="url(#glc)" stroke="#05080a" stroke-width="2.4" stroke-linejoin="round"/><path d="M106 72l8 1M106 77l9 0M106 82l9 0M106 87l9 0M106 92l8 -1" stroke="#39434c" stroke-width="1.3" stroke-linecap="round"/><path d="M76 100c10 5 26 6 38 1" stroke="#000" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M146 92h8l-2.4 13h-3.2z" fill="#ff5a5f" stroke="#3a0d10" stroke-width="2.2" stroke-linejoin="round"/><circle cx="150" cy="82" r="12" fill="url(#glb)" stroke="#06301e" stroke-width="3"/><g fill="#aeb6be" opacity=".9"><circle cx="145" cy="78" r="1.5"/><circle cx="152" cy="76" r="1.5"/><circle cx="156" cy="82" r="1.5"/><circle cx="147" cy="85" r="1.5"/><circle cx="153" cy="88" r="1.4"/><circle cx="150" cy="81" r="1.4"/></g><path d="M166 70l14-7M170 82l18 0M166 94l14 7" stroke="#fff" stroke-opacity=".85" stroke-width="3.2" stroke-linecap="round"/></svg>`;
-const gameLogo=g=>({deathbox:deathLogo,cross:crossLogo,golf:golfLogo,tower:towerFan,bus:busLogo,poker:pokerLogo}[g]||(()=>''))();
-const OBJ_ICON={deathbox:'DB',cross:'DC',golf:'GF',tower:'TT',bus:'RB',poker:'PK'};
+const gameLogo=g=>({deathbox:deathLogo,cross:crossLogo,golf:golfLogo,tower:towerFan,bus:busLogo,bump:bumpLogo,poker:pokerLogo}[g]||(()=>''))();
+const OBJ_ICON={deathbox:'DB',cross:'DC',golf:'GF',tower:'TT',bus:'RB',bump:'SB',poker:'PK'};
 ACTIONS.chestall=()=>{ const g=chestGroups(); if(!g.length) return; cvOpen('',g.reduce((s,x)=>s+x.n,0),'all'); };
 ACTIONS.objopenOld=()=>{ const o=profile.obj; if(!o) return; const tot=o.weeks.reduce((s,w)=>s+w.done,0);
   modal(`<h2 class="d" style="text-align:center">Objectives</h2><button class="objm" data-act="objmonth"><div><b>${o.month}</b><span>4 weeks · 6 objectives each</span></div><i>${tot}/24</i></button><button class="btn ghost" data-act="closemodal" style="margin-top:10px">Close</button>`); };
@@ -3858,6 +3885,122 @@ Object.assign(ACTIONS,{
   }
 });
 
+
+/* ============================ SPEED BUMP ============================ */
+const CAR_SVG=`<svg viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cbd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a52"/><stop offset=".45" stop-color="#e3121f"/><stop offset="1" stop-color="#7d0610"/></linearGradient><linearGradient id="cgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#2a4a6a"/></linearGradient></defs>
+<ellipse cx="110" cy="64" rx="98" ry="5" fill="#000" opacity=".4"/>
+<path d="M6 46 Q8 37 28 34 L60 29 Q78 13 108 12 Q136 12 150 27 L188 32 Q210 36 214 46 L214 53 Q214 57 208 57 H12 Q6 57 6 52 Z" fill="url(#cbd)" stroke="#3a0208" stroke-width="2" stroke-linejoin="round"/>
+<path d="M70 30 Q84 17 108 16 Q130 16 142 29 Z" fill="url(#cgl)" stroke="#1a0206" stroke-width="1.8" stroke-linejoin="round"/><path d="M106 17 L106 29" stroke="#1a0206" stroke-width="2"/>
+<path d="M14 44 Q60 38 120 41 Q170 43 208 47" fill="none" stroke="#ff9a90" stroke-width="2" opacity=".75"/><path d="M84 42 Q96 38 112 41 L108 50 Q94 48 84 50 Z" fill="#5a0610" opacity=".75"/>
+<path d="M2 30 H24 L28 36 H2 Z" fill="#8a0814" stroke="#3a0208" stroke-width="1.6"/><rect x="8" y="48" width="10" height="5" rx="2" fill="#ff2b2b" class="rbl l1"/>
+<path d="M200 40 L214 44 L214 48 L196 46 Z" fill="#fffbd0" stroke="#3a0208" stroke-width="1.2"/><circle cx="132" cy="44" r="6" fill="#ffd21f" stroke="#3a0208" stroke-width="1.2"/><path d="M129 44 H135" stroke="#14100a" stroke-width="2"/>
+<g class="rbwh" style="transform-origin:52px 56px"><circle cx="52" cy="56" r="14" fill="#101010"/><circle cx="52" cy="56" r="9" fill="#d8dde6" stroke="#6b7078" stroke-width="1.2"/><path d="M52 47V65M43 56H61M45.6 49.6L58.4 62.4M58.4 49.6L45.6 62.4" stroke="#6b7078" stroke-width="1.4"/><circle cx="52" cy="56" r="2.6" fill="#3a3d44"/></g>
+<g class="rbwh" style="transform-origin:170px 56px"><circle cx="170" cy="56" r="14" fill="#101010"/><circle cx="170" cy="56" r="9" fill="#d8dde6" stroke="#6b7078" stroke-width="1.2"/><path d="M170 47V65M161 56H179M163.6 49.6L176.4 62.4M176.4 49.6L163.6 62.4" stroke="#6b7078" stroke-width="1.4"/><circle cx="170" cy="56" r="2.6" fill="#3a3d44"/></g></svg>`;
+const bumpLogo=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><defs><linearGradient id="blbd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a52"/><stop offset=".5" stop-color="#e3121f"/><stop offset="1" stop-color="#7d0610"/></linearGradient></defs><rect x="6" y="84" width="188" height="26" rx="6" fill="#23252d"/><rect x="14" y="95" width="172" height="4" fill="#ffe14d" opacity=".8"/>
+<path d="M66 86 q34 -30 68 0 z" fill="#ffd21f" stroke="#14100a" stroke-width="3"/><path d="M78 86 l6 -13 M92 86 l4 -17 M106 86 l-2 -17 M120 86 l-6 -13" stroke="#14100a" stroke-width="5"/>
+<g transform="translate(22 30) scale(.78)"><path d="M6 46 Q8 37 28 34 L60 29 Q78 13 108 12 Q136 12 150 27 L188 32 Q210 36 214 46 L214 53 Q214 57 208 57 H12 Q6 57 6 52 Z" fill="url(#blbd)" stroke="#3a0208" stroke-width="3"/><path d="M70 30 Q84 17 108 16 Q130 16 142 29 Z" fill="#9fd6ff" stroke="#1a0206" stroke-width="2.5"/><circle cx="52" cy="56" r="14" fill="#101010"/><circle cx="52" cy="56" r="8" fill="#d8dde6"/><circle cx="170" cy="56" r="14" fill="#101010"/><circle cx="170" cy="56" r="8" fill="#d8dde6"/></g></svg>`;
+function vBumpLobby(){
+  const s=session;
+  return `<div class="scr enter">
+    <div class="top"><button class="btn ghost sm" data-act="leave">← Leave</button><span class="pill">SPEED BUMP</span></div>
+    <div class="glass p" style="text-align:center">${bumpLogo()}<h2 class="d" style="margin:0 0 6px">Speed Bump</h2><div class="muted">A solo game. Your drinks and guesses count toward your stats and objectives.</div></div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:8px">How it works</div><div class="muted">Eight piles. The first and the fifth are <b>speed bumps</b>. Flip the first card (1 drink), then guess <b>higher or lower</b> for the next pile on piles 1–4 and <b>red or black</b> on piles 5–8. Right: drive one pile forward. Wrong: drink 1 and go back one pile, and <b>landing on a bump costs 1 more</b>. Ties count as a miss. Cross the end to win — if the deck runs out first, you lose.</div><hr class="sep">${countCtl(s,true)}</div>
+    <button class="btn cta" data-act="start">Start the engine</button>
+    <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
+}
+const BUMPS=[0,4], BPX=i=>17+i*10.4, bpDr=d=>d===1?'1 drink':d+' drinks';
+const BUMP_BACK=`<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="bpst" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="16" fill="#ffd21f"/><rect x="8" width="8" height="16" fill="#14100a"/></pattern></defs><rect width="100" height="140" rx="8" fill="url(#bpst)"/><rect x="5" y="5" width="90" height="130" rx="5" fill="#b0101e"/><rect x="5" y="5" width="90" height="130" rx="5" fill="none" stroke="#ffd21f" stroke-width="2"/><path d="M22 86 q28 -44 56 0 z" fill="#ffd21f" stroke="#14100a" stroke-width="3"/><text x="50" y="112" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="13" fill="#fff" letter-spacing="1">BUMP</text></svg>`;
+function vBump(){
+  const g=session.game, me=profile.username, act=g.players[g.turn], mine=!g.over&&twMay(act.name)&&!g.pending, pos=g.pos, hilo=pos<4;
+  const cx=g.over&&g.won?125:BPX(pos), px=ui.bpX===undefined?cx:ui.bpX; ui.bpTo=cx; ui.bpBump=!g.over&&BUMPS.includes(pos)&&!g.pending?1:0;
+  const cur=g.piles[pos];
+  const road=`<div class="rbscene bpscene${g.over&&g.won?' won':''}"><div class="rbsky"></div><div class="rbcity"></div><div class="rbplane"><div class="rbline"></div></div>
+    ${Array.from({length:8},(_,i)=>`<div class="bpmk ${BUMPS.includes(i)?'bump':''} ${i<pos||(g.over&&g.won)?'done':i===pos?'cur':''}" style="left:${BPX(i)}%"><b>${i+1}</b><i></i><span>${BUMPS.includes(i)?'BUMP':i<4?'HI/LO':'COLOR'}</span></div>`).join('')}
+    ${BUMPS.map(i=>`<div class="bpbump" style="left:${BPX(i)}%"></div>`).join('')}
+    <div class="bpcar" data-px="${px}" style="left:${px}%"><i class="spd"></i><i class="spd b"></i><i class="spd c"></i><div class="bpbeam"></div>${CAR_SVG}</div></div>`;
+  const slots=Array.from({length:8},(_,i)=>{ const c=g.piles[i], isB=BUMPS.includes(i);
+    if(c) return `<div class="bpc ${i===pos&&!g.over?'at':''} ${isB?'bk':''}">${cardSvg(c)}<span class="bpn">${i+1}</span></div>`;
+    if(isB) return `<div class="bpc bk">${BUMP_BACK}<span class="bpn">${i+1}</span></div>`;
+    return `<div class="bpc ph ${i===pos+1&&!g.over&&!g.pending?'nx':''}">${i+1}</div>`; }).join('');
+  const B=hilo?[['higher','HIGHER ▲',''],['lower','LOWER ▼','']]:[['red','RED','rb-red'],['black','BLACK','rb-blk']];
+  let body;
+  if(g.over){
+    const p=act, used=g.drawn;
+    body=g.won?`<div class="twfx"><div class="eyebrow">YOU CROSSED</div><h3 class="d twrule">Across in ${used} cards</h3><div class="muted">${p.correct} right · ${p.wrong} wrong · ${g.left} cards left in the deck</div><button class="btn cta" data-act="again">Drive Again</button><button class="btn ghost" data-act="leave">Back to Home</button></div>`
+      :`<div class="twfx"><div class="eyebrow">OUT OF CARDS</div><h3 class="d twrule">The deck ran out</h3><div class="muted">${p.left&&!p.done?'You left the game.':'You made it to pile '+(pos+1)+' of 8.'}</div><button class="btn cta" data-act="again">Try Again</button><button class="btn ghost" data-act="leave">Back to Home</button></div>`;
+  } else if(g.pending){
+    const can=twMay(act.name), why=g.pending.why;
+    body=`<div class="twfx"><div class="twrule" style="color:#ff8a7a">${why==='start'?'Speed bump! The first card is flipped':why==='bump'?'Wrong + back on a speed bump':'Wrong guess'} — @${esc(act.name)} drinks ${bpDr(g.pending.drinks)}</div><div class="muted">${can?'Starting the count…':'Waiting for @'+esc(act.name)+'…'}</div></div>`;
+  } else {
+    body=`<div class="twfx"><div class="eyebrow">PILE ${pos+1} OF 8 · ${g.left} CARDS LEFT</div><div class="bpcur">${cur?`<div class="bpc">${cardSvg(cur)}</div>`:''}<h3 class="d twrule" style="margin:0">${hilo?'Next pile higher or lower?':'Next pile red or black?'}</h3></div>${mine?`<div class="twgrid rbbtn">${B.map(([v,l,c])=>`<button class="btn ${c}" data-act="bpguess" data-g="${v}">${l}</button>`).join('')}</div>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}</div>`;
+  }
+  const B0=(profile.gx&&profile.gx.bump)||{}, best=B0.best;
+  const panel=`<div class="mepanel twpanel"><div class="mt"><span>THIS RUN</span></div><div class="twup">${act.cards} card${act.cards===1?'':'s'} used</div><div class="mg" style="grid-template-columns:repeat(2,1fr)"><div><b>${act.correct}</b><span class="sym ok">✓</span></div><div><b>${act.wrong}</b><span class="sym no">✗</span></div></div><div class="muted" style="font-size:11px;text-align:center">Fastest win: ${best?best+' cards':'—'} · 9 is perfect</div></div>`;
+  return `<div class="game rbg ${ui.enter?'enter':''}">
+    <div class="ghud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button><div class="gh"><span>ROOM</span><b>${esc(session.code)}</b></div>${beerBtn()}<button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
+    <div class="rrow">${panel}</div>
+    ${road}<div class="bpcards">${slots}</div>
+    <div class="twbar">${body}</div></div>`;
+}
+function bumpHook(){
+  const sc=document.querySelector('.bpscene'), car=document.querySelector('.bpcar'); if(!sc||!car) return;
+  const from=+car.dataset.px, to=ui.bpTo; ui.bpX=to;
+  if(Math.abs(from-to)<0.5) return;
+  sc.classList.toggle('back',to<from); sc.classList.add('drive');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ car.style.left=to+'%'; }));
+  clearTimeout(ui._bpT); ui._bpT=setTimeout(()=>{ const e=document.querySelector('.bpscene'); if(e) e.classList.remove('drive'); const c=document.querySelector('.bpcar'); if(c&&ui.bpBump){ c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); try{ SFX.select&&SFX.select(); buzz([30]); }catch(_){} } },1000);
+}
+function bumpReveal(e){
+  if(!e||!e.card) return Promise.resolve(); const old=document.getElementById('rvx'); if(old) old.remove();
+  const ok=!!e.ok, face=cardSvg(e.card), who=e.name===profile.username?'You':'@'+esc(e.name);
+  const d=document.createElement('div'); d.id='rvx'; d.className='rvx '+(ok?'ok':'no');
+  d.innerHTML=`<div class="rvdim"></div><div class="rvbox"><div class="rvcard"><div class="rvwhole"><div class="rvface">${face}</div></div>
+    <div class="rvh l"><div class="rvface">${face}</div></div><div class="rvh r"><div class="rvface">${face}</div></div><div class="rvcrack"></div></div>
+    <div class="rvtxt">${ok?'CORRECT':'WRONG'}</div><div class="rvsub">${ok?(e.finished?'You crossed!':who+' drive'+(who==='You'?'':'s')+' on'):who+(who==='You'?' drink ':' drinks ')+bpDr(e.drinks||1)+(e.bump?' · speed bump':'')}</div></div>`;
+  document.body.appendChild(d);
+  setTimeout(()=>{ try{ SFX.flip&&SFX.flip(); }catch(_){} },30);
+  if(!ok) setTimeout(()=>{ try{ SFX.wrong&&SFX.wrong(); buzz([40,30,140]); }catch(_){} },1450);
+  else setTimeout(()=>{ try{ SFX.select&&SFX.select(); }catch(_){} },800);
+  return new Promise(res=>setTimeout(()=>{ d.remove(); res(); },ok?1800:3000));
+}
+function bumpUpdate(r){
+  const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
+  const same=!!prev&&prev.code===r.code, g=r.game, pg=prev&&prev.game;
+  applyRoom(r);
+  if(!same){ softRender(); return; }
+  if(r.notice&&r.notice.seq>((prev.notice&&prev.notice.seq)||0)) toast(r.notice.text);
+  if(!pg&&g){ SFX.start(); ui.bpX=undefined; }
+  if(pg&&!g){ ui.counting=false; clearOv(); }
+  if(g&&g.last&&(!pg||!pg.last||pg.last.card.r!==g.last.card.r||pg.last.card.s!==g.last.card.s||pg.last.by!==g.last.by)&&g.last.by!==profile.username){ bumpReveal({card:g.last.card,ok:g.last.ok,name:g.last.by,drinks:g.pending?g.pending.drinks:0,bump:g.pending&&g.pending.why==='bump',finished:g.won}); }
+  if(g&&pg&&g.over&&!pg.over){ SFX.over&&SFX.over(); }
+  softRender();
+  if(g&&g.pending&&ctl(g)&&!ui.counting&&!ui.busy) ACTIONS.bpcount();
+}
+Object.assign(ACTIONS,{
+  async createbump(){
+    const r=await mutate(()=>api('POST','/room/create',{kind:'bump'})); if(!r.ok) return toast(r.error||'Couldn’t create a room');
+    applyRoom(r.room); profile.room=r.room.code; ui.seenEv=0; ui.overDone=false; ui.sent={}; ui.bpX=undefined; SFX.join(); render();
+    if(r.room.game&&r.room.game.pending&&ctl(r.room.game)) ACTIONS.bpcount();
+  },
+  async bpguess(d){
+    if(ui.busy) return; ui.busy=true;
+    const r=await mutate(()=>api('POST','/room/bump',{op:'guess',guess:d.g})); ui.busy=false;
+    if(!r.ok||!r.room){ toast(r.error||'That didn’t go through'); return softRender(); }
+    applyRoom(r.room); const e=r.ev, g=r.room.game; let revealDone=Promise.resolve();
+    if(e){ revealDone=bumpReveal({...e,bump:g.pending&&g.pending.why==='bump'}); if(e.ok&&e.finished){ buzz([40,30,90]); SFX.done&&SFX.done(); toast('Crossed in '+e.cardsUsed+' cards!'); } else if(e.ok) buzz(14); }
+    render();
+    if(e&&!e.ok){ await revealDone; if(g.pending&&ctl(g)&&!ui.counting&&!ui.busy) ACTIONS.bpcount(); }
+  },
+  async bpcount(){
+    if(ui.counting||ui.busy) return; const g=session.game, pl=g.players[g.turn]; if(!g.pending||!pl) return;
+    const n=g.pending.n, dr=g.pending.drinks; ui.counting=true; ui.busy=true; ui.cntMsg='Back on the road'; clearOv();
+    await countGate(pl,{n,label:'SPEED BUMP',sub:`${g.pending.why==='start'?'First bump':g.pending.why==='bump'?'Wrong + speed bump':'Wrong guess'} · ${bpDr(dr)} · ${countSecOf(g)} s a count`}); await runCount(pl,n,0);
+    let r=null; for(let i=0;i<4&&!(r&&r.ok);i++){ r=await mutate(()=>api('POST','/room/bump',{op:'countdone',name:pl.name})); if(!r.ok){ if([400,403,404].includes(r.status)) break; await sleep(1200); } }
+    if(r&&r.ok) applyRoom(r.room); else if(r&&r.error) toast(r.error);
+    ui.cntMsg=null; ui.counting=false; ui.busy=false; render();
+  }
+});
+
 /* ============================ POKER (game #5) ============================ */
 const pokerLogo=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><g transform="rotate(-14 70 66)"><rect x="40" y="22" width="60" height="84" rx="8" fill="#fff" stroke="#1b0f33" stroke-width="3"/><text x="52" y="46" font-size="22" font-weight="800" fill="#d4172c" font-family="Georgia,serif">A</text><path d="M70 86c-10-8-14-13-14-18a8 8 0 0 1 14-4 8 8 0 0 1 14 4c0 5-4 10-14 18z" fill="#d4172c"/></g><g transform="rotate(10 120 66)"><rect x="92" y="22" width="60" height="84" rx="8" fill="#fff" stroke="#1b0f33" stroke-width="3"/><text x="104" y="46" font-size="22" font-weight="800" fill="#1b0f33" font-family="Georgia,serif">K</text><path d="M122 62c-8 8-13 12-13 17a7 7 0 0 0 10 4l-2 8h10l-2-8a7 7 0 0 0 10-4c0-5-5-9-13-17z" fill="#1b0f33"/></g><circle cx="158" cy="92" r="22" fill="#b48cff" stroke="#1b0f33" stroke-width="3"/><circle cx="158" cy="92" r="14" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/><circle cx="158" cy="92" r="6" fill="#fff"/></svg>`;
 /* poker hand evaluation (client copy, used for odds and the live "your best hand" line) */
@@ -4045,13 +4188,14 @@ function ovGame(cls,name,logo,est,act,inner){
   return `<section class="og ${cls}"><div class="ogh">${logo}<h3 class="d">${name}</h3></div>${ovBeers(est,act)}<div class="ogl"></div><div class="ogs">${inner}</div></section>`; }
 const ovBig=(v,label,sub)=>`<div class="ogbig"><b>${v}</b><span>${label}</span>${sub?`<em>${sub}</em>`:''}</div>`;
 const pctB=(n,d)=>d?nb(n/d*100,1,'%'):'<b>—</b>';
-const LG_NM={deathbox:'Deathbox',golf:'Golf',tower:'Tipsy Tower',bus:'Ride the Bus',poker:'Poker',cross:'Death Cross'};
+const LG_NM={deathbox:'Deathbox',golf:'Golf',tower:'Tipsy Tower',bus:'Ride the Bus',bump:'Speed Bump',poker:'Poker',cross:'Death Cross'};
 const lgAgo=t=>{ const d=Math.floor((Date.now()-t)/864e5), hm=new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); return (d<=0?'Today':d===1?'Yesterday':new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'}))+' · '+hm; };
 function lgNums(e){ const k=e.kind||'deathbox', C=COUNTS_PER_BEER; if(k==='tower') return null; const est=((k==='deathbox'||k==='golf')?e.count:(e.gxc||0))/C, act=e.beers||0; return {est,act,dif:act-est}; }
 function lgInfo(e){ const k=e.kind||'deathbox';
   if(k==='golf') return `${e.gh} hole${e.gh===1?'':'s'} · avg ${e.gh?(e.gs/e.gh).toFixed(1):'—'}`;
   if(k==='tower') return `${e.tp} pull${e.tp===1?'':'s'} · ${e.tf} collapse${e.tf===1?'':'s'}`;
   if(k==='bus') return `${e.bw} win${e.bw===1?'':'s'}`;
+  if(k==='bump') return `${e.ph?Math.round(e.bc/e.ph*100)+'%':'—'} accuracy · ${e.bw?'crossed in '+e.pcards+' cards':e.pl?'deck ran out':'unfinished'}`;
   if(k==='cross'){ const q=e.cx||{h:0,c:0}; return `${q.h?Math.round(q.c/q.h*100)+'%':'—'} accuracy · ${q.h} guesses`; }
   if(k==='poker'){ const q=e.pk||{sh:0,sw:0,mh:0,mw:0}; return `${q.sh+q.mh} hands · ${q.sw+q.mw} won`; }
   const tot=e.correct+e.wrong; return `✓ ${e.correct} · ✗ ${e.wrong} · ${tot?Math.round(e.correct/tot*100)+'%':'—'}`; }
@@ -4084,12 +4228,12 @@ function ovTotals(d){
   return {est,act:st.beers||0};
 }
 function ovBody(d,compact){
-  const st=d.stats, G=d.golf||{holes:0,sum:0,count:0,beers:0}, X=d.gx||{}, T=X.tower||{}, B=X.bus||{}, P=X.poker||{solo:{},multi:{}}, K=X.cross||{}, C=COUNTS_PER_BEER, R9=d.r9||{n:0,low:null,avg:null};
-  const gxB=(T.beers||0)+(B.beers||0)+(P.beers||0)+(K.beers||0);
+  const st=d.stats, G=d.golf||{holes:0,sum:0,count:0,beers:0}, X=d.gx||{}, T=X.tower||{}, B=X.bus||{}, P=X.poker||{solo:{},multi:{}}, K=X.cross||{}, Bp=X.bump||{}, C=COUNTS_PER_BEER, R9=d.r9||{n:0,low:null,avg:null};
+  const gxB=(B.beers||0)+(Bp.beers||0)+(P.beers||0)+(K.beers||0);
   const dEst=Math.max(0,(st.count-(G.count||0))/C), dAct=Math.max(0,(st.beers||0)-(G.beers||0)-gxB);
-  const gEst=(G.count||0)/C, gAct=G.beers||0, tEst=(T.count||0)/C, bEst=(B.count||0)/C, pEst=(P.count||0)/C, kEst=(K.count||0)/C;
+  const gEst=(G.count||0)/C, gAct=G.beers||0, tEst=(T.count||0)/C, bEst=(B.count||0)/C, bpEst=(Bp.count||0)/C, pEst=(P.count||0)/C, kEst=(K.count||0)/C;
   const CS=d.cs||null, cEst=CS?(CS.estTrk||0)/60:0, cAct=CS?(CS.actSec||0)/60:0;
-  const estAll=dEst+gEst+tEst+bEst+pEst+kEst+cEst, actAll=st.beers||0;
+  const estAll=dEst+gEst+bEst+bpEst+pEst+kEst+cEst, actAll=st.beers||0;
   const avg=G.holes?G.sum/G.holes:null, tAcc=(T.pulls||0)?((T.pulls-(T.falls||0))/T.pulls*100):null;
   const sp=P.solo||{}, mp=P.multi||{};
   return `<div class="ovhero"><div class="eyebrow">OVERALL STATS</div>${compact?'':'<h2 class="d">Every game, one scoreboard</h2>'}${ovBeers(estAll,actAll)}${compact?'':'<p class="muted" style="margin:8px 0 0;font-size:12px">Estimated beers come from the counts you’ve done. Actual beers are the ones you log by tapping your name in a game. Variance is the difference.</p>'}</div>
@@ -4098,6 +4242,7 @@ function ovBody(d,compact){
   ${ovGame('golf','Golf',golfBall(),gEst,gAct,`<div class="ogrid3">${ovBig(avg===null?'<b>—</b>':`<b style="color:#fff;font-weight:900">${fmtPM(G.sum-(G.par||0))}</b>`,'Overall +/−','vs par')}${ovBig(R9.low===null?'<b>—</b>':nb(R9.low,0,''),'Lowest round','9 holes')}${ovBig(R9.avg===null?'<b>—</b>':nb(R9.avg,1,''),'9-hole avg','round score')}</div>`)}
   ${ovGame('tower','Tipsy Tower',towerFan(),tEst,(T.beers||0),ovBig(tAcc===null?'<b>—</b>':nb(tAcc,1,'%'),'Accuracy',(T.pulls||0)+' pulls · '+(T.falls||0)+' collapse'+((T.falls||0)===1?'':'s')))}
   ${ovGame('bus','Ride the Bus',busLogo(),bEst,(B.beers||0),ovBig(nb(B.won||0,0,''),'Times won','got off the bus'))}
+  ${ovGame('bump','Speed Bump',bumpLogo(),bpEst,(Bp.beers||0),`<div class="ogrid3">${ovBig((Bp.h||0)?nb((Bp.c||0)/Bp.h*100,1,'%'):'<b>—</b>','Accuracy',(Bp.h||0)+' guesses')}${ovBig(nb(Bp.won||0,0,''),'Wins',(Bp.lost||0)+' lost')}${ovBig(Bp.best?nb(Bp.best,0,''):'<b>—</b>','Fastest win','cards used')}</div>`)}
   ${CS?ovGame('cards','Cards',`<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#ffc861" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="15" rx="2.5"/><path d="M9 3h10a2 2 0 012 2v12"/></svg>`,cEst,cAct,`<div class="ogrid3">${ovBig(nb(CS.played||0,0,''),'Cards played','this account')}${ovBig(nb(CS.recv||0,0,''),'Cards taken','hit by others')}${ovBig(CS.estTrk?nb((CS.actSec||0)/CS.estTrk*100,0,'%'):'<b>—</b>','Drank vs card','of the estimate')}</div><div class="ogrid2" style="margin-top:8px">${ovBig(nb(CS.estSec||0,0,'s'),'Estimated','seconds from cards')}${ovBig(nb(CS.actSec||0,0,'s'),'Actual','seconds you tracked')}</div>${Object.keys(CS.per||{}).length?`<div class="eyebrow" style="margin:12px 0 4px">By card</div>${Object.entries(CS.per).sort((a,b)=>b[1].recv-a[1].recv).slice(0,8).map(([id,v])=>`<div class="lvrow"><b style="min-width:110px">${esc(cardDef(id).name)}</b><span>${v.recv} taken · est ${v.est}s${v.trk?' · tracked '+v.act+'s vs '+v.estTrk+'s':''}</span></div>`).join('')}`:''}`):''}
   ${ovGame('poker','Poker',pokerLogo(),pEst,(P.beers||0),`<div class="ogrid2">${ovBig(pctB(sp.w||0,sp.h||0),'Win % · solo',(sp.h||0)+' hand'+((sp.h||0)===1?'':'s')+' vs the house')}${ovBig(pctB(mp.w||0,mp.h||0),'Win % · multiplayer',(mp.h||0)+' hand'+((mp.h||0)===1?'':'s')+' vs players')}</div>`)}`;
 }
@@ -4230,11 +4375,17 @@ Object.assign(ACTIONS,{
 
 
 /* ============================ KING'S CUP (BARGO Lite) ============================ */
-const SHORTK=['Waterfall', 'You', 'Me', 'Floor', 'Guys', 'Girls', 'Heaven', 'Mate', 'Rhyme', 'Categories', 'Rule', 'Question', 'King'];
-const KRULES=[['A','Waterfall · all drink'],['2','You · pick who drinks'],['3','Me · you drink'],['4','Floor · last drinks'],['5','Guys drink'],['6','Girls drink'],['7','Heaven · last drinks'],['8','Mate · social'],['9','Rhyme · loser drinks'],['10','Categories · loser drinks'],['J','Make a rule'],['Q','Question master'],['K','4th King cracks it']];
-const kingsLogo=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><defs><linearGradient id="klb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8203c"/><stop offset=".5" stop-color="#6b1226"/><stop offset="1" stop-color="#220509"/></linearGradient><linearGradient id="klg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset="1" stop-color="#d9a21b"/></linearGradient><linearGradient id="kls" x1="0" x2="1"><stop offset="0" stop-color="#8d95a6"/><stop offset=".4" stop-color="#f3f6fb"/><stop offset="1" stop-color="#7a8294"/></linearGradient></defs>
-<g opacity=".9"><rect x="14" y="44" width="30" height="42" rx="4" fill="#fff" transform="rotate(-24 29 65)"/><rect x="156" y="44" width="30" height="42" rx="4" fill="#fff" transform="rotate(24 171 65)"/><rect x="40" y="26" width="30" height="42" rx="4" fill="#ffd24a" transform="rotate(-10 55 47)"/><rect x="130" y="26" width="30" height="42" rx="4" fill="#ffd24a" transform="rotate(10 145 47)"/></g>
-<rect x="72" y="10" width="56" height="104" rx="9" fill="url(#klb)" stroke="url(#kls)" stroke-width="3"/><rect x="72" y="10" width="56" height="9" rx="4" fill="url(#kls)"/><rect x="72" y="104" width="56" height="10" rx="4" fill="url(#kls)"/><path d="M104 28 88 62h10l-4 22 18-38h-11z" fill="url(#klg)"/><rect x="72" y="60" width="56" height="3" fill="url(#klg)" opacity=".9"/><text x="100" y="98" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="12" fill="#fff" letter-spacing="1">BARGO</text><path d="M94 6h12l4 5H90z" fill="url(#kls)"/></svg>`;
+const SHORTK=['Waterfall', 'You', 'Me', 'Floor', 'Guys', 'Girls', 'Heaven', 'Mate', 'Rhyme', 'Categories', 'Thumb', 'Question', 'King'];
+const KRULES=[['A','Waterfall · all drink'],['2','You · pick who drinks'],['3','Me · you drink'],['4','Floor · last drinks'],['5','Guys drink'],['6','Girls drink'],['7','Heaven · last drinks'],['8','Mate · social'],['9','Rhyme · loser drinks'],['10','Categories · loser drinks'],['J','Thumb master'],['Q','Question master'],['K','Make a rule · 4th King cracks it']];
+const kingsLogo=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><defs><linearGradient id="klb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c0509"/><stop offset=".3" stop-color="#8c1a30"/><stop offset=".5" stop-color="#b3243f"/><stop offset=".72" stop-color="#5a0f1f"/><stop offset="1" stop-color="#160307"/></linearGradient><linearGradient id="klg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".45" stop-color="#ffc83a"/><stop offset="1" stop-color="#a8620a"/></linearGradient><linearGradient id="kls" x1="0" x2="1"><stop offset="0" stop-color="#7a8294"/><stop offset=".35" stop-color="#fafcff"/><stop offset="1" stop-color="#6a7284"/></linearGradient><radialGradient id="klh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffc83a" stop-opacity=".55"/><stop offset="1" stop-color="#ffc83a" stop-opacity="0"/></radialGradient></defs>
+<circle cx="100" cy="64" r="60" fill="url(#klh)"/><g stroke="#ffc83a" stroke-opacity=".5" stroke-width="1.6">${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<line x1="100" y1="64" x2="${100+Math.cos(i*Math.PI/6)*62}" y2="${64+Math.sin(i*Math.PI/6)*62}"/>`).join('')}</g>
+<path d="M62 118 Q100 104 138 118" fill="none" stroke="#ffc83a" stroke-width="2" opacity=".7"/>
+<rect x="72" y="30" width="56" height="86" rx="8" fill="url(#klb)" stroke="url(#kls)" stroke-width="3"/><rect x="72" y="30" width="56" height="8" rx="4" fill="url(#kls)"/><rect x="72" y="108" width="56" height="8" rx="4" fill="url(#kls)"/>
+<rect x="72" y="60" width="56" height="3" fill="url(#klg)"/><rect x="72" y="92" width="56" height="3" fill="url(#klg)"/><rect x="78" y="40" width="5" height="64" rx="2.5" fill="#fff" opacity=".2"/>
+<text x="100" y="85" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="15" fill="url(#klg)" stroke="#2a0610" stroke-width=".8" letter-spacing="1">BARGO</text><text x="100" y="102" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="7" fill="#ffe9a8" letter-spacing="2">LITE</text>
+<path d="M64 26 L60 0 L82 16 L100 -6 L118 16 L140 0 L136 26 Z" transform="translate(0 6)" fill="url(#klg)" stroke="#4a2600" stroke-width="2.6" stroke-linejoin="round"/><path d="M66 20 H134" stroke="#4a2600" stroke-width="2" transform="translate(0 6)"/>
+<circle cx="60" cy="6" r="4.5" fill="#ff3b5c" stroke="#4a2600" stroke-width="1.6"/><circle cx="100" cy="0" r="5.5" fill="#3ab0ff" stroke="#4a2600" stroke-width="1.6"/><circle cx="140" cy="6" r="4.5" fill="#ff3b5c" stroke="#4a2600" stroke-width="1.6"/><circle cx="100" cy="27" r="3" fill="#ff3b5c"/>
+<g fill="#ffe9a8">${[[30,30],[170,34],[24,80],[178,84],[44,14],[158,12]].map(([x,y])=>`<path d="M${x} ${y-6} L${x+1.6} ${y-1.6} L${x+6} ${y} L${x+1.6} ${y+1.6} L${x} ${y+6} L${x-1.6} ${y+1.6} L${x-6} ${y} L${x-1.6} ${y-1.6}Z"/>`).join('')}</g></svg>`;
 function kingsLayer(on){
   document.body.classList.toggle('kingstheme',!!on);
   if(!window.K3) return;
@@ -4270,11 +4421,11 @@ function vKings(){
     let body='';
     if(g.phase==='pick'){ const sel=ui.kpick||[]; body=mine?`<div class="kt">${esc(g.pick.text)}</div><div class="kpk">${g.players.filter(p=>!p.left&&!(g.pick.noSelf&&p.name===act.name)).map(p=>`<button class="${sel.includes(p.name)?'on':''}" data-act="kpicksel" data-n="${esc(p.name)}">@${esc(p.name)}</button>`).join('')}</div><button class="btn cta" data-act="kpickgo" ${(g.pick.mode==='one'?sel.length===1:true)?'':'disabled'}>Confirm</button>`:`<div class="muted">@${esc(act.name)} is choosing…</div>`; }
     else if(g.phase==='count'){ body=`<div class="kt">${(g.pending||[]).map(x=>`@${esc(x.name)}${x.done?' ✓':''}`).join(' · ')} drink${(g.pending||[]).length===1?'s':''} 4</div><div class="muted">${(g.pending||[]).some(x=>!x.done&&twMay(x.name))?'Starting the count…':'Waiting for the drinkers…'}</div>`; }
-    else { body=`<div class="kt">${esc(rule)}</div>${mine?'<button class="btn cta" data-act="kok">OK · tuck it under the tab</button>':`<div class="muted">Waiting for @${esc(act.name)}…</div>`}`; }
+    else { body=`<div class="kt">${esc(rule)}</div>${mine?(c.r===12?'<input id="krule" class="inp" maxlength="70" placeholder="Type your rule…" autocomplete="off" style="width:100%;margin-bottom:8px"><button class="btn cta" data-act="kok">Set the rule</button>':'<button class="btn cta" data-act="kok">OK · tuck it under the tab</button>'):`<div class="muted">Waiting for @${esc(act.name)}…</div>`}`; }
     dock=`<div class="kd"><div class="kr">${RK[c.r]}<span style="font-size:26px;color:${c.s===1||c.s===2?'#ff6b7f':'#fff'}"> ${SU[c.s]}</span></div>${body}</div>`;
   }
   return `<div class="kgame"><div class="hud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button><div class="room"><span>ROOM</span><b>${esc(session.code)}</b></div><div style="flex:1"></div>${beerBtn()}<button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
-    ${ringRow(g,rules)}<div class="kfill"></div>${dock}</div>`;
+    ${ringRow(g,`<div class="kside">${rules}${g.rule?`<div class="kruleb"><b>RULE</b> – ${esc(g.rule.text)}<i>@${esc(g.rule.by)}</i></div>`:''}</div>`)}<div class="kfill"></div>${dock}</div>`;
 }
 function kingsUpdate(r){
   const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
@@ -4298,7 +4449,7 @@ Object.assign(ACTIONS,{
     applyRoom(r.room); profile.room=r.room.code; ui.seenEv=0; ui.overDone=false; ui.sent={}; ui.kpick=[]; SFX.join(); render();
   },
   async kdraw(){ if(ui.busy) return; ui.busy=true; const i=(window.K3&&K3.ready())?K3.selected():-1; if(window.K3&&K3.ready()) K3.clearSel(); await kpost({op:'draw',i}); ui.busy=false; render(); const g=session&&session.game; if(g&&g.phase==='count') ACTIONS.kcount(); },
-  async kok(){ if(ui.busy) return; ui.busy=true; await kpost({op:'ok'}); ui.busy=false; render(); },
+  async kok(){ if(ui.busy) return; ui.busy=true; const ri=document.getElementById('krule'); const rule=ri?ri.value.trim():''; if(ri&&!rule){ ui.busy=false; return toast('Type a rule first'); } await kpost({op:'ok',rule}); ui.busy=false; render(); },
   kpicksel(d){ const g=session.game; let s=(ui.kpick||[]).slice(); if(g.pick&&g.pick.mode==='one') s=s.includes(d.n)?[]:[d.n]; else s=s.includes(d.n)?s.filter(x=>x!==d.n):s.concat(d.n); ui.kpick=s; render(); },
   async kpickgo(){ if(ui.busy) return; ui.busy=true; const names=ui.kpick||[]; ui.kpick=[]; await kpost({op:'pick',names}); ui.busy=false; render(); const g=session&&session.game; if(g&&g.phase==='count') ACTIONS.kcount(); },
   async kcount(){
@@ -4410,6 +4561,7 @@ async function doGuess(dir){
 async function runPendingCount(){
   const g=session&&session.game; if(!g||ui.counting) return;
   if(g.kind==='bus') return g.pending&&ctl(g)&&ACTIONS.rbcount();
+  if(g.kind==='bump') return g.pending&&ctl(g)&&ACTIONS.bpcount();
   if(g.phase!=='count'||!ctl(g)) return;
   if(g.kind==='cross') return ACTIONS.xcount();
   if(g.kind==='kings') return ACTIONS.kcount();

@@ -46,7 +46,11 @@ const Kings = {
     else g.phase = 'rule';
     return { kind: 'draw', rank: RANKS[c.r] };
   },
-  ok(g, name) { const a = Kings.actor(g); if (g.over || g.phase !== 'rule' || !a || a.name !== name) return { kind: 'error' }; Kings._finish(g); return { kind: 'tuck' }; },
+  ok(g, name, rule) {
+    const a = Kings.actor(g); if (g.over || g.phase !== 'rule' || !a || a.name !== name) return { kind: 'error' };
+    if (g.cur && g.cur.r === 12) { const t = String(rule || '').replace(/\s+/g, ' ').trim().slice(0, 70); if (!t) return { kind: 'error' }; g.rule = { by: name, text: t }; }      // a King writes the rule; it replaces the last one
+    Kings._finish(g); return { kind: 'tuck' };
+  },
   pick(g, name, names) {
     const a = Kings.actor(g); if (g.over || g.phase !== 'pick' || !g.pick || !a || a.name !== name) return { kind: 'error' };
     const ok = Array.isArray(names) ? [...new Set(names.map(String))].filter(n => g.players.some(p => p.name === n && !p.left) && !(g.pick.noSelf && n === a.name)) : [];

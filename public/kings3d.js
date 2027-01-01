@@ -158,10 +158,10 @@ function showTarget(){ const T=THREE_, f=new T.Vector3(); camera.getWorldDirecti
 function toScene(c){ const T=THREE_, wp=new T.Vector3(), wq=new T.Quaternion(); c.mesh.getWorldPosition(wp); c.mesh.getWorldQuaternion(wq); c.mesh.parent&&c.mesh.parent.remove(c.mesh); c.holder.parent&&c.holder.parent.remove(c.holder); scene.add(c.mesh); c.mesh.position.copy(wp); c.mesh.quaternion.copy(wq); c.mesh.rotation.setFromQuaternion(wq); }
 function tuckTarget(k){ return {y:CH*TUCK_S/2}; }
 function addToFan(c,animate){
-  const T=THREE_, k=tabCards.length, holder=new T.Group(), pv=new T.Group(); holder.rotation.y=.4; fanG.add(holder); holder.add(pv); pv.position.set(0,.006+k*.0032,.04); pv.rotation.x=1.05; c.holder=holder; c.pv=pv; c.st='tab';
+  const T=THREE_, k=tabCards.length, ins=k<3?k:Math.floor(Math.random()*(k+1)), holder=new T.Group(), pv=new T.Group(); holder.rotation.y=.4; fanG.add(holder); holder.add(pv); pv.position.set(0,.006+k*.0032,.04); pv.rotation.x=1.05; c.holder=holder; c.pv=pv; c.st='tab';
   if(animate){ pv.attach(c.mesh); c.anim={t:0,dur:.85,kind:'tuck',p0:c.mesh.position.clone(),q0:c.mesh.quaternion.clone(),s0:c.mesh.scale.x}; }
   else { if(c.mesh.parent) c.mesh.parent.remove(c.mesh); pv.add(c.mesh); c.mesh.position.set(0,CH*TUCK_S/2,0); c.mesh.rotation.set(0,Math.PI,0); c.mesh.scale.setScalar(TUCK_S); }
-  tabCards.push(c);
+  tabCards.splice(ins,0,c);
 }
 api.sync=function(g,o){
   if(!built||!g) return; o=o||{}; canPick=!!o.canPick; hz=g.hz||0;
