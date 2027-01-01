@@ -14,11 +14,32 @@ const { Poker } = require('./poker.js');
 const { Cross } = require('./cross.js');
 const Bots = require('./bots.js');
 const Lv = require('./cards.js');
+const CHEST_MS = 24 * 3600 * 1000;
+const chestReady = u => !u.chestAt || Date.now() - u.chestAt >= CHEST_MS;
+/* daily chest odds (per open): small XP is common, big XP / level-up / jackpot are rare, a bad card sneaks in */
+const CHEST = [
+  ['xp', 50, 3.5], ['xp', 100, 26], ['xp', 200, 20], ['xp', 500, 8], ['xp', 1000, 1.5],
+  ['minor', 0, 22], ['major', 0, 9], ['curse', 0, 6], ['levelup', 0, 2.5], ['wild', 0, 1.5]
+];
+function chestRoll() { let r = Math.random() * CHEST.reduce((a, c) => a + c[2], 0); for (const c of CHEST) { if ((r -= c[2]) < 0) return c; } return CHEST[1]; }
+function chestOpen(u) {
+  const roll = chestRoll(), real = realLv(u), out = { type: roll[0] };
+  if (roll[0] === 'xp') { u.xpBonus = (u.xpBonus || 0) + roll[1]; out.xp = roll[1]; }
+  else if (roll[0] === 'levelup') {
+    const xp = Lv.xpOf(u, gst, gxs), L = Lv.levelOf(xp);
+    if (L >= Lv.MAXL) { u.xpBonus = (u.xpBonus || 0) + 1000; out.type = 'xp'; out.xp = 1000; }
+    else { u.xpBonus = (u.xpBonus || 0) + (Lv.xpFor(L + 1) - xp); out.level = L + 1; }       // lands exactly on the next level with 0 XP into it
+  }
+  else if (roll[0] === 'minor') { const def = Lv.MINOR[Math.floor(Math.random() * Lv.MINOR.length)], n = Lv.minorUses(Math.max(3, real)); Lv.grantCard(u, def.id, n); out.card = def.id; out.uses = n; }
+  else if (roll[0] === 'major') { const def = Lv.CATALOG[Math.floor(Math.random() * Lv.CATALOG.length)], n = Lv.usesAt(Math.max(5, real)); Lv.grantCard(u, def.id, n); out.card = def.id; out.uses = n; }
+  else { Lv.grantCard(u, roll[0], 1); out.card = roll[0]; out.uses = 1; }
+  u.chestAt = Date.now(); return out;
+}
 function giftTestCards(u) {             // the creator gets one of every card (5 uses each) once, for testing
-  if (!u || !isCreator(u) || u.testCards === 3) return; u.testCards = 3;
+  if (!u || !isCreator(u) || u.testCards === 4) return; u.testCards = 4;
   if (!Array.isArray(u.cards)) u.cards = [];
   u.bonusG = Lv.BONUS.map(b => b.id);
-  Lv.CATALOG.concat(Lv.BONUS).forEach(def => { const have = u.cards.find(c => c.id === def.id); const n = def.once ? 1 : 5; if (have) { have.uses = n; have.left = n; } else u.cards.push({ id: def.id, lvl: 0, uses: n, left: n, ...(def.once ? { once: true } : {}) }); });
+  Lv.ALL().forEach(def => { const have = u.cards.find(c => c.id === def.id); const n = def.once ? 1 : 5; if (have) { have.uses = n; have.left = n; } else u.cards.push({ id: def.id, lvl: 0, uses: n, left: n, ...(def.once ? { once: true } : {}) }); });
 }
 
 const PORT = +process.env.PORT || 3000;
@@ -121,7 +142,7 @@ const pub = (u, viewer) => (u.private && u !== viewer)
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   giftTestCards(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
-  return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
+  return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: { ready: chestReady(u), next: (u.chestAt || 0) + CHEST_MS }, xpBonus: u.xpBonus || 0, username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -280,7 +301,7 @@ function bumpManual(u, e, delta, liveRoom) {          // change a game's manual 
   const g = liveRoom && liveRoom.game, p = g && g.players.find(x => x.name === u.username); if (p) p.beers = Math.max(0, r2((p.beers || 0) + d));
   return d;
 }
-function adminList() { return Object.values(DB.users).map(x => ({ username: x.username, lv: shownLv(x), avaColor: x.avaColor || null, pv: x.photo ? (x.photoV || 1) : 0, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)); }
+function adminList() { return Object.values(DB.users).map(x => ({ username: x.username, lv: shownLv(x), xp: Lv.xpOf(x, gst, gxs), avaColor: x.avaColor || null, pv: x.photo ? (x.photoV || 1) : 0, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)); }
 function deleteUser(u) {
   if (u.room) leaveRoom(u);
   const k = key(u.username); delete DB.users[k];
@@ -345,6 +366,11 @@ async function api(req, res, url) {
   const tok = (req.headers.authorization || '').replace(/^Bearer /, ''), me = user(DB.tokens[tok]);
   if (!me) return fail(res, 401, 'Signed out');
 
+  if (p === '/chest/open') {
+    if (!chestReady(me)) return fail(res, 400, 'Your gift isn’t ready yet.');
+    const out = chestOpen(me); save();
+    return send(res, 200, { reward: out, me: meView(me) });
+  }
   if (p === '/leaderboard') {              // top 10 by total XP, plus the asker's own row and true rank
     const all = Object.values(DB.users).map(x => ({ x, xp: Lv.xpOf(x, gst, gxs) })).sort((a, b) => (b.xp - a.xp) || ((a.x.created || 0) - (b.x.created || 0)));
     const row = (r, i) => ({ rank: i + 1, username: r.x.username, xp: r.xp, lv: shownLv(r.x), avaColor: r.x.avaColor || null, pv: r.x.photo ? (r.x.photoV || 1) : 0 });
@@ -357,6 +383,9 @@ async function api(req, res, url) {
     if (p === '/admin/users') return send(res, 200, { users: adminList() });
     const t = user(String(b.u || '').trim());
     if (!t) return fail(res, 404, 'No such user.');
+    if (p === '/admin/profile') {            // full profile + stats of any account, for the creator
+      return send(res, 200, { user: Object.assign({ username: t.username, avaColor: t.avaColor || null, private: false, stats: t.stats, golf: gst(t), gx: gxs(t), r9: r9of(t), xp: Lv.xpOf(t, gst, gxs) }, cosm(t)) });
+    }
     if (p === '/admin/reset') {
       if (isCreator(t)) return fail(res, 400, 'That’s your own account.');
       const pc = String(b.passcode || ''); if (!/^\d{6}$/.test(pc)) return fail(res, 400, 'The passcode is 6 digits.');
@@ -399,6 +428,7 @@ async function api(req, res, url) {
     // Only the creator account may hand-pick which badge is shown (null = automatic, -1 = none, 0..14 = a specific tier).
     if (isCreator(me) && 'lvPick' in b) me.lvPick = (b.lvPick === null) ? null : (Number.isInteger(b.lvPick) && b.lvPick >= 1 && b.lvPick <= Lv.MAXL ? b.lvPick : me.lvPick);
     me.badgePick = null;
+    if (isCreator(me) && b.chestReset === true) me.chestAt = 0;
     if ('photo' in b) {
       if (b.photo === null) { me.photo = null; me.photoV = 0; }
       else if (typeof b.photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(b.photo) && b.photo.length <= 24000) { me.photo = b.photo; me.photoV = (me.photoV || 0) + 1; }
@@ -451,13 +481,13 @@ async function api(req, res, url) {
     if (!g || g.over) return fail(res, 400, 'Cards can only be played during a game.');
     if (r.opts && r.opts.noDrink) return fail(res, 400, 'Cards are for games with drinking on.');
     giftTestCards(me); const L = realLv(me); Lv.syncCards(me, L);
-    const card = (me.cards || []).find(c => c.id === String(b.id)), def = Lv.CATALOG.concat(Lv.BONUS).find(c => c.id === String(b.id));
+    const card = (me.cards || []).find(c => c.id === String(b.id)), def = Lv.ALL().find(c => c.id === String(b.id));
     if (!card || !def || card.left < 1) return fail(res, 400, 'You don’t have that card.');
     g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
     r.cardUse = r.cardUse || {}; const used = (r.cardUse[g.gid] = r.cardUse[g.gid] || {}), mine = (used[me.username] = used[me.username] || []);
     if (mine.includes(def.id)) return fail(res, 400, 'Each card can only be played once per game.');
     if (r.players.length < 2) return fail(res, 400, 'Cards only work in multiplayer games.');
-    const target = String(b.target || ''); if (!r.players.some(p => p.name === target) || target === me.username) return fail(res, 400, 'Pick another player.');
+    const target = def.target === 'self' ? me.username : String(b.target || ''); if (!r.players.some(p => p.name === target) || (def.target !== 'self' && target === me.username)) return fail(res, 400, 'Pick another player.');
     mine.push(def.id); card.left--; if (card.left <= 0) me.cards = me.cards.filter(c => c !== card);
     r.cardSeq = (r.cardSeq || 0) + 1; r.cardEv = { seq: r.cardSeq, by: me.username, id: def.id, target };
     touch(r); save(); return send(res, 200, { me: meView(me), room: roomView(r, me.username) });

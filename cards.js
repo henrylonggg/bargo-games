@@ -14,6 +14,7 @@ function xpOf(u, gst, gxs) {
   xp += 4 * r(g.holes);                                     // golf holes played
   xp += r(P.solo.h) + r(P.multi.h) + 8 * (r(P.solo.w) + r(P.multi.w));             // poker hands, poker wins
   xp += 25 * r(x.bus.won) + r(x.tower.pulls);               // rides finished, tower pulls
+  xp += r(u.xpBonus);                                       // daily-chest XP and level-ups
   return Math.floor(xp);
 }
 /* one card every 5 levels — later ones hit harder; the list repeats (with more uses) after level 50 */
@@ -37,7 +38,26 @@ const BONUS = [
   { id: 'nuke',    lvl: 62, name: 'Nuke',          target: 'other', once: true, text: 'One time only: pick a player to finish their drink and take 5 more sips.' },
   { id: 'decree',  lvl: 87, name: 'Royal Decree',  target: 'other', once: true, text: 'One time only: pick a player to chug with no breaks.' }
 ];
-const usesAt = L => Math.min(5, 2 + Math.floor(L / 15));            // L5–14: 2 uses, L15–29: 3, L30–44: 4, L45+: 5
+const usesAt = L => L >= 80 ? 6 : L >= 40 ? 5 : L >= 25 ? 4 : L >= 15 ? 3 : 2;   // major cards: L5–10 = 2, L15–20 = 3, L25–35 = 4, L40–75 = 5, L80+ = 6
+const minorUses = L => L >= 35 ? 3 : L >= 30 ? 2 : 1;                           // minor cards: 1 use through gold, never more than 3
+/* minor cards: one between every pair of majors (levels 3, 8, 13 …). lighter punishments. */
+const MINOR = [
+  { id: 'nibble',  name: 'Nibble',   target: 'other', text: 'Pick a player to take 1 sip.' },
+  { id: 'dabs',    name: 'Two Sips', target: 'other', text: 'Pick a player to take 2 sips.' },
+  { id: 'cheers',  name: 'Cheers',   target: 'other', text: 'You and a player both take a sip.' },
+  { id: 'lefty',   name: 'Lefty',    target: 'other', text: 'Pick a player to drink their next sip with their off hand.' },
+  { id: 'toast',   name: 'Toast',    target: 'other', text: 'Pick a player to give a toast, then sip.' },
+  { id: 'hush',    name: 'Hush',     target: 'other', text: 'Pick a player who can’t talk until their next turn, or they sip.' },
+  { id: 'point',   name: 'Point',    target: 'other', text: 'Pick a player to take 2 sips, then they pick someone for 1.' },
+  { id: 'spin',    name: 'Spin',     target: 'other', text: 'Pick a player to spin three times, then sip.' }
+];
+const minorAt = L => MINOR[Math.floor((L - 3) / 5) % MINOR.length];
+/* specials that only come out of the daily chest */
+const SPECIAL = [
+  { id: 'wild',  name: 'Wild Card', target: 'other', once: true, text: 'Jackpot: pick a player to finish their drink and take 10 sips.' },
+  { id: 'curse', name: 'Cursed Card', target: 'self', once: true, text: 'Bad luck. Play it on yourself: you take 3 sips.' }
+];
+const ALL = () => CATALOG.concat(BONUS, MINOR, SPECIAL);
 const cardAt = M => CATALOG[(M / 5 - 1) % CATALOG.length];
 function syncCards(u, level) {
   if (!Array.isArray(u.cards)) u.cards = [];
@@ -47,8 +67,21 @@ function syncCards(u, level) {
     if (have) { have.left += n; have.uses = Math.max(have.uses, n); have.lvl = M; } else u.cards.push({ id: c.id, lvl: M, uses: n, left: n });
     u.cardsG = M;
   }
+  if (!Array.isArray(u.seenCards)) u.seenCards = [];
+  for (let L = (Number.isInteger(u.minorG) ? u.minorG : -2) + 5; L <= Math.min(level, 98); L += 5) {
+    const c = minorAt(L), n = minorUses(L), have = u.cards.find(x => x.id === c.id);
+    if (have) { have.left += n; have.uses = Math.max(have.uses, n); } else u.cards.push({ id: c.id, lvl: L, uses: n, left: n, minor: true });
+    u.minorG = L;
+  }
   if (!Array.isArray(u.bonusG)) u.bonusG = [];
   BONUS.forEach(b => { if (level >= b.lvl && !u.bonusG.includes(b.id)) { u.bonusG.push(b.id); if (!u.cards.some(c => c.id === b.id)) u.cards.push({ id: b.id, lvl: b.lvl, uses: 1, left: 1, once: true }); } });
+  u.cards.forEach(c => { if (!u.seenCards.includes(c.id)) u.seenCards.push(c.id); });
   return u.cards;
 }
-module.exports = { MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, usesAt, cardAt, syncCards };
+function grantCard(u, id, uses) {              // add uses of a card to a player's collection (chest rewards)
+  if (!Array.isArray(u.cards)) u.cards = []; if (!Array.isArray(u.seenCards)) u.seenCards = [];
+  const have = u.cards.find(c => c.id === id);
+  if (have) { have.left += uses; have.uses = Math.max(have.uses, uses); } else u.cards.push({ id, lvl: 0, uses, left: uses });
+  if (!u.seenCards.includes(id)) u.seenCards.push(id);
+}
+module.exports = { MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, grantCard, minorUses, usesAt, cardAt, syncCards };
