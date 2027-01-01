@@ -1574,6 +1574,26 @@ body.bumptheme #bg::before{background:radial-gradient(circle,rgba(255,59,78,.22)
 .cf.r-epic::before,.cf.r-legendary::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 .9em,rgba(255,255,255,.12) 1em 1.6em,rgba(255,255,255,0) 1.7em 2.6em);mix-blend-mode:overlay;animation:cffoil 5s linear infinite}@keyframes cffoil{to{background-position:6em 0}}
 .cfw .cfic{top:43%;z-index:2}
 .cfw .cf.grey{filter:grayscale(.85) brightness(.85)}.cfw .cf.grey .cfor,.cfw .cf.grey .cfgem{opacity:.6}
+
+/* hexagon cards */
+.cfw .cf{clip-path:polygon(50% 0,100% 11%,100% 89%,50% 100%,0 89%,0 11%)!important;box-shadow:inset 0 0 1.6em rgba(255,255,255,.3)!important}
+.cfw .cf.r-champion{clip-path:polygon(50% 0,100% 11%,100% 89%,50% 100%,0 89%,0 11%)!important}
+.cfor{position:absolute;inset:0;width:100%;height:100%;border:0!important;box-shadow:none!important;border-image:none!important;border-radius:0;opacity:1!important;z-index:2}
+.cfor polygon{fill:none;vector-effect:non-scaling-stroke}
+.cfor .e{stroke:var(--cb);stroke-width:7}
+.cfor .o{stroke:var(--mt2);stroke-width:3}
+.cfor .n{stroke:rgba(255,255,255,.55);stroke-width:1}
+.cf.r-common .cfor .o,.cf.r-uncommon .cfor .o{stroke-width:2;opacity:.8}
+.cf.r-epic .cfor .o{stroke:url(#x);stroke:var(--mt1);stroke-width:3.5;filter:drop-shadow(0 0 3px var(--mt2))}
+.cf.r-legendary .cfor .o,.cf.r-champion .cfor .o{stroke:var(--mt1);stroke-width:4.5;filter:drop-shadow(0 0 4px var(--mt2))}
+.cf.r-legendary .cfor .e,.cf.r-champion .cfor .e{stroke:var(--mt2);stroke-width:9}
+.cfor i{display:none!important}
+.cfw .cfcl{top:1.1em}.cf.r-epic .cfcl,.cf.r-legendary .cfcl,.cf.r-champion .cfcl{top:3.3em}
+.cfgem{top:1.9em}.cf.r-champion .cfgem{top:1.7em}
+.cfw .cfnm{margin:0 .9em .3em}
+.flipb .cb{clip-path:polygon(50% 0,100% 4%,100% 96%,50% 100%,0 96%,0 4%)!important;box-shadow:none!important;padding:26px 16px 22px;position:relative}
+.cbfr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.cbfr polygon{fill:none;stroke:var(--cc);stroke-width:7;vector-effect:non-scaling-stroke}.cbfr polygon.n{stroke:rgba(255,255,255,.35);stroke-width:1}
+.cfw .cflvl{margin-bottom:1.5em!important}.cfw .cf.r-champion .cflvl{margin-bottom:1.6em!important}.cfw .cfnm{margin-bottom:.35em}.cfw .cfic{top:45%}
 </style>
 </head>
 <body>
@@ -2433,7 +2453,7 @@ function trkFace(id,k,val,unl){ const d=cardDef(id);
 function cardFace(id,o){ o=o||{}; const d=cardDef(id), rar=rarOfId(id), R=RAR[rar], I=(profile.cardInfo||{})[id];
   const lvl=o.lvl!=null?o.lvl:(I?I.lvl:0), art=(window.CARDART?CARDART(id):(CARD_LOOK[id]||[0,ICONS.drop])[1]);
   const fx=o.grey?'':lvl>=8?'lv8':lvl>=7?'lv7':'';
-  return `<div class="cfw r-${rar} ${fx} ${o.grey?'grey':''}"><div class="cf r-${rar} ${fx} ${o.grey?'grey':''}" style="--cc:${R.c}"><div class="cfrays"></div><div class="cfsh"></div>${fx?`<div class="cffx">${'<i></i>'.repeat(fx==='lv8'?12:7)}</div>`:''}<div class="cfcl">${R.n.toUpperCase()}</div><div class="cfor"><i></i><i></i><i></i><i></i></div><div class="cfgem"></div><div class="cfic">${art}</div><div class="cfnm"><span>${esc(d.name)}</span></div><div class="cflvl">${o.grey?'Not found':'Lvl. '+lvl+(lvl>=7?' ∞':'')}</div>${o.grey?`<div class="cflock">${LOCKSVG}</div>`:''}</div></div>`; }
+  return `<div class="cfw r-${rar} ${fx} ${o.grey?'grey':''}"><div class="cf r-${rar} ${fx} ${o.grey?'grey':''}" style="--cc:${R.c}"><div class="cfrays"></div><div class="cfsh"></div>${fx?`<div class="cffx">${'<i></i>'.repeat(fx==='lv8'?12:7)}</div>`:''}<div class="cfcl">${R.n.toUpperCase()}</div><svg class="cfor" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="e" points="50,0 100,11 100,89 50,100 0,89 0,11"/><polygon class="o" points="50,3.2 96.5,13 96.5,87 50,96.8 3.5,87 3.5,13"/><polygon class="n" points="50,4.8 95,14.4 95,85.6 50,95.2 5,85.6 5,14.4"/></svg><div class="cfgem"></div><div class="cfic">${art}</div><div class="cfnm"><span>${esc(d.name)}</span></div><div class="cflvl">${o.grey?'Not found':'Lvl. '+lvl+(lvl>=7?' ∞':'')}</div>${o.grey?`<div class="cflock">${LOCKSVG}</div>`:''}</div></div>`; }
 function cardBack(id,T,unl){ const d=cardDef(id), rar=rarOfId(id), R=RAR[rar], tv=cardTV(id), ks=d.tr||['P','U','D'], I=(profile.cardInfo||{})[id], got=!!I||((profile.seen||[]).includes(id)), coins=profile.coins||0; T=T||cardLevels(id);
   const lowest=Math.min(...ks.map(k=>T[k]||0)), lvl=I?I.lvl:0, top=I&&I.top!=null?I.top:null;
   const rows=ks.map(k=>{ const t=I&&I.tracks?I.tracks.find(x=>x.k===k):null, L=T[k]||0, val=tv[k]?tv[k][Math.min(6,L)]:0, nx=(tv[k]&&L<6)?tv[k][L+1]:null, cost=t?t.cost:null, can=got&&I&&I.canUp&&L<6&&cost!=null;
@@ -2442,7 +2462,7 @@ function cardBack(id,T,unl){ const d=cardDef(id), rar=rarOfId(id), R=RAR[rar], t
   const extra=[]; if(d.def) extra.push('Played when a card hits you.'); else extra.push(d.whole?'Lasts the whole game.':'Played on your turn.');
   if(!ks.includes('C')) extra.push('Same card again: once every 4 hours.');
   if(rar==='champion') extra.push('Level 8 plays it twice a game, the second hit is DOUBLE.');
-  return `<div class="cb r-${rar}" style="--cc:${R.c}"><div class="cbh"><em>${R.n.toUpperCase()} · ${got?'CARD LEVEL '+lvl:'NOT FOUND YET'}</em><b>${esc(d.name)}</b></div><p class="cbt">${esc(cardText(id,T))}</p><p class="cbn">${CLS_NOTE[rar]} ${extra.join(' ')}</p><hr class="cbhr"><div class="cbup"><div class="cbuh">UPGRADES <span>card level = your lowest</span></div>${got&&I&&I.canUp?rows+topRow:(got?'<p class="cbn">This card can’t be upgraded.</p>':rows+'<p class="cbn">Open chests to find it, then upgrade its three parts.</p>')}</div></div>`; }
+  return `<div class="cb r-${rar}" style="--cc:${R.c}"><svg class="cbfr" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="50,0 100,4 100,96 50,100 0,96 0,4"/><polygon class="n" points="50,2.6 97.2,6 97.2,94 50,97.4 2.8,94 2.8,6"/></svg><div class="cbh"><em>${R.n.toUpperCase()} · ${got?'CARD LEVEL '+lvl:'NOT FOUND YET'}</em><b>${esc(d.name)}</b></div><p class="cbt">${esc(cardText(id,T))}</p><p class="cbn">${CLS_NOTE[rar]} ${extra.join(' ')}</p><hr class="cbhr"><div class="cbup"><div class="cbuh">UPGRADES <span>card level = your lowest</span></div>${got&&I&&I.canUp?rows+topRow:(got?'<p class="cbn">This card can’t be upgraded.</p>':rows+'<p class="cbn">Open chests to find it, then upgrade its three parts.</p>')}</div></div>`; }
 function colTile(c,all,own,seen,tap,mine){
   const o=own[c.id], got=seen.has(c.id)||(o&&o.left>0), I=mine?(profile.cardInfo||{})[c.id]:null;
   const cap=!got?'Not found yet':(I&&I.unl)||(o&&o.left>=9000)?'∞':o&&o.left>0?o.left+' left':'used up';
