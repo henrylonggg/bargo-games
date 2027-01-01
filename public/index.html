@@ -463,20 +463,6 @@ div.cbadge.bz b{background:none;-webkit-background-clip:border-box;background-cl
 .lvx{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin:6px 0 4px}.lvx i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff2e4d,#ffc861)}.lvx.big{height:10px;margin:10px 0 6px}.lvs{font-size:11px;color:var(--mute)}
 .lvrow{display:flex;align-items:baseline;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.lvrow b{min-width:52px}.lvrow span{flex:1;color:var(--mute)}.lvrow em{font-style:normal;color:#ffd7a0;text-align:right;flex:2}
 .cdrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.cdrow .cdi{flex:1;display:flex;flex-direction:column;gap:2px}.cdrow .cdi span{font-size:12px;color:var(--mute)}.cdrow .cdi em{font-style:normal;font-size:11px;color:#ffd7a0}.cdrow.used{opacity:.55}
-.cdx{position:fixed;inset:0;z-index:9500;pointer-events:none;display:flex;align-items:center;justify-content:center;animation:rvin .25s ease-out both}.cdx.out{opacity:0;transition:opacity .4s}
-.cdx .cdbg{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,200,97,.25),rgba(6,3,10,.82) 70%)}
-.cdx .cdcard{position:relative;width:min(300px,80vw);padding:26px 20px;text-align:center;border-radius:22px;background:linear-gradient(160deg,#fff1b0,#ffc861 45%,#a8700a);color:#2a1700;box-shadow:0 0 60px rgba(255,200,97,.7),0 20px 50px rgba(0,0,0,.6);border:3px solid #fff3c4;animation:cdpop .6s cubic-bezier(.2,1.4,.4,1) both}
-.cdx .cdeyebrow{font-size:10px;letter-spacing:.2em;font-weight:800;opacity:.7}.cdx .cdname{font-family:var(--disp);font-weight:800;font-size:32px;line-height:1.05;margin:8px 0}.cdx .cdtxt{font-size:16px;font-weight:800}.cdx .cdby{margin-top:10px;font-size:12px;opacity:.7;font-weight:800}
-body.cdshake #app,body.cdshake .scr{animation:cdshk .12s linear infinite}
-@keyframes cdshk{0%{transform:translate(0,0)}25%{transform:translate(-9px,5px) rotate(-.6deg)}50%{transform:translate(8px,-6px) rotate(.6deg)}75%{transform:translate(-6px,-5px)}100%{transform:translate(0,0)}}
-.cdx.hit .cdbg{background:radial-gradient(circle,rgba(255,46,77,.55),rgba(6,3,10,.92) 70%);animation:cdflash .35s steps(2) infinite}
-.cdx.hit .cdcard{width:min(330px,88vw);animation:cdcrazy 1.1s cubic-bezier(.2,1.6,.4,1) both,cdwob .5s ease-in-out 1.1s infinite alternate}
-.cdx.hit .cdname{font-size:40px}.cdx.hit i{position:absolute;top:-20px;width:10px;height:18px;border-radius:3px;animation:cdfall 2.2s linear infinite}
-@keyframes cdflash{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(90deg) brightness(1.3)}}
-@keyframes cdcrazy{0%{transform:scale(0) rotate(-720deg);opacity:0}60%{transform:scale(1.35) rotate(20deg);opacity:1}100%{transform:scale(1) rotate(0)}}
-@keyframes cdwob{0%{transform:rotate(-3deg) scale(1)}100%{transform:rotate(3deg) scale(1.06)}}
-@keyframes cdfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(720deg)}}
-@keyframes cdpop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
 .lgc{display:block;width:100%;text-align:left;background:var(--s1,rgba(255,255,255,.05));border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;color:inherit;font:inherit;cursor:pointer}
 .lgc .lgh{display:flex;justify-content:space-between;align-items:baseline}.lgc .lgh b{font-family:var(--disp);font-size:17px}.lgc .lgh span,.lgc .lgw{font-size:12px;color:var(--mute)}
 .lgc .lgi{font-size:13px;margin:4px 0 8px}.lgc .lgm{font-size:12px;color:var(--mute);margin-top:6px}
@@ -834,6 +820,36 @@ div.cbadge b{font-size:8px;letter-spacing:.14em;line-height:1.4;display:inline;b
 .a2h .step div{font-size:14px;line-height:1.45;color:#e8d9dc}
 .a2h .step b{color:#fff}
 .a2h .shi{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.2em}
+
+/* ---- specialty card play ---- */
+.cdx{position:fixed;inset:0;z-index:9500;pointer-events:none;overflow:hidden;--cc:#ffc861;transition:opacity .5s}.cdx.out{opacity:0}
+.cdx .cdbg{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--cc) 55%,transparent),rgba(5,2,8,.93) 68%);animation:cdin .3s ease-out both}
+.cdx .cdrays{position:absolute;left:50%;top:45%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--cc) 40%,transparent) 0 6deg,transparent 6deg 18deg);animation:cdspin 6s linear infinite,cdin .6s both;mask-image:radial-gradient(circle,#000 0,transparent 55%);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 55%)}
+.cdx .cdring{position:absolute;left:50%;top:45%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:4px solid var(--cc);opacity:0;animation:cdring 1.4s ease-out infinite}
+.cdx .cdring:nth-of-type(2){animation-delay:.45s}.cdx .cdring:nth-of-type(3){animation-delay:.9s}
+.cdx .cdflash{position:absolute;inset:0;background:#fff;opacity:0;animation:cdwhite .5s ease-out}
+.cdx .cdcard{position:absolute;left:50%;top:45%;width:min(310px,84vw);padding:22px 18px 20px;text-align:center;border-radius:26px;color:#1b0b00;background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--cc) 55%,#fff) 40%,var(--cc));border:4px solid #fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--cc) 60%,transparent),0 0 80px var(--cc),0 24px 60px rgba(0,0,0,.65);transform:translate(-50%,-50%);animation:cdslam .8s cubic-bezier(.2,1.5,.35,1) both,cdfloat 1.6s ease-in-out .8s infinite alternate}
+.cdx .cdico{font-size:74px;line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25));animation:cdpulse .7s ease-in-out infinite alternate}
+.cdx .cdeyebrow{font-size:11px;letter-spacing:.24em;font-weight:800;opacity:.75;margin-top:6px}
+.cdx .cdname{font-family:var(--disp);font-weight:800;font-size:34px;line-height:1.02;margin:6px 0 8px;text-transform:uppercase}
+.cdx .cdtxt{font-size:17px;font-weight:800;line-height:1.25}.cdx .cdby{margin-top:10px;font-size:12px;opacity:.7;font-weight:800}
+.cdx .cdsheen{position:absolute;inset:0;border-radius:22px;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-130%);animation:cdsheen 1.6s ease-in-out .7s infinite}
+.cdx i{position:absolute;top:-24px;width:11px;height:20px;border-radius:3px;animation:cdfall 2.4s linear infinite}
+.cdx:not(.hit) .cdrays,.cdx:not(.hit) .cdring{display:none}
+.cdx:not(.hit) .cdbg{background:linear-gradient(180deg,rgba(5,2,8,.55),transparent 45%)}
+.cdx:not(.hit) .cdcard{top:22%;width:min(330px,90vw);padding:12px 16px;border-radius:20px;animation:cddrop .55s cubic-bezier(.2,1.4,.4,1) both}
+.cdx:not(.hit) .cdico{font-size:34px;float:left;margin:2px 10px 0 0;animation:none}.cdx:not(.hit) .cdname{font-size:19px;margin:0}.cdx:not(.hit) .cdeyebrow{margin:0}.cdx:not(.hit) .cdtxt{font-size:14px}.cdx:not(.hit) .cdby{margin-top:4px}.cdx:not(.hit) .cdcard{text-align:left}
+body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
+@keyframes cdshk{0%{transform:translate(0,0)}20%{transform:translate(-12px,6px) rotate(-.8deg)}40%{transform:translate(10px,-8px) rotate(.8deg)}60%{transform:translate(-8px,-6px)}80%{transform:translate(9px,7px) rotate(-.4deg)}100%{transform:translate(0,0)}}
+@keyframes cdin{from{opacity:0}to{opacity:1}}@keyframes cdspin{to{transform:rotate(360deg)}}
+@keyframes cdring{0%{transform:scale(1);opacity:.9}100%{transform:scale(22);opacity:0}}
+@keyframes cdwhite{0%{opacity:.95}100%{opacity:0}}
+@keyframes cdslam{0%{transform:translate(-50%,-50%) scale(5) rotate(-25deg);opacity:0}55%{transform:translate(-50%,-50%) scale(.9) rotate(4deg);opacity:1}75%{transform:translate(-50%,-50%) scale(1.08) rotate(-2deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
+@keyframes cdfloat{0%{margin-top:-6px;rotate:-1.5deg}100%{margin-top:8px;rotate:1.5deg}}
+@keyframes cdpulse{0%{transform:scale(1) rotate(-6deg)}100%{transform:scale(1.22) rotate(6deg)}}
+@keyframes cdsheen{0%{transform:translateX(-130%)}60%,100%{transform:translateX(130%)}}
+@keyframes cddrop{0%{transform:translate(-50%,-260%);opacity:0}100%{transform:translate(-50%,-50%);opacity:1}}
+@keyframes cdfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(112vh) rotate(900deg)}}
 </style>
 </head>
 <body>
@@ -1210,14 +1226,7 @@ function badgeSvg(e,size,cls,lvl){
     <text x="50" y="${fs>30?82:80}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="url(#${id}n)" style="font-family:var(--disp);letter-spacing:.02em" stroke="#12060a" stroke-opacity=".5" stroke-width=".8" paint-order="stroke">${num}</text>
     ${crown?crn:''}</svg>`;
 }
-function effTier(st,name){
-  const u=dbUser(name);
-  if(u&&u.creator&&Number.isInteger(u.badgePick)){
-    if(u.badgePick<0) return {none:true,forced:true,cur:null,nxt:null};
-    const cur=LADDER[u.badgePick]; if(cur) return {forced:true,cur,nxt:LADDER[u.badgePick+1]||null};
-  }
-  return tierOfLv(lvOf(name));
-}
+function effTier(st,name){ return tierOfLv(lvOf(name)); }
 const isCreatorName = n => { const u=dbUser(n); return !!(u&&u.creator) || ukey(n)===CREATOR; };
 const tagBadge = t => `<div class="cbadge bz" title="Tag from the creator"><b>${esc(t)}</b></div>`;
 const creatorBadge = n => { const u=dbUser(n), t=(u&&u.ctext)||(n===profile.username&&profile.ctext)||'Creator'; return `<div class="cbadge" title="Creator of Bargo"><b>${esc(t)}</b></div>`; };
@@ -1480,15 +1489,16 @@ const CARD_TXT={
   takeover:(b,t)=>`@${t} drinks @${b}’s next two penalties!`
 };
 function cardDef(id){ return (profile.cardCat||[]).find(c=>c.id===id)||{id,name:id.toUpperCase(),target:'self',text:''}; }
+const CARD_LOOK={pass:['#7fe6ff','⏸'],sip:['#ffc861','💧'],dodge:['#ff9f43','🥤'],reverse:['#ff5fd0','🔥'],finish:['#ff2e4d','💀'],all:['#4fd86b','🌊'],double:['#b36bff','⚡'],waterfall:['#3aa8ff','🌊'],ghost:['#d9e2ff','👻'],takeover:['#ff4d2e','😈']};
 function cardFx(ev){
   const def=cardDef(ev.id), old=document.getElementById('cdx'); if(old) old.remove();
-  const hit=ev.target===profile.username, d=document.createElement('div'); d.id='cdx'; d.className='cdx'+(hit?' hit':'');
-  const conf=hit?Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%9)*.08}s;background:hsl(${(i*47)%360} 95% 60%)"></i>`).join(''):'';
-  d.innerHTML=`<div class="cdbg"></div>${conf}<div class="cdcard"><div class="cdeyebrow">${hit?'YOU GOT HIT!':'SPECIALTY CARD'}</div><div class="cdname">${esc(def.name)}</div><div class="cdtxt">${esc((CARD_TXT[ev.id]||(()=>def.text))(ev.by,ev.target))}</div><div class="cdby">played by @${esc(ev.by)}</div></div>`;
+  const look=CARD_LOOK[ev.id]||['#ffc861','★'], hit=ev.target===profile.username, d=document.createElement('div'); d.id='cdx'; d.className='cdx'+(hit?' hit':''); d.style.setProperty('--cc',look[0]);
+  const conf=hit?Array.from({length:34},(_,i)=>`<i style="left:${(i*31+7)%100}%;animation-delay:${(i%11)*.13}s;background:${i%3?look[0]:'#fff'}"></i>`).join(''):'';
+  d.innerHTML=`<div class="cdbg"></div>${hit?'<div class="cdrays"></div><div class="cdring"></div><div class="cdring"></div><div class="cdring"></div><div class="cdflash"></div>':''}${conf}<div class="cdcard"><div class="cdico">${look[1]}</div><div><div class="cdeyebrow">${hit?'YOU GOT HIT!':'CARD PLAYED'}</div><div class="cdname">${esc(def.name)}</div><div class="cdtxt">${esc((CARD_TXT[ev.id]||(()=>def.text))(ev.by,ev.target))}</div><div class="cdby">played by @${esc(ev.by)}</div></div><div class="cdsheen"></div></div>`;
   document.body.appendChild(d);
-  try{ SFX.start&&SFX.start(); buzz(hit?[60,40,60,40,60,40,200]:[30,30,90]); }catch(_){}
-  if(hit){ document.body.classList.add('cdshake'); setTimeout(()=>document.body.classList.remove('cdshake'),1800); }
-  setTimeout(()=>{ d.classList.add('out'); },hit?4200:3000); setTimeout(()=>d.remove(),hit?4600:3400);
+  try{ SFX.start&&SFX.start(); buzz(hit?[80,40,80,40,80,40,260]:[30,30,90]); }catch(_){}
+  if(hit){ document.body.classList.add('cdshake'); setTimeout(()=>document.body.classList.remove('cdshake'),700); setTimeout(()=>{ document.body.classList.add('cdshake'); setTimeout(()=>document.body.classList.remove('cdshake'),450); },900); }
+  setTimeout(()=>d.classList.add('out'),hit?4600:3000); setTimeout(()=>d.remove(),hit?5200:3600);
 }
 function cardsModal(){
   const L=(profile.level&&profile.level.L)||1, used=((session&&session.cardUsed)||{})[profile.username]||[], inGame=!!(session&&session.players&&session.players.length>=2&&session.game&&!session.game.over);
@@ -2091,11 +2101,11 @@ const ACTIONS = {
       <div class="eyebrow" style="margin-top:6px">Picture color</div>
       <div class="swatches">${AVA_COLORS.map(c=>`<button class="sw2 ${profile.avaColor===c?'on':''}" data-act="avacolor" data-c="${c}" style="background:linear-gradient(145deg,${shade(c,.12)},${shade(c,-.42)})" aria-label="Color ${c}"></button>`).join('')}</div>
       <label class="colorpick"><input type="color" id="avacustom" value="${col}" aria-label="Custom color"><span class="muted">Pick any custom color</span></label>
-      <div class="toggle"><div><b>Public profile</b><div class="muted">${profile.private?'OFF · Private: you don’t show up in search and nobody can see your stats.':'ON · Anyone can find you by username and see your stats.'}</div></div><button class="sw ${profile.private?'':'on'}" data-act="privtoggle" aria-label="Public profile"></button></div>
       <div class="toggle"><div><b>Drinking</b><div class="muted">${profile.dryDefault?'OFF · New rooms you create start with drinking off (no counts, no beer tracking).':'ON · New rooms start with drinking on. You can still switch it per room.'}</div></div><button class="sw ${profile.dryDefault?'':'on'}" data-act="drytoggle" aria-label="Drinking default"></button></div>
-      ${profile.creator?`<div class="eyebrow" style="margin-top:6px">Creator badge · show whichever you want</div>
-      <div class="bpick"><div class="half"><button class="${profile.badgePick==null?'on':''}" data-act="pickbadge" data-i="auto">Automatic (earned)</button><button class="${profile.badgePick===-1?'on':''}" data-act="pickbadge" data-i="-1">No rank badge</button></div>
-      ${LADDER.map((e,i)=>`<button class="${profile.badgePick===i?'on':''}" data-act="pickbadge" data-i="${i}" aria-label="${e.label}">${badgeSvg(e,34)}<span>${e.label}</span></button>`).join('')}</div>`:''}
+      ${profile.creator?`<div class="eyebrow" style="margin-top:6px">Creator · show any level you want</div>
+      <div class="lvpick"><div class="lvp-row"><button class="btn ghost sm" data-act="lvstep" data-d="-10">−10</button><button class="btn ghost sm" data-act="lvstep" data-d="-1">−1</button><input id="lvin" class="field" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${(profile.level&&profile.level.L)||1}" aria-label="Level"><button class="btn ghost sm" data-act="lvstep" data-d="1">+1</button><button class="btn ghost sm" data-act="lvstep" data-d="10">+10</button></div>
+      <div class="row" style="gap:8px"><button class="btn sm grow" data-act="lvset">Show this level</button><button class="btn ghost sm grow" data-act="lvauto">Back to my real level${profile.level?' · '+profile.level.real:''}</button></div>
+      <div class="muted" style="font-size:12px">${profile.level&&profile.level.forced?'You’re showing level '+profile.level.L+'. Your earned level is '+profile.level.real+'.':'You’re showing your earned level.'}</div></div>`:''}
       ${profile.creator?`<div class="eyebrow" style="margin-top:10px">Creator badge text</div><div class="row" style="gap:8px"><input id="ctxt" class="field grow" maxlength="14" value="${esc(profile.ctext||'')}" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Creator" aria-label="Creator badge text"><button class="btn sm" data-act="savectext">Save</button></div>`:''}
 
       <button class="btn" data-act="badge" data-n="${esc(profile.username)}">View my badge</button>
@@ -2109,11 +2119,9 @@ const ACTIONS = {
     if(r&&r.me){ applyMe(r.me); toast('Tag given to @'+u.trim()); ACTIONS.profile(); render(); } else if(e) e.textContent=(r&&r.error)||'Couldn’t give that tag.';
   },
   async rmtag(d){ const r=await api('POST','/tag',{u:d.n,text:''}); if(r&&r.me){ applyMe(r.me); toast('Tag removed'); ACTIONS.profile(); render(); } else toast((r&&r.error)||'Couldn’t remove it'); },
-  async pickbadge(d){
-    const v=d.i==='auto'?null:parseInt(d.i,10);
-    profile.badgePick=v; remember({username:profile.username,badgePick:v}); SFX.select&&SFX.select(); buzz(10); render(); ACTIONS.profile();
-    const r=await api('POST','/profile',{badgePick:v}); if(r.me){ applyMe(r.me); render(); ACTIONS.profile(); }
-  },
+  lvstep(d){ const el=$('#lvin'); if(!el) return; el.value=Math.max(1,Math.min(100,(parseInt(el.value,10)||1)+(+d.d))); },
+  async lvset(){ const v=Math.max(1,Math.min(100,parseInt(($('#lvin')||{}).value,10)||1)); const r=await api('POST','/profile',{lvPick:v}); if(r&&r.me){ applyMe(r.me); render(); ACTIONS.profile(); toast('Now showing level '+v); } else toast((r&&r.error)||'Couldn’t change that'); },
+  async lvauto(){ const r=await api('POST','/profile',{lvPick:null}); if(r&&r.me){ applyMe(r.me); render(); ACTIONS.profile(); toast('Back to your real level'); } else toast((r&&r.error)||'Couldn’t change that'); },
   async drytoggle(){
     profile.dryDefault=!profile.dryDefault; SFX.toggle(!profile.dryDefault); buzz(10); ACTIONS.profile();
     const r=await api('POST','/profile',{dryDefault:profile.dryDefault}); if(r.me){ applyMe(r.me); ACTIONS.profile(); }

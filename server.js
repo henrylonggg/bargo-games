@@ -15,7 +15,7 @@ const { Cross } = require('./cross.js');
 const Bots = require('./bots.js');
 const Lv = require('./cards.js');
 function giftTestCards(u) {             // the creator gets one of every card (5 uses each) once, for testing
-  if (!u || !isCreator(u) || u.testCards === 1) return; u.testCards = 1;
+  if (!u || !isCreator(u) || u.testCards === 2) return; u.testCards = 2;
   if (!Array.isArray(u.cards)) u.cards = [];
   Lv.CATALOG.forEach(def => { const have = u.cards.find(c => c.id === def.id); if (have) { have.uses = 5; have.left = 5; } else u.cards.push({ id: def.id, lvl: 0, uses: 5, left: 5 }); });
 }
@@ -105,15 +105,17 @@ const gxCount = (r, name, kind, n, countSec) => { if (r.opts && r.opts.noDrink) 
 const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count: 0, longest: 0, hintGuesses: 0, beers: 0 });   // beers = beers the player says they actually drank
 // What other people may see of an account. Private accounts never show stats (and never appear in search).
 const isCreator = u => key(u.username) === 'henry';
-const cosm = u => ({ creator: isCreator(u), badgePick: isCreator(u) && Number.isInteger(u.badgePick) ? u.badgePick : null, tag: (!isCreator(u) && u.tag) ? String(u.tag) : null, ctext: isCreator(u) && u.creatorText ? String(u.creatorText) : null, pv: u.photo ? (u.photoV || 1) : 0, lv: Lv.levelOf(Lv.xpOf(u, gst, gxs)) });
+const realLv = u => Lv.levelOf(Lv.xpOf(u, gst, gxs));
+const shownLv = u => (isCreator(u) && Number.isInteger(u.lvPick) && u.lvPick >= 1 && u.lvPick <= Lv.MAXL) ? u.lvPick : realLv(u);   // only the creator can pin a different level; null = earned
+const cosm = u => ({ creator: isCreator(u), badgePick: null, tag: (!isCreator(u) && u.tag) ? String(u.tag) : null, ctext: isCreator(u) && u.creatorText ? String(u.creatorText) : null, pv: u.photo ? (u.photoV || 1) : 0, lv: shownLv(u) });
 const r9of = u => { const L = (u.glog || []).filter(e => e.kind === 'golf' && e.counted && e.gh === 9); return { n: L.length, low: L.length ? Math.min(...L.map(e => e.gs)) : null, avg: L.length ? L.reduce((a, e) => a + e.gs, 0) / L.length : null }; };
 const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u) }, cosm(u));
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
-  giftTestCards(u); const xp = Lv.xpOf(u, gst, gxs), L = Lv.levelOf(xp), cards = Lv.syncCards(u, L);
-  return { level: { xp, L, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
+  giftTestCards(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L = shownLv(u), xp = L === real ? xp0 : Lv.xpFor(L);
+  return { level: { xp, L, real, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -369,10 +371,10 @@ async function api(req, res, url) {
   if (p === '/logout') { delete DB.tokens[tok]; save(); return send(res, 200, {}); }
   if (p === '/profile') {
     if (/^#[0-9a-fA-F]{6}$/.test(b.avaColor || '')) me.avaColor = b.avaColor;
-    if (typeof b.private === 'boolean') me.private = b.private;
     if (typeof b.dryDefault === 'boolean') me.dryDefault = b.dryDefault;
     // Only the creator account may hand-pick which badge is shown (null = automatic, -1 = none, 0..14 = a specific tier).
-    if (isCreator(me) && 'badgePick' in b) me.badgePick = (b.badgePick === null) ? null : (Number.isInteger(b.badgePick) && b.badgePick >= -1 && b.badgePick <= 14 ? b.badgePick : me.badgePick);
+    if (isCreator(me) && 'lvPick' in b) me.lvPick = (b.lvPick === null) ? null : (Number.isInteger(b.lvPick) && b.lvPick >= 1 && b.lvPick <= Lv.MAXL ? b.lvPick : me.lvPick);
+    me.badgePick = null;
     if ('photo' in b) {
       if (b.photo === null) { me.photo = null; me.photoV = 0; }
       else if (typeof b.photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(b.photo) && b.photo.length <= 24000) { me.photo = b.photo; me.photoV = (me.photoV || 0) + 1; }
@@ -424,7 +426,7 @@ async function api(req, res, url) {
     const r = me.room && DB.rooms[me.room], g = r && r.game;
     if (!g || g.over) return fail(res, 400, 'Cards can only be played during a game.');
     if (r.opts && r.opts.noDrink) return fail(res, 400, 'Cards are for games with drinking on.');
-    giftTestCards(me); const L = Lv.levelOf(Lv.xpOf(me, gst, gxs)); Lv.syncCards(me, L);
+    giftTestCards(me); const L = realLv(me); Lv.syncCards(me, L);
     const card = (me.cards || []).find(c => c.id === String(b.id)), def = Lv.CATALOG.find(c => c.id === String(b.id));
     if (!card || !def || card.left < 1) return fail(res, 400, 'You don’t have that card.');
     g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
@@ -691,6 +693,7 @@ const server = http.createServer(async (req, res) => {
 setInterval(() => { const cut = Date.now() - 12 * 3600e3; Object.values(DB.rooms).forEach(r => { if ((r.touched || 0) < cut) deleteRoom(r.code); }); }, 600000).unref();
 load().then(() => {
   if (!DB.flags) DB.flags = {};
+  Object.values(DB.users).forEach(u => { u.private = false; });                 // every profile is public now
   if (!DB.flags.purgedDb) {                                   // one-time clean-up of the @db… accounts
     const gone = Object.values(DB.users).filter(u => /^db/i.test(u.username) && !isCreator(u)); gone.forEach(deleteUser); DB.flags.purgedDb = true; save(); console.log('removed ' + gone.length + ' @db… accounts');
   }
