@@ -1243,7 +1243,7 @@ function tierPill(st,name){
   const T=effTier(st,name), cur=T.cur, u0=dbUser(name), cb=(isCreatorName(name)?creatorBadge(name):'')+((u0&&u0.tag&&!isCreatorName(name))?tagBadge(u0.tag):'');
   let pill='';
   const L=lvOf(name);
-  if(!cur) pill = (T.none||!L) ? '' : `<div class="tier none" data-act="badge" data-n="${esc(name)}">Lv ${L}</div>`;
+  if(!cur) pill = '';
   else { const t=cur.t; pill=`<div class="tier" data-act="badge" data-n="${esc(name)}" style="--tc:${t.c[0]};--tb:${t.c[1]}26;--tl:${t.c[1]}88">${badgeSvg(cur,13,'',L)}${cur.label} · ${L}</div>`; }
   return `<div class="trow">${cb}${pill}</div>`;
 }
