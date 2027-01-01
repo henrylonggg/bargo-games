@@ -25,27 +25,27 @@ const CATALOG = [
   { id: 'dodge',   name: 'Big Sip',        target: 'other', sec: 8,  text: 'Pick a player to drink for {s} seconds.' },
   { id: 'reverse', name: 'Hot Potato',     target: 'other', sec: 0, whole: 1, text: 'For the whole game: every penalty you would take goes to a player you pick first. They can hand it back once.' },
   { id: 'finish',  name: 'Finish It',      target: 'other', sec: 45, text: 'Pick a player to finish their full beer (about {s} seconds).' },
-  { id: 'all',     name: 'Big Gulp',       target: 'other', sec: 10, text: 'Pick a player to take a huge {s}-second gulp.' },
-  { id: 'double',  name: 'Double Trouble', target: 'other', sec: 6,  text: 'Pick a player to owe a double penalty next turn, plus {s} seconds now.' },
+  { id: 'all',     name: 'Big Gulp',       target: 'other', sec: 15, text: 'Pick a player to take a huge {s}-second gulp.' },
+  { id: 'double',  name: 'Double Trouble', target: 'other', sec: 9,  text: 'Pick a player to owe a double penalty next turn, plus {s} seconds now.' },
   { id: 'waterfall', name: 'Waterfall',    target: 'other', sec: 0, whole: 1, text: 'For the whole game: whenever the player you pick drinks, everyone drinks with them until they stop.' },
-  { id: 'ghost',   name: 'Ghost',          target: 'other', sec: 6,  text: 'Pick a player to sit out the next two turns and drink for {s} seconds.' },
+  { id: 'ghost',   name: 'Ghost',          target: 'other', sec: 9,  text: 'Pick a player to sit out the next two turns and drink for {s} seconds.' },
   { id: 'takeover', name: 'Takeover',      target: 'other', sec: 0, whole: 1, text: 'For the whole game: a player you pick drinks all of your penalties.' }
 ];
 /* one-time bonus cards, one between each pair of badge tiers (bronze 5 · silver 15 · gold 30 · platinum 45 · diamond 60 · legend 75 = MAX) */
 const BONUS = [
-  { id: 'snipe',   lvl: 12, name: 'Snipe',         target: 'other', sec: 12, text: 'Pick a player to drink for {s} seconds.' },
-  { id: 'spotlight', lvl: 22, name: 'Spotlight',   target: 'other', sec: 10, text: 'Pick a player to take their next penalty twice, plus {s} seconds now.' },
+  { id: 'snipe',   lvl: 12, name: 'Snipe',         target: 'other', sec: 15, text: 'Pick a player to drink for {s} seconds.' },
+  { id: 'spotlight', lvl: 22, name: 'Spotlight',   target: 'other', sec: 15, text: 'Pick a player to take their next penalty twice, plus {s} seconds now.' },
   { id: 'mate',    lvl: 32, name: 'Mate',          target: 'other', sec: 0, whole: 1, text: 'Pick a player to be your mate for the whole game: when one of you drinks, the other drinks too.' },
-  { id: 'bounty',  lvl: 42, name: 'Bounty',        target: 'other', sec: 15, text: 'Pick a player to drink for {s} seconds.' },
-  { id: 'nuke',    lvl: 62, name: 'Nuke',          target: 'other', sec: 55, text: 'Pick a player to finish their beer and keep going, about {s} seconds in all.' },
-  { id: 'decree',  lvl: 72, name: 'Royal Decree',  target: 'other', sec: 15, text: 'Pick a player to chug with no breaks for {s} seconds.' },
+  { id: 'bounty',  lvl: 42, name: 'Bounty',        target: 'other', sec: 24, text: 'Pick a player to drink for {s} seconds.' },
+  { id: 'nuke',    lvl: 62, name: 'Nuke',          target: 'other', sec: 45, text: 'Pick a player to finish their beer and keep going, about {s} seconds in all.' },
+  { id: 'decree',  lvl: 72, name: 'Royal Decree',  target: 'other', sec: 24, text: 'Pick a player to chug with no breaks for {s} seconds.' },
   /* defensive cards: played when a card hits you, 8 uses, upgrades only add uses */
   { id: 'rev',     lvl: 27, def: 1, name: 'Reverse',   target: 'self', sec: 0, text: 'When a card hits you, send it straight back to the player who played it.' },
   { id: 'shield',  lvl: 47, def: 1, name: 'Block',     target: 'self', sec: 0, text: 'When a card hits you, cancel it completely.' },
   { id: 'skipt',   lvl: 57, def: 1, name: 'Skip Turn', target: 'self', sec: 0, text: 'When a card hits you, cancel it, then sit out your next turn.' },
   /* Season 2 additions (only from Feb 1, 2027) */
-  { id: 'blackout', lvl: 17, s: 2, name: 'Blackout', target: 'other', sec: 18, text: 'Pick a player to drink for {s} seconds with their eyes closed.' },
-  { id: 'encore',  lvl: 52, s: 2, name: 'Encore',  target: 'other', sec: 14, text: 'Pick a player to repeat their last penalty, plus {s} seconds.' }
+  { id: 'blackout', lvl: 17, s: 2, name: 'Blackout', target: 'other', sec: 27, text: 'Pick a player to drink for {s} seconds with their eyes closed.' },
+  { id: 'encore',  lvl: 52, s: 2, name: 'Encore',  target: 'other', sec: 21, text: 'Pick a player to repeat their last penalty, plus {s} seconds.' }
 ];
 const bonusFor = () => [];      // the level path no longer hands out bonus cards: it gives commons, then rares. Everything else comes from chests.
 /* cards start with uses by rarity: common 1 · rare 2 · epic 3 · legendary 4 · mythic 4 · cursed 3. Every upgrade adds one more use. */
@@ -66,7 +66,7 @@ const MINOR = [
 const minorAt = L => MINOR[Math.floor((L - 3) / 5) % MINOR.length];
 /* specials that only come out of chests */
 const SPECIAL = [
-  { id: 'wild',  name: 'Wild Card', target: 'other', sec: 60, text: 'Jackpot: pick a player to finish their beer and keep going, about {s} seconds in all.' },
+  { id: 'wild',  name: 'Wild Card', target: 'other', sec: 45, text: 'Jackpot: pick a player to finish their beer and keep going, about {s} seconds in all.' },
   { id: 'asshole', name: 'Asshole', target: 'all', sec: 0, whole: 1, text: 'Everyone else finishes a full beer. The app can’t time it, so it is on the honor system.' },
   { id: 'curse', name: 'Cursed Card', target: 'self', sec: 5, text: 'Bad luck. Play it on yourself: drink for {s} seconds.' }
 ];
