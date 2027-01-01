@@ -110,13 +110,14 @@ const buyCost = (id, lvl) => Math.round(BUY_BASE[rarOf(id)] * (1 + 0.5 * lvl) * 
 const isWhole = id => !!(defOf(id) || {}).whole, isDef = id => !!(defOf(id) || {}).def;
 const defOf = id => ALL().find(c => c.id === id);
 const secOf = (id, lvl) => { const d = defOf(id); return d && d.sec ? d.sec * (lvl >= 6 ? 2 : 1) : 0; };          // the count doubles once, at level 6
+const secEach = (id, lvl, n) => { const s = secOf(id, lvl); return n > 1 && s ? Math.round(s / n) : s; };      // the total count is shared out between everyone hit
 const targetsOf = (id, lvl) => { if (id === 'wild' && lvl >= 7) return 4; const d = defOf(id); return !d || d.target !== 'other' ? 1 : 1 + (lvl >= 3 ? 1 : 0) + (lvl >= 6 ? 1 : 0); };
-const forN = (t, n) => n > 1 ? t.replace(/\ba player\b/g, 'up to ' + n + ' players') : t;
+const forN = (t, n) => n > 1 ? t.replace(/\ba player\b/g, 'up to ' + n + ' players') + (/\d/.test(t) ? ' The time is split evenly between the players hit.' : '') : t;
 const textOf = (id, lvl) => { if (id === 'wild' && lvl >= 7) return 'Jackpot: pick 4 players. 3 of them drink half their beer and the last one finishes a whole one. Honor system.'; const d = defOf(id); return d ? forN(d.text.replace('{s}', secOf(id, lvl)), targetsOf(id, lvl)) : ''; };
 /* the one line everyone sees when a card is played */
-function lineOf(id, by, ts, lvl) {
+function lineOf(id, by, ts, lvl, sOv) {
   if (id === 'wild' && lvl >= 7 && ts.length >= 2) { const h = ts.slice(0, -1).map(n => '@' + n), last = '@' + ts[ts.length - 1]; return `JACKPOT! ${h.length > 1 ? h.slice(0, -1).join(', ') + ' and ' + h[h.length - 1] : h[0]} drink half their beer, and ${last} finishes a whole one!`; }
-  const s = secOf(id, lvl), t = ts.map(n => '@' + n).join(' and '), b = '@' + by;
+  const s = sOv != null ? sOv : secOf(id, lvl), t = ts.map(n => '@' + n).join(' and '), b = '@' + by;
   const L = {
     pass: `${t} sits out their next turn and drinks for ${s} seconds!`, sip: `${t} drinks for ${s} seconds!`, dodge: `${t} drinks for ${s} seconds!`,
     reverse: `${t} takes ${b}’s penalties for the whole game, unless they hand it back!`, finish: `${t} finishes their full beer!`, all: `${t} takes a huge ${s}-second gulp!`,
@@ -131,9 +132,10 @@ function lineOf(id, by, ts, lvl) {
     asshole: `ASSHOLE! ${b} made everyone finish a full beer!`, rev: `${b} reversed it!`, shield: `${b} blocked it!`, skipt: `${b} dodged it and sits out next turn!`, curse: `Cursed! ${t} drinks for ${s} seconds!`
   };
   let out = L[id] || `${t} drinks for ${s} seconds!`;
+  if (sOv != null && ts.length > 1) out = out.replace(/(\d+) seconds/, '$1 seconds each');
   if (ts.length > 1) { const V = { drinks: 'drink', sits: 'sit', gets: 'get', takes: 'take', finishes: 'finish', owes: 'owe', spins: 'spin', gives: 'give', chugs: 'chug', repeats: 'repeat', is: 'are' }, j = ts.map(n => '@' + n); const t2 = j.slice(0, -1).join(', ') + ' and ' + j[j.length - 1];
     out = out.split(t).join(t2).replace(t2 + ' ', t2 + '\u0001').replace(/\u0001(\w+)/, (m, v) => ' ' + (V[v] || v)).replace(' and drinks ', ' and drink '); }
   return out;
 }
 const PASS = { major: Array.from({ length: 15 }, (_, i) => cardAt(5 * (i + 1)).id), minor: Array.from({ length: 15 }, (_, i) => minorAt(3 + 5 * i).id) };
-module.exports = { PASS, maxLv, usesGrant, isWhole, isDef, bonusFor, MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, RARITY, rarOf, cardAt, syncCards, grantCard, startUses, usesAt, minorUses, LV_MAX, UP_UNITS, canUp, lvOfCard, upCost, buyCost, secOf, targetsOf, textOf, lineOf, defOf };
+module.exports = { secEach, PASS, maxLv, usesGrant, isWhole, isDef, bonusFor, MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, RARITY, rarOf, cardAt, syncCards, grantCard, startUses, usesAt, minorUses, LV_MAX, UP_UNITS, canUp, lvOfCard, upCost, buyCost, secOf, targetsOf, textOf, lineOf, defOf };
