@@ -103,11 +103,11 @@ const upState = (u, id) => { if (!u.cardUp) u.cardUp = {}; return u.cardUp[id] |
 const upPeek = (u, id) => (u.cardUp && u.cardUp[id]) || { p: 0, t: 1, g: 1, ub: 0 };
 const amtOf = (id, p) => { const s = STAT[id]; return s ? s.b + s.s * p : null; };
 function upCost(id, track, st) {
-  const m = (RMULT[rarOf(id)] || 1) * (id === 'finish' ? 3 : 1), d = ALL().find(x => x.id === id); if (!d || d.target === 'self') return null;
-  if (track === 'power') return STAT[id] && st.p < POWER_MAX ? Math.round(45 * m * (st.p + 1)) : null;
-  if (track === 'targets') return st.t < TARGET_MAX ? Math.round((st.t === 1 ? 150 : 400) * m) : null;
-  if (track === 'plays') return st.g < PLAYS_MAX ? Math.round((st.g === 1 ? 200 : 500) * m) : null;
-  if (track === 'uses') return (st.ub || 0) < USES_MAX ? Math.round(30 * m * (1 + (st.ub || 0) * 0.25)) : null;
+  const m = (RMULT[rarOf(id)] || 1) * (id === 'finish' ? 2 : 1), d = ALL().find(x => x.id === id); if (!d || d.target === 'self') return null;
+  if (track === 'power') return STAT[id] && st.p < POWER_MAX ? Math.round(35 * m * (st.p + 1)) : null;
+  if (track === 'targets') return st.t < TARGET_MAX ? Math.round((st.t === 1 ? 110 : 300) * m) : null;
+  if (track === 'plays') return st.g < PLAYS_MAX ? Math.round((st.g === 1 ? 150 : 380) * m) : null;
+  if (track === 'uses') return (st.ub || 0) < USES_MAX ? Math.round(25 * m * (1 + (st.ub || 0) * 0.25)) : null;
   return null;
 }
 module.exports = { STAT, RMULT, POWER_MAX, TARGET_MAX, PLAYS_MAX, USES_MAX, upState, upPeek, amtOf, upCost, RARITY, rarOf, MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, grantCard, minorUses, usesAt, cardAt, syncCards };
