@@ -61,7 +61,7 @@ function addBoost(u, mult, hours) {
 const boostView = u => u.boost && u.boost.until > Date.now() ? { mult: u.boost.mult, until: u.boost.until } : null;
 /* coin shop */
 const SHOP = [{ id: 'spin1', name: '1 spin', desc: 'An instant extra spin of the wheel', cost: 400 }, { id: 'spin5', name: '5 spins', desc: 'Five extra spins, 300 bottle caps cheaper', cost: 1700 },
-  { id: 'boost2', name: '2x XP booster', desc: 'Double XP from playing for 2 hours', cost: 900 }, { id: 'boost3', name: '3x XP booster', desc: 'Triple XP from playing for 2 hours', cost: 2250 }];
+  { id: 'boost2', name: '2x XP booster', desc: 'Double XP from playing for 2 hours', cost: 900 }, { id: 'boost3', name: '3x XP booster', desc: 'Triple XP from playing for 2 hours', cost: 2250 }, { id: 'boost4', name: '4x XP booster', desc: 'Quadruple XP from playing for 2 hours', cost: 4000 }];
 /* daily wheel: 50 slots, odds = slots/50 */
 const SPIN_COINS = 25;                                                              // every spin also pays this automatically
 const Wheel = require('./wheel.js');
@@ -461,7 +461,7 @@ async function api(req, res, url) {
     const it = SHOP.find(x => x.id === String(b.item || '')); if (!it) return fail(res, 400, 'Unknown item.');
     if (coinsOf(me) < it.cost) return fail(res, 400, 'Not enough bottle caps.');
     me.coinSpent = (me.coinSpent || 0) + it.cost;
-    if (it.id === 'spin1') me.bonusSpins = (me.bonusSpins || 0) + 1; else if (it.id === 'spin5') me.bonusSpins = (me.bonusSpins || 0) + 5; else addBoost(me, it.id === 'boost3' ? 3 : 2, 2);
+    if (it.id === 'spin1') me.bonusSpins = (me.bonusSpins || 0) + 1; else if (it.id === 'spin5') me.bonusSpins = (me.bonusSpins || 0) + 5; else addBoost(me, +it.id.slice(5), 2);
     save(); return send(res, 200, { me: meView(me), bought: it.id });
   }
   if (p === '/card/upgrade') {

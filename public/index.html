@@ -1002,6 +1002,7 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .wa{left:-27px!important;top:-236px!important;width:54px!important;height:86px!important;pointer-events:none!important}.wa .wai svg{width:100%;height:100%}
 .wa.sel .wai{transform:none!important}
 .whbox{margin-top:66px!important}
+.shx.x4{background:#ff5fd2;color:#2a0020}
 </style>
 </head>
 <body>
@@ -1745,8 +1746,8 @@ function profView(name,tab,view){
 }
 /* ---- daily spin wheel ---- */
 const WHEEL_DEF=[
- {id:'xp100',lab:'100 XP',v:100,p:'',x:' XP',c:'#ff3b3b',tc:'#fff',nm:'100 XP'},{id:'xp250',lab:'250 XP',v:250,p:'',x:' XP',c:'#ff8a1f',tc:'#2a1000',nm:'250 XP'},
- {id:'xp500',lab:'500 XP',v:500,p:'',x:' XP',c:'#ffd21f',tc:'#2a2000',nm:'500 XP'},{id:'xp1000',lab:'1000 XP',v:1000,p:'',x:' XP',c:'#22c55e',tc:'#04240f',nm:'1000 XP'},
+ {id:'xp15',lab:'15 XP',v:15,p:'',x:' XP',c:'#ff3b3b',tc:'#fff',nm:'15 XP'},{id:'xp35',lab:'35 XP',v:35,p:'',x:' XP',c:'#ff8a1f',tc:'#2a1000',nm:'35 XP'},
+ {id:'xp50',lab:'50 XP',v:50,p:'',x:' XP',c:'#ffd21f',tc:'#2a2000',nm:'50 XP'},{id:'xp100',lab:'100 XP',v:100,p:'',x:' XP',c:'#22c55e',tc:'#04240f',nm:'100 XP'},
  {id:'coin100',lab:'100 CAPS',v:100,p:'',x:' CAPS',c:'#14d1b0',tc:'#032a24',nm:'100 bottle caps'},{id:'coin250',lab:'250 CAPS',v:250,p:'',x:' CAPS',c:'#12b8e8',tc:'#03222c',nm:'250 bottle caps'},{id:'coin500',lab:'500 CAPS',v:500,p:'',x:' CAPS',c:'#5b6bff',tc:'#fff',nm:'500 bottle caps'},
  {id:'boost2',lab:'2X XP',c:'#a6e22e',tc:'#162600',nm:'2x XP · 2 hrs'},{id:'boost3',lab:'3X XP',c:'#ff5fd2',tc:'#2a0020',nm:'3x XP · 2 hrs'},
  {id:'levelup',lab:'LEVEL UP',c:'#ff2fa0',tc:'#fff',nm:'Level up'},{id:'double',lab:'DOUBLE',c:'#121216',tc:'#ffe14a',nm:'Double everything'},
@@ -1781,7 +1782,7 @@ function homeChips(){
 const unitTxt=(u,v)=>u==='x'?'×'+v:u==='sec'?v+' sec':u==='pen'?v+(v===1?' penalty':' penalties'):v+' '+u+(v===1?'':'s');
 function shopModal(){
   const coins=profile.coins||0, b=profile.boost&&profile.boost.until>Date.now()?profile.boost:null;
-  const ico={spin1:WHEEL_ICO,spin5:WHEEL_ICO,boost2:'<b class="shx x2">2X</b>',boost3:'<b class="shx x3">3X</b>'};
+  const ico={spin1:WHEEL_ICO,spin5:WHEEL_ICO,boost2:'<b class="shx x2">2X</b>',boost3:'<b class="shx x3">3X</b>',boost4:'<b class="shx x4">4X</b>'};
   const items=(profile.shop||[]).map(it=>`<div class="uprow"><div class="shi">${ico[it.id]||''}</div><div class="upm"><b>${esc(it.name)}</b><span style="font-size:12px;color:var(--mute)">${esc(it.desc)}</span></div><button class="btn ${coins>=it.cost?'cta':'ghost'} sm upb" data-act="buy" data-id="${it.id}" ${coins>=it.cost?'':'disabled'}>${COIN_SVG} ${it.cost.toLocaleString()}</button></div>`).join('');
   modal(`<h2 class="d">Bottle caps</h2><div class="updc" style="margin-top:0">${COIN_SVG}<b>${coins.toLocaleString()}</b> bottle caps</div><div class="upnote">You earn 100 bottle caps every level (250 every 5th), 25 per wheel spin, and more from playing and on the wheels.${b?` Your ${b.mult}X XP booster is active.`:''}</div>
     <div class="uprow"><div class="shi"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#ffd66a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="12" height="16" rx="2"/><path d="M9 21h10a2 2 0 002-2V8"/></svg></div><div class="upm"><b>Upgrade your cards</b><span style="font-size:12px;color:var(--mute)">More sips, more players, more plays, more uses</span></div><button class="btn cta sm upb" data-act="tabgo" data-k="collect">Open</button></div>${(profile.gamble||[]).map(g=>`<div class="uprow"><div class="shi"><b class="shx x${g.id==='xp'?2:g.id==='caps'?3:5}">${g.id==='xp'?'XP':g.id==='caps'?'CAP':'CARD'}</b></div><div class="upm"><b>${esc(g.name)}</b><span style="font-size:12px;color:var(--mute)">${esc(g.desc)}. 35% lose</span></div><button class="btn ${coins>=g.cost?'cta':'ghost'} sm upb" data-act="gamble" data-k="${g.id}" ${coins>=g.cost?'':'disabled'}>${COIN_SVG} ${g.cost}</button></div>`).join('')}${items}<button class="btn ghost" data-act="closemodal" style="margin-top:12px">Close</button>`);

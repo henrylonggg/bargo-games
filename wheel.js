@@ -2,8 +2,8 @@
 /* Every wheel is dealt the same way: 2 XP prizes, 2 coin prizes, 1 XP booster, 1 level up, and one card each of
    Common / Rare / Epic / Legendary (10 full slots), plus two half-size Double slots exactly opposite each other.
    Identical-kind prizes never touch. The winner is chosen by the odds below, so the rare stuff is rare. */
-const WEIGHT = { xp100: 20, xp250: 14, xp500: 8, xp1000: 2.5, levelup: 3, coin100: 16, coin250: 9, coin500: 3, boost2: 9, boost3: 3, common: 22, rare: 13, epic: 7, legendary: 3.5, double: 2.5 };
-const XP_POOL = [['xp100', 45], ['xp250', 30], ['xp500', 15], ['xp1000', 5]];
+const WEIGHT = { xp15: 20, xp35: 14, xp50: 8, xp100: 2.5, levelup: 3, coin100: 16, coin250: 9, coin500: 3, boost2: 9, boost3: 3, common: 22, rare: 13, epic: 7, legendary: 3.5, double: 2.5 };
+const XP_POOL = [['xp15', 45], ['xp35', 30], ['xp50', 15], ['xp100', 5]];
 const COIN_POOL = [['coin100', 55], ['coin250', 30], ['coin500', 15]];
 const BOARD_N = 12;
 const pickW = (pool, rng) => { let r = rng() * pool.reduce((a, c) => a + c[1], 0); for (const c of pool) { if ((r -= c[1]) < 0) return c; } return pool[pool.length - 1]; };
