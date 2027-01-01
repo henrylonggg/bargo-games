@@ -1103,6 +1103,7 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .lvdrop{margin-top:8px;padding:12px;border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);animation:lvdin .28s ease-out both}
 @keyframes lvdin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .cdr{display:flex;align-items:center;gap:10px;padding:8px 2px}.cdr+.cdr{border-top:1px solid var(--line)}.cdri{width:46px;height:46px;flex:none}.cdri svg{width:100%;height:100%}.cdrm{flex:1;min-width:0;display:flex;flex-direction:column}.cdrm b{font-size:14px}.cdrm span{font-size:11px;color:var(--mute)}.cdr.wait{opacity:.85}
+.rkb{background:none!important;border:0!important;box-shadow:none!important;color:#9aa0ad!important;padding:0!important;font-size:12px!important;letter-spacing:.04em!important;font-weight:800;gap:4px}
 </style>
 </head>
 <body>
@@ -1500,15 +1501,15 @@ function badgesFor(name){
   if(!st && u && u.private && !isCreatorName(name) && !u.tag) return '';
   return tierPill(st,name);
 }
-function rankBadge(name){ const u=dbUser(name), r=name===profile.username?profile.br:(u&&u.br); if(!r) return ''; const X={1:['1ST','#ffd866','#7a5200'],2:['2ND','#dfe6f0','#4b5565'],3:['3RD','#f0a46a','#6b3210']}[r];
-  return `<div class="rkb r${r}" data-act="xplb" style="cursor:pointer" title="#${r} in total XP" style="--rc:${X[1]};--rd:${X[2]}"><svg viewBox="0 0 24 24" width="11" height="11"><path d="M7 3h10v4a5 5 0 01-10 0zM4 4h3v2a2 2 0 01-2 2H4zM17 4h3v2a2 2 0 01-2 2h-1zM11 12h2v4h3v2H8v-2h3z" fill="currentColor"/></svg>${X[0]} · XP</div>`; }
+function rankBadge(name){ const u=dbUser(name), r=name===profile.username?profile.br:(u&&u.br); if(!r) return ''; const X={1:['1st'],2:['2nd'],3:['3rd']}[r]||[r+'th'];
+  return `<div class="rkb r${r}" data-act="xplb" style="cursor:pointer" title="${X[0]} place"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>${X[0]}</div>`; }
 function tierPill(st,name){
-  const T=effTier(st,name), cur=T.cur, u0=dbUser(name), cb=(isCreatorName(name)?creatorBadge(name):'')+rankBadge(name)+((u0&&u0.tag&&!isCreatorName(name))?tagBadge(u0.tag):'');
+  const T=effTier(st,name), cur=T.cur, u0=dbUser(name), cb=rankBadge(name)+((u0&&u0.tag&&!isCreatorName(name))?tagBadge(u0.tag):'');
   let pill='';
   const L=lvOf(name);
   if(!cur) pill = '';
   else { const t=cur.t; pill=`<div class="tier" data-act="badge" data-n="${esc(name)}" style="--tc:${t.c[0]};--tb:${t.c[1]}26;--tl:${t.c[1]}88">${badgeSvg(cur,13,'',L)}${cur.label} · ${L}</div>`; }
-  return `<div class="trow">${cb}${pill}</div>`;
+  return cb?`<div class="trow">${cb}</div>`:'';
 }
 function shade(hex,amt){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=(n>>8)&255,b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(amt<0?v*(1+amt):v+(255-v)*amt))); return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join(''); }
 const AVA_COLORS = ['#ff2e4d','#ff6a3d','#ffb21f','#a3e635','#21e29a','#22d3ee','#38bdf8','#6366f1','#a855f7','#ec4899','#94a3b8','#f5f5f4'];
