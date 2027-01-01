@@ -268,7 +268,12 @@ function addBoost(u, mult, hours) {
 const boostView = u => u.boost && u.boost.until > Date.now() ? { mult: u.boost.mult, until: u.boost.until } : null;
 /* coin shop */
 const CHEST_PRICE = 120, bulkDisc = n => n >= 50 ? .10 : n >= 30 ? .08 : n >= 15 ? .065 : 0, bulkCost = n => Math.round(CHEST_PRICE * n * (1 - bulkDisc(n)));
-const SHOP = [];                                   // multipliers are no longer for sale; they come from levels
+const SHOP = [
+  { id: 'boost2', name: '2x XP booster', desc: 'One use. Doubles the XP you earn while it runs.', cost: 1500 },
+  { id: 'boost3', name: '3x XP booster', desc: 'One use. Triples the XP you earn while it runs.', cost: 3000 },
+  { id: 'tokwild', name: 'Wild token', desc: '5 card uses to put on any card you like.', cost: 2500 },
+  { id: 'tokauto', name: 'Upgrade token', desc: 'One free level on any card.', cost: 6000 }
+];
 
 const SPIN_COINS = 25;                                                              // every spin also pays this automatically
 function pickDef(list, taken) { const left = list.filter(c => !taken.includes(c.id)); const a = left.length ? left : list; return a[Math.floor(Math.random() * a.length)]; }
@@ -826,7 +831,7 @@ async function api(req, res, url) {
     const it = SHOP.find(x => x.id === String(b.item || '')); if (!it) return fail(res, 400, 'Unknown item.');
     if (coinsOf(me) < it.cost) return fail(res, 400, 'Not enough gems.');
     me.coinSpent = (me.coinSpent || 0) + it.cost;
-    addMult(me, +it.id.slice(5));
+    me.tok = me.tok || {}; if (it.id === 'tokwild') me.tok.wild = (me.tok.wild || 0) + 5; else if (it.id === 'tokauto') me.tok.auto = (me.tok.auto || 0) + 1; else addMult(me, +it.id.slice(5));
     save(); return send(res, 200, { me: meView(me), bought: it.id });
   }
   if (p === '/card/upgrade') {
