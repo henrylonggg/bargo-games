@@ -1359,6 +1359,18 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 #objbn .objx path{fill:none;stroke:#ff4d68;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:20;stroke-dashoffset:20}
 #objbn .objx .x1{animation:obdraw .25s .4s forwards}#objbn .objx .x2{animation:obdraw .25s .6s forwards}
 @keyframes obdraw{to{stroke-dashoffset:0}}@keyframes obline{to{width:100%}}
+
+/* poker table polish */
+.pkfelt{border:11px solid transparent!important;background:radial-gradient(ellipse at 50% 34%,rgba(255,255,255,.10),transparent 55%),repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 5px),radial-gradient(ellipse at 50% 40%,#2a9a66 0%,#157048 52%,#073823 100%)!important;background-clip:padding-box!important;
+ box-shadow:0 0 0 1px #f3d27a,0 0 0 11px #3b2010,0 0 0 12px #8a5a2b,0 0 0 13px #1a0d05,inset 0 0 0 2px rgba(243,210,122,.6),inset 0 0 70px rgba(0,0,0,.65),0 22px 40px rgba(0,0,0,.65),0 0 60px rgba(120,80,220,.25)!important}
+.pkfelt::before{content:"BARGO";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:var(--disp);font-size:44px;letter-spacing:.3em;color:rgba(255,255,255,.05);pointer-events:none}
+.pks .pkn{box-shadow:0 3px 10px rgba(0,0,0,.55)}
+.pks.act .pkn{animation:pkpulse 1.4s ease-in-out infinite}
+@keyframes pkpulse{50%{box-shadow:0 0 22px rgba(33,226,154,.95)}}
+.pkc{filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));transition:transform .25s cubic-bezier(.2,.8,.3,1),opacity .25s}
+.pks.folded .pkcs{transform:translateY(6px) scale(.92);transition:all .35s}
+.pkmid{transition:opacity .3s}
+.pkfelt{left:6.5%!important;right:6.5%!important;top:7.5%!important;bottom:10.5%!important}
 </style>
 </head>
 <body>
