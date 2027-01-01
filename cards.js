@@ -104,8 +104,11 @@ const canUp = id => !!UP_SCALE[rarOf(id)];
 const maxLv = id => (rarOf(id) === 'epic' || rarOf(id) === 'legendary' || rarOf(id) === 'mythic') ? 7 : LV_MAX;       // epic and better can go to level 7: diamond, unlimited uses
 const lvOfCard = (u, id) => Math.max(0, Math.min(maxLv(id), (u.cardLv && u.cardLv[id]) || 0));
 const upBase = (id, lvl) => Math.round(2 * UP_UNITS[lvl] * UP_SCALE[rarOf(id)] * (id === 'finish' ? 1.5 : 1) * ((defOf(id) || {}).def ? 2 : 1));
-const upCost = (id, lvl) => { if (!canUp(id)) return null; if (lvl < LV_MAX) return upBase(id, lvl); if (lvl === LV_MAX && maxLv(id) === 7) { let t = 0; for (let l = 0; l < LV_MAX; l++) t += upBase(id, l); return 2 * t; } return null; };   // level 7 (unlimited) costs twice everything it took to reach level 6
-const usesGrant = (id, newLvl) => { if (newLvl >= 7) return 0; const big = rarOf(id) === 'epic' || rarOf(id) === 'legendary' || rarOf(id) === 'mythic'; return (newLvl === 3 || newLvl === 6) ? 3 : (big ? 2 : 1); };
+const L7_COST = { epic: 2000, legendary: 3000, mythic: 3500 };
+const upCost = (id, lvl) => { if (!canUp(id)) return null; if (lvl < LV_MAX) return upBase(id, lvl); if (lvl === LV_MAX && maxLv(id) === 7) return L7_COST[rarOf(id)] || 3500; return null; };   // 6 to 7 (unlimited): epic 2,000 · legendary 3,000 · mythic 3,500 gems
+const L6_USES = { common: 3, rare: 4, epic: 5, legendary: 6, mythic: 7, cursed: 5 };      // total uses a card holds at level 6, counting its starting uses
+const usesAtLv = (id, L) => { const st = startUses(id), cap = L6_USES[rarOf(id)] || st, ex = Math.max(0, cap - st); return st + Math.floor(Math.min(L, 6) * ex / 6); };
+const usesGrant = (id, newLvl) => { if (newLvl >= 7) return 0; return Math.max(0, usesAtLv(id, newLvl) - usesAtLv(id, newLvl - 1)); };
 const buyCost = (id, lvl) => Math.round(BUY_BASE[rarOf(id)] * (1 + 0.5 * lvl) * (id === 'finish' ? 1.5 : 1));   // getting a used-up card back; the higher its level, the more it costs
 const isWhole = id => !!(defOf(id) || {}).whole, isDef = id => !!(defOf(id) || {}).def;
 const defOf = id => ALL().find(c => c.id === id);
