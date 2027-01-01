@@ -879,6 +879,21 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .lvpcu{text-align:center;flex:none}.lvpcu b{display:block;font-family:var(--disp);font-size:26px;color:var(--cc)}.lvpcu span{font-size:10px;color:var(--mute)}
 .lvpg{margin:0 0 14px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:12px}.lvpg>b{display:block;margin-bottom:6px;font-size:13px}.lvpg div{display:flex;justify-content:space-between;padding:3px 0;color:var(--mute)}.lvpg div b{color:#fff}
 .lvpend{text-align:center;padding:22px;font-size:11px;letter-spacing:.24em;font-weight:800;color:#ff4d68}
+
+/* ---- home level card ---- */
+.lvbar{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;margin:0 0 12px;padding:14px 16px;border-radius:24px;
+  background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--c1) 42%,transparent),transparent 60%),linear-gradient(145deg,color-mix(in srgb,var(--c2) 70%,#14060b),#12050a);
+  border:2px solid color-mix(in srgb,var(--c1) 75%,transparent);box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 0 26px var(--g),0 10px 28px rgba(0,0,0,.45)}
+.lvbar .lvbshine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,color-mix(in srgb,var(--c0) 35%,transparent) 50%,transparent 62%);transform:translateX(-130%);animation:cdsheen 4.2s ease-in-out infinite;pointer-events:none}
+.lvbar .lvb{flex:none;width:62px;filter:drop-shadow(0 0 12px var(--g));animation:lvbfloat 2.6s ease-in-out infinite alternate}.lvbar .lvb.lock{filter:grayscale(1) brightness(.85)}
+.lvbar .lvt b{font-size:26px;letter-spacing:-.01em;background:linear-gradient(180deg,#fff,var(--c0));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.lvbar .lvt span{font-size:11px;letter-spacing:.2em;font-weight:800;color:var(--c0);padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--c1) 25%,transparent);border:1px solid color-mix(in srgb,var(--c1) 70%,transparent)}
+.lvbar .lvx{height:12px;margin:8px 0 5px;background:rgba(0,0,0,.45);box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+.lvbar .lvx i{background:linear-gradient(90deg,var(--c2),var(--c1) 55%,var(--c0));box-shadow:0 0 12px var(--c1);position:relative}.lvbar .lvx i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:lvxs 2.2s linear infinite}
+.lvbar .lvs{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:rgba(255,255,255,.72)}
+.lvbar .lvn{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:var(--mute)}.lvbar .lvn b{color:#fff}.lvbar .lvn em{margin-left:auto;font-style:normal;font-size:20px;color:var(--c0)}
+.lvbar .lvni{width:26px;height:26px;border-radius:9px;border:1px solid;display:grid;place-items:center;font-size:15px;flex:none}
+@keyframes lvbfloat{from{transform:translateY(-2px) rotate(-2deg)}to{transform:translateY(2px) rotate(2deg)}}@keyframes lvxs{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 </style>
 </head>
 <body>
@@ -1562,8 +1577,14 @@ function lvpOpen(){
 }
 function tierOf2(L){ let t=null; LADDER.forEach(e=>{ if(L>=e.min) t=e; }); return t; }
 function lvBar(){
-  const X=profile.level; if(!X) return ''; const cur=tierOfLv(X.L).cur, pct=X.next?Math.max(0,Math.min(1,(X.xp-X.cur)/(X.next-X.cur))):1;
-  return `<button class="lvbar" data-act="lvpath"><div class="lvb ${cur?'':'lock'}">${badgeSvg(cur||LADDER[0],46,'',X.L)}</div><div class="lvm"><div class="lvt"><b>Level ${X.L}</b><span>${cur?cur.label:'Rookie'}</span></div><div class="lvx"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="lvs">${X.xp.toLocaleString()} XP${X.next?' · '+(X.next-X.xp).toLocaleString()+' to level '+(X.L+1):' · max level'}</div></div></button>`;
+  const X=profile.level; if(!X) return ''; const L=X.zero?0:X.L, t=tierOfLv(X.L), cur=t.cur, c=cur?cur.t.c:['#e6e6ec','#9a9aa8','#55555f'], g=cur?cur.t.g:'rgba(255,255,255,.18)';
+  const pct=X.next?Math.max(0,Math.min(1,(X.xp-X.cur)/(X.next-X.cur))):1, M=Math.min(100,(Math.floor(X.L/5)+1)*5), cd=cardAtLv(M), lk=CARD_LOOK[cd.id]||['#ffc861','★'], nt=LADDER.find(e=>e.min===M);
+  return `<button class="lvbar" data-act="lvpath" style="--c0:${c[0]};--c1:${c[1]};--c2:${c[2]};--g:${g}"><div class="lvbshine"></div>
+    <div class="lvb ${cur?'':'lock'}">${badgeSvg(cur||LADDER[0],62,'',X.L)}</div>
+    <div class="lvm"><div class="lvt"><b>Level ${X.L}</b><span>${cur?cur.label.toUpperCase():'ROOKIE'}</span></div>
+      <div class="lvx"><i style="width:${(pct*100).toFixed(1)}%"></i></div>
+      <div class="lvs"><span>${X.xp.toLocaleString()} XP</span><span>${X.next?(X.next-X.xp).toLocaleString()+' to '+(X.L+1):'MAX'}</span></div>
+      <div class="lvn"><span class="lvni" style="background:${lk[0]}33;border-color:${lk[0]}">${lk[1]}</span><span>Lv ${M}: <b>${esc(cd.name)}</b> card${nt?' + '+nt.label+' badge':''}</span><em>›</em></div></div></button>`;
 }
 function vHome(){
   let body='';
