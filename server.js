@@ -170,12 +170,12 @@ const COS_ALL = COS_B.map(x => 'b:' + x).concat(COS_L.map(x => 'l:' + x));
 const PREM_COS = [[8, 'l:ember'], [10, 'b:ember'], [15, 'l:glacier'], [20, 'b:glacier'], [30, 'l:volt'], [35, 'b:volt'], [45, 'l:void'], [50, 'b:void'], [60, 'l:aurora'], [65, 'b:aurora'], [75, 'l:crown'], [75, 'b:crown']];
 const premChestAt = L => L % 5 ? null : L === 75 ? 'champion' : (L === 25 || L === 50) ? 'legendary' : ((L / 5) % 2 ? 'rare' : 'epic');      // premium: a chest every 5 levels, rare and epic taking turns
 const freeChestAt = L => L === 50 ? 'rare' : L === 75 ? 'epic' : null;                                          // free track: a chest every 10 levels (random tier) with these two set
-const hasPremium = u => isCreator(u) || !!u.premium;
-const cosOwned = u => isCreator(u) ? COS_ALL.slice() : (Array.isArray(u.cosOwn) ? u.cosOwn.filter(x => COS_ALL.includes(x)) : []);
+const hasPremium = u => !!u.premium;
+const cosOwned = u => (Array.isArray(u.cosOwn) ? u.cosOwn.filter(x => COS_ALL.includes(x)) : []);
 const cosShown = (u, k) => { const id = k === 'b' ? u.cosBorder : u.cosLevel; return id && cosOwned(u).includes(k + ':' + id) ? id : null; };
 function passSync(u) {                    // pays the chests and unlocks for every level reached (free track for all, premium track for premium accounts)
   const L = realLv(u); if (!u.pq || typeof u.pq !== 'object') u.pq = {}; const add = t => { u.pq[t] = (u.pq[t] || 0) + 1; };
-  for (let i = (u.freeG2 || 0) + 1; i <= L; i++) { if (i % 10 === 0 || i === 75) add(freeChestAt(i) || wpick({ common: 60, rare: 37, epic: 3 })); u.freeG2 = i; }
+  for (let i = (u.freeG2 || 0) + 1; i <= L; i++) { if (i % 10 === 0 || i === 75) add(freeChestAt(i) || wpick({ common: 60, rare: 37, epic: 3 })); if (i === 70) unlimCard(u, 'snipe'); u.freeG2 = i; }
   if (!hasPremium(u)) return; if (!Array.isArray(u.cosOwn)) u.cosOwn = [];
   for (let i = (u.premG2 || 0) + 1; i <= L; i++) { const t = premChestAt(i); if (t) add(t); PREM_COS.forEach(([l, id]) => { if (l === i && !u.cosOwn.includes(id)) u.cosOwn.push(id); }); u.premG2 = i; }
 }
@@ -232,7 +232,17 @@ const CHEST_TIERS = [       // every part is rolled on its own, so a chest can b
 const rint = (a, b, step) => a + step * Math.floor(Math.random() * ((b - a) / step + 1));
 function wpick(o) { const t = Object.values(o).reduce((a, b) => a + b, 0); let r = Math.random() * t; for (const k in o) { if ((r -= o[k]) < 0) return k; } return Object.keys(o)[0]; }
 function chestTierOf(u) { if (!u.chestTier) u.chestTier = wpick(Object.fromEntries(CHEST_TIERS.map(t => [t.id, t.p]))); return u.chestTier; }
+function unlimCard(u, id) {             // a level 7 card that never runs out
+  if (!Array.isArray(u.cards)) u.cards = []; if (!Array.isArray(u.seenCards)) u.seenCards = []; if (!u.cardLv) u.cardLv = {};
+  let e = u.cards.find(c => c.id === id); if (!e) { e = { id, lvl: 0, uses: 0, left: 0 }; u.cards.push(e); }
+  e.left = e.uses = 99999; u.cardLv[id] = 7; if (!u.seenCards.includes(id)) u.seenCards.push(id);
+}
 function chestCard(u, type) {
+  const out = chestCard0(u, type);
+  if ((type === 'epic' || type === 'legendary' || type === 'mythic') && Math.random() < .003) { const c = out[0]; if (c && Lv.maxLv(c.card) === 7) { unlimCard(u, c.card); c.uses = 99999; } }      // extremely rare: the card comes unlimited
+  return out;
+}
+function chestCard0(u, type) {
   if (type === 'mythic') { const id = Math.random() < .5 ? 'wild' : 'asshole', n = Lv.startUses(id); Lv.grantCard(u, id, n); return [{ type: 'mythic', card: id, uses: n }]; }
   if (type === 'cursed') { const n = Lv.startUses('curse'); Lv.grantCard(u, 'curse', n); return [{ type: 'cursed', card: 'curse', uses: n }]; }
   return grantItems(u, type, 1);
@@ -656,6 +666,7 @@ async function api(req, res, url) {
     if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' gems.');
     me.coinSpent = (me.coinSpent || 0) + cost; if (!have) { me.premium = true; me.premG2 = 0; }
     if (skip) { const to = Math.min(75, realLv(me) + 15); me.xpBonus = (me.xpBonus || 0) + Math.max(0, Lv.xpFor(to) - Lv.xpOf(me, gst, gxs)); }
+    if (skip && !me.plusCard) { me.plusCard = 1; Lv.grantCard(me, 'asshole', Lv.startUses('asshole')); }
     passSync(me); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/pchest/open') {

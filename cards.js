@@ -109,7 +109,7 @@ const usesGrant = (id, newLvl) => { if (newLvl >= 7) return 0; const big = rarOf
 const buyCost = (id, lvl) => Math.round(BUY_BASE[rarOf(id)] * (1 + 0.5 * lvl) * (id === 'finish' ? 1.5 : 1));   // getting a used-up card back; the higher its level, the more it costs
 const isWhole = id => !!(defOf(id) || {}).whole, isDef = id => !!(defOf(id) || {}).def;
 const defOf = id => ALL().find(c => c.id === id);
-const secOf = (id, lvl) => { const d = defOf(id); return d && d.sec ? d.sec * (lvl >= 6 ? 4 : lvl >= 2 ? 2 : 1) : 0; };          // the count doubles at level 2 and doubles again at level 6
+const secOf = (id, lvl) => { const d = defOf(id); return d && d.sec ? d.sec * (lvl >= 6 ? 2 : 1) : 0; };          // the count doubles once, at level 6
 const targetsOf = (id, lvl) => { if (id === 'wild' && lvl >= 7) return 4; const d = defOf(id); return !d || d.target !== 'other' ? 1 : 1 + (lvl >= 3 ? 1 : 0) + (lvl >= 6 ? 1 : 0); };
 const forN = (t, n) => n > 1 ? t.replace(/\ba player\b/g, 'up to ' + n + ' players') : t;
 const textOf = (id, lvl) => { if (id === 'wild' && lvl >= 7) return 'Jackpot: pick 4 players. 3 of them drink half their beer and the last one finishes a whole one. Honor system.'; const d = defOf(id); return d ? forN(d.text.replace('{s}', secOf(id, lvl)), targetsOf(id, lvl)) : ''; };
