@@ -17,97 +17,103 @@ function xpOf(u, gst, gxs) {
   xp += r(u.xpBonus);                                       // daily-chest XP and level-ups
   return Math.floor(xp);
 }
-/* one card every 5 levels — later ones hit harder; the list repeats (with more uses) after level 50 */
-const CATALOG = [   // every card is aimed at exactly one other player, and only works in multiplayer
-  { id: 'pass',    name: 'Sit Out',        target: 'other', text: 'Pick a player to sit out their next turn.' },
-  { id: 'sip',     name: 'Pick a Sip',     target: 'other', text: 'Pick a player to take 3 sips.' },
-  { id: 'dodge',   name: 'Big Sip',        target: 'other', text: 'Pick a player to take 5 sips.' },
-  { id: 'reverse', name: 'Hot Potato',     target: 'other', text: 'Hand your next penalty to a player.' },
-  { id: 'finish',  name: 'Finish It',      target: 'other', text: 'Pick a player to finish their beer.' },
-  { id: 'all',     name: 'Big Gulp',       target: 'other', text: 'Pick a player to take a huge gulp.' },
-  { id: 'double',  name: 'Double Trouble', target: 'other', text: 'Pick a player to owe a double penalty next turn.' },
-  { id: 'waterfall', name: 'Waterfall',    target: 'other', text: 'Pick a player to drink until you say stop.' },
-  { id: 'ghost',   name: 'Ghost',          target: 'other', text: 'Pick a player to sit out the next two turns.' },
-  { id: 'takeover', name: 'Takeover',      target: 'other', text: 'Pick a player to drink your next two penalties.' }
+/* one card every 5 levels. Every penalty is counted in REAL SECONDS of drinking (games are customizable, so sips would mean different things).
+   {s} in a text is replaced by the card's seconds at the holder's upgrade level. */
+const CATALOG = [
+  { id: 'pass',    name: 'Sit Out',        target: 'other', sec: 3,  text: 'Pick a player to sit out their next turn and drink for {s} seconds.' },
+  { id: 'sip',     name: 'Pick a Sip',     target: 'other', sec: 5,  text: 'Pick a player to drink for {s} seconds.' },
+  { id: 'dodge',   name: 'Big Sip',        target: 'other', sec: 8,  text: 'Pick a player to drink for {s} seconds.' },
+  { id: 'reverse', name: 'Hot Potato',     target: 'other', sec: 4,  text: 'Hand your next penalty to a player, plus {s} seconds for them.' },
+  { id: 'finish',  name: 'Finish It',      target: 'other', sec: 45, text: 'Pick a player to finish their full beer (about {s} seconds).' },
+  { id: 'all',     name: 'Big Gulp',       target: 'other', sec: 10, text: 'Pick a player to take a huge {s}-second gulp.' },
+  { id: 'double',  name: 'Double Trouble', target: 'other', sec: 6,  text: 'Pick a player to owe a double penalty next turn, plus {s} seconds now.' },
+  { id: 'waterfall', name: 'Waterfall',    target: 'other', sec: 15, text: 'Pick a player to drink for {s} seconds, then until you say stop.' },
+  { id: 'ghost',   name: 'Ghost',          target: 'other', sec: 6,  text: 'Pick a player to sit out the next two turns and drink for {s} seconds.' },
+  { id: 'takeover', name: 'Takeover',      target: 'other', sec: 6,  text: 'Pick a player to drink your next two penalties, plus {s} seconds now.' }
 ];
 /* one-time bonus cards, one between each pair of badge tiers (bronze 5 · silver 15 · gold 30 · platinum 50 · diamond 75 · legend 100) */
 const BONUS = [
-  { id: 'snipe',   lvl: 12, name: 'Snipe',         target: 'other', once: true, text: 'One time only: pick a player to take 7 sips.' },
-  { id: 'spotlight', lvl: 22, name: 'Spotlight',   target: 'other', once: true, text: 'One time only: pick a player to take their next penalty twice.' },
-  { id: 'bounty',  lvl: 42, name: 'Bounty',        target: 'other', once: true, text: 'One time only: pick a player to drink 10 sips.' },
-  { id: 'nuke',    lvl: 62, name: 'Nuke',          target: 'other', once: true, text: 'One time only: pick a player to finish their drink and take 5 more sips.' },
-  { id: 'decree',  lvl: 87, name: 'Royal Decree',  target: 'other', once: true, text: 'One time only: pick a player to chug with no breaks.' }
+  { id: 'snipe',   lvl: 12, name: 'Snipe',         target: 'other', sec: 12, text: 'Pick a player to drink for {s} seconds.' },
+  { id: 'spotlight', lvl: 22, name: 'Spotlight',   target: 'other', sec: 10, text: 'Pick a player to take their next penalty twice, plus {s} seconds now.' },
+  { id: 'mate',    lvl: 32, name: 'Mate',          target: 'other', sec: 0,  text: 'Pick a player to be your mate for the whole game: when one of you drinks, the other drinks too.' },
+  { id: 'bounty',  lvl: 42, name: 'Bounty',        target: 'other', sec: 15, text: 'Pick a player to drink for {s} seconds.' },
+  { id: 'nuke',    lvl: 62, name: 'Nuke',          target: 'other', sec: 55, text: 'Pick a player to finish their beer and keep going, about {s} seconds in all.' },
+  { id: 'decree',  lvl: 87, name: 'Royal Decree',  target: 'other', sec: 15, text: 'Pick a player to chug with no breaks for {s} seconds.' }
 ];
-const usesAt = L => L >= 80 ? 6 : L >= 40 ? 5 : L >= 25 ? 4 : L >= 15 ? 3 : 2;   // major cards: L5–10 = 2, L15–20 = 3, L25–35 = 4, L40–75 = 5, L80+ = 6
-const minorUses = L => L >= 35 ? 3 : L >= 30 ? 2 : 1;                           // minor cards: 1 use through gold, never more than 3
+/* cards start with uses by rarity: common 1 · rare 2 · epic 3 · legendary 4 · mythic 4 · cursed 3. Every upgrade adds one more use. */
+const START_USES = { common: 1, rare: 2, epic: 3, legendary: 4, mythic: 4, cursed: 3 };
+const startUses = id => START_USES[rarOf(id)] || 3;
+const usesAt = () => 2, minorUses = () => 1;        // kept for old callers; real counts come from startUses
 /* minor cards: one between every pair of majors (levels 3, 8, 13 …). lighter punishments. */
 const MINOR = [
-  { id: 'nibble',  name: 'Nibble',   target: 'other', text: 'Pick a player to take 1 sip.' },
-  { id: 'dabs',    name: 'Two Sips', target: 'other', text: 'Pick a player to take 2 sips.' },
-  { id: 'cheers',  name: 'Cheers',   target: 'other', text: 'You and a player both take a sip.' },
-  { id: 'lefty',   name: 'Lefty',    target: 'other', text: 'Pick a player to drink their next sip with their off hand.' },
-  { id: 'toast',   name: 'Toast',    target: 'other', text: 'Pick a player to give a toast, then sip.' },
-  { id: 'hush',    name: 'Hush',     target: 'other', text: 'Pick a player who can’t talk until their next turn, or they sip.' },
-  { id: 'point',   name: 'Point',    target: 'other', text: 'Pick a player to take 2 sips, then they pick someone for 1.' },
-  { id: 'spin',    name: 'Spin',     target: 'other', text: 'Pick a player to spin three times, then sip.' }
+  { id: 'nibble',  name: 'Nibble',   target: 'other', sec: 2, text: 'Pick a player to drink for {s} seconds.' },
+  { id: 'dabs',    name: 'Two Sips', target: 'other', sec: 3, text: 'Pick a player to drink for {s} seconds.' },
+  { id: 'cheers',  name: 'Cheers',   target: 'other', sec: 2, text: 'You and a player both drink for {s} seconds.' },
+  { id: 'lefty',   name: 'Lefty',    target: 'other', sec: 3, text: 'Pick a player to drink {s} seconds with their off hand.' },
+  { id: 'toast',   name: 'Toast',    target: 'other', sec: 3, text: 'Pick a player to give a toast, then drink for {s} seconds.' },
+  { id: 'hush',    name: 'Hush',     target: 'other', sec: 4, text: 'Pick a player who can’t talk until their next turn, or they drink for {s} seconds.' },
+  { id: 'point',   name: 'Point',    target: 'other', sec: 3, text: 'Pick a player to drink for {s} seconds, then they pick someone for a shorter one.' },
+  { id: 'spin',    name: 'Spin',     target: 'other', sec: 3, text: 'Pick a player to spin three times, then drink for {s} seconds.' }
 ];
 const minorAt = L => MINOR[Math.floor((L - 3) / 5) % MINOR.length];
-/* specials that only come out of the daily chest */
+/* specials that only come out of chests */
 const SPECIAL = [
-  { id: 'wild',  name: 'Wild Card', target: 'other', once: true, text: 'Jackpot: pick a player to finish their drink and take 10 sips.' },
-  { id: 'curse', name: 'Cursed Card', target: 'self', once: true, text: 'Bad luck. Play it on yourself: you take 3 sips.' }
+  { id: 'wild',  name: 'Wild Card', target: 'other', sec: 60, text: 'Jackpot: pick a player to finish their beer and keep going, about {s} seconds in all.' },
+  { id: 'asshole', name: 'Asshole', target: 'all', sec: 45, text: 'Everyone else finishes a full beer (about {s} seconds each).' },
+  { id: 'curse', name: 'Cursed Card', target: 'self', sec: 5, text: 'Bad luck. Play it on yourself: drink for {s} seconds.' }
 ];
-/* rarity: every card has one, with a matching color used on the tiles, the battle pass and the daily wheel */
 const RARITY = { common: { name: 'Common', col: '#aab4c8' }, rare: { name: 'Rare', col: '#3fa7ff' }, epic: { name: 'Epic', col: '#b45cff' }, legendary: { name: 'Legendary', col: '#ffb627' }, mythic: { name: 'Mythic', col: '#ff3d81' }, cursed: { name: 'Cursed', col: '#7fd94f' } };
 const RARE_IDS = ['pass', 'sip', 'dodge', 'reverse'];
-const rarOf = id => id === 'wild' ? 'mythic' : id === 'curse' ? 'cursed' : (id === 'finish' || BONUS.some(c => c.id === id)) ? 'legendary' : MINOR.some(c => c.id === id) ? 'common' : RARE_IDS.includes(id) ? 'rare' : 'epic';
+const rarOf = id => (id === 'wild' || id === 'asshole') ? 'mythic' : id === 'curse' ? 'cursed' : (id === 'finish' || BONUS.some(c => c.id === id)) ? 'legendary' : MINOR.some(c => c.id === id) ? 'common' : RARE_IDS.includes(id) ? 'rare' : 'epic';
 const ALL = () => CATALOG.concat(BONUS, MINOR, SPECIAL);
 const cardAt = M => CATALOG[(M / 5 - 1) % CATALOG.length];
 function syncCards(u, level) {
   if (!Array.isArray(u.cards)) u.cards = [];
+  const give = (id, lvl, extra) => { const n = startUses(id), have = u.cards.find(x => x.id === id); if (have) { have.left += n; have.uses = Math.max(have.uses || 0, have.left); } else u.cards.push({ id, lvl, uses: n, left: n, ...(extra || {}) }); };
   const done = u.cardsG || 0;
-  for (let M = done + 5; M <= level; M += 5) {
-    const c = cardAt(M), n = usesAt(M), have = u.cards.find(x => x.id === c.id);
-    if (have) { have.left += n; have.uses = Math.max(have.uses, n); have.lvl = M; } else u.cards.push({ id: c.id, lvl: M, uses: n, left: n });
-    u.cardsG = M;
-  }
+  for (let M = done + 5; M <= level; M += 5) { give(cardAt(M).id, M); u.cardsG = M; }
   if (!Array.isArray(u.seenCards)) u.seenCards = [];
-  for (let L = (Number.isInteger(u.minorG) ? u.minorG : -2) + 5; L <= Math.min(level, 98); L += 5) {
-    const c = minorAt(L), n = minorUses(L), have = u.cards.find(x => x.id === c.id);
-    if (have) { have.left += n; have.uses = Math.max(have.uses, n); } else u.cards.push({ id: c.id, lvl: L, uses: n, left: n, minor: true });
-    u.minorG = L;
-  }
+  for (let L = (Number.isInteger(u.minorG) ? u.minorG : -2) + 5; L <= Math.min(level, 98); L += 5) { give(minorAt(L).id, L, { minor: true }); u.minorG = L; }
   if (!Array.isArray(u.bonusG)) u.bonusG = [];
-  BONUS.forEach(b => { if (level >= b.lvl && !u.bonusG.includes(b.id)) { u.bonusG.push(b.id); if (!u.cards.some(c => c.id === b.id)) u.cards.push({ id: b.id, lvl: b.lvl, uses: 1, left: 1, once: true }); } });
+  BONUS.forEach(b => { if (level >= b.lvl && !u.bonusG.includes(b.id)) { u.bonusG.push(b.id); if (!u.cards.some(c => c.id === b.id) && !(u.seenCards || []).includes(b.id)) give(b.id, b.lvl); } });
   u.cards.forEach(c => { if (!u.seenCards.includes(c.id)) u.seenCards.push(c.id); });
   return u.cards;
 }
 function grantCard(u, id, uses) {              // add uses of a card to a player's collection (chest rewards)
   if (!Array.isArray(u.cards)) u.cards = []; if (!Array.isArray(u.seenCards)) u.seenCards = [];
+  uses = uses || startUses(id);
   const have = u.cards.find(c => c.id === id);
-  if (have) { have.left += uses; have.uses = Math.max(have.uses, uses); } else u.cards.push({ id, lvl: 0, uses, left: uses });
+  if (have) { have.left += uses; have.uses = Math.max(have.uses || 0, have.left); } else u.cards.push({ id, lvl: 0, uses, left: uses });
   if (!u.seenCards.includes(id)) u.seenCards.push(id);
 }
 
-/* card upgrades, paid for with coins. Tracks: power (the card's number), people hit, plays per game, extra uses. */
-const STAT = {
-  nibble: { l: 'Sips', u: 'sip', b: 1, s: 1 }, dabs: { l: 'Sips', u: 'sip', b: 2, s: 1 }, cheers: { l: 'Sips each', u: 'sip', b: 1, s: 1 }, lefty: { l: 'Off-hand sips', u: 'sip', b: 1, s: 1 },
-  toast: { l: 'Sips after the toast', u: 'sip', b: 1, s: 1 }, hush: { l: 'Turns silent', u: 'turn', b: 1, s: 1 }, point: { l: 'Sips', u: 'sip', b: 2, s: 1 }, spin: { l: 'Spins', u: 'spin', b: 3, s: 1 },
-  pass: { l: 'Turns sat out', u: 'turn', b: 1, s: 1 }, sip: { l: 'Sips', u: 'sip', b: 3, s: 1 }, dodge: { l: 'Sips', u: 'sip', b: 5, s: 1 }, reverse: { l: 'Bonus sips', u: 'sip', b: 0, s: 1 }, finish: { l: 'Bonus sips', u: 'sip', b: 0, s: 1 },
-  all: { l: 'Gulp length', u: 'sec', b: 3, s: 1 }, double: { l: 'Penalty multiplier', u: 'x', b: 2, s: 1 }, waterfall: { l: 'Waterfall length', u: 'sec', b: 5, s: 2 }, ghost: { l: 'Turns sat out', u: 'turn', b: 2, s: 1 }, takeover: { l: 'Penalties taken', u: 'pen', b: 2, s: 1 },
-  snipe: { l: 'Sips', u: 'sip', b: 7, s: 1 }, spotlight: { l: 'Penalty multiplier', u: 'x', b: 2, s: 1 }, bounty: { l: 'Sips', u: 'sip', b: 10, s: 2 }, nuke: { l: 'Bonus sips', u: 'sip', b: 5, s: 2 }, decree: { l: 'Chug length', u: 'sec', b: 5, s: 2 }, wild: { l: 'Bonus sips', u: 'sip', b: 10, s: 2 }
-};
-const POWER_MAX = 5, TARGET_MAX = 3, PLAYS_MAX = 3, USES_MAX = 12;
-const RMULT = { common: 1, rare: 1.5, epic: 2.5, legendary: 4, mythic: 6, cursed: 1 };      // higher rarity = pricier upgrades
-const upState = (u, id) => { if (!u.cardUp) u.cardUp = {}; return u.cardUp[id] || (u.cardUp[id] = { p: 0, t: 1, g: 1, ub: 0 }); };
-const upPeek = (u, id) => (u.cardUp && u.cardUp[id]) || { p: 0, t: 1, g: 1, ub: 0 };
-const amtOf = (id, p) => { const s = STAT[id]; return s ? s.b + s.s * p : null; };
-function upCost(id, track, st) {
-  const m = (RMULT[rarOf(id)] || 1) * (id === 'finish' ? 2 : 1), d = ALL().find(x => x.id === id); if (!d || d.target === 'self') return null;
-  if (track === 'power') return STAT[id] && st.p < POWER_MAX ? Math.round(35 * m * (st.p + 1)) : null;
-  if (track === 'targets') return st.t < TARGET_MAX ? Math.round((st.t === 1 ? 110 : 300) * m) : null;
-  if (track === 'plays') return st.g < PLAYS_MAX ? Math.round((st.g === 1 ? 150 : 380) * m) : null;
-  if (track === 'uses') return (st.ub || 0) < USES_MAX ? Math.round(25 * m * (1 + (st.ub || 0) * 0.25)) : null;
-  return null;
+/* ---- upgrades: one overall level per card (0 to 6). Each level adds +35% to the drinking seconds, a use, and at levels 3 and 6 one more player it can hit. ---- */
+const LV_MAX = 6, UP_UNITS = [2, 3, 5, 7, 12, 15];                      // price steps for a basic card; multiplied by the card's rarity below
+const UP_SCALE = { common: 10, rare: 15, epic: 25, legendary: 40 };      // mythic and cursed cards can't be upgraded
+const BUY_BASE = { common: 25, rare: 60, epic: 140, legendary: 300, mythic: 700, cursed: 40 };
+const canUp = id => !!UP_SCALE[rarOf(id)];
+const lvOfCard = (u, id) => Math.max(0, Math.min(LV_MAX, (u.cardLv && u.cardLv[id]) || 0));
+const upCost = (id, lvl) => (!canUp(id) || lvl >= LV_MAX) ? null : Math.round(UP_UNITS[lvl] * UP_SCALE[rarOf(id)] * (id === 'finish' ? 1.5 : 1));
+const buyCost = (id, lvl) => Math.round(BUY_BASE[rarOf(id)] * (1 + 0.5 * lvl) * (id === 'finish' ? 1.5 : 1));   // getting a used-up card back; the higher its level, the more it costs
+const defOf = id => ALL().find(c => c.id === id);
+const secOf = (id, lvl) => { const d = defOf(id); return d && d.sec ? Math.round(d.sec * (1 + 0.35 * lvl)) : 0; };
+const targetsOf = (id, lvl) => { const d = defOf(id); return !d || d.target !== 'other' ? 1 : 1 + (lvl >= 3 ? 1 : 0) + (lvl >= 6 ? 1 : 0); };
+const textOf = (id, lvl) => { const d = defOf(id); return d ? d.text.replace('{s}', secOf(id, lvl)) : ''; };
+/* the one line everyone sees when a card is played */
+function lineOf(id, by, ts, lvl) {
+  const s = secOf(id, lvl), t = ts.map(n => '@' + n).join(' and '), b = '@' + by;
+  const L = {
+    pass: `${t} sits out their next turn and drinks for ${s} seconds!`, sip: `${t} drinks for ${s} seconds!`, dodge: `${t} drinks for ${s} seconds!`,
+    reverse: `${t} gets ${b}’s next penalty plus ${s} seconds!`, finish: `${t} finishes their full beer!`, all: `${t} takes a huge ${s}-second gulp!`,
+    double: `${t} owes double on their next penalty, plus ${s} seconds now!`, waterfall: `${t} drinks for ${s} seconds, then until ${b} says stop!`,
+    ghost: `${t} sits out two turns and drinks for ${s} seconds!`, takeover: `${t} drinks ${b}’s next two penalties plus ${s} seconds!`,
+    snipe: `${t} drinks for ${s} seconds!`, spotlight: `${t} takes their next penalty twice, plus ${s} seconds!`, mate: `${t} is ${b}’s mate for the whole game: when one drinks, both drink!`,
+    bounty: `${t} drinks for ${s} seconds!`, nuke: `${t} finishes their beer and keeps going, about ${s} seconds!`, decree: `${t} chugs for ${s} seconds with no breaks!`,
+    nibble: `${t} drinks for ${s} seconds.`, dabs: `${t} drinks for ${s} seconds.`, cheers: `${b} and ${t} both drink for ${s} seconds!`, lefty: `${t} drinks ${s} seconds with their off hand!`,
+    toast: `${t} gives a toast, then drinks for ${s} seconds!`, hush: `${t} can’t talk until their next turn, or drinks for ${s} seconds!`, point: `${t} drinks for ${s} seconds, then picks someone for a shorter one!`,
+    spin: `${t} spins three times, then drinks for ${s} seconds!`, wild: `JACKPOT! ${t} finishes their beer and keeps going, about ${s} seconds!`,
+    asshole: `ASSHOLE! ${b} made everyone finish a full beer!`, curse: `Cursed! ${t} drinks for ${s} seconds!`
+  };
+  return L[id] || `${t} drinks for ${s} seconds!`;
 }
-module.exports = { STAT, RMULT, POWER_MAX, TARGET_MAX, PLAYS_MAX, USES_MAX, upState, upPeek, amtOf, upCost, RARITY, rarOf, MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, grantCard, minorUses, usesAt, cardAt, syncCards };
+module.exports = { MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, RARITY, rarOf, cardAt, syncCards, grantCard, startUses, usesAt, minorUses, LV_MAX, UP_UNITS, canUp, lvOfCard, upCost, buyCost, secOf, targetsOf, textOf, lineOf, defOf };
