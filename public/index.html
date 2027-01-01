@@ -854,6 +854,31 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 @keyframes cdsheen{0%{transform:translateX(-130%)}60%,100%{transform:translateX(130%)}}
 @keyframes cddrop{0%{transform:translate(-50%,-260%);opacity:0}100%{transform:translate(-50%,-50%);opacity:1}}
 @keyframes cdfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(112vh) rotate(900deg)}}
+
+/* ---- level path (battle pass) ---- */
+.lvp{position:fixed;inset:0;z-index:9000;background:radial-gradient(circle at 50% -10%,#4a0a18,#150308 60%,#080103);display:flex;flex-direction:column;animation:cdin .25s ease-out both}
+.lvph{padding:max(14px,env(safe-area-inset-top)) 18px 12px;border-bottom:1px solid var(--line);background:rgba(10,2,6,.7);backdrop-filter:blur(10px)}
+.lvph .ico{position:absolute;right:14px;top:max(12px,env(safe-area-inset-top))}
+.lvpt1{display:flex;align-items:center;gap:14px}.lvpt1 b{display:block;font-family:var(--disp);font-size:24px}.lvpt1 span{font-size:12px;color:var(--mute)}.lvpk{font-size:10px;letter-spacing:.22em;font-weight:800;color:#ffc861}
+.lvsc{flex:1;overflow-y:auto;padding:14px 16px 60px;scroll-behavior:smooth}
+.lvpr{display:grid;grid-template-columns:50px 1fr;gap:10px;position:relative;padding-bottom:10px}
+.lvprail{position:relative;display:flex;justify-content:center}.lvprail::before{content:"";position:absolute;top:0;bottom:-10px;left:50%;width:4px;margin-left:-2px;background:rgba(255,255,255,.1);border-radius:3px}
+.lvpr.done .lvprail::before{background:linear-gradient(180deg,#ff2e4d,#ffc861)}.lvpr.cur .lvprail::before{background:linear-gradient(180deg,#ffc861,rgba(255,255,255,.1))}
+.lvpn{position:relative;z-index:1;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:13px;background:#1c0b12;border:2px solid rgba(255,255,255,.18);color:var(--mute)}
+.lvpn.done{background:linear-gradient(145deg,#ffc861,#ff2e4d);border-color:#fff;color:#1a0a00}.lvpn.big{width:44px;height:44px;font-size:16px;border-color:var(--c)}
+.lvpn.big.done{background:linear-gradient(145deg,#fff,var(--c));box-shadow:0 0 18px var(--c)}
+.lvpn.cur{border-color:#fff;animation:lvpcur 1.2s ease-in-out infinite;color:#1a0a00;background:linear-gradient(145deg,#fff,#ffc861)}
+@keyframes lvpcur{0%,100%{box-shadow:0 0 0 0 rgba(255,200,97,.8)}50%{box-shadow:0 0 0 12px rgba(255,200,97,0)}}
+.lvpb{padding-top:4px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.lvpl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.lvpl b{font-size:14px}.lvpl span{font-size:11px;color:var(--mute)}.lvpr:not(.done) .lvpl b{color:var(--mute)}
+.lvpt{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(255,255,255,.03));border:1px solid color-mix(in srgb,var(--c) 60%,transparent)}.lvpt b{display:block;font-size:14px;color:var(--c)}.lvpt span{font-size:11px;color:var(--mute)}
+.lvpc{display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--cc) 32%,#1a0a10),#120509);border:2px solid color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--c) 35%,transparent);opacity:.72;position:relative;overflow:hidden}
+.lvpc.got{opacity:1;box-shadow:0 0 30px color-mix(in srgb,var(--cc) 60%,transparent)}.lvpc.got::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.3) 50%,transparent 60%);transform:translateX(-130%);animation:cdsheen 3s ease-in-out infinite}
+.lvpci{font-size:38px;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--cc) 45%,#000);flex:none}
+.lvpcm{flex:1;min-width:0;display:flex;flex-direction:column}.lvpcm em{font-style:normal;font-size:9px;letter-spacing:.2em;font-weight:800;color:var(--cc)}.lvpcm b{font-family:var(--disp);font-size:18px}.lvpcm span{font-size:11px;color:var(--mute)}
+.lvpcu{text-align:center;flex:none}.lvpcu b{display:block;font-family:var(--disp);font-size:26px;color:var(--cc)}.lvpcu span{font-size:10px;color:var(--mute)}
+.lvpg{margin:0 0 14px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:12px}.lvpg>b{display:block;margin-bottom:6px;font-size:13px}.lvpg div{display:flex;justify-content:space-between;padding:3px 0;color:var(--mute)}.lvpg div b{color:#fff}
+.lvpend{text-align:center;padding:22px;font-size:11px;letter-spacing:.24em;font-weight:800;color:#ff4d68}
 </style>
 </head>
 <body>
@@ -1517,6 +1542,25 @@ function lvAva(name,inner){   // avatar with a tier-colored ring and a round lev
   const L=lvOf(name), k=L>0?lvCol(name):{c:['#000','#000','#000'],g:'rgba(0,0,0,0)'}, c=k.c, big=String(L).length>2;
   return `<div class="avlv" style="--bc:${L>0?c[1]:'#000'};--bg:${k.g}">${inner}${L>0?`<span class="lvbub${big?' s':''}" data-act="badge" data-n="${esc(name)}" style="background:linear-gradient(145deg,${c[0]},${c[1]} 55%,${c[2]})" aria-label="Level ${L}">${L}</span>`:''}</div>`;
 }
+function lvpOpen(){
+  const X=profile.level||{xp:0,L:1,real:1,cur:0,next:50}, real=X.real||X.L, xp=X.xpReal!==undefined?X.xpReal:X.xp, cats=profile.cardCat||[];
+  const tierAt=L=>{ let t=null; LADDER.forEach(e=>{ if(L>=e.min) t=e; }); return t; };
+  const pct=X.next&&!X.forced?Math.max(0,Math.min(1,(xp-xpForLv(real))/(xpForLv(real+1)-xpForLv(real)))):(real>=100?1:0);
+  const rows=[]; for(let L=1;L<=100;L++){
+    const done=L<=real, cur=L===real, tier=LADDER.find(e=>e.min===L), rew=L%5===0, cardDef0=rew?cardAtLv(L):null, T=rew?tierAt(L):null;
+    const look=rew?(CARD_LOOK[cardDef0.id]||['#ffc861','★']):null, col=T?T.t.c[1]:'#9a9aa8';
+    const node=`<div class="lvpn ${done?'done':''} ${cur?'cur':''} ${rew?'big':''}" style="--c:${col}">${done&&!cur&&!rew?'✓':L}</div>`;
+    let body=`<div class="lvpl"><b>Level ${L}</b><span>${xpForLv(L).toLocaleString()} XP${L>1?' · +'+(xpForLv(L)-xpForLv(L-1)).toLocaleString():''}</span></div>`;
+    if(tier) body+=`<div class="lvpt" style="--c:${tier.t.c[1]}"><div>${badgeSvg(tier,46,'',L)}</div><div><b>${tier.label} badge</b><span>Your ring and bubble turn ${tier.label.toLowerCase()}</span></div></div>`;
+    if(rew) body+=`<div class="lvpc ${done?'got':''}" style="--cc:${look[0]};--c:${col}"><div class="lvpci">${look[1]}</div><div class="lvpcm"><em>${done?'UNLOCKED':'REWARD'} · CARD ${L/5}</em><b>${esc(cardDef0.name)}</b><span>${esc(cardDef0.text||'')}</span></div><div class="lvpcu"><b>${usesAtLv(L)}</b><span>uses</span></div></div>`;
+    rows.push(`<div class="lvpr ${done?'done':''} ${cur?'cur':''} ${rew?'rew':''}" data-l="${L}"><div class="lvprail">${node}</div><div class="lvpb">${body}</div></div>`);
+  }
+  const t=tierOf2(real), old=document.getElementById('lvp'); if(old) old.remove();
+  const d=document.createElement('div'); d.id='lvp'; d.className='lvp';
+  d.innerHTML=`<div class="lvph"><button class="ico" data-act="lvpclose" aria-label="Close">${ICON.x||'✕'}</button><div class="lvpt1"><div class="lvpbd">${badgeSvg(t||LADDER[0],64,'',real)}</div><div><div class="lvpk">LEVEL PATH</div><b>Level ${real}${t?' · '+t.label:''}</b><span>${xp.toLocaleString()} XP${real<100?' · '+(xpForLv(real+1)-xp).toLocaleString()+' to level '+(real+1):' · max level'}</span></div></div><div class="lvx big"><i style="width:${(pct*100).toFixed(1)}%"></i></div></div><div class="lvsc" id="lvsc"><div class="lvpg"><b>How you earn XP</b><div><span>Each beer you log</span><b>30 XP</b></div><div><span>Right guess (Deathbox / Death Cross)</span><b>1.5 XP</b></div><div><span>Golf hole played</span><b>4 XP</b></div><div><span>Poker win</span><b>8 XP</b></div><div><span>Ride the Bus win</span><b>25 XP</b></div><div><span>Accuracy (30+ guesses)</span><b>up to 150 XP</b></div><div><span>Best streak</span><b>2 XP each, up to 20</b></div></div>${rows.join('')}<div class="lvpend">MAX LEVEL · LEGEND</div></div>`;
+  document.body.appendChild(d); const c=document.querySelector('#lvp .lvpr.cur'); if(c) document.getElementById('lvsc').scrollTop=Math.max(0,c.offsetTop-150);
+}
+function tierOf2(L){ let t=null; LADDER.forEach(e=>{ if(L>=e.min) t=e; }); return t; }
 function lvBar(){
   const X=profile.level; if(!X) return ''; const cur=tierOfLv(X.L).cur, pct=X.next?Math.max(0,Math.min(1,(X.xp-X.cur)/(X.next-X.cur))):1;
   return `<button class="lvbar" data-act="lvpath"><div class="lvb ${cur?'':'lock'}">${badgeSvg(cur||LADDER[0],46,'',X.L)}</div><div class="lvm"><div class="lvt"><b>Level ${X.L}</b><span>${cur?cur.label:'Rookie'}</span></div><div class="lvx"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="lvs">${X.xp.toLocaleString()} XP${X.next?' · '+(X.next-X.xp).toLocaleString()+' to level '+(X.L+1):' · max level'}</div></div></button>`;
@@ -2153,11 +2197,12 @@ const ACTIONS = {
     const me=d.n===profile.username, L=lvOf(d.n), T=effTier(null,d.n), cur=T.cur;
     const head = cur ? `<div class="bdgwrap" style="--t1:${cur.t.n[0]};--t2:${cur.t.n[1]}">${badgeSvg(cur,150,'big',L)}</div><div class="tname" style="--t1:${cur.t.n[0]};--t2:${cur.t.n[1]}">${cur.label} · Level ${L}</div>`
                       : `<div class="bdgwrap" style="opacity:.45;filter:grayscale(1)">${badgeSvg(LADDER[0],130,'',L)}</div><div class="tname" style="--t1:#bbb;--t2:#777">Level ${L}</div>`;
+    if(me) return lvpOpen();
     if(!me) return modal(`<h2 class="d" style="text-align:center">@${esc(d.n)}</h2>${isCreatorName(d.n)?'<div style="display:flex;justify-content:center;margin-bottom:6px">'+creatorBadge(d.n)+'</div>':''}${head}<button class="btn" data-act="closemodal">Close</button>`);
     const X=profile.level||{xp:0,L:1,cur:0,next:50}, pct=X.next?Math.max(0,Math.min(1,(X.xp-X.cur)/(X.next-X.cur))):1;
     const bar=`<div class="lvx big"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="muted" style="text-align:center;margin-bottom:10px"><b style="color:#fff">${X.xp.toLocaleString()}</b> XP${X.next?` · <b style="color:#fff">${(X.next-X.xp).toLocaleString()}</b> to level ${X.L+1}`:' · max level'}</div>`;
     const rows=[]; for(let M=Math.floor(X.L/5)*5+5,n=0;M<=100&&n<6;M+=5,n++){ const c=cardAtLv(M), t=LADDER.find(e=>e.min===M); rows.push(`<div class="lvrow"><b>Lv ${M}</b><span>${xpForLv(M).toLocaleString()} XP</span><em>${t?t.label+' badge + ':''}${c.name} card · ${usesAtLv(M)} uses</em></div>`); }
-    const earn=[['Each beer you log','12 XP'],['Finished multiplayer game','30 XP'],['Right guess (Deathbox / Death Cross)','1.5 XP'],['Golf hole played','4 XP'],['Poker win','8 XP'],['Ride the Bus finished','25 XP'],['Accuracy (30+ guesses)','up to 150 XP'],['Best streak','2 XP each, up to 20']].map(([a,b])=>`<div class="lvrow"><span>${a}</span><b>${b}</b></div>`).join('');
+    const earn=[['Each beer you log','30 XP'],['Right guess (Deathbox / Death Cross)','1.5 XP'],['Golf hole played','4 XP'],['Poker win','8 XP'],['Ride the Bus finished','25 XP'],['Accuracy (30+ guesses)','up to 150 XP'],['Best streak','2 XP each, up to 20']].map(([a,b])=>`<div class="lvrow"><span>${a}</span><b>${b}</b></div>`).join('');
     const tiers=TIERS.map(t=>`<div class="${L>=t.lv?'':'lock'}" style="display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px">${badgeSvg({t,min:t.lv},40,'',t.lv)}<b style="color:${t.c[1]}">${t.name}</b></div>`).join('');
     modal(`<h2 class="d" style="text-align:center">Your level</h2>${head}${bar}
       <div class="eyebrow">Badges</div><div style="display:flex;justify-content:space-around;margin:6px 0 12px">${tiers}</div>
@@ -2165,7 +2210,8 @@ const ACTIONS = {
       <div class="eyebrow" style="margin-top:12px">How you earn XP</div>${earn}
       <button class="btn" data-act="closemodal" style="margin-top:12px">Close</button>`);
   },
-  lvpath(){ ACTIONS.badge({n:profile.username}); },
+  lvpath(){ lvpOpen(); },
+  lvpclose(){ const d=document.getElementById('lvp'); if(d) d.remove(); },
   delacct(){
     modal(`<h2 class="d">Delete account?</h2>
       <div class="muted">This permanently erases <b style="color:#fff">@${esc(profile.username)}</b>: your profile, stats, badge, friends and any game in progress. It can't be undone.</div>

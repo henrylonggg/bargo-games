@@ -7,8 +7,7 @@ function xpOf(u, gst, gxs) {
   const st = u.stats || {}, g = gst(u), x = gxs(u), P = x.poker, r = v => +v || 0;
   const guesses = r(st.correct) + r(st.wrong), acc = guesses ? r(st.correct) / guesses : 0;
   let xp = 0;
-  xp += 12 * r(st.beers);                                   // every beer you log yourself (the big one)
-  xp += 30 * r(st.games);                                   // finished multiplayer games
+  xp += 30 * r(st.beers);                                   // every beer you log yourself (the big one)
   xp += 1.5 * r(st.correct) + 1.5 * r(x.cross.c);           // right guesses (Deathbox, Death Cross)
   xp += guesses >= 30 ? Math.min(150, Math.max(0, acc - 0.5) * 300) : 0;          // accuracy bonus once you have 30+ guesses
   xp += 2 * Math.min(20, r(st.longest));                    // best streak
