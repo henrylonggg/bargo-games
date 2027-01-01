@@ -1106,6 +1106,16 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .rkb{background:none!important;border:0!important;box-shadow:none!important;color:#9aa0ad!important;padding:0!important;font-size:12px!important;letter-spacing:.04em!important;font-weight:800;gap:4px}
 .lvdot{cursor:pointer;font-family:inherit}.lvdot.none{background:linear-gradient(145deg,#6b6b78,#3a3a44);box-shadow:none;animation:none}
 .lvdot.clock{display:flex;align-items:center;gap:5px;padding:0 10px;height:26px;background:linear-gradient(145deg,#2a1a22,#160a10);border:1.5px solid rgba(255,200,97,.6);color:#ffd98a;box-shadow:0 0 10px rgba(255,200,97,.25);animation:none;font-size:12px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+/* card upgrade rings: Lv1 bronze, Lv2 double bronze, Lv3 silver, Lv4 double silver, Lv5 gold, Lv6 double gold */
+.ctl.lvring{--rgrad:linear-gradient(115deg,#ffe0bd,#cd7f32 30%,#6b3a12 50%,#f5b987 70%,#cd7f32);border:3px solid transparent;background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 30%,#1a0a10),#0e0408) padding-box,var(--rgrad) border-box;background-size:auto,300% 100%;animation:ringshine 3.6s linear infinite}
+.ctl.rg-silver{--rgrad:linear-gradient(115deg,#ffffff,#c3ccd8 30%,#66707e 50%,#f2f6fc 70%,#c3ccd8);box-shadow:0 0 14px rgba(205,216,230,.35)}
+.ctl.rg-gold{--rgrad:linear-gradient(115deg,#fff6c4,#ffc861 30%,#a8700a 50%,#ffe9a0 70%,#ffc861);box-shadow:0 0 18px rgba(255,200,97,.5)}
+.ctl.rg-bronze{box-shadow:0 0 12px rgba(205,127,50,.4)}
+.ctl.lvring.dbl::before{content:"";position:absolute;inset:4px;border-radius:15px;border:2.5px solid transparent;background:var(--rgrad) border-box;background-size:300% 100%;animation:numshine 3.6s linear infinite;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.ctl .ctlv{display:flex;flex-direction:column;align-items:center;line-height:1;font-family:var(--disp);font-size:38px;font-weight:900;background:var(--rgrad);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:numshine 3.6s linear infinite;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.85));margin:2px 0}
+.ctl .ctlv small{font-size:8px;letter-spacing:.3em;font-family:inherit;font-weight:800;margin-bottom:2px;-webkit-text-fill-color:transparent}
+@keyframes ringshine{0%{background-position:0 0,0% 0}100%{background-position:0 0,300% 0}}
+@keyframes numshine{0%{background-position:0% 0}100%{background-position:300% 0}}
 </style>
 </head>
 <body>
@@ -1874,7 +1884,8 @@ const LOCKSVG='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" str
 function colTile(c,all,own,seen,tap){
   const lk=CARD_LOOK[c.id]||['#ffc861',''], o=own[c.id], got=seen.has(c.id), rar=c.rar||rarOfId(c.id), R=RAR[rar];
   const i=all.filter(x=>x.kind===c.kind).indexOf(c), lockTxt=c.kind==='major'?'Level '+((i+1)*5):c.kind==='bonus'?'Level '+c.lvl:c.kind==='minor'?'Level '+(3+i*5):'From chests';
-  return `<div class="ctl ${c.kind} r-${rar} ${got?'got':'locked'} ${o?'own':''}" style="--cc:${R.c}" ${tap&&got&&c.id!=='curse'?`data-act="carddet" data-id="${c.id}"`:''}><div class="ctr">${R.n.toUpperCase()}</div><div class="cti">${got?lk[1]:LOCKSVG}</div><b>${got?esc(c.name):'???'}</b><span>${got?esc(cardTxt(c.id)):esc(lockTxt)}</span><div class="ctu">${o&&o.left>0?o.left+' left':got?'used up':''}${got&&((profile.cardInfo||{})[c.id]||{}).lvl?` · Lv ${(profile.cardInfo[c.id]).lvl}`:''}</div>${tap&&got&&c.id!=='curse'?`<div class="ctup">${((profile.cardInfo||{})[c.id]||{}).canUp?'UPGRADE ›':'DETAILS ›'}</div>`:''}</div>`;
+  const lv=got?(((profile.cardInfo||{})[c.id]||{}).lvl||0):0, rg=lv?['','bronze','bronze','silver','silver','gold','gold'][lv]:'', dbl=lv&&lv%2===0;
+  return `<div class="ctl ${c.kind} r-${rar} ${got?'got':'locked'} ${o?'own':''} ${lv?'lvring rg-'+rg+(dbl?' dbl':''):''}" style="--cc:${R.c}" ${tap&&got&&c.id!=='curse'?`data-act="carddet" data-id="${c.id}"`:''}><div class="ctr">${R.n.toUpperCase()}</div><div class="cti">${got?lk[1]:LOCKSVG}</div>${lv?`<div class="ctlv"><small>LEVEL</small>${lv}</div>`:''}<b>${got?esc(c.name):'???'}</b><span>${got?esc(cardTxt(c.id)):esc(lockTxt)}</span><div class="ctu">${o&&o.left>0?o.left+' left':got?'used up':''}</div>${tap&&got&&c.id!=='curse'?`<div class="ctup">${((profile.cardInfo||{})[c.id]||{}).canUp?'UPGRADE ›':'DETAILS ›'}</div>`:''}</div>`;
 }
 function rarKey(){ return `<div class="rarkey">${['common','rare','epic','legendary','mythic','cursed'].map(k=>`<span style="--cc:${RAR[k].c}"><i></i>${RAR[k].n}</span>`).join('')}</div>`; }
 function colGroups(own,seen,tap){
