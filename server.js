@@ -133,7 +133,8 @@ const CHEST_TIERS = [       // every part is rolled on its own, so a chest can b
   { id: 'common',    p: 50, caps: [25, 50],   xp: [10, 20],  boostP: .05, boost: [1.25, 1.5],       cards: { common: 86, rare: 13.5, epic: .5 } },
   { id: 'rare',      p: 30, caps: [45, 80],  xp: [18, 30], boostP: .10, boost: [1.25, 1.75], cards: { common: 62, rare: 31, epic: 6.5, legendary: .5 } },
   { id: 'epic',      p: 15, caps: [70, 115],  xp: [28, 43], boostP: .20, boost: [1.5, 2],      cards: { common: 38, rare: 42, epic: 17, legendary: 2.5, mythic: .25, cursed: .75 } },
-  { id: 'legendary', p: 5,  caps: [110, 150],  xp: [40, 50],   boostP: .45, boost: [1.75, 2.5],       cards: { common: 18, rare: 38, epic: 31, legendary: 10, mythic: 1.5, cursed: 1.5 } }
+  { id: 'legendary', p: 5,  caps: [110, 150],  xp: [40, 50],   boostP: .45, boost: [1.75, 2.5],       cards: { common: 18, rare: 38, epic: 31, legendary: 10, mythic: 1.5, cursed: 1.5 } },
+  { id: 'champion',  p: 0,  caps: [220, 320],  xp: [70, 100],  boostP: .70, boost: [2, 3],             cards: { rare: 20, epic: 40, legendary: 26, mythic: 7, cursed: 7 } }   // shop only, never rolled for free chests
 ];
 const rint = (a, b, step) => a + step * Math.floor(Math.random() * ((b - a) / step + 1));
 function wpick(o) { const t = Object.values(o).reduce((a, b) => a + b, 0); let r = Math.random() * t; for (const k in o) { if ((r -= o[k]) < 0) return k; } return Object.keys(o)[0]; }
@@ -143,25 +144,22 @@ function chestCard(u, type) {
   if (type === 'cursed') { Lv.grantCard(u, 'curse', 1); return [{ type: 'cursed', card: 'curse', uses: 1 }]; }
   return grantItems(u, type, 1);
 }
-function chestOpen(u) {
-  syncBoost(u);
-  const T = CHEST_TIERS.find(t => t.id === chestTierOf(u));
+function chestOpen(u) { syncBoost(u); const r = chestRoll(u, CHEST_TIERS.find(t => t.id === chestTierOf(u)), 0); u.chestTier = null; return r; }
+function chestRoll(u, T, minCards) {
   const caps = rint(T.caps[0], T.caps[1], 5), xp = rint(T.xp[0], T.xp[1], 5); let boost = null, cards = [];
   if (Math.random() < T.boostP) boost = +(T.boost[0] + .25 * Math.floor(Math.random() * ((T.boost[1] - T.boost[0]) / .25 + 1))).toFixed(2);
-  if (Math.random() < .6) { const n = +wpick({ 1: 75, 2: 20, 3: 5 }); for (let k = 0; k < n; k++) cards = cards.concat(chestCard(u, wpick(T.cards))); }   // 60% of chests hold cards; tier decides the rarity odds
+  if (minCards || Math.random() < .6) { const n = Math.max(minCards || 0, +wpick({ 1: 75, 2: 20, 3: 5 })); for (let k = 0; k < n; k++) cards = cards.concat(chestCard(u, wpick(T.cards))); }   // 60% of chests hold cards; tier decides the rarity odds
   if (caps) u.coinBonus = (u.coinBonus || 0) + caps; if (xp) u.xpBonus = (u.xpBonus || 0) + xp;
   if (boost) addMult(u, boost);
-  const tier = T.id; u.chestTier = null;
-  return { tier, caps, xp, boost, cards };
+  return { tier: T.id, caps, xp, boost, cards };
 }
-const SCHEST = { xpc: { cost: 120, name: 'XP Chest', desc: 'Guaranteed 30 to 100 XP' }, boostc: { cost: 250, name: 'Booster Chest', desc: 'Guaranteed XP multiplier, 1.25x to 2.5x for 2 hours' }, cardc: { cost: 220, name: 'Card Chest', desc: 'Guaranteed 1 or 2 cards, any rarity' } };
-function shopChestOpen(u, kind) {
-  let caps = 0, xp = 0, boost = null, cards = [];
-  if (kind === 'xpc') { xp = wpick({ 30: 30, 40: 22, 50: 16, 60: 12, 70: 9, 80: 6, 90: 3, 100: 2 }); u.xpBonus = (u.xpBonus || 0) + +xp; xp = +xp; }
-  else if (kind === 'boostc') { boost = +wpick({ 1.25: 45, 1.5: 30, 1.75: 13, 2: 8, 2.25: 3, 2.5: 1 }); addMult(u, boost); }
-  else { const n = Math.random() < .7 ? 1 : 2; for (let k = 0; k < n; k++) cards = cards.concat(chestCard(u, wpick({ common: 50, rare: 33, epic: 13, legendary: 3.5, mythic: .5 }))); }
-  return { tier: kind, caps, xp, boost, cards };
-}
+const SCHEST = {      // pick your tier: each always holds gems, XP and at least one card (champion at least two); prices climb with rarity
+  rare: { cost: 250, name: 'Rare Chest', desc: 'Gems, XP and a guaranteed card', min: 1 },
+  epic: { cost: 600, name: 'Epic Chest', desc: 'Better gems, XP, cards and boosters', min: 1 },
+  legendary: { cost: 1400, name: 'Legendary Chest', desc: 'Big rewards with top-tier cards', min: 1 },
+  champion: { cost: 3200, name: 'Champion Chest', desc: 'The best chest: 2+ cards, mythic and cursed chances', min: 2 }
+};
+function shopChestOpen(u, kind) { syncBoost(u); return chestRoll(u, CHEST_TIERS.find(t => t.id === kind), SCHEST[kind].min); }
 function resetTestCards(u) {            // one-time clean slate: removes the test cards the creator was given earlier
   if (!u || u.testCards !== 4) return; u.testCards = 5; u.cards = []; u.seenCards = []; u.minorG = []; u.bonusG = []; u.cardUp = {};
 }
@@ -518,7 +516,7 @@ async function api(req, res, url) {
     const cost = Math.round(G.cost * n * (1 - bulkDisc(n))); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough gems.');
     me.coinSpent = (me.coinSpent || 0) + cost;
     const out = { tier: k, caps: 0, xp: 0, boost: null, boosts: [], cards: [], cost, n };
-    for (let i = 0; i < n; i++) { const r = shopChestOpen(me, k); out.xp += r.xp; if (r.boost) out.boosts.push(r.boost);
+    for (let i = 0; i < n; i++) { const r = shopChestOpen(me, k); out.caps += r.caps; out.xp += r.xp; if (r.boost) out.boosts.push(r.boost);
       r.cards.forEach(c => { const e = out.cards.find(x => x.card === c.card); if (e) e.uses += c.uses; else out.cards.push({ ...c }); }); }
     save(); return send(res, 200, { reward: out, me: meView(me) });
   }
