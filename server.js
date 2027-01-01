@@ -375,7 +375,7 @@ function roomView(r, who) {
     game.deck = deck.map(c => ({ r: c.r })).sort((a, b) => a.r - b.r);      // composition only (for hints) — never the order
     }
   }
-  return { code: r.code, v: r.v, kind: r.kind || 'deathbox', host: r.host, opts: r.opts, game, notice: r.notice || null, cardEv: r.cardEv || null, cardPending: r.cardPending ? { seq: r.cardPending.seq, by: r.cardPending.by, id: r.cardPending.id, sec: r.cardPending.sec, targets: r.cardPending.targets, closed: r.cardPending.closed } : null, cardUsed: r.cardUse && r.game && r.cardUse[r.game.gid] || null,
+  return { code: r.code, v: r.v, kind: r.kind || 'deathbox', host: r.host, opts: r.opts, game, notice: r.notice || null, cardEv: r.cardEv || null, loadout: (who && r.loadout && r.loadout[who]) || [], cardPending: r.cardPending ? { seq: r.cardPending.seq, by: r.cardPending.by, id: r.cardPending.id, sec: r.cardPending.sec, targets: r.cardPending.targets, closed: r.cardPending.closed } : null, cardUsed: r.cardUse && r.game && r.cardUse[r.game.gid] || null,
     players: r.players.map(p => { const u = p.test ? null : user(p.name);
       return { id: p.id, name: p.name, test: !!p.test, bot: !!p.bot, avaColor: u ? (u.avaColor || null) : null,
         private: !!(u && u.private), stats: (u && !u.private) ? u.stats : null, ...(u ? cosm(u) : { creator: false, badgePick: null }) }; }) };
@@ -730,6 +730,7 @@ async function api(req, res, url) {
     resetTestCards(me); Lv.syncCards(me, realLv(me));
     const id = String(b.id || ''), card = (me.cards || []).find(c => c.id === id), def = Lv.defOf(id);
     if (!card || !def || card.left < 1) return fail(res, 400, 'You don’t have that card.');
+    if (!(r.loadout && (r.loadout[me.username] || []).includes(id))) return fail(res, 400, 'That card isn’t in your 3 for this game. Pick them in the lobby by tapping your name.');
     const now = Date.now(), last = (me.cardLast || {})[id] || 0; if (now - last < CARD_COOLDOWN) { const m = Math.ceil((CARD_COOLDOWN - (now - last)) / 60000); return fail(res, 400, 'You can play that card again in ' + (m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + ' min') + '.'); }
     g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
     r.cardUse = r.cardUse || {}; const used = (r.cardUse[g.gid] = r.cardUse[g.gid] || {}), mine = (used[me.username] = used[me.username] || []);
@@ -833,6 +834,12 @@ async function api(req, res, url) {
   }
   const host = () => r.host === me.username;
   pruneCard(r); if (r.cardPending && ['/room/guess', '/room/keep', '/room/countdone', '/room/cross', '/room/poker', '/room/bus', '/room/tower', '/room/golf', '/room/start', '/room/again'].includes(p)) return fail(res, 423, 'Waiting for a card penalty to finish.');
+  if (p === '/room/loadout') {              // pick up to 3 cards to bring into this room's game (lobby only)
+    if (r.game && !r.game.over) return fail(res, 400, 'Pick your cards before the game starts.');
+    const ids = [...new Set((Array.isArray(b.cards) ? b.cards : []).map(x => String(x || '')))].slice(0, 3);
+    Lv.syncCards(me, realLv(me)); if (ids.some(id => !(me.cards || []).some(c => c.id === id && c.left > 0))) return fail(res, 400, 'You don’t have one of those cards.');
+    r.loadout = r.loadout || {}; r.loadout[me.username] = ids; touch(r); save(); return send(res, 200, { room: roomView(r, me.username) });
+  }
   if (p === '/room/opts') {
     if (!host() || r.game) return fail(res, 403, 'Only the host can change rules before the game starts.');
     if (r.kind === 'deathbox') { if (typeof b.reshuffle === 'boolean') r.opts.reshuffle = b.reshuffle; if (typeof b.hints === 'boolean') r.opts.hints = b.hints; }
