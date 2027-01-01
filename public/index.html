@@ -1908,7 +1908,7 @@ function lvBar(){
     <div class="lvb ${cur?'':'lock'}">${badgeSvg(cur||LADDER[0],62,'',X.L)}</div>
     <div class="lvm"><div class="lvt"><b>Level ${X.L}</b><span>${cur?cur.label.toUpperCase():'ROOKIE'}</span></div>
       <div class="lvx"><i style="width:${(pct*100).toFixed(1)}%"></i></div>
-      <div class="lvs"><span>${X.xp.toLocaleString()} XP</span><span>${X.next?(X.next-X.xp).toLocaleString()+' to '+(X.L+1):'MAX'}</span></div>
+      <div class="lvs"><span>${X.xp.toLocaleString()} XP</span><span>${X.next?(X.next-X.xp).toLocaleString()+' to Level '+(X.L+1):'MAX'}</span></div>
       <div class="lvn"><span class="lvni" style="background:${lk[0]}33;border-color:${lk[0]}">${lk[1]}</span><span>Lv ${M}: <b>${esc(cd.name)}</b> card${nt?' + '+nt.label+' badge':''}</span><em>›</em></div></div></button>`;
 }
 function vHome(){
