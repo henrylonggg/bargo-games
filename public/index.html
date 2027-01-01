@@ -949,7 +949,7 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .rt{font-style:normal;font-size:9px;letter-spacing:.2em;color:var(--cc);border:1px solid var(--cc);border-radius:99px;padding:1px 6px;margin-left:4px;vertical-align:middle}.cdrow[style*="--cc"]{border-left:4px solid var(--cc);padding-left:10px}
 .ptabs{display:flex;gap:6px;margin:0 0 10px;padding:4px;border-radius:14px;background:rgba(255,255,255,.07)}.ptabs button{flex:1;padding:9px;border-radius:11px;border:0;background:transparent;color:var(--mute);font:inherit;font-weight:800;cursor:pointer}.ptabs button.on{background:rgba(255,255,255,.16);color:#fff}
 .admtier{color:var(--tc);margin:14px 4px 6px!important;text-shadow:0 0 10px color-mix(in srgb,var(--tc) 50%,transparent)}
-.gift.soon{cursor:default;animation:none;opacity:.85;border-color:rgba(255,200,97,.45);box-shadow:none}.gifti svg{animation:whrot 8s linear infinite}
+.gift.soon{cursor:default;animation:none;opacity:.85;border-color:rgba(255,200,97,.45);box-shadow:none}
 @keyframes whrot{to{transform:rotate(360deg)}}
 .coin{vertical-align:-.14em}
 .whx{position:fixed;inset:0;z-index:9600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 0 12px;overflow:hidden;animation:cdin .3s both;color:#fff}
@@ -1064,6 +1064,7 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .ctabs{display:flex;gap:6px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:12px}.ctabs button{flex:1;padding:10px;border-radius:11px;border:0;background:transparent;color:var(--mute);font-weight:800;letter-spacing:.06em;font-size:13px}.ctabs button.on{background:linear-gradient(180deg,#ff5a52,#c8232f);color:#fff;box-shadow:0 4px 12px rgba(200,35,47,.4)}.mrow.lock{opacity:.45}
 .cgsec{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 4px;font-family:var(--disp);font-size:18px}.cgsec em{font-style:normal;font-size:12px;color:var(--mute);font-family:inherit}
 .cbimg{width:120px;height:104px;margin:0 auto;filter:drop-shadow(0 0 14px var(--cc))}.cbimg svg{width:100%;height:100%}.cbq{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px}.cbq b{font-family:var(--disp);font-size:34px;min-width:54px;text-align:center}
+.gifti svg{width:62px;height:52px;display:block;filter:drop-shadow(0 0 8px rgba(63,167,255,.6))}
 </style>
 </head>
 <body>
@@ -1946,17 +1947,17 @@ function cvAll(soft){
   const more=(S.me&&S.me.chest&&S.me.chest.total)||0;
   document.getElementById('cvbtns').innerHTML=(S.kind?(((S.me&&S.me.coins)||0)>=S.cost?`<button class="btn cta" data-v="again" style="width:100%">Buy another · ${COIN_SVG} ${S.cost}</button><button class="btn ghost" data-v="done" style="width:100%;margin-top:8px">Done</button>`:`<button class="btn cta" data-v="done" style="width:100%">Collect</button>`):more?`<button class="btn cta" data-v="next" style="width:100%">Next chest · ${more} left</button><button class="btn ghost" data-v="done" style="width:100%;margin-top:8px">Done</button>`:`<button class="btn cta" data-v="done" style="width:100%">Collect</button>`);
 }
-const CHEST_ICO=`<svg viewBox="0 0 48 48" width="50" height="50"><ellipse cx="24" cy="42" rx="17" ry="3" fill="#000" opacity=".35"/><path d="M6 20V15Q6 7 24 7Q42 7 42 15V20Z" fill="#8a5a2b" stroke="#3a1c04" stroke-width="2"/><rect x="6" y="20" width="36" height="20" rx="2" fill="#6b4220" stroke="#3a1c04" stroke-width="2"/><rect x="11" y="7" width="5" height="33" fill="#ffc861" opacity=".9"/><rect x="32" y="7" width="5" height="33" fill="#ffc861" opacity=".9"/><rect x="20" y="17" width="8" height="10" rx="2" fill="#ffd66a" stroke="#3a1c04" stroke-width="1.5"/></svg>`;
+const CHEST_ICO={toString(){ return chestSvg('rare'); }};
 function fmtCd(ms){ ms=Math.max(0,ms); const t=Math.floor(ms/1000), p=n=>String(n).padStart(2,'0'); return p(Math.floor(t/3600))+':'+p(Math.floor(t%3600/60))+':'+p(t%60); }
 function giftCard(){   // always on the Play tab: live when you have a chest, blurred with a live 24h clock when you don't
   const c=profile.chest; if(!c) return '';
-  if(c.ready){ const parts=[]; if(c.welcome) parts.push(c.welcome+' welcome chest'+(c.welcome===1?'':'s')); if(c.bonus) parts.push(c.bonus+' level chest'+(c.bonus===1?'':'es')); if(c.daily) parts.push('daily chest'); else if(c.next>Date.now()) parts.push(`next daily in <b data-until="${c.next}">${fmtCd(c.next-Date.now())}</b>`);
+  if(c.ready){ const parts=[]; if(c.welcome) parts.push(c.welcome+' welcome chest'+(c.welcome===1?'':'s')); if(c.bonus) parts.push(c.bonus+' bonus chest'+(c.bonus===1?'':'es')); if(c.daily) parts.push('daily chest'); else if(c.next>Date.now()) parts.push(`next daily in <b data-until="${c.next}">${fmtCd(c.next-Date.now())}</b>`);
     return `<button class="gift" data-act="chestopen"><div class="giftglow"></div><div class="gifti">${CHEST_ICO}</div><div class="giftm"><em>${c.test?'TEST CHESTS':'FREE CHESTS'}</em><b>${c.total} chest${c.total===1?'':'s'} ready</b><span>${parts.join(' · ')}</span></div><div class="giftgo">OPEN</div></button>`; }
   const wait=c.next===c.start;
   return `<div class="giftw"><div class="gift off" aria-hidden="true"><div class="gifti">${CHEST_ICO}</div><div class="giftm"><em>DAILY CHEST</em><b>Your free chest</b><span>Gems, XP, boosters and cards</span></div><div class="giftgo">OPEN</div></div><div class="giftcd"><em>${wait?'CHESTS OPEN IN':'NEXT CHEST IN'}</em><b data-until="${c.next}">${fmtCd(c.next-Date.now())}</b></div></div>`;
 }
 setInterval(()=>{ try{ document.querySelectorAll('[data-until]').forEach(e=>{ const ms=+e.dataset.until-Date.now(); e.textContent=fmtCd(ms); if(ms<=0&&profile.chest&&!profile.chest.ready&&!e.dataset.done){ e.dataset.done=1; profile.chest.ready=true; profile.chest.daily=1; profile.chest.total=(profile.chest.total||0)+1; if(screen()==='home') softRender(); } }); }catch(_){} },1000);
-const CHEST_LIST=()=>[{id:'daily',name:'Daily Chest',desc:'Gems, XP and maybe a card or booster. Added to your chests to open whenever',cost:profile.chestPrice||120,svg:'rare',col:CV.rare.c}].concat((profile.schest||[]).map(g=>({id:g.id,name:g.name,desc:g.desc,cost:g.cost,svg:g.id,col:CV[g.id].c})));
+const CHEST_LIST=()=>[{id:'daily',name:'Daily Chest',desc:'Gems, XP, boosters and cards. Opens just like your free chests',cost:profile.chestPrice||120,svg:'rare',col:CV.rare.c}].concat((profile.schest||[]).map(g=>({id:g.id,name:g.name,desc:g.desc,cost:g.cost,svg:g.id,col:CV[g.id].c})));
 const bulkDisc=n=>n>=50?.10:n>=30?.08:n>=15?.065:0, bulkPrice=(c,n)=>Math.round(c*n*(1-bulkDisc(n)));
 function chestList(){ const coins=profile.coins||0; return CHEST_LIST().map(g=>`<div class="uprow schr" style="--cc:${g.col}"><div class="shi schc">${chestSvg(g.svg)}</div><div class="upm"><b>${esc(g.name)}</b><span style="font-size:12px;color:var(--mute)">${esc(g.desc)}</span></div><button class="btn ${coins>=g.cost?'cta':'ghost'} sm upb" data-act="chestbuy" data-k="${g.id}">${COIN_SVG} ${g.cost}</button></div>`).join(''); }
 function chestBuy(k){ const g=CHEST_LIST().find(x=>x.id===k); if(!g) return; ui.cb={k,n:1};
