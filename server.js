@@ -108,6 +108,17 @@ function trimCreatorCards(u) {            // one-time, creator only: real cards 
   if (!isCreator(u) || u.cardsTrim1) return; u.cardsTrim1 = 1; const t = u.god && u.godStash ? u.godStash : u;
   t.cards = []; t.seenCards = []; t.cardsG = 0; t.minorG = undefined; t.bonusG = []; t.cardLv = {}; t.cardLast = {};
 }
+/* ---- daily streak: claim once per US Eastern calendar day; skip a day and it starts over at day 1 ---- */
+const STREAK = [100, 125, 175, 250, 325, 500, 750];
+const dayMinus = (key, n) => { const [y, m, d] = key.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d - n)); return t.getUTCFullYear() + '-' + String(t.getUTCMonth() + 1).padStart(2, '0') + '-' + String(t.getUTCDate()).padStart(2, '0'); };
+function streakView(u) {
+  const k = etParts().key, st = u.streak || { n: 0, last: null };
+  const claimed = st.last === k, cont = st.last === dayMinus(k, 1), day = claimed ? st.n : (cont ? st.n % 7 + 1 : 1);
+  return { day, claimed, can: !claimed, prizes: STREAK, reward: STREAK[day - 1], kept: claimed || cont };
+}
+function launchGrant(u) {                 // one-time, everyone who joined earlier: 1,000 gems and 3 chests to open (new accounts already start with them)
+  if (u.launch1) return; u.launch1 = 1; if (!isCreator(u)) u.coinBonus = (u.coinBonus || 0) + 1000; if ((u.welcomeLeft || 0) < 3) u.welcomeLeft = 3;
+}
 function creatorGems1000(u) {           // one-time, creator only: gems set to 1,000
   if (!isCreator(u) || u.gems1000) return; u.gems1000 = 1; const c = coinsOf(u); u.coinOffset = (u.coinOffset || 0) + (1000 - c);
 }
@@ -358,10 +369,10 @@ const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u), cards: cardsPub(u), seen: u.seenCards || [] }, cosm(u));
 function meView(u) {
-  seasonRoll(u); resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } freshStart(u); syncSpins(u); freshStart3(u); lvPay(u); redoCreatorChests(u); redoCreatorChests2(u); resetCreatorNow(u); creatorGems1000(u); trimCreatorCards(u); syncBoost(u);
+  seasonRoll(u); resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } freshStart(u); syncSpins(u); freshStart3(u); lvPay(u); launchGrant(u); redoCreatorChests(u); redoCreatorChests2(u); resetCreatorNow(u); creatorGems1000(u); trimCreatorCards(u); syncBoost(u);
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   resetTestCards(u); cardsV2(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
-  return { wheel: wheelView(u), god: isCreator(u) && !!u.god, tokens: tokenAts.map(at => ({ at, m: lvMult(at), own: real >= at })), level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, season: { n: seasonNow(), endsAt: seasonNow() === 1 ? SEASON2_AT : 0 }, cardBonus: Lv.bonusFor(seasonNow()), cardAll: Lv.ALL().filter(c => !c.s || c.s <= seasonNow()).map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), multSell: Object.fromEntries(MULT_TIERS.map(m => [m, Math.round(usePrice(m) * .25)])), bulkTiers: [[15, 6.5], [30, 8], [50, 10]], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardLv: u.cardLv || {}, cardLast: u.cardLast || {}, cardInfo: Object.fromEntries((u.seenCards || []).map(id => [id, cardInfoOf(u, id)])), cardStats: cardStatsView(u), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
+  return { streak: streakView(u), wheel: wheelView(u), god: isCreator(u) && !!u.god, tokens: tokenAts.map(at => ({ at, m: lvMult(at), own: real >= at })), level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, season: { n: seasonNow(), endsAt: seasonNow() === 1 ? SEASON2_AT : 0 }, cardBonus: Lv.bonusFor(seasonNow()), cardAll: Lv.ALL().filter(c => !c.s || c.s <= seasonNow()).map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), multSell: Object.fromEntries(MULT_TIERS.map(m => [m, Math.round(usePrice(m) * .25)])), bulkTiers: [[15, 6.5], [30, 8], [50, 10]], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardLv: u.cardLv || {}, cardLast: u.cardLast || {}, cardInfo: Object.fromEntries((u.seenCards || []).map(id => [id, cardInfoOf(u, id)])), cardStats: cardStatsView(u), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -575,7 +586,7 @@ async function api(req, res, url) {
     if (!/^\d{6}$/.test(pass)) return fail(res, 400, 'Passcode must be 6 digits.');
     if (user(name) || Bots.isBotName(name)) return fail(res, 409, '@' + name + ' is already taken.');
     const salt = crypto.randomBytes(16).toString('hex');
-    const u = { username: name, salt, hash: hashPass(pass, salt), pl: 6, avaColor: null, stats: blankStats(), friends: [], room: null, created: Date.now(), coinBonus: 1000, wheelWelcome: 1, wheelBank: 2, wheelDay: etParts().key, wheelDayLeft: 0, capsZero: 1, fresh2: 1, fresh3: 1, lvPay: 1, welcome3: 1, welcomeG: 1, welcomeLeft: 3, chestAt: 0 };
+    const u = { username: name, salt, hash: hashPass(pass, salt), pl: 6, avaColor: null, stats: blankStats(), friends: [], room: null, created: Date.now(), coinBonus: 1000, launch1: 1, wheelWelcome: 1, wheelBank: 2, wheelDay: etParts().key, wheelDayLeft: 0, capsZero: 1, fresh2: 1, fresh3: 1, lvPay: 1, welcome3: 1, welcomeG: 1, welcomeLeft: 3, chestAt: 0 };
     DB.users[key(name)] = u; const token = newToken(u); save();
     return send(res, 200, { token, me: meView(u) });
   }
@@ -712,6 +723,10 @@ async function api(req, res, url) {
     return send(res, 200, { top: all.slice(0, 10).map(row), me: mi >= 0 ? row(all[mi], mi) : null, total: all.length });
   }
   if (p === '/me') return send(res, 200, { me: meView(me) });
+  if (p === '/streak/claim') {
+    const v = streakView(me); if (v.claimed) return fail(res, 400, 'Already claimed today.');
+    me.streak = { n: v.day, last: etParts().key }; me.coinBonus = (me.coinBonus || 0) + v.reward; save(); return send(res, 200, { gain: v.reward, me: meView(me) });
+  }
   if (p === '/wheel/spin') {
     wheelSync(me); if (!((me.wheelDayLeft || 0) + (me.wheelBank || 0))) return fail(res, 400, 'No spins right now.');
     if (me.wheelDayLeft) me.wheelDayLeft--; else me.wheelBank--;
