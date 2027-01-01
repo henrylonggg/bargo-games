@@ -458,7 +458,13 @@ function bumpManual(u, e, delta, liveRoom) {          // change a game's manual 
   const g = liveRoom && liveRoom.game, p = g && g.players.find(x => x.name === u.username); if (p) p.beers = Math.max(0, r2((p.beers || 0) + d));
   return d;
 }
-function adminList() { return Object.values(DB.users).map(x => ({ username: x.username, lv: shownLv(x), xp: Lv.xpOf(x, gst, gxs), avaColor: x.avaColor || null, pv: x.photo ? (x.photoV || 1) : 0, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)); }
+function gemAdjust(t, txt) {               // "50" adds, "-50" subtracts, never below 0
+  const m = /^\s*([+-]?)\s*(\d{1,9})\s*$/.exec(String(txt == null ? '' : txt)); if (!m) return false;
+  const d = (m[1] === '-' ? -1 : 1) * parseInt(m[2], 10), cur = coinsOf(t), target = Math.max(0, cur + d);
+  const base = (t.coinPeak || 0) + (t.lvCoinPeak || 0) + (t.coinBonus || 0) - (t.coinSpent || 0);
+  t.coinOffset = target - base; return true;
+}
+function adminList() { return Object.values(DB.users).map(x => ({ username: x.username, gems: coinsOf(x), lv: shownLv(x), xp: Lv.xpOf(x, gst, gxs), avaColor: x.avaColor || null, pv: x.photo ? (x.photoV || 1) : 0, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)); }
 function deleteUser(u) {
   if (u.room) leaveRoom(u);
   const k = key(u.username); delete DB.users[k];
@@ -622,13 +628,22 @@ async function api(req, res, url) {
     return send(res, 200, { top: all.slice(0, 10).map(row), me: mi >= 0 ? row(all[mi], mi) : null, total: all.length });
   }
   if (p === '/me') return send(res, 200, { me: meView(me) });
+  if (p === '/profile/gems') {
+    if (!isCreator(me)) return fail(res, 403, 'Creator only.');
+    if (!gemAdjust(me, b.amount)) return fail(res, 400, 'Enter a whole number. Use a minus sign to subtract.');
+    save(); return send(res, 200, { me: meView(me) });
+  }
   if (p.startsWith('/admin/')) {
     if (!isCreator(me)) return fail(res, 403, 'Creator only.');
     if (p === '/admin/users') return send(res, 200, { users: adminList() });
     const t = user(String(b.u || '').trim());
     if (!t) return fail(res, 404, 'No such user.');
     if (p === '/admin/profile') {            // full profile + stats of any account, for the creator
-      return send(res, 200, { user: Object.assign({ username: t.username, avaColor: t.avaColor || null, private: false, stats: t.stats, golf: gst(t), gx: gxs(t), r9: r9of(t), xp: Lv.xpOf(t, gst, gxs), cards: cardsPub(t), seen: t.seenCards || [] }, cosm(t)) });
+      return send(res, 200, { user: Object.assign({ username: t.username, gems: coinsOf(t), avaColor: t.avaColor || null, private: false, stats: t.stats, golf: gst(t), gx: gxs(t), r9: r9of(t), xp: Lv.xpOf(t, gst, gxs), cards: cardsPub(t), seen: t.seenCards || [] }, cosm(t)) });
+    }
+    if (p === '/admin/gems') {
+      if (!gemAdjust(t, b.amount)) return fail(res, 400, 'Enter a whole number. Use a minus sign to subtract.');
+      save(); return send(res, 200, { gems: coinsOf(t) });
     }
     if (p === '/admin/reset') {
       if (isCreator(t)) return fail(res, 400, 'That’s your own account.');
