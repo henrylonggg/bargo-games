@@ -68,12 +68,15 @@ const cardT = (u, id) => { u.cardT = u.cardT || {}; let t = u.cardT[id]; if (!t)
 const lvOfCard = (u, id) => { const t = cardT(u, id), m = Math.min(...tracksOfId(id).map(k => t[k] || 0)); return Math.min(maxLv(id), m >= 6 ? 6 + (t.top || 0) : m); };
 const setCardLv = (u, id, l) => { l = Math.max(0, Math.min(maxLv(id), l)); u.cardT = u.cardT || {}; const t = u.cardT[id] = { top: Math.max(0, l - 6) }; tracksOfId(id).forEach(k => { t[k] = Math.min(6, l); }); u.cardLv = u.cardLv || {}; u.cardLv[id] = l; };
 const syncLv = (u, id) => { u.cardLv = u.cardLv || {}; u.cardLv[id] = lvOfCard(u, id); };
-const usesAtLv = (id, L) => startUses(id) + Math.min(6, Math.max(0, L));
+const usesAtLv = (id, L) => startUses(id) + Math.ceil(Math.min(6, Math.max(0, L)) / 2);      // +1 use on levels 1, 3 and 5 only
 const secOf = (id, L) => { const d = defOf(id); if (!d) return 0; L = Math.min(6, Math.max(0, L)); return d.sec ? Math.floor(d.sec * (1 + L / 3) + 1e-9) : 0; };
 const kickOf = L => 3 * Math.min(6, Math.max(0, L));                  // cards with no timer of their own: the Drink track adds a kick-off / chaser / backlash of 3 seconds per level
-const targetsOf = (id, L) => { const d = defOf(id); if (!d || d.target !== 'other' || id === 'asshole') return 1; return Math.min(4, 1 + Math.floor(Math.min(6, Math.max(0, L)) / 2)); };
+const SOCIAL = ['cats', 'rhyme', 'standup'];
+const targetsOf = (id, L) => { const d = defOf(id); if (!d || d.target !== 'other' || id === 'asshole') return 1; return Math.min(SOCIAL.includes(id) ? 4 : 3, 1 + Math.floor(Math.min(6, Math.max(0, L)) / 2)); };      // a new player on levels 2, 4 and 6; 3 is the cap, except the 3 social cards that reach 4
 const coolOf = L => Math.max(30, Math.round(240 * (1 - .12 * Math.min(6, Math.max(0, L))) / 5) * 5);      // minutes between plays of the same card: 4h down to about 1h10
 const skipOf = (id, L) => ((defOf(id) || {}).skip || 0) + Math.floor(Math.min(6, Math.max(0, L)) / 2);
+/* levels that don't add a player or a use shave 20 minutes off the wait instead */
+const coolFor = (id, T) => { T = T || {}; if (tracksOfId(id).includes('C')) return coolOf(T.C || 0); const P = tracksOfId(id).includes('P') ? Math.min(6, T.P || 0) : 0, U = Math.min(6, T.U || 0); const steps = (P ? P - (targetsOf(id, P) - 1) : 0) + Math.floor(U / 2); return Math.max(60, 240 - 20 * steps); };
 const valOf = (id, k, L) => k === 'P' ? targetsOf(id, L) : k === 'U' ? usesAtLv(id, L) : k === 'C' ? coolOf(L) : k === 'S' ? skipOf(id, L) : (secOf(id, L) || kickOf(L));
 const upBase = (id, lvl) => Math.round(2 * UP_UNITS[lvl] * UP_SCALE[rarOf(id)] * ((defOf(id) || {}).def ? 2 : 1));
 const L7_COST = { epic: 2000, legendary: 3000, champion: 9000 }, L8_COST = 25000;
@@ -128,4 +131,4 @@ function lineOf(id, by, ts, lvl, sOv) {
   return out;
 }
 const PASS = { major: Array.from({ length: 15 }, (_, i) => cardAt(5 * (i + 1)).id), minor: Array.from({ length: 15 }, (_, i) => minorAt(3 + 5 * i).id) };
-module.exports = { DEFS, POOL, CLASSES, TRK_NAME, tracksOfId, cardT, setCardLv, syncLv, valOf, coolOf, skipOf, kickOf, trkCost, topCost, levelsOf, usesAtLv, secEach, PASS, maxLv, isWhole, isDef, bonusFor, MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, RARITY, rarOf, cardAt, syncCards, grantCard, startUses, usesAt, minorUses, LV_MAX, UP_UNITS, canUp, lvOfCard, buyCost, secOf, targetsOf, textOf, lineOf, defOf };
+module.exports = { coolFor, SOCIAL, DEFS, POOL, CLASSES, TRK_NAME, tracksOfId, cardT, setCardLv, syncLv, valOf, coolOf, skipOf, kickOf, trkCost, topCost, levelsOf, usesAtLv, secEach, PASS, maxLv, isWhole, isDef, bonusFor, MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, RARITY, rarOf, cardAt, syncCards, grantCard, startUses, usesAt, minorUses, LV_MAX, UP_UNITS, canUp, lvOfCard, buyCost, secOf, targetsOf, textOf, lineOf, defOf };

@@ -446,7 +446,7 @@ const CARD_COOLDOWN = 4 * 3600e3, CARD_GAME_MAX = 2, BEER_SEC = 60;      // the 
 function cardInfoOf(u, id) {
   const lvl = Lv.lvOfCard(u, id), own = (u.cards || []).find(c => c.id === id), left = own ? own.left : 0, T = Lv.levelsOf(u, id), ks = Lv.tracksOfId(id), cu = Lv.canUp(id), all6 = ks.every(k => T[k] >= 6);
   const tracks = ks.map(k => ({ k, name: Lv.TRK_NAME[k], lvl: T[k], cur: Lv.valOf(id, k, T[k]), next: cu && T[k] < 6 ? Lv.valOf(id, k, T[k] + 1) : null, cost: cu ? Lv.trkCost(id, k, T[k]) : null }));
-  return { lvl, max: Lv.maxLv(id), unl: lvl >= 7, canUp: cu, tracks, top: cu && all6 ? Lv.topCost(id, lvl) : null, buy: left < 1 ? Lv.buyCost(id, lvl) : null, sec: Lv.secOf(id, T.D || 0) || Lv.kickOf(T.D || 0), targets: ks.includes('P') ? Lv.targetsOf(id, T.P) : 1, cool: ks.includes('C') ? Lv.coolOf(T.C) : 240, skip: Lv.tracksOfId(id).includes('S') ? Lv.skipOf(id, T.S) : ((Lv.defOf(id) || {}).skip || 0), left, startUses: Lv.startUses(id), last: (u.cardLast || {})[id] || 0 };
+  return { lvl, max: Lv.maxLv(id), unl: lvl >= 7, canUp: cu, tracks, top: cu && all6 ? Lv.topCost(id, lvl) : null, buy: left < 1 ? Lv.buyCost(id, lvl) : null, sec: Lv.secOf(id, T.D || 0) || Lv.kickOf(T.D || 0), targets: ks.includes('P') ? Lv.targetsOf(id, T.P) : 1, cool: Lv.coolFor(id, T), skip: Lv.tracksOfId(id).includes('S') ? Lv.skipOf(id, T.S) : ((Lv.defOf(id) || {}).skip || 0), left, startUses: Lv.startUses(id), last: (u.cardLast || {})[id] || 0 };
 }
 const cardStatsOf = u => u.cardStats || (u.cardStats = { played: 0, recv: 0, estSec: 0, actSec: 0, trk: 0, estTrk: 0, per: {} });
 function cardStatsView(u) { const s = cardStatsOf(u); return { played: s.played, recv: s.recv, estSec: s.estSec, actSec: s.actSec, trk: s.trk, estTrk: s.estTrk, per: s.per }; }
@@ -1218,7 +1218,7 @@ async function api(req, res, url) {
     if (!(r.loadout && (r.loadout[me.username] || []).includes(id))) return fail(res, 400, 'That card isn’t in your lineup for this game. Pick them in the lobby by tapping your name.');
     const lvl0 = Lv.lvOfCard(me, id), mine0 = ((r.cardUse || {})[g.gid || ''] || {})[me.username] || [], second = def.cls === 'champion' && lvl0 >= 8 && mine0.includes(id);      // level 8 champions: a second play in the same game, at double
     if (mine0.includes(id) && !second) return fail(res, 400, 'You already played that card this game.');
-    const T0 = Lv.levelsOf(me, id), cdMs = Lv.tracksOfId(id).includes('C') ? Lv.coolOf(T0.C) * 60000 : CARD_COOLDOWN;
+    const T0 = Lv.levelsOf(me, id), cdMs = Lv.coolFor(id, T0) * 60000;
     const now = Date.now(), last = (me.god || second) ? 0 : ((me.cardLast || {})[id] || 0); if (now - last < cdMs) { const m = Math.ceil((cdMs - (now - last)) / 60000); return fail(res, 400, 'You can play that card again in ' + (m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + ' min') + '.'); }
     g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
     r.cardUse = r.cardUse || {}; const used = (r.cardUse[g.gid] = r.cardUse[g.gid] || {}), mine = (used[me.username] = used[me.username] || []);
