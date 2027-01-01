@@ -2090,7 +2090,7 @@ function lvBar(){
   const pct=X.next?Math.max(0,Math.min(1,(X.xp-X.cur)/(X.next-X.cur))):1, M=Math.min(75,(Math.floor(X.L/5)+1)*5), cd=cardAtLv(M), lk=CARD_LOOK[cd.id]||['#ffc861',`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor" fill-opacity=".3"/></svg>`], nt=LADDER.find(e=>e.min===M);
   return `<button class="lvbar" data-act="lvpath" style="--c0:${c[0]};--c1:${c[1]};--c2:${c[2]};--g:${g}"><div class="lvbshine"></div>
     <div class="lvb ${cur?'':'lock'}">${badgeSvg(cur||LADDER[0],62,'',X.L)}</div>
-    <div class="lvm"><div class="lvt"><b>Level ${X.L}</b><span>${cur?cur.label.toUpperCase():'ROOKIE'}</span></div>
+    <div class="lvm"><div class="lvt"><b>Level ${X.L}</b></div>
       <div class="lvx"><i style="width:${(pct*100).toFixed(1)}%"></i></div>
       <div class="lvs"><span>${X.xp.toLocaleString()} XP</span><span>${X.next?(X.next-X.xp).toLocaleString()+' to Level '+(X.L+1):'MAX'}</span></div>
       </div></button>`;
