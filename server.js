@@ -125,10 +125,10 @@ function grantItems(u, type, mult) {       // returns a list of items; mult come
 }
 /* ---- daily chests (replace the wheel): every chest always has caps + XP, and may have a booster and a card ---- */
 const CHEST_TIERS = [       // every part is rolled on its own, so a chest can be just caps, just XP, any mix, and hold several cards
-  { id: 'common',    p: 62, caps: [25, 50],   xp: [10, 20],  boostP: .05, boost: [1.25, 1.5],       cards: { common: 86, rare: 13.5, epic: .5 } },
-  { id: 'rare',      p: 24, caps: [45, 80],  xp: [18, 30], boostP: .10, boost: [1.25, 1.75], cards: { common: 62, rare: 31, epic: 6.5, legendary: .5 } },
-  { id: 'epic',      p: 10, caps: [70, 115],  xp: [28, 43], boostP: .20, boost: [1.5, 2],      cards: { common: 38, rare: 42, epic: 17, legendary: 2.5, mythic: .25, cursed: .75 } },
-  { id: 'legendary', p: 4,  caps: [110, 150],  xp: [40, 50],   boostP: .45, boost: [1.75, 2.5],       cards: { common: 18, rare: 38, epic: 31, legendary: 10, mythic: 1.5, cursed: 1.5 } }
+  { id: 'common',    p: 50, caps: [25, 50],   xp: [10, 20],  boostP: .05, boost: [1.25, 1.5],       cards: { common: 86, rare: 13.5, epic: .5 } },
+  { id: 'rare',      p: 30, caps: [45, 80],  xp: [18, 30], boostP: .10, boost: [1.25, 1.75], cards: { common: 62, rare: 31, epic: 6.5, legendary: .5 } },
+  { id: 'epic',      p: 15, caps: [70, 115],  xp: [28, 43], boostP: .20, boost: [1.5, 2],      cards: { common: 38, rare: 42, epic: 17, legendary: 2.5, mythic: .25, cursed: .75 } },
+  { id: 'legendary', p: 5,  caps: [110, 150],  xp: [40, 50],   boostP: .45, boost: [1.75, 2.5],       cards: { common: 18, rare: 38, epic: 31, legendary: 10, mythic: 1.5, cursed: 1.5 } }
 ];
 const rint = (a, b, step) => a + step * Math.floor(Math.random() * ((b - a) / step + 1));
 function wpick(o) { const t = Object.values(o).reduce((a, b) => a + b, 0); let r = Math.random() * t; for (const k in o) { if ((r -= o[k]) < 0) return k; } return Object.keys(o)[0]; }
