@@ -96,10 +96,10 @@ function grantItems(u, type, mult) {       // returns a list of items; mult come
 }
 /* ---- daily chests (replace the wheel): every chest always has caps + XP, and may have a booster and a card ---- */
 const CHEST_TIERS = [       // every part is rolled on its own, so a chest can be just caps, just XP, any mix, and hold several cards
-  { id: 'common',    p: 62, caps: [25, 50],  capsP: .8,  xp: [10, 20], xpP: .7,  boostP: .05, boost: [1.25, 1.5],  n: [.55, .38, .07],      cards: { common: 86, rare: 13.5, epic: .5 } },
-  { id: 'rare',      p: 24, caps: [45, 80],  capsP: .85, xp: [18, 30], xpP: .75, boostP: .10, boost: [1.25, 1.75], n: [.35, .45, .17, .03], cards: { common: 62, rare: 31, epic: 6.5, legendary: .5 } },
-  { id: 'epic',      p: 10, caps: [70, 115], capsP: .9,  xp: [28, 43], xpP: .85, boostP: .20, boost: [1.5, 2],     n: [.15, .4, .33, .12],  cards: { common: 38, rare: 42, epic: 17, legendary: 2.5, mythic: .25, cursed: .75 } },
-  { id: 'legendary', p: 4,  caps: [110, 150], capsP: 1,  xp: [40, 50], xpP: 1,   boostP: .45, boost: [1.75, 2.5],  n: [0, .3, .4, .3],      cards: { common: 18, rare: 38, epic: 31, legendary: 10, mythic: 1.5, cursed: 1.5 } }
+  { id: 'common',    p: 62, caps: [25, 50],   xp: [10, 20],  boostP: .05, boost: [1.25, 1.5],       cards: { common: 86, rare: 13.5, epic: .5 } },
+  { id: 'rare',      p: 24, caps: [45, 80],  xp: [18, 30], boostP: .10, boost: [1.25, 1.75], cards: { common: 62, rare: 31, epic: 6.5, legendary: .5 } },
+  { id: 'epic',      p: 10, caps: [70, 115],  xp: [28, 43], boostP: .20, boost: [1.5, 2],      cards: { common: 38, rare: 42, epic: 17, legendary: 2.5, mythic: .25, cursed: .75 } },
+  { id: 'legendary', p: 4,  caps: [110, 150],  xp: [40, 50],   boostP: .45, boost: [1.75, 2.5],       cards: { common: 18, rare: 38, epic: 31, legendary: 10, mythic: 1.5, cursed: 1.5 } }
 ];
 const rint = (a, b, step) => a + step * Math.floor(Math.random() * ((b - a) / step + 1));
 function wpick(o) { const t = Object.values(o).reduce((a, b) => a + b, 0); let r = Math.random() * t; for (const k in o) { if ((r -= o[k]) < 0) return k; } return Object.keys(o)[0]; }
@@ -112,11 +112,9 @@ function chestCard(u, type) {
 function chestOpen(u) {
   syncBoost(u);
   const T = CHEST_TIERS.find(t => t.id === chestTierOf(u));
-  let caps = Math.random() < T.capsP ? rint(T.caps[0], T.caps[1], 5) : 0, xp = Math.random() < T.xpP ? rint(T.xp[0], T.xp[1], 5) : 0, boost = null, cards = [];
+  const caps = rint(T.caps[0], T.caps[1], 5), xp = rint(T.xp[0], T.xp[1], 5); let boost = null, cards = [];
   if (Math.random() < T.boostP) boost = +(T.boost[0] + .25 * Math.floor(Math.random() * ((T.boost[1] - T.boost[0]) / .25 + 1))).toFixed(2);
-  let r = Math.random(), n = 0; for (let k = 0; k < T.n.length; k++) { if ((r -= T.n[k]) < 0) { n = k; break; } }
-  for (let k = 0; k < n; k++) cards = cards.concat(chestCard(u, wpick(T.cards)));
-  if (!caps && !xp && !boost && !cards.length) caps = rint(T.caps[0], T.caps[1], 5);            // never an empty chest
+  if (Math.random() < .6) { const n = +wpick({ 1: 75, 2: 20, 3: 5 }); for (let k = 0; k < n; k++) cards = cards.concat(chestCard(u, wpick(T.cards))); }   // 60% of chests hold cards; tier decides the rarity odds
   if (caps) u.coinBonus = (u.coinBonus || 0) + caps; if (xp) u.xpBonus = (u.xpBonus || 0) + xp;
   if (boost) u.boostInv = (u.boostInv || []).concat([boost]).slice(-20);
   const tier = T.id; u.chestTier = null;
