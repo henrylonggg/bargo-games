@@ -207,7 +207,7 @@ function refundJoe(u) {                  // one-time: gives joe back what he pai
   if (Array.isArray(u.cards)) u.cards = u.cards.filter(c => c.id !== 'asshole');
 }
 /* ---- objectives: 10 progression stages, 3 daily tasks, and Season 1 (6 games x 4). None of them involve drinking ---- */
-const XPW_LAYOUT = [0.5, 'D', 1, 0.25, 2, 0.4, 3, 'D', 0.75, 1.5, 5, 10], XPW_WEIGHT = { 0.25: 18, 0.4: 16, 0.5: 14, 0.75: 12, 1: 9, 1.5: 6, 2: 4, 3: 2, 5: 1, 10: .5 };
+const XPW_LAYOUT = [3, 'D', 0.5, 1.25, 0.2, 2, 'D', 0.8, 1/3, 4/3, 0.75], XPW_W = [7.5, 9, 15, 5.5, 15, 7.5, 9, 5.5, 15, 5.5, 5.5];   // payout = bet x ratio (3:1, 2:1, 1:2, 1:3, 1:5, 5:4, 4:5, 4:3, 3:4); doubles 18% total
 const OBJ_XP = [40, 70, 100, 130, 160, 200, 240, 280, 320, 370], OBJ_YEAR = 2027, OBJ_MONTH = 0;
 const OBJ_WEEKS = Array.from({ length: 10 }, () => [1, 32]).map(([a, b]) => [Date.UTC(OBJ_YEAR, OBJ_MONTH, a, 5), Date.UTC(OBJ_YEAR, OBJ_MONTH, b, 5)]);      // US Eastern (EST) midnight
 const OBJ_GAMES = [
@@ -961,18 +961,18 @@ async function api(req, res, url) {
     const gain = n * (SELL[Lv.rarOf(id)] || 0); c.left -= n; me.coinBonus = (me.coinBonus || 0) + gain; save();
     return send(res, 200, { me: meView(me), gain, sold: n });
   }
-  if (p === '/wheel/xp') {            // the gem store XP wheel: every slice is XP; two Double slices (17.5% together) double every slice and respin
+  if (p === '/wheel/xp') {            // the gem store XP wheel: every slice is XP; two Double slices (18% together) double every slice and respin
     const bet = Math.floor(+b.bet / 50) * 50; if (!(bet >= 50) || bet > 25000) return fail(res, 400, 'Pick 50 to 25,000 gems.');
     if (coinsOf(me) < bet) return fail(res, 400, 'You need ' + bet.toLocaleString('en-US') + ' gems.');
-    const unit = bet / 5; me.coinSpent = (me.coinSpent || 0) + bet;
-    const W = XPW_LAYOUT.map(m => m === 'D' ? 8.75 : XPW_WEIGHT[m]), spins = []; let dbl = 0, xp = 0;
+    const unit = bet; me.coinSpent = (me.coinSpent || 0) + bet;
+    const W = XPW_W.slice(), spins = []; let dbl = 0, xp = 0;
     for (let g = 0; g < 8; g++) {
       const tw = W.reduce((a, w, i) => a + (XPW_LAYOUT[i] === 'D' && dbl >= 3 ? 0 : w), 0); let r = Math.random() * tw, idx = 0;
       for (let i = 0; i < W.length; i++) { const w = XPW_LAYOUT[i] === 'D' && dbl >= 3 ? 0 : W[i]; if ((r -= w) < 0) { idx = i; break; } }
       spins.push({ idx, dbl }); if (XPW_LAYOUT[idx] === 'D') { dbl++; continue; }
       xp = Math.max(1, Math.round(unit * XPW_LAYOUT[idx] * Math.pow(2, dbl))); break;
     }
-    if (!xp) { const i = XPW_LAYOUT.findIndex(m => m === 1); spins.push({ idx: i, dbl }); xp = Math.round(unit * Math.pow(2, dbl)); }
+    if (!xp) { const i = XPW_LAYOUT.findIndex(m => m === 0.5); spins.push({ idx: i, dbl }); xp = Math.round(unit * 0.5 * Math.pow(2, dbl)); }
     me.xpBonus = (me.xpBonus || 0) + xp; passSync(me); save();
     return send(res, 200, { bet, unit, layout: XPW_LAYOUT, spins, xp, me: meView(me) });
   }
