@@ -202,7 +202,7 @@ function objView(u) {
   const weeks = OBJ_WEEKS.map(([a, b], w) => {
     const items = OBJ_GAMES.map(G => { const id = 'w' + (w + 1) + G.g, target = G.t[w], cur = open && now >= a ? Math.min(target, (u.glog || []).filter(e => (e.kind || 'deathbox') === G.g && e.ts >= a && e.ts < b).reduce((s, e) => s + G.f(e), 0)) : 0;
       return { id, game: G.g, gname: G.name, text: G.text(target), target, cur, claimed: !!done[id], gems: OBJ_GEMS }; });
-    return { n: w + 1, label: OBJ_LABEL[w], state: now < a ? 'soon' : now >= b ? 'past' : 'live', done: items.filter(i => i.cur >= i.target).length, total: 6, items: open ? items : null };
+    return { n: w + 1, label: OBJ_LABEL[w], state: now < a ? 'soon' : now >= b ? 'past' : 'live', done: items.filter(i => i.cur >= i.target).length, total: 6, items: open ? items : null, bonus: open ? { ready: items.every(i => i.claimed), claimed: !!done['b' + (w + 1)] } : null };
   });
   return { month: 'January', open, weeks };
 }
@@ -708,8 +708,9 @@ async function api(req, res, url) {
   }
   if (p === '/level/skip') {
     const L = realLv(me); if (L >= 75) return fail(res, 400, 'You are already at the top level.');
-    const cost = skipCost(L + 1); if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' gems.');
-    me.coinSpent = (me.coinSpent || 0) + cost; me.xpBonus = (me.xpBonus || 0) + Math.max(0, Lv.xpFor(L + 1) - Lv.xpOf(me, gst, gxs)); passSync(me); save(); return send(res, 200, { me: meView(me) });
+    const T = Math.min(75, Math.max(L + 1, Math.floor(+b.to) || L + 1)); let cost = 0; for (let i = L + 1; i <= T; i++) cost += skipCost(i);
+    if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' gems.');
+    me.coinSpent = (me.coinSpent || 0) + cost; me.xpBonus = (me.xpBonus || 0) + Math.max(0, Lv.xpFor(T) - Lv.xpOf(me, gst, gxs)); passSync(me); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/game/unlock') {
     const ids = b.all ? Object.keys(GAME_LOCK) : [String(b.id || '')]; if (!ids.every(g => GAME_LOCK[g])) return fail(res, 400, 'Unknown game.');
@@ -727,6 +728,12 @@ async function api(req, res, url) {
     const it = objView(me).weeks.flatMap(w => w.items || []).find(x => x.id === String(b.id || '')); if (!it) return fail(res, 404, 'Unknown objective.');
     if (it.claimed) return fail(res, 400, 'Already claimed.'); if (it.cur < it.target) return fail(res, 400, 'Not finished yet.');
     me.objDone = me.objDone || {}; me.objDone[it.id] = 1; me.coinBonus = (me.coinBonus || 0) + OBJ_GEMS; save(); return send(res, 200, { gain: OBJ_GEMS, me: meView(me) });
+  }
+  if (p === '/obj/bonus') {
+    if (!isCreator(me)) return fail(res, 403, 'Objectives are not open yet.');
+    const w = objView(me).weeks.find(x => x.n === Math.floor(+b.n)); if (!w || !w.bonus) return fail(res, 404, 'Unknown week.');
+    if (w.bonus.claimed) return fail(res, 400, 'Already claimed.'); if (!w.bonus.ready) return fail(res, 400, 'Claim all 6 objectives first.');
+    me.objDone = me.objDone || {}; me.objDone['b' + w.n] = 1; if (!me.pq || typeof me.pq !== 'object') me.pq = {}; me.pq.epic = (me.pq.epic || 0) + 1; save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/pchest/open') {
     const tier = String(b.tier || ''), T = CHEST_TIERS.find(t => t.id === tier); passSync(me); const have = (me.pq || {})[tier] || 0; if (!T || have < 1) return fail(res, 400, 'No chests of that kind.');
