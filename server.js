@@ -658,7 +658,7 @@ async function api(req, res, url) {
     const t = user(String(b.u || '').trim());
     if (!t) return fail(res, 404, 'No such user.');
     if (p === '/admin/profile') {            // full profile + stats of any account, for the creator
-      return send(res, 200, { user: Object.assign({ username: t.username, gems: coinsOf(t), avaColor: t.avaColor || null, private: false, stats: t.stats, golf: gst(t), gx: gxs(t), r9: r9of(t), xp: Lv.xpOf(t, gst, gxs), cards: cardsPub(t), seen: t.seenCards || [] }, cosm(t)) });
+      return send(res, 200, { user: Object.assign({ username: t.username, glog: meView(t).glog, gems: coinsOf(t), avaColor: t.avaColor || null, private: false, stats: t.stats, golf: gst(t), gx: gxs(t), r9: r9of(t), xp: Lv.xpOf(t, gst, gxs), cards: cardsPub(t), seen: t.seenCards || [] }, cosm(t)) });
     }
     if (p === '/admin/gems') {
       if (!gemAdjust(t, b.amount)) return fail(res, 400, 'Enter a whole number. Use a minus sign to subtract.');
@@ -780,32 +780,33 @@ async function api(req, res, url) {
     r.cardPending = { seq: r.cardSeq, by: me.username, id, sec, targets: hit, closed: [], t: now };
     touch(r); save(); return send(res, 200, { me: meView(me), room: roomView(r, me.username) });
   }
+  if (p === '/game/manual' || p === '/game/remove') { var tg = (isCreator(me) && b.as && user(String(b.as))) || me; }
   if (p === '/game/manual') {               // edit the manual beers of one logged game (the only thing a log entry lets you change)
-    const e = (me.glog || []).find(x => x.id === String(b.id)); if (!e) return fail(res, 404, 'Game not found.');
+    const e = (tg.glog || []).find(x => x.id === String(b.id)); if (!e) return fail(res, 404, 'Game not found.');
     if (e.kind === 'tower') return fail(res, 400, 'Tipsy Tower has no beer counter.');
     const r2 = v => Math.round(v * 100) / 100, want = r2(Math.max(0, Math.min(200, +b.mb))); if (!isFinite(want)) return fail(res, 400, 'Bad request');
-    const rr1 = me.room && DB.rooms[me.room], d = bumpManual(me, e, want - (e.mb || 0), rr1 && rr1.game && rr1.game.gid === e.id ? rr1 : null);
-    me.stats.beers = Math.max(0, r2(me.stats.beers + d)); if (rr1 && rr1.game && rr1.game.gid === e.id) touch(rr1); save(); return send(res, 200, { me: meView(me) });
+    const rr1 = tg.room && DB.rooms[tg.room], d = bumpManual(tg, e, want - (e.mb || 0), rr1 && rr1.game && rr1.game.gid === e.id ? rr1 : null);
+    tg.stats.beers = Math.max(0, r2(tg.stats.beers + d)); if (rr1 && rr1.game && rr1.game.gid === e.id) touch(rr1); save(); return send(res, 200, tg === me ? { me: meView(me) } : { ok: true });
   }
   if (p === '/game/remove') {                 // take one logged game back out of this player's stats
-    const i = (me.glog || []).findIndex(x => x.id === String(b.id)); if (i < 0) return fail(res, 404, 'Game not found.');
-    const rm = me.glog[i], cur = me.room && DB.rooms[me.room] && DB.rooms[me.room].game;
+    const i = (tg.glog || []).findIndex(x => x.id === String(b.id)); if (i < 0) return fail(res, 404, 'Game not found.');
+    const rm = tg.glog[i], cur = tg.room && DB.rooms[tg.room] && DB.rooms[tg.room].game;
     if (cur && !cur.over && cur.gid === rm.id) return fail(res, 400, 'Finish or leave the game first.');
-    const st = me.stats, r2 = v => Math.round(v * 100) / 100, wasMax = rm.longest >= st.longest;
+    const st = tg.stats, r2 = v => Math.round(v * 100) / 100, wasMax = rm.longest >= st.longest;
     st.correct = Math.max(0, st.correct - rm.correct); st.wrong = Math.max(0, st.wrong - rm.wrong); st.count = Math.max(0, st.count - rm.count);
     st.hintGuesses = Math.max(0, (st.hintGuesses || 0) - (rm.hints || 0)); st.gamesFrac = Math.max(0, (st.gamesFrac || 0) - rm.frac);
     if (rm.counted) st.games = Math.max(0, st.games - 1);
     st.beers = Math.max(0, r2(st.beers - rm.beers));
-    if (rm.kind === 'golf') { const gs = gst(me); gs.holes = Math.max(0, gs.holes - (rm.gh || 0)); gs.sum -= (rm.gs || 0); gs.count = Math.max(0, gs.count - rm.count); gs.beers = Math.max(0, r2(gs.beers - rm.beers)); if (rm.counted) gs.games = Math.max(0, gs.games - 1);
-      const rest = me.glog.filter(x => x !== rm && x.kind === 'golf' && x.gl !== null && x.gl !== undefined); gs.low = rest.length ? Math.min(...rest.map(x => x.gl)) : null; gs.high = rest.length ? Math.max(...rest.map(x => x.gx)) : null; if (!gs.holes) { gs.low = null; gs.high = null; gs.sum = 0; } }
-    if (rm.kind === 'tower' || rm.kind === 'bus' || rm.kind === 'poker' || rm.kind === 'cross') { const X = gxs(me)[rm.kind]; X.count = Math.max(0, X.count - (rm.gxc || 0)); X.beers = Math.max(0, r2(X.beers - rm.beers));
+    if (rm.kind === 'golf') { const gs = gst(tg); gs.holes = Math.max(0, gs.holes - (rm.gh || 0)); gs.sum -= (rm.gs || 0); gs.count = Math.max(0, gs.count - rm.count); gs.beers = Math.max(0, r2(gs.beers - rm.beers)); if (rm.counted) gs.games = Math.max(0, gs.games - 1);
+      const rest = tg.glog.filter(x => x !== rm && x.kind === 'golf' && x.gl !== null && x.gl !== undefined); gs.low = rest.length ? Math.min(...rest.map(x => x.gl)) : null; gs.high = rest.length ? Math.max(...rest.map(x => x.gx)) : null; if (!gs.holes) { gs.low = null; gs.high = null; gs.sum = 0; } }
+    if (rm.kind === 'tower' || rm.kind === 'bus' || rm.kind === 'poker' || rm.kind === 'cross') { const X = gxs(tg)[rm.kind]; X.count = Math.max(0, X.count - (rm.gxc || 0)); X.beers = Math.max(0, r2(X.beers - rm.beers));
       if (rm.kind === 'tower') { X.pulls = Math.max(0, X.pulls - (rm.tp || 0)); X.falls = Math.max(0, X.falls - (rm.tf || 0)); }
       if (rm.kind === 'cross' && rm.cx) { X.h = Math.max(0, X.h - rm.cx.h); X.c = Math.max(0, X.c - rm.cx.c); }
       if (rm.kind === 'bus') X.won = Math.max(0, X.won - (rm.bw || 0));
       if (rm.kind === 'poker' && rm.pk) { X.solo.h = Math.max(0, X.solo.h - rm.pk.sh); X.solo.w = Math.max(0, X.solo.w - rm.pk.sw); X.multi.h = Math.max(0, X.multi.h - rm.pk.mh); X.multi.w = Math.max(0, X.multi.w - rm.pk.mw); } }
-    me.glog.splice(i, 1);
-    if (wasMax && rm.kind !== 'golf') st.longest = me.glog.reduce((m, x) => Math.max(m, x.longest), 0);
-    save(); return send(res, 200, { me: meView(me) });
+    tg.glog.splice(i, 1);
+    if (wasMax && rm.kind !== 'golf') st.longest = tg.glog.reduce((m, x) => Math.max(m, x.longest), 0);
+    save(); return send(res, 200, tg === me ? { me: meView(me) } : { ok: true });
   }
   if (p === '/stats/reset') { me.stats = blankStats(); me.glog = []; me.golf = blankGolf(); save(); return send(res, 200, { me: meView(me) }); }
   if (p === '/account/delete') {
