@@ -2361,7 +2361,7 @@ function lvBar(){
     <div class="lvb ${cur?'':'lock'}">${badgeSvg(cur||LADDER[0],62,'',X.L)}</div>
     <div class="lvm">
       <div class="lvx"><i style="width:${(pct*100).toFixed(1)}%"></i></div>
-      <div class="lvs"><span>${X.xp.toLocaleString()} XP</span><span>${X.next?`<span class="lvnx">${(()=>{ const nt2=t.nxt; return nt2?(Math.max(0,xpForLv(nt2.min)-X.xp)).toLocaleString()+' XP to '+nt2.label:(X.next-X.xp).toLocaleString()+' XP to Level '+(X.L+1); })()}</span>`:'MAX'}</span></div>
+      <div class="lvs"><span>${X.xp.toLocaleString()} XP</span><span>${X.next?`<span class="lvnx">${(()=>{ const nt2=t.nxt; return nt2?xpForLv(nt2.min).toLocaleString()+' XP to reach '+nt2.label:(X.next-X.xp).toLocaleString()+' XP to Level '+(X.L+1); })()}</span>`:'MAX'}</span></div>
       </div></button>`;
 }
 const PQT=['common','rare','epic','legendary','champion'];
