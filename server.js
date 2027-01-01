@@ -622,9 +622,15 @@ async function api(req, res, url) {
     const m = inv.splice(i, 1)[0]; me.boostInv = inv; addBoost(me, m, 2); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/chest/open') {
-    syncSpins(me); if (!spinView(me).ready) return fail(res, 400, 'No chests ready right now.');
-    const out = chestOpen(me); useSpin(me); save();
-    return send(res, 200, { reward: out, me: meView(me) });
+    syncSpins(me); const sv0 = spinView(me); if (!sv0.ready) return fail(res, 400, 'No chests ready right now.');
+    const kind = ['welcome', 'bonus', 'daily'].includes(b.kind) ? b.kind : null;
+    if (!kind) { const out = chestOpen(me); useSpin(me); save(); return send(res, 200, { reward: out, me: meView(me) }); }
+    const have = sv0[kind] || 0, n = Math.min(have, Math.max(1, Math.floor(+b.n) || 1)); if (n < 1) return fail(res, 400, 'No chests of that kind.');
+    const tot = { tier: null, caps: 0, xp: 0, boost: null, boosts: [], cards: [], n };
+    for (let i = 0; i < n; i++) { const r = chestOpen(me); if (!tot.tier) tot.tier = r.tier; tot.caps += r.caps; tot.xp += r.xp; if (r.boost) tot.boosts.push(r.boost);
+      r.cards.forEach(c => { const e = tot.cards.find(x => x.card === c.card); if (e) e.uses += c.uses; else tot.cards.push({ ...c }); });
+      if (kind === 'welcome') { me.welcomeLeft = Math.max(0, (me.welcomeLeft || 0) - 1); if (me.welcomeLeft === 0) me.chestAt = Date.now(); } else if (kind === 'bonus') me.bonusSpins = Math.max(0, (me.bonusSpins || 0) - 1); else me.chestAt = Date.now(); }
+    tot.boost = tot.boosts[0] || null; save(); return send(res, 200, { reward: tot, me: meView(me) });
   }
   if (p === '/schest/open') {
     const k = String(b.kind || ''), G = SCHEST[k]; if (!G) return fail(res, 400, 'Unknown chest.'); const n = Math.floor(+b.n || 1); if (!(n >= 1 && n <= 50)) return fail(res, 400, 'Pick 1 to 50 chests.');
