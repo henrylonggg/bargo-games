@@ -453,6 +453,11 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .game.golf .btn.gdis.on{background-image:linear-gradient(180deg,#2ff0a8,#0c9a63)!important;border-color:#9bffd6;color:#04210f;box-shadow:0 0 18px rgba(33,226,154,.7)}
 .btn.gdis[disabled]{opacity:1;filter:none}
 .ghud .gh b{white-space:nowrap}
+.lgc{display:block;width:100%;text-align:left;background:var(--s1,rgba(255,255,255,.05));border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;color:inherit;font:inherit;cursor:pointer}
+.lgc .lgh{display:flex;justify-content:space-between;align-items:baseline}.lgc .lgh b{font-family:var(--disp);font-size:17px}.lgc .lgh span,.lgc .lgw{font-size:12px;color:var(--mute)}
+.lgc .lgi{font-size:13px;margin:4px 0 8px}.lgc .lgm{font-size:12px;color:var(--mute);margin-top:6px}
+.lgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lgs>div{background:rgba(255,255,255,.05);border-radius:10px;padding:7px 4px;text-align:center}.lgs b{display:block;font-family:var(--disp);font-size:17px}.lgs span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.lged{display:flex;align-items:center;gap:8px;margin:8px 0}.lged .btn{flex:1;padding:10px 0}.lged b{flex:1.3;text-align:center;font-family:var(--disp);font-size:26px}
 .kfx{position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:kshake .78s linear 1}
 .kfx .kfl{position:absolute;inset:0;background:radial-gradient(circle at 50% 68%,rgba(255,46,77,.5),rgba(80,0,16,.72) 72%);animation:kflash 2.2s ease-out forwards}
 .kfx .kbar{position:absolute;left:0;right:0;bottom:36%;height:14px;background:linear-gradient(180deg,#5a3414,#2c1708);box-shadow:0 2px 0 #1a0c04,0 10px 26px rgba(0,0,0,.6);opacity:0;animation:kbarin .25s ease-out .05s forwards}
@@ -1130,6 +1135,7 @@ const BACK = `<svg class="bk" viewBox="0 0 100 140" xmlns="http://www.w3.org/200
 const SKULL = `<svg viewBox="0 0 64 64" width="84" height="84"><defs><linearGradient id="skg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffd2d8"/></linearGradient></defs><path fill="url(#skg)" d="M32 6C19 6 10 15 10 27c0 8 4 13 9 16v7c0 2 1 4 4 4h18c3 0 4-2 4-4v-7c5-3 9-8 9-16C54 15 45 6 32 6z"/><circle cx="23" cy="29" r="6.500" fill="#150206"/><circle cx="41" cy="29" r="6.500" fill="#150206"/><path d="M32 36l-4 8h8z" fill="#150206"/><path d="M25 50v6M32 50v6M39 50v6" stroke="#150206" stroke-width="2.400" stroke-linecap="round"/></svg>`;
 document.addEventListener('input',e=>{ const t=e.target; if(t&&(t.id==='uname'||t.id==='fsearch'||t.id==='admto')&&t.value!==t.value.toLowerCase()){ const p=t.selectionStart; t.value=t.value.toLowerCase(); try{ t.setSelectionRange(p,p); }catch(_){} } },true);
 const ICON = {
+  logs:'<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zm8 1.5V8h3.5zM8.5 12h7v1.6h-7zm0 3.4h7V17h-7z"/></svg>',
   users:'<svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm0 6h16v2H4zm0 6h16v2H4z"/></svg>',
   play:'<svg viewBox="0 0 24 24"><path d="M7 4.500v15a1 1 0 001.5.9l12-7.500a1 1 0 000-1.800l-12-7.500A1 1 0 007 4.500z"/></svg>',
   stats:'<svg viewBox="0 0 24 24"><path d="M4 20V11h4v9zm6 0V4h4v16zm6 0v-6h4v6z"/></svg>',
@@ -1302,18 +1308,18 @@ function vAuth(){
   if(a.step==='name') return `<div class="scr enter">${brand}
     <div class="seg2"><button class="${a.mode==='new'?'on':''}" data-act="authmode" data-m="new">Create account</button><button class="${a.mode==='login'?'on':''}" data-act="authmode" data-m="login">Log in</button></div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:6px">${a.mode==='new'?'Step 1 of 2 · Pick a username':'Welcome back'}</div>
-      <p class="muted" style="margin:0 0 14px">${a.mode==='new'?'This is how friends find you. Every username is one of a kind — no email needed.':'Enter your username, then your 6-digit passcode.'}</p>
+      <p class="muted" style="margin:0 0 14px">${a.mode==='new'?'This is how friends find you. Every username is one of a kind — no email needed.':'Enter your username, then your 4-digit passcode.'}</p>
       <input id="uname" class="field" maxlength="16" value="${esc(a.name)}" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="username" aria-label="Username">
       <div id="avail" style="margin-top:8px;min-height:20px;font-size:13px;font-weight:600">${availHtml(a)}</div></div>
     <div class="err" id="err">${esc(a.err)}</div>
     <button class="btn" data-act="authnext">Continue</button>
     <p class="muted" style="margin:0;text-align:center">Every username is unique across all of Bargo, and it frees up the moment an account is deleted. Apple &amp; Google sign-in comes later.</p></div>`;
-  const title = a.mode==='login'?'Enter your passcode':a.step==='pass'?'Create a 6-digit passcode':'Confirm your passcode';
+  const title = a.mode==='login'?'Enter your passcode':a.step==='pass'?'Create a 4-digit passcode':'Confirm your passcode';
   const sub = a.mode==='login'?'@'+esc(a.name):a.step==='pass'?'You’ll use this to get into @'+esc(a.name):'Type it once more';
   const key=k=>`<button class="key" data-act="key" data-k="${k}" aria-label="${k}">${k}</button>`;
   return `<div class="scr enter"><div class="top"><button class="btn ghost sm" data-act="authback">← Back</button></div>
     <div class="glass p" style="text-align:center;padding:26px 18px"><div class="eyebrow">${title}</div><div class="muted" style="margin-top:4px">${sub}</div>
-      <div class="dots" id="dots">${[0,1,2,3,4,5].map(i=>`<i class="${i<a.code.length?'f':''}"></i>`).join('')}</div>
+      <div class="dots" id="dots">${Array.from({length:a.mode==='login'?(a.plen||4):4},(_,i)=>`<i class="${i<a.code.length?'f':''}"></i>`).join('')}</div>
       <div class="err" id="err" style="min-height:20px">${esc(a.err)}</div></div>
     <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(key).join('')}<span></span>${key(0)}<button class="key del" data-act="keydel" aria-label="Delete">⌫</button></div></div>`;
 }
@@ -1325,7 +1331,7 @@ function vAdmin(){
 function tabbar(){
   const bd={};
   const t=(k,l)=>`<button class="${ui.tab===k?'on':''}" data-act="tab" data-k="${k}" aria-label="${l}">${ICON[k]}${l}${bd[k]?`<span class="nbdg">${bd[k]}</span>`:''}</button>`;
-  return `<div class="tabbar">${t('play','PLAY')}${t('stats','STATS')}${t('friends','FRIENDS')}${profile.creator?t('users','USERS'):''}</div>`;
+  return `<div class="tabbar">${t('play','PLAY')}${t('stats','STATS')}${t('logs','LOGS')}${t('friends','FRIENDS')}${profile.creator?t('users','USERS'):''}</div>`;
 }
 const gdiff = p => (p.beers||0) - p.count/COUNTS_PER_BEER;      // beers logged this game minus this game's estimate
 const fmtDiff = d => (d>0.005?'+':d<-0.005?'−':'')+Math.abs(d).toFixed(2);
@@ -1480,6 +1486,8 @@ function vHome(){
     <div class="minis"><div class="glass mini">${accB(st)}<span>Accuracy</span></div><div class="glass mini">${nb(st.count/COUNTS_PER_BEER,2)}<span>≈ Beers</span></div><div class="glass mini">${nb(gf(st),2)}<span>Games</span></div></div>
     <div class="soon"><div class="lock">${ICON.lock}</div><div><b style="color:var(--ink)">More games coming</b><div class="muted">New card games drop here. Every one feeds your stats.</div></div></div>
     <p class="muted" style="text-align:center;margin:0">Solo games are just for fun — stats and badges count when you play with 2+ players.</p>`;
+  } else if(ui.tab==='logs'){
+    body = vLogs();
   } else if(ui.tab==='users'&&profile.creator){
     body = vAdmin();
   } else if(ui.tab==='stats'){
@@ -1727,7 +1735,7 @@ function resetClient(){ setToken(null); profile=stubProfile(); session=null; ui.
 function signOut(){ const t=token; resetClient(); render(); if(t) fetch(API_BASE+'/api/logout',{method:'POST',headers:{Authorization:'Bearer '+t}}).catch(()=>{}); }
 function forceSignOut(){ if(!token) return; resetClient(); toast('You were signed out'); render(); }
 async function passDone(){
-  const a=ui.auth; if(!a||a.code.length<6||a.busy) return; a.busy=true;
+  const a=ui.auth; if(!a||a.code.length<(a.mode==='login'?(a.plen||4):4)||a.busy) return; a.busy=true;
   try{
     if(a.mode==='login'){
       const r=await api('POST','/login',{username:a.name,passcode:a.code});
@@ -1861,15 +1869,18 @@ const ACTIONS = {
     if(r.status===0) return setAuthErr(r.error);
     if(a.mode==='new'){ if(r.state==='taken') return setAuthErr('@'+v+' is already taken. Try another.'); }
     else if(r.state!=='taken') return setAuthErr('No account with that username.');
-    a.step='pass'; a.code=''; a.first=''; render();
+    a.plen=r.plen||4; a.step='pass'; a.code=''; a.first=''; render();
   },
   authback(){ const a=ui.auth; a.step='name'; a.code=''; a.first=''; a.err=''; render(); },
   key(d){
-    const a=ui.auth; if(!a||a.step==='name'||a.busy||a.code.length>=6) return;
+    const a=ui.auth; if(!a||a.step==='name'||a.busy||a.code.length>=(a.mode==='login'?(a.plen||4):4)) return;
     a.code+=d.k; a.err=''; setAuthErr(''); updDots(); buzz(6);
-    if(a.code.length===6) setTimeout(passDone,140);
+    if(a.code.length===(a.mode==='login'?(a.plen||4):4)) setTimeout(passDone,140);
   },
   keydel(){ const a=ui.auth; if(!a||a.busy) return; a.code=a.code.slice(0,-1); updDots(); },
+  logopen(d){ const e=(profile.glog||[]).find(x=>x.id===d.id); if(!e) return; ui.lgE={id:e.id,mb:e.mb||0}; lgModal(e); },
+  logstep(d){ if(!ui.lgE) return; ui.lgE.mb=Math.max(0,Math.round((ui.lgE.mb+(+d.d))*100)/100); const e=(profile.glog||[]).find(x=>x.id===ui.lgE.id); if(e) lgModal(e); },
+  async logsave(d){ if(!ui.lgE) return; const r=await api('POST','/game/manual',{id:d.id,mb:ui.lgE.mb}); if(r&&r.me){ applyMe(r.me); ui.lgE=null; modal(); toast('Log updated'); render(); } else { const x=$('#lg_err'); if(x) x.textContent=(r&&r.error)||'Couldn’t save that.'; } },
   tab(d){ ui.tab=d.k; ui.err=''; if(d.k==='users') admLoad(); render(); },
   admopen(d){ const u=(ui.adm&&ui.adm.users||[]).find(x=>x.username===d.n); if(!u) return; modal(`<h3 style="margin:0 0 4px">@${esc(u.username)}</h3>
       <div class="muted" style="margin-bottom:10px">${u.games} games · ${u.online?'in a game now':'offline'}</div>
@@ -1880,7 +1891,10 @@ const ACTIONS = {
       <input id="admto" class="field" maxlength="16" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="new username" aria-label="New username">
       <div class="err" id="adm_err"></div>
       <button class="btn" data-act="admrename" data-n="${esc(u.username)}">Change username</button>
+      ${u.username==='henry'?'':`<button class="btn ghost" style="color:#ff4d68" data-act="admdelask" data-n="${esc(u.username)}">Remove this user</button>`}
       <button class="btn ghost" data-act="closemodal">Done</button>`); },
+  admdelask(d){ modal(`<h3 style="margin:0 0 6px">Remove @${esc(d.n)}?</h3><div class="muted" style="margin-bottom:12px">Their account, stats, friends and logs are deleted for good. This can’t be undone.</div><div class="err" id="adm_err"></div><button class="btn cta" style="background:#e0203c" data-act="admdel" data-n="${esc(d.n)}">Yes, remove @${esc(d.n)}</button><button class="btn ghost" data-act="closemodal">Cancel</button>`); },
+  async admdel(d){ const r=await api('POST','/admin/delete',{u:d.n}); if(r&&r.users){ ui.adm.users=r.users; toast('@'+d.n+' removed'); modal(); render(); } else { const e=$('#adm_err'); if(e) e.textContent=(r&&r.error)||'Couldn’t remove that.'; } },
   async admtag(d){ const text=d.clear?'':(($('#admtag')||{}).value||''); const r=await api('POST','/admin/tag',{u:d.n,text}); if(r&&r.users){ ui.adm.users=r.users; toast(text?'Banner saved':'Banner removed'); modal(); render(); } else { const e=$('#adm_err'); if(e) e.textContent=(r&&r.error)||'Couldn’t save that.'; } },
   async admrename(d){ const to=(($('#admto')||{}).value||'').trim().toLowerCase(), e=$('#adm_err'); if(!NAME_RE.test(to)){ if(e) e.textContent='3–16 lowercase letters, numbers or underscores.'; return; }
     const r=await api('POST','/admin/rename',{u:d.n,to}); if(r&&r.users){ ui.adm.users=r.users; toast('@'+d.n+' is now @'+to); modal(); render(); } else if(e) e.textContent=(r&&r.error)||'Couldn’t change that.'; },
@@ -2764,7 +2778,7 @@ function vPoker(){
     body=`<div class="twfx pkd" style="min-height:150px;justify-content:center"><div class="eyebrow">DEALING…</div><div class="muted">Hand ${g.hand}</div></div>`;
   } else if(deciding){
     body=`<div class="twfx pkd"><div class="eyebrow">${PKLBL[g.phase]} · ${act.name===me?'YOUR CALL':'@'+esc(act.name)+'’S CALL'}</div>
-      ${hline}${odds}${may?`<div class="twgrid"><button class="btn" data-act="pkdec" data-c="stay">STAY</button><button class="btn ghost" data-act="pkdec" data-c="fold">FOLD${dry()?'':' · '+fmtCt(fc(g.phase),g)}</button></div>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}</div>`;
+      ${hline}${odds}${may?`<div class="twgrid"><button class="btn ghost" data-act="pkdec" data-c="fold">FOLD${dry()?'':' · '+fmtCt(fc(g.phase),g)}</button><button class="btn" data-act="pkdec" data-c="stay">STAY</button></div>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}</div>`;
   } else {
     const R=g.res||{rows:[]}, pend=g.pending||[], myP=pend.find(x=>twMay(x.name));
     body=`<div class="twfx pkd"><div class="eyebrow">${R.show?(g.house?'HOUSE '+esc((R.dealerHand||'').toUpperCase())+' · ':'')+'BEST '+esc((R.topHand||'').toUpperCase()):'EVERYONE FOLDED'}</div>
@@ -2833,20 +2847,34 @@ function ovGame(cls,name,logo,est,act,inner){
   return `<section class="og ${cls}"><div class="ogh">${logo}<h3 class="d">${name}</h3></div>${ovBeers(est,act)}<div class="ogl"></div><div class="ogs">${inner}</div></section>`; }
 const ovBig=(v,label,sub)=>`<div class="ogbig"><b>${v}</b><span>${label}</span>${sub?`<em>${sub}</em>`:''}</div>`;
 const pctB=(n,d)=>d?nb(n/d*100,1,'%'):'<b>—</b>';
-function ovLog(){
-  const L=profile.glog||[]; if(!L.length) return `<div class="glass gl2" style="margin-top:14px"><div class="eyebrow">Game log</div><div class="muted" style="margin-top:6px">Games that count toward your stats show up here, so you can remove one completely — including the beers you logged in it.</div></div>`;
-  const ago=t=>{ const d=Math.floor((Date.now()-t)/864e5); return d<=0?'Today':d===1?'Yesterday':new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'}); };
-  const NM={deathbox:'Deathbox',golf:'Golf',tower:'Tipsy Tower',bus:'Ride the Bus',poker:'Poker',cross:'Death Cross'};
-  return `<div class="glass gl2" style="margin-top:14px"><div class="eyebrow">Game log · tap ✕ to remove a game and its beers from your stats</div>${L.map(e=>{
-    const others=e.players.filter(n=>n!==profile.username).map(n=>'@'+n).join(', ');
-    const est=e.count/COUNTS_PER_BEER, k=e.kind||'deathbox'; let d;
-    if(k==='golf') d=`${e.gh} holes · avg ${e.gh?(e.gs/e.gh).toFixed(1):'—'} · ${(e.beers||0).toFixed(2)} drank`;
-    else if(k==='tower') d=`${e.tp} pulls · ${e.tf} collapse${e.tf===1?'':'s'} · ${(e.gxc/COUNTS_PER_BEER).toFixed(2)} est · ${(e.beers||0).toFixed(2)} drank`;
-    else if(k==='bus') d=`${e.bw} win${e.bw===1?'':'s'} · ${(e.gxc/COUNTS_PER_BEER).toFixed(2)} est · ${(e.beers||0).toFixed(2)} drank`;
-    else if(k==='cross'){ const q=e.cx||{h:0,c:0}; d=`${q.h?Math.round(q.c/q.h*100)+'%':'—'} accuracy · ${q.h} guesses · ${(e.gxc/COUNTS_PER_BEER).toFixed(2)} est · ${(e.beers||0).toFixed(2)} drank`; }
-    else if(k==='poker'){ const q=e.pk||{sh:0,sw:0,mh:0,mw:0}; d=`${q.sh+q.mh} hands · ${q.sw+q.mw} won · ${(e.gxc/COUNTS_PER_BEER).toFixed(2)} est · ${(e.beers||0).toFixed(2)} drank`; }
-    else { const tot=e.correct+e.wrong; d=`<em class="sym ok">✓</em> ${e.correct} <em class="sym no">✗</em> ${e.wrong} · ${tot?Math.round(e.correct/tot*100)+'%':'—'} · ${est.toFixed(2)} est · ${(e.beers||0).toFixed(2)} drank`; }
-    return `<div class="glrow"><div class="gm"><b>${NM[k]||k} · ${ago(e.ts)}${others?' · '+esc(others):''}${(k==='deathbox'||k==='golf')&&!e.counted?' <i>(unfinished)</i>':''}</b><span>${d}</span></div><button class="x" data-act="gamerm" data-id="${esc(e.id)}" aria-label="Remove game">✕</button></div>`; }).join('')}</div>`;
+const LG_NM={deathbox:'Deathbox',golf:'Golf',tower:'Tipsy Tower',bus:'Ride the Bus',poker:'Poker',cross:'Death Cross'};
+const lgAgo=t=>{ const d=Math.floor((Date.now()-t)/864e5), hm=new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); return (d<=0?'Today':d===1?'Yesterday':new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'}))+' · '+hm; };
+function lgNums(e){ const k=e.kind||'deathbox', C=COUNTS_PER_BEER; if(k==='tower') return null; const est=((k==='deathbox'||k==='golf')?e.count:(e.gxc||0))/C, act=e.beers||0; return {est,act,dif:act-est}; }
+function lgInfo(e){ const k=e.kind||'deathbox';
+  if(k==='golf') return `${e.gh} hole${e.gh===1?'':'s'} · avg ${e.gh?(e.gs/e.gh).toFixed(1):'—'}`;
+  if(k==='tower') return `${e.tp} pull${e.tp===1?'':'s'} · ${e.tf} collapse${e.tf===1?'':'s'}`;
+  if(k==='bus') return `${e.bw} win${e.bw===1?'':'s'}`;
+  if(k==='cross'){ const q=e.cx||{h:0,c:0}; return `${q.h?Math.round(q.c/q.h*100)+'%':'—'} accuracy · ${q.h} guesses`; }
+  if(k==='poker'){ const q=e.pk||{sh:0,sw:0,mh:0,mw:0}; return `${q.sh+q.mh} hands · ${q.sw+q.mw} won`; }
+  const tot=e.correct+e.wrong; return `✓ ${e.correct} · ✗ ${e.wrong} · ${tot?Math.round(e.correct/tot*100)+'%':'—'}`; }
+function lgStat(n){ return n?`<div class="lgs"><div><b>${n.est.toFixed(2)}</b><span>Estimated</span></div><div><b>${n.act.toFixed(2)}</b><span>Drank</span></div><div><b class="dif ${n.dif>0.005?'up':n.dif<-0.005?'dn':''}">${fmtDiff(n.dif)}</b><span>Variance</span></div></div>`:`<div class="muted" style="font-size:12px">No beer counter in Tipsy Tower</div>`; }
+function vLogs(){
+  const L=profile.glog||[];
+  if(!L.length) return `<div class="scr"><div class="eyebrow" style="margin:6px 4px 10px">Game logs</div><div class="glass gl2"><div class="muted">Every game that counts toward your stats shows up here. Tap a game to add or take away the beers you logged in it.</div></div></div>`;
+  return `<div class="scr"><div class="eyebrow" style="margin:6px 4px 10px">Game logs · ${L.length}</div>${L.map(e=>{
+    const k=e.kind||'deathbox', others=e.players.filter(n=>n!==profile.username).map(n=>'@'+n).join(', ');
+    return `<button class="lgc" data-act="logopen" data-id="${esc(e.id)}"><div class="lgh"><b>${LG_NM[k]||k}</b><span>${lgAgo(e.ts)}</span></div><div class="lgw">${esc(others||'Solo')}${(k==='deathbox'||k==='golf')&&!e.counted?' · <i>unfinished</i>':''}</div><div class="lgi">${lgInfo(e)}</div>${lgStat(lgNums(e))}${e.mb?`<div class="lgm">${e.mb.toFixed(2)} logged by hand</div>`:''}</button>`; }).join('')}</div>`;
+}
+function lgModal(e){
+  const k=e.kind||'deathbox', cur=(ui.lgE&&ui.lgE.id===e.id)?ui.lgE.mb:(e.mb||0), n=lgNums(e);
+  const live=n?{est:n.est,act:(e.beers||0)-(e.mb||0)+cur,dif:0}:null; if(live) live.dif=live.act-live.est;
+  modal(`<h3 style="margin:0">${LG_NM[k]||k}</h3><div class="muted" style="margin-bottom:8px">${lgAgo(e.ts)} · ${esc(e.players.filter(x=>x!==profile.username).map(x=>'@'+x).join(', ')||'Solo')}</div>
+    <div class="lgi" style="margin-bottom:8px">${lgInfo(e)}</div>${lgStat(live)}
+    ${k==='tower'?'':`<div class="eyebrow" style="margin-top:14px">Beers logged by hand</div>
+    <div class="lged"><button class="btn ghost" data-act="logstep" data-d="-1">−1</button><button class="btn ghost" data-act="logstep" data-d="-0.5">−½</button><b id="lgmb">${cur.toFixed(2)}</b><button class="btn ghost" data-act="logstep" data-d="0.5">+½</button><button class="btn ghost" data-act="logstep" data-d="1">+1</button></div>
+    <div class="muted" style="font-size:12px;margin:4px 0 10px">Only beers you logged yourself can change here. Counts and results stay as played.</div>
+    <div class="err" id="lg_err"></div><button class="btn cta" data-act="logsave" data-id="${esc(e.id)}">Save</button>`}
+    <button class="btn ghost" data-act="closemodal">${k==='tower'?'Close':'Cancel'}</button>`);
 }
 function ovBody(d,compact){
   const st=d.stats, G=d.golf||{holes:0,sum:0,count:0,beers:0}, X=d.gx||{}, T=X.tower||{}, B=X.bus||{}, P=X.poker||{solo:{},multi:{}}, K=X.cross||{}, C=COUNTS_PER_BEER, R9=d.r9||{n:0,low:null,avg:null};
@@ -2868,8 +2896,7 @@ function vOverall(){
   const st=profile.stats, L=(profile.glog||[]).filter(e=>e.kind==='golf'&&e.counted&&e.gh===9);
   const r9={n:L.length,low:L.length?Math.min(...L.map(e=>e.gs)):null,avg:L.length?L.reduce((a,e)=>a+e.gs,0)/L.length:null};
   return `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
-  ${ovBody({stats:st,golf:profile.golf,gx:profile.gx,r9})}
-  ${ovLog()}`;
+  ${ovBody({stats:st,golf:profile.golf,gx:profile.gx,r9})}`;
 }
 
 /* ============================ DEATH CROSS ============================ */

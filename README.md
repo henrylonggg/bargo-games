@@ -1,7 +1,7 @@
 # Bargo server
 
 One Node.js app (no dependencies) that serves the game **and** runs the backend:
-accounts (username + 6-digit passcode), friends, private/public profiles, rooms joined by
+accounts (username + 4-digit passcode), friends, private/public profiles, rooms joined by
 4-character access code, and the Deathbox rules (so nobody can cheat from their phone).
 
     public/index.html   the game (mobile web app)

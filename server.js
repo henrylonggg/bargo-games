@@ -107,7 +107,7 @@ const pub = (u, viewer) => (u.private && u !== viewer)
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
-    ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
+    ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
 function newToken(u) { const t = crypto.randomBytes(24).toString('hex'); DB.tokens[t] = u.username; return t; }
@@ -249,11 +249,34 @@ function canAct(r, u) {
   const actor = g.players[g.turn], seat = r.players.find(p => p.id === actor.id);
   return actor.name === u.username || !!(seat && seat.test && !seat.bot && r.host === u.username);
 }
+/* Manual beers: a logged beer belongs to the game you're in (every game except Tipsy Tower, which has no counter).
+   entry.mb is that game's manual total, and it's also part of entry.beers and of the per-game and overall stats. */
+function manualTarget(u) {
+  const r = u.room && DB.rooms[u.room], g = r && r.game; if (!g || !g.players.some(p => p.name === u.username)) return null;
+  const kind = g.kind || 'deathbox'; if (kind === 'tower') return null;
+  if (kind === 'deathbox' || kind === 'golf' ? g.solo : !keepStats(r, kind)) return null;
+  return { r, g, kind };
+}
+function bumpManual(u, e, delta, liveRoom) {          // change a game's manual beers by delta (never below 0); overall stats.beers is the caller's job
+  const r2 = v => Math.round(v * 100) / 100, old = e.mb || 0, now = Math.max(0, Math.min(200, r2(old + delta))), d = r2(now - old);
+  if (!d) return 0;
+  e.mb = now; e.beers = Math.max(0, r2((e.beers || 0) + d));
+  if (e.kind === 'golf') gst(u).beers = Math.max(0, r2(gst(u).beers + d)); else if (e.kind && e.kind !== 'deathbox') gxs(u)[e.kind].beers = Math.max(0, r2(gxs(u)[e.kind].beers + d));
+  const g = liveRoom && liveRoom.game, p = g && g.players.find(x => x.name === u.username); if (p) p.beers = Math.max(0, r2((p.beers || 0) + d));
+  return d;
+}
+function adminList() { return Object.values(DB.users).map(x => ({ username: x.username, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)); }
+function deleteUser(u) {
+  if (u.room) leaveRoom(u);
+  const k = key(u.username); delete DB.users[k];
+  Object.values(DB.users).forEach(x => { x.friends = drop(x.friends || [], u.username); });
+  Object.keys(DB.tokens).forEach(t => { if (key(DB.tokens[t]) === k) delete DB.tokens[t]; });
+}
 function entry(u, r) {                 // this player's log row for the game in room r (created on first activity)
   const g = r.game; g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
   if (!Array.isArray(u.glog)) u.glog = [];
   let e = u.glog.find(x => x.id === g.gid);
-  if (!e) { e = { id: g.gid, kind: g.kind || 'deathbox', gh: 0, gs: 0, gl: null, gx: null, ts: Date.now(), players: g.players.map(p => p.name), correct: 0, wrong: 0, count: 0, longest: 0, hints: 0, frac: 0, counted: false, beers: 0, tp: 0, tf: 0, bw: 0, gxc: 0, pk: { sh: 0, sw: 0, mh: 0, mw: 0 }, cx: { h: 0, c: 0 } }; u.glog.unshift(e); if (u.glog.length > 40) u.glog.length = 40; }
+  if (!e) { e = { id: g.gid, kind: g.kind || 'deathbox', gh: 0, gs: 0, gl: null, gx: null, ts: Date.now(), players: g.players.map(p => p.name), correct: 0, wrong: 0, count: 0, longest: 0, hints: 0, frac: 0, counted: false, beers: 0, mb: 0, tp: 0, tf: 0, bw: 0, gxc: 0, pk: { sh: 0, sw: 0, mh: 0, mw: 0 }, cx: { h: 0, c: 0 } }; u.glog.unshift(e); if (u.glog.length > 40) u.glog.length = 40; }
   return e;
 }
 function creditProgress(r) {            // fractional-game credit + finished-game count, for every real player
@@ -283,14 +306,14 @@ async function api(req, res, url) {
     const buf = Buffer.from(u.photo.split(',')[1], 'base64');
     res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=31536000, immutable' }); return res.end(buf);
   }
-  if (p === '/check') { const v = (q.get('u') || '').trim().toLowerCase(); return send(res, 200, { state: !NAME_RE.test(v) ? 'invalid' : (user(v) || Bots.isBotName(v)) ? 'taken' : 'ok' }); }
+  if (p === '/check') { const v = (q.get('u') || '').trim().toLowerCase(); const cu = user(v); return send(res, 200, { state: !NAME_RE.test(v) ? 'invalid' : (cu || Bots.isBotName(v)) ? 'taken' : 'ok', plen: cu ? (cu.pl || 6) : 4 }); }
   if (p === '/signup') {
     const name = String(b.username || '').trim().toLowerCase(), pass = String(b.passcode || '');
     if (!NAME_RE.test(name)) return fail(res, 400, '3–16 lowercase letters, numbers or underscores.');
-    if (!/^\d{6}$/.test(pass)) return fail(res, 400, 'Passcode must be 6 digits.');
+    if (!/^\d{4}$/.test(pass)) return fail(res, 400, 'Passcode must be 4 digits.');
     if (user(name) || Bots.isBotName(name)) return fail(res, 409, '@' + name + ' is already taken.');
     const salt = crypto.randomBytes(16).toString('hex');
-    const u = { username: name, salt, hash: hashPass(pass, salt), avaColor: null, stats: blankStats(), friends: [], room: null, created: Date.now() };
+    const u = { username: name, salt, hash: hashPass(pass, salt), pl: 4, avaColor: null, stats: blankStats(), friends: [], room: null, created: Date.now() };
     DB.users[key(name)] = u; const token = newToken(u); save();
     return send(res, 200, { token, me: meView(u) });
   }
@@ -298,7 +321,7 @@ async function api(req, res, url) {
     const u = user(b.username), k = key(b.username), f = fails[k] || (fails[k] = { n: 0, until: 0 });
     if (f.until > Date.now()) return fail(res, 429, 'Too many wrong passcodes. Try again in ' + Math.ceil((f.until - Date.now()) / 1000) + ' seconds.');
     if (!u) return fail(res, 404, 'No account with that username.');
-    const ok = /^\d{6}$/.test(String(b.passcode)) && crypto.timingSafeEqual(Buffer.from(hashPass(String(b.passcode), u.salt), 'hex'), Buffer.from(u.hash, 'hex'));
+    const ok = /^\d{4,6}$/.test(String(b.passcode)) && crypto.timingSafeEqual(Buffer.from(hashPass(String(b.passcode), u.salt), 'hex'), Buffer.from(u.hash, 'hex'));
     if (!ok) { f.n++; if (f.n >= 5) { f.until = Date.now() + 30000; f.n = 0; return fail(res, 429, 'Too many wrong passcodes. Try again in 30 seconds.'); } return fail(res, 401, 'Wrong passcode. ' + (5 - f.n) + ' tries left.'); }
     f.n = 0; return send(res, 200, { token: newToken(u), me: meView(u) });
   }
@@ -317,6 +340,10 @@ async function api(req, res, url) {
       if (isCreator(t)) return fail(res, 400, 'The creator doesn’t take a tag.');
       const text = String(b.text || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16); t.tag = text || null; save();
       return send(res, 200, { users: Object.values(DB.users).map(x => ({ username: x.username, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)) });
+    }
+    if (p === '/admin/delete') {
+      if (isCreator(t)) return fail(res, 400, 'The creator account can’t be removed.');
+      deleteUser(t); save(); return send(res, 200, { users: adminList() });
     }
     if (p === '/admin/rename') {
       const to = String(b.to || '').trim().toLowerCase();
@@ -366,19 +393,32 @@ async function api(req, res, url) {
     { const rr0 = me.room && DB.rooms[me.room]; if (rr0 && rr0.game && rr0.opts && rr0.opts.noDrink) return fail(res, 400, 'Drinking is off in this game.'); }            // manual beer log. 'add' takes an amount 0.01–1 (hold the glass: halfway = 0.5); 'remove' undoes the last entry
     const now = Date.now(), r2 = v => Math.round(v * 100) / 100; me.stats.beers = Math.max(0, r2(+me.stats.beers || 0));
     if (!Array.isArray(me.beerLog)) me.beerLog = [];
+    if (!Array.isArray(me.beerLogG)) me.beerLogG = [];
+    if (me.beerLogG.length !== me.beerLog.length) me.beerLogG = me.beerLog.map(() => null);
     if (b.op === 'add') {
       const amt = r2(Math.max(0, Math.min(1, +b.amt)));
       if (!(amt >= 0.01)) return fail(res, 400, 'Hold a little longer.');
       if (now - (lastBeer[me.username] || 0) < 400) return fail(res, 429, 'Slow down.');
-      lastBeer[me.username] = now; me.stats.beers = Math.min(100000, r2(me.stats.beers + amt)); me.beerLog.push(amt); if (!Array.isArray(me.beerLogK)) me.beerLogK = []; const gg0 = gpOf(me), rg0 = gg0 && DB.rooms[me.room], isG = !!(rg0 && rg0.game.kind === 'golf' && !rg0.game.solo); const rgx = me.room && DB.rooms[me.room], gk = (rgx && rgx.game && ['tower', 'bus', 'poker', 'cross'].includes(rgx.game.kind) && keepStats(rgx, rgx.game.kind)) ? rgx.game.kind : null; me.beerLogK.push(gk ? gk[0] === 't' ? 't' : gk[0] === 'b' ? 'b' : gk[0] === 'c' ? 'c' : 'p' : isG ? 'g' : 'd'); if (gk) { gxs(me)[gk].beers = r2(gxs(me)[gk].beers + amt); const e1 = entry(me, rgx); e1.beers = r2(e1.beers + amt); } if (isG) gst(me).beers = r2(gst(me).beers + amt); if (me.beerLog.length > 30) { me.beerLog.shift(); me.beerLogK.shift(); }
-      if (gpOf(me)) { gpOf(me).beers = r2((gpOf(me).beers || 0) + amt); const rr0 = DB.rooms[me.room]; if (rr0 && !rr0.game.solo) { const e0 = entry(me, rr0); e0.beers = r2(e0.beers + amt); } }                 // also counts toward the game they're in
+      lastBeer[me.username] = now;
+      const tg = manualTarget(me), e = tg ? entry(me, tg.r) : null;
+      me.stats.beers = Math.min(100000, r2(me.stats.beers + amt)); if (e) bumpManual(me, e, amt, tg.r); else { const gp = gpOf(me); if (gp) gp.beers = r2((gp.beers || 0) + amt); }
+      me.beerLog.push(amt); me.beerLogG.push(e ? e.id : null); if (me.beerLog.length > 30) { me.beerLog.shift(); me.beerLogG.shift(); }
     } else if (b.op === 'remove') {
-      const kk = (Array.isArray(me.beerLogK) && me.beerLogK.length === me.beerLog.length) ? me.beerLogK.pop() : null; const last = me.beerLog.length ? me.beerLog.pop() : Math.min(1, me.stats.beers); if (kk === 'g') gst(me).beers = Math.max(0, r2(gst(me).beers - last)); if (kk === 't' || kk === 'b' || kk === 'p' || kk === 'c') { const k2 = { t: 'tower', b: 'bus', p: 'poker', c: 'cross' }[kk]; gxs(me)[k2].beers = Math.max(0, r2(gxs(me)[k2].beers - last)); const rg2 = me.room && DB.rooms[me.room]; if (rg2 && rg2.game && rg2.game.kind === k2 && keepStats(rg2, k2)) { const e2 = entry(me, rg2); e2.beers = Math.max(0, r2(e2.beers - last)); } }       // older totals with no log: take off up to one beer
-      me.stats.beers = Math.max(0, r2(me.stats.beers - last));
-      if (gpOf(me)) { gpOf(me).beers = Math.max(0, r2((gpOf(me).beers || 0) - last)); const rr0 = DB.rooms[me.room]; if (rr0 && !rr0.game.solo) { const e0 = entry(me, rr0); e0.beers = Math.max(0, r2(e0.beers - last)); } }
+      const last = me.beerLog.length ? me.beerLog.pop() : Math.min(1, me.stats.beers), gid = me.beerLogG.length ? me.beerLogG.pop() : null;
+      const e = gid && (me.glog || []).find(x => x.id === gid), rr1 = me.room && DB.rooms[me.room];
+      const took = e ? -bumpManual(me, e, -last, rr1 && rr1.game && rr1.game.gid === gid ? rr1 : null) : last;      // if the game's manual beers were already edited down, only take off what's left
+      if (!e) { const gp = gpOf(me); if (gp) gp.beers = Math.max(0, r2((gp.beers || 0) - last)); }
+      me.stats.beers = Math.max(0, r2(me.stats.beers - took));
     } else return fail(res, 400, 'Bad request');
     const rr = me.room && DB.rooms[me.room]; if (rr) touch(rr);
     save(); return send(res, 200, { me: meView(me) });
+  }
+  if (p === '/game/manual') {               // edit the manual beers of one logged game (the only thing a log entry lets you change)
+    const e = (me.glog || []).find(x => x.id === String(b.id)); if (!e) return fail(res, 404, 'Game not found.');
+    if (e.kind === 'tower') return fail(res, 400, 'Tipsy Tower has no beer counter.');
+    const r2 = v => Math.round(v * 100) / 100, want = r2(Math.max(0, Math.min(200, +b.mb))); if (!isFinite(want)) return fail(res, 400, 'Bad request');
+    const rr1 = me.room && DB.rooms[me.room], d = bumpManual(me, e, want - (e.mb || 0), rr1 && rr1.game && rr1.game.gid === e.id ? rr1 : null);
+    me.stats.beers = Math.max(0, r2(me.stats.beers + d)); if (rr1 && rr1.game && rr1.game.gid === e.id) touch(rr1); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/game/remove') {                 // take one logged game back out of this player's stats
     const i = (me.glog || []).findIndex(x => x.id === String(b.id)); if (i < 0) return fail(res, 404, 'Game not found.');
@@ -626,4 +666,9 @@ const server = http.createServer(async (req, res) => {
   } catch (e) { console.error(e); if (!res.headersSent) fail(res, 500, 'Server error'); }
 });
 setInterval(() => { const cut = Date.now() - 12 * 3600e3; Object.values(DB.rooms).forEach(r => { if ((r.touched || 0) < cut) deleteRoom(r.code); }); }, 600000).unref();
-load().then(() => { Object.values(DB.rooms).forEach(botSched); return server.listen(PORT, () => console.log('Bargo server on :' + PORT + (REMOTE ? ' (' + STORE + ' storage)' : ' (file storage: ' + DATA_DIR + ')'))); });
+load().then(() => {
+  if (!DB.flags) DB.flags = {};
+  if (!DB.flags.purgedDb) {                                   // one-time clean-up of the @db… accounts
+    const gone = Object.values(DB.users).filter(u => /^db/i.test(u.username) && !isCreator(u)); gone.forEach(deleteUser); DB.flags.purgedDb = true; save(); console.log('removed ' + gone.length + ' @db… accounts');
+  }
+  Object.values(DB.rooms).forEach(botSched); return server.listen(PORT, () => console.log('Bargo server on :' + PORT + (REMOTE ? ' (' + STORE + ' storage)' : ' (file storage: ' + DATA_DIR + ')'))); });
