@@ -1442,24 +1442,33 @@ const minorAtLv = L => { const M=(profile.cardAll||[]).filter(c=>c.kind==='minor
 const cardAtLv = M => { const C=(profile.cardCat&&profile.cardCat.length)?profile.cardCat:[{id:'?',name:'Card'}]; return C[(M/5-1)%C.length]; };
 const lvOf = n => n===profile.username ? ((profile.level&&!profile.level.zero&&profile.level.L)||0) : ((dbUser(n)||{}).lv||0);
 function badgeSvg(e,size,cls,lvl){
-  const t=e.t, id='b'+uid(), [a,b,c]=t.c, wings=t.id==='diamond'||t.id==='legend', crown=t.id==='legend';
-  const star='<path d="M50 23l3.4 7 7.7 1.1-5.6 5.4 1.3 7.7L50 40.6l-6.8 3.6 1.3-7.7-5.6-5.4 7.7-1.1z" fill="url(#'+id+'n)"/>';
-  const wing='<g fill="url(#'+id+'r)" stroke="#12060a" stroke-opacity=".55" stroke-width="1"><path d="M13 36C-4 24-17 42-11 62c6-6 11-8 19-6C1 50 3 44 14 46z"/><path d="M13 50C-1 44-9 56-5 70c5-4 9-5 15-3-5-4-4-9 4-10z" opacity=".85"/></g>';
-  const crn='<path d="M30 8L33 -8 42 1 50 -14 58 1 67 -8 70 8Z" fill="url(#'+id+'n)" stroke="#7a4a00" stroke-width="1.2" stroke-linejoin="round"/><circle cx="50" cy="-9" r="2.4" fill="#ff2e4d"/><circle cx="34" cy="-4" r="1.8" fill="#ff2e4d"/><circle cx="66" cy="-4" r="1.8" fill="#ff2e4d"/>';
-  const num = t.id==='legend'?'MAX':String(lvl!=null?lvl:e.min), fs = num.length>2?25:num.length>1?30:34;
-  const w=size, hgt=Math.round(size*146/136);
+  const t=e.t, id='b'+uid(), [a,b,c]=t.c, tid=t.id, rank=['bronze','silver','gold','platinum','diamond','legend'].indexOf(tid);
+  const wings=rank>=4, crown=tid==='legend', blades=rank>=2, P='M50 3L91 15V56C91 85 70 105 50 113 30 105 9 85 9 56V15Z';
+  const wing='<g fill="url(#'+id+'r)" stroke="#12060a" stroke-opacity=".55" stroke-width="1"><path d="M13 36C-4 24-17 42-11 62c6-6 11-8 19-6C1 50 3 44 14 46z"/><path d="M13 50C-1 44-9 56-5 70c5-4 9-5 15-3-5-4-4-9 4-10z" opacity=".85"/><path d="M14 30C2 14-9 20-8 34" fill="none" stroke="'+t.n[0]+'" stroke-opacity=".6" stroke-width="1.4"/></g>';
+  const blade='<path d="M12 28L-7 18 1 40 10 44Z" fill="url(#'+id+'r)" stroke="#12060a" stroke-opacity=".55" stroke-width="1"/><path d="M10 52L-9 50 0 68 10 70Z" fill="url(#'+id+'r)" stroke="#12060a" stroke-opacity=".55" stroke-width="1" opacity=".9"/>';
+  const crn='<path d="M28 9L31 -9 41 1 50 -16 59 1 69 -9 72 9Z" fill="url(#'+id+'n)" stroke="#7a4a00" stroke-width="1.2" stroke-linejoin="round"/><circle cx="50" cy="-11" r="2.6" fill="#ff2e4d"/><circle cx="33" cy="-5" r="2" fill="#ff2e4d"/><circle cx="67" cy="-5" r="2" fill="#ff2e4d"/><path d="M31 3H69" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/>';
+  const num = tid==='legend'?'MAX':String(lvl!=null?lvl:e.min), n=num.length, fs = tid==='legend'?27:n>2?28:n>1?40:50, ty = tid==='legend'?78:n>1?79:82;
+  const w=size, hgt=Math.round(size*146/136), sweep=size>=36?`<g clip-path="url(#${id}c)"><rect y="-10" width="16" height="140" fill="#fff" opacity=".0" transform="skewX(-18)"><animate attributeName="x" values="-50;130" dur="3.4s" begin="${(Math.random()*2.4).toFixed(2)}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.42;0" dur="3.4s" begin="${(Math.random()*2.4).toFixed(2)}s" repeatCount="indefinite"/></rect></g>`:'';
   return `<svg class="bdg ${cls||''}" style="--tg:${t.g}" width="${w}" height="${hgt}" viewBox="-18 -22 136 146" role="img" aria-label="${e.label} badge"><defs>
-    <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>
-    <linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#14060b"/></linearGradient>
-    <linearGradient id="${id}n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.n[0]}"/><stop offset="1" stop-color="${t.n[1]}"/></linearGradient></defs>
-    ${wings?wing+'<g transform="translate(100 0) scale(-1 1)">'+wing+'</g>':''}
-    <path d="M50 3L91 15V56C91 85 70 105 50 113 30 105 9 85 9 56V15Z" fill="url(#${id}r)" stroke="#12060a" stroke-opacity=".6" stroke-width="1.5"/>
-    <path d="M50 3L91 15V56C91 85 70 105 50 113 30 105 9 85 9 56V15Z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".8" transform="translate(50 58) scale(.985) translate(-50 -58)"/>
-    <g transform="translate(50 58) scale(.8) translate(-50 -58)"><path d="M50 3L91 15V56C91 85 70 105 50 113 30 105 9 85 9 56V15Z" fill="url(#${id}f)" stroke="${a}" stroke-opacity=".75" stroke-width="2.2"/></g>
-    <path d="M24 20L50 12 76 20V42C62 36 38 36 24 42Z" fill="#fff" opacity=".1"/>
-    ${star}
-    <text x="50" y="${fs>30?82:80}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="url(#${id}n)" style="font-family:var(--disp);letter-spacing:.02em" stroke="#12060a" stroke-opacity=".5" stroke-width=".8" paint-order="stroke">${num}</text>
-    ${crown?crn:''}</svg>`;
+    <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>
+    <linearGradient id="${id}q" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+    <linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b}" stop-opacity=".55"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="#0d0408"/></linearGradient>
+    <linearGradient id="${id}n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${t.n[0]}"/><stop offset="1" stop-color="${t.n[1]}"/></linearGradient>
+    <radialGradient id="${id}h" cx=".5" cy=".28" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <clipPath id="${id}c"><path d="${P}"/></clipPath></defs>
+    ${wings?wing+'<g transform="translate(100 0) scale(-1 1)">'+wing+'</g>':blades?'<g>'+blade+'</g><g transform="translate(100 0) scale(-1 1)">'+blade+'</g>':''}
+    <path d="${P}" fill="url(#${id}r)" stroke="#12060a" stroke-opacity=".7" stroke-width="1.6"/>
+    <g transform="translate(50 58) scale(.93) translate(-50 -58)"><path d="${P}" fill="url(#${id}q)" stroke="#12060a" stroke-opacity=".55" stroke-width="1.2"/></g>
+    <path d="${P}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".9" transform="translate(50 58) scale(.985) translate(-50 -58)"/>
+    <g transform="translate(50 58) scale(.84) translate(-50 -58)"><path d="${P}" fill="url(#${id}f)" stroke="${a}" stroke-opacity=".9" stroke-width="2.4"/><path d="${P}" fill="url(#${id}h)"/></g>
+    <g clip-path="url(#${id}c)" opacity=".9"><path d="M50 14L22 58 50 104 78 58Z" fill="#fff" opacity=".06"/><path d="M50 14L50 104M22 58H78" stroke="#fff" stroke-opacity=".1" stroke-width="1"/><path d="M9 20L91 100M91 20L9 100" stroke="#fff" stroke-opacity=".05" stroke-width="1.4"/></g>
+    <path d="M24 20L50 12 76 20V40C62 35 38 35 24 40Z" fill="#fff" opacity=".13"/>
+    <path d="M50 15l7.5 8.5L50 38l-7.5-14.5z" fill="url(#${id}n)" stroke="#12060a" stroke-opacity=".6" stroke-width="1"/><path d="M42.5 23.5H57.5M50 15V38" stroke="#fff" stroke-opacity=".45" stroke-width=".7"/>
+    <circle cx="21" cy="33" r="2.3" fill="url(#${id}n)" stroke="#12060a" stroke-opacity=".5" stroke-width=".6"/><circle cx="79" cy="33" r="2.3" fill="url(#${id}n)" stroke="#12060a" stroke-opacity=".5" stroke-width=".6"/>
+    <text x="50" y="${ty+2.5}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#000" fill-opacity=".55" style="font-family:var(--disp)">${num}</text>
+    <text x="50" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="url(#${id}n)" style="font-family:var(--disp);letter-spacing:.01em" stroke="#12060a" stroke-opacity=".65" stroke-width="1.4" paint-order="stroke">${num}</text>
+    <path d="M38 99H62" stroke="${t.n[0]}" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>
+    ${sweep}${crown?crn:''}</svg>`;
 }
 function effTier(st,name){ return tierOfLv(lvOf(name)); }
 const isCreatorName = n => { const u=dbUser(n); return !!(u&&u.creator) || ukey(n)===CREATOR; };
