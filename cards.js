@@ -70,7 +70,7 @@ const SPECIAL = [
   { id: 'asshole', name: 'Asshole', target: 'all', sec: 0, whole: 1, text: 'Everyone else finishes a full beer. The app can’t time it, so it is on the honor system.' },
   { id: 'curse', name: 'Cursed Card', target: 'self', sec: 5, text: 'Bad luck. Play it on yourself: drink for {s} seconds.' }
 ];
-const RARITY = { common: { name: 'Common', col: '#2bf09a' }, rare: { name: 'Rare', col: '#3fa7ff' }, epic: { name: 'Epic', col: '#b45cff' }, legendary: { name: 'Legendary', col: '#ffb627' }, mythic: { name: 'Mythic', col: '#ff3d81' }, cursed: { name: 'Cursed', col: '#7fd94f' } };
+const RARITY = { common: { name: 'Common', col: '#2bf09a' }, rare: { name: 'Rare', col: '#3fa7ff' }, epic: { name: 'Epic', col: '#b45cff' }, legendary: { name: 'Legendary', col: '#ffb627' }, mythic: { name: 'Mythic', col: '#ff3d81' }, cursed: { name: 'Cursed', col: '#ff8a1f' } };
 const RARE_IDS = ['pass', 'sip', 'dodge', 'reverse'];
 const rarOf = id => (id === 'wild' || id === 'asshole') ? 'mythic' : id === 'curse' ? 'cursed' : (id === 'finish' || id === 'reverse' || id === 'waterfall' || id === 'takeover' || BONUS.some(c => c.id === id)) ? 'legendary' : MINOR.some(c => c.id === id) ? 'common' : RARE_IDS.includes(id) ? 'rare' : 'epic';
 const ALL = () => CATALOG.concat(BONUS, MINOR, SPECIAL);
