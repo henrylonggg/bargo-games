@@ -78,12 +78,12 @@ const DEFS = [
   D('uncommon', 'bard', 'Bard', 5, 'Pick a player to answer everything in rhyme for the whole game. Every miss is {s} seconds.', { tr: ['C', 'U', 'D'], whole: 1, ic: 'note' }),
 
   /* ---- CHAMPION: level 8 lets you play it twice a game, and the second play hits DOUBLE, blocked or not ---- */
-  D('champion', 'twin', 'Twin Strike', 8, 'Pick a player to drink for {s} seconds. Level 8: play it twice in a game, and the second hit is double.', { ic: 'twin' }),
-  D('champion', 'meteor', 'Meteor', 9, 'Pick a player to take a {s}-second hit. Level 8: play it twice, the second is double.', { ic: 'meteor' }),
-  D('champion', 'thunder', 'Thunder Clap', 8, 'Pick a player to drink {s} seconds, and everyone else drinks 3 seconds with a clap. Second play is double.', { ic: 'bolt' }),
+  D('legendary', 'twin', 'Twin Strike', 8, 'Pick a player to drink for {s} seconds.', { ic: 'twin' }),
+  D('legendary', 'meteor', 'Meteor', 9, 'Pick a player to take a {s}-second hit.', { ic: 'meteor' }),
+  D('epic', 'thunder', 'Thunder Clap', 8, 'Pick a player to drink {s} seconds, and everyone else drinks 3 seconds with a clap.', { ic: 'bolt' }),
   D('champion', 'dragon', 'Dragon’s Breath', 10, 'Pick a player to chug for {s} seconds with no breaks. Second play is double.', { ic: 'dragon' }),
-  D('champion', 'phoenix', 'Phoenix', 8, 'Pick a player to drink {s} seconds. If they block it, the card flies back to you. Second play is double.', { refund: 1, ic: 'phoenix' }),
-  D('champion', 'eclipse', 'Eclipse', 8, 'Pick a player to sit out their next turn and drink {s} seconds. Second play is double.', { tr: ['S', 'U', 'D'], skip: 1, ic: 'eclipse' }),
+  D('legendary', 'phoenix', 'Phoenix', 8, 'Pick a player to drink {s} seconds. If they block it, the card flies back to you.', { refund: 1, ic: 'phoenix' }),
+  D('epic', 'eclipse', 'Eclipse', 8, 'Pick a player to sit out their next turn and drink {s} seconds.', { tr: ['S', 'U', 'D'], skip: 1, ic: 'eclipse' }),
   D('champion', 'apex', 'Apex', 0, 'Pick a player to drink half a beer. Second play is a whole beer.', { beer: 'half', ic: 'apex' }),
   D('champion', 'warlord', 'Warlord', 0, 'For the whole game: whenever you are hit, the player you pick drinks too.', { whole: 1, ic: 'warlord' })
 ];
