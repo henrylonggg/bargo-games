@@ -881,6 +881,7 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .lvpend{text-align:center;padding:22px;font-size:11px;letter-spacing:.24em;font-weight:800;color:#ff4d68}
 
 /* ---- home level card ---- */
+.rkb{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:8px;font-weight:800;letter-spacing:.14em;line-height:1.5;color:var(--rd);background:linear-gradient(135deg,#fff,var(--rc) 60%);border:1px solid #fff;box-shadow:0 0 10px color-mix(in srgb,var(--rc) 55%,transparent)}
 .lvbar{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;margin:0 0 12px;padding:14px 16px;border-radius:24px;
   background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--c1) 42%,transparent),transparent 60%),linear-gradient(145deg,color-mix(in srgb,var(--c2) 70%,#14060b),#12050a);
   border:2px solid color-mix(in srgb,var(--c1) 75%,transparent);box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 0 26px var(--g),0 10px 28px rgba(0,0,0,.45)}
@@ -1099,10 +1100,10 @@ const saveProfile = () => store.set(LS_PREFS, JSON.stringify({sound:profile.soun
 const saveSession = () => {};
 const NAME_RE = /^[a-z0-9_]{3,16}$/;
 function applyMe(m){
-  const sig=JSON.stringify([m.level,m.cards,m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.dryDefault,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv,m.towerSets]);
-  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.dryDefault=!!m.dryDefault; profile.level=m.level||null; profile.cards=m.cards||[]; profile.cardCat=m.cardCatalog||[]; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.ctext=m.ctext||null; profile.friends=m.friends.map(f=>f.username); profile.towerSets=m.towerSets||[];
+  const sig=JSON.stringify([m.level,m.cards,m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag,f.br]),m.room,m.avaColor,m.private,m.dryDefault,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv,m.towerSets]);
+  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.dryDefault=!!m.dryDefault; profile.level=m.level||null; profile.br=m.br||null; profile.cards=m.cards||[]; profile.cardCat=m.cardCatalog||[]; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.ctext=m.ctext||null; profile.friends=m.friends.map(f=>f.username); profile.towerSets=m.towerSets||[];
   profile.incoming=[]; profile.outgoing=[]; profile.invites=[]; profile.room=m.room;
-  remember({username:m.username,lv:m.lv||1,avaColor:m.avaColor,pv:m.pv||0,stats:m.stats,private:!!m.private,creator:!!m.creator,ctext:m.ctext||null,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
+  remember({username:m.username,br:m.br||null,lv:m.lv||1,avaColor:m.avaColor,pv:m.pv||0,stats:m.stats,private:!!m.private,creator:!!m.creator,ctext:m.ctext||null,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
   const changed = sig!==ui.meSig; ui.meSig=sig; return changed;
 }
 async function api(method,path,body){
@@ -1279,8 +1280,10 @@ function badgesFor(name){
   if(!st && u && u.private && !isCreatorName(name) && !u.tag) return '';
   return tierPill(st,name);
 }
+function rankBadge(name){ const u=dbUser(name), r=name===profile.username?profile.br:(u&&u.br); if(!r) return ''; const X={1:['1ST','#ffd866','#7a5200'],2:['2ND','#dfe6f0','#4b5565'],3:['3RD','#f0a46a','#6b3210']}[r];
+  return `<div class="rkb r${r}" title="#${r} in total beers logged" style="--rc:${X[1]};--rd:${X[2]}"><svg viewBox="0 0 24 24" width="11" height="11"><path d="M7 3h10v4a5 5 0 01-10 0zM4 4h3v2a2 2 0 01-2 2H4zM17 4h3v2a2 2 0 01-2 2h-1zM11 12h2v4h3v2H8v-2h3z" fill="currentColor"/></svg>${X[0]} · BEERS</div>`; }
 function tierPill(st,name){
-  const T=effTier(st,name), cur=T.cur, u0=dbUser(name), cb=(isCreatorName(name)?creatorBadge(name):'')+((u0&&u0.tag&&!isCreatorName(name))?tagBadge(u0.tag):'');
+  const T=effTier(st,name), cur=T.cur, u0=dbUser(name), cb=(isCreatorName(name)?creatorBadge(name):'')+rankBadge(name)+((u0&&u0.tag&&!isCreatorName(name))?tagBadge(u0.tag):'');
   let pill='';
   const L=lvOf(name);
   if(!cur) pill = '';
@@ -1915,7 +1918,7 @@ function ctl(g){                                    // can this device act for t
 function applyRoom(r){
   if(!r){ session=null; return; }
   if(session&&session.code===r.code&&r.v<session.v) return;
-  r.players.forEach(p=>{ p.me=p.name===profile.username; if(!p.test){ const o={username:p.name,lv:p.lv||1,avaColor:p.avaColor,pv:p.pv||0,creator:!!p.creator,ctext:p.ctext||null,tag:p.tag||null,badgePick:Number.isInteger(p.badgePick)?p.badgePick:null,private:!!p.private}; if(p.name!==profile.username&&p.stats) o.stats=p.stats; remember(o); } });
+  r.players.forEach(p=>{ p.me=p.name===profile.username; if(!p.test){ const o={username:p.name,br:p.br||null,lv:p.lv||1,avaColor:p.avaColor,pv:p.pv||0,creator:!!p.creator,ctext:p.ctext||null,tag:p.tag||null,badgePick:Number.isInteger(p.badgePick)?p.badgePick:null,private:!!p.private}; if(p.name!==profile.username&&p.stats) o.stats=p.stats; remember(o); } });
   if(r.game) r.game.players.forEach(p=>{ p.me=p.name===profile.username; });
   if(r.game && r.game.piles && ui.selected!==null && !r.game.piles.some(x=>x.id===ui.selected)) ui.selected=null;
   session=r; cardWatch(r);

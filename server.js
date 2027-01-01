@@ -107,7 +107,12 @@ const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count:
 const isCreator = u => key(u.username) === 'henry';
 const realLv = u => Lv.levelOf(Lv.xpOf(u, gst, gxs));
 const shownLv = u => (isCreator(u) && Number.isInteger(u.lvPick) && u.lvPick >= 1 && u.lvPick <= Lv.MAXL) ? u.lvPick : (Lv.xpOf(u, gst, gxs) > 0 ? realLv(u) : 0);   // 0 = hasn't earned anything yet (black ring)   // only the creator can pin a different level; null = earned
-const cosm = u => ({ creator: isCreator(u), badgePick: null, tag: (!isCreator(u) && u.tag) ? String(u.tag) : null, ctext: isCreator(u) && u.creatorText ? String(u.creatorText) : null, pv: u.photo ? (u.photoV || 1) : 0, lv: shownLv(u) });
+let _br = { t: 0, m: {} };      // top three by manual beers logged, across every account (cached a few seconds)
+function beerRank(u) {
+  if (Date.now() - _br.t > 4000) { const m = {}; Object.values(DB.users).filter(x => (+x.stats.beers || 0) > 0).sort((a, b) => (b.stats.beers - a.stats.beers) || ((a.created || 0) - (b.created || 0))).slice(0, 3).forEach((x, i) => { m[key(x.username)] = i + 1; }); _br = { t: Date.now(), m }; }
+  return _br.m[key(u.username)] || null;
+}
+const cosm = u => ({ creator: isCreator(u), badgePick: null, br: beerRank(u), tag: (!isCreator(u) && u.tag) ? String(u.tag) : null, ctext: isCreator(u) && u.creatorText ? String(u.creatorText) : null, pv: u.photo ? (u.photoV || 1) : 0, lv: shownLv(u) });
 const r9of = u => { const L = (u.glog || []).filter(e => e.kind === 'golf' && e.counted && e.gh === 9); return { n: L.length, low: L.length ? Math.min(...L.map(e => e.gs)) : null, avg: L.length ? L.reduce((a, e) => a + e.gs, 0) / L.length : null }; };
 const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
