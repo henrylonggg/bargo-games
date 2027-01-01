@@ -47,7 +47,7 @@ const BONUS = [
   { id: 'blackout', lvl: 17, s: 2, name: 'Blackout', target: 'other', sec: 18, text: 'Pick a player to drink for {s} seconds with their eyes closed.' },
   { id: 'encore',  lvl: 52, s: 2, name: 'Encore',  target: 'other', sec: 14, text: 'Pick a player to repeat their last penalty, plus {s} seconds.' }
 ];
-const bonusFor = season => BONUS.filter(b => !b.s || b.s <= (season || 1));
+const bonusFor = () => [];      // the level path no longer hands out bonus cards: it gives commons, then rares. Everything else comes from chests.
 /* cards start with uses by rarity: common 1 · rare 2 · epic 3 · legendary 4 · mythic 4 · cursed 3. Every upgrade adds one more use. */
 const START_USES = { common: 1, rare: 2, epic: 3, legendary: 4, mythic: 4, cursed: 3 };
 const startUses = id => { const d = defOf(id); return d && d.def ? 8 : (START_USES[rarOf(id)] || 3); };
@@ -74,7 +74,8 @@ const RARITY = { common: { name: 'Common', col: '#2bf09a' }, rare: { name: 'Rare
 const RARE_IDS = ['pass', 'sip', 'dodge', 'reverse'];
 const rarOf = id => (id === 'wild' || id === 'asshole') ? 'mythic' : id === 'curse' ? 'cursed' : (id === 'finish' || id === 'reverse' || id === 'waterfall' || id === 'takeover' || BONUS.some(c => c.id === id)) ? 'legendary' : MINOR.some(c => c.id === id) ? 'common' : RARE_IDS.includes(id) ? 'rare' : 'epic';
 const ALL = () => CATALOG.concat(BONUS, MINOR, SPECIAL);
-const cardAt = M => CATALOG[(M / 5 - 1) % CATALOG.length];
+const PASS_RARES = ['pass', 'sip', 'dodge'];
+const cardAt = M => defOf(M < 50 ? MINOR[(M / 5 - 1) % MINOR.length].id : PASS_RARES[(M / 5 - 10) % PASS_RARES.length]);      // commons up to level 45, rares from level 50
 function syncCards(u, level) {
   if (!Array.isArray(u.cards)) u.cards = [];
   const give = (id, lvl, extra) => { const n = startUses(id), have = u.cards.find(x => x.id === id); if (have) { have.left += n; have.uses = Math.max(have.uses || 0, have.left); } else u.cards.push({ id, lvl, uses: n, left: n, ...(extra || {}) }); };
@@ -133,4 +134,5 @@ function lineOf(id, by, ts, lvl) {
     out = out.split(t).join(t2).replace(t2 + ' ', t2 + '\u0001').replace(/\u0001(\w+)/, (m, v) => ' ' + (V[v] || v)).replace(' and drinks ', ' and drink '); }
   return out;
 }
-module.exports = { maxLv, usesGrant, isWhole, isDef, bonusFor, MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, RARITY, rarOf, cardAt, syncCards, grantCard, startUses, usesAt, minorUses, LV_MAX, UP_UNITS, canUp, lvOfCard, upCost, buyCost, secOf, targetsOf, textOf, lineOf, defOf };
+const PASS = { major: Array.from({ length: 15 }, (_, i) => cardAt(5 * (i + 1)).id), minor: Array.from({ length: 15 }, (_, i) => minorAt(3 + 5 * i).id) };
+module.exports = { PASS, maxLv, usesGrant, isWhole, isDef, bonusFor, MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, RARITY, rarOf, cardAt, syncCards, grantCard, startUses, usesAt, minorUses, LV_MAX, UP_UNITS, canUp, lvOfCard, upCost, buyCost, secOf, targetsOf, textOf, lineOf, defOf };
