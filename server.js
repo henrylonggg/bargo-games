@@ -25,6 +25,23 @@ function resetCreatorRewards(u) {         // one-time clean slate for the creato
   u.cards = []; u.seenCards = []; u.minorG = []; u.bonusG = []; u.cardUp = {};
   u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = 0; u.bonusSpins = 0; u.tierSpinG = TIER_AT.filter(l => realLv(u) >= l).length;
 }
+/* ---- XP multipliers: collected as uses, upgraded per tier (longer, stronger, more uses) ---- */
+const MULT_TIERS = [1.25, 1.5, 1.75, 2, 2.25, 2.5, 3, 4], MULT_D = 4, MULT_P = 2;
+const usePrice = m => Math.round(900 * Math.pow(m - 1, 1.3));        // matches the shop: 2x 900, 3x about 2250, 4x about 4000
+function mState(u, m) { u.multUp = u.multUp || {}; const k = String(m); return u.multUp[k] || (u.multUp[k] = { d: 0, p: 0, ub: 0 }); }
+function multCost(m, tr, st) {
+  const base = usePrice(m);
+  if (tr === 'd') return st.d < MULT_D ? Math.round(base * .5 * (st.d + 1)) : null;          // +30 min each, up to +2h
+  if (tr === 'p') return st.p < MULT_P ? Math.round(base * 1.5 * (st.p + 1)) : null;         // +0.25x each, up to +0.5x
+  if (tr === 'u') return st.ub < 20 ? Math.round(base * (1 + .3 * st.ub)) : null;            // one more use; each extra one costs 30% more
+  return null;
+}
+function addMult(u, m) { u.boostInv = (u.boostInv || []).concat([m]).slice(-60); u.seenMult = u.seenMult || []; if (!u.seenMult.includes(m)) u.seenMult.push(m); }
+function multsView(u) {
+  const inv = u.boostInv || []; u.seenMult = u.seenMult || []; inv.forEach(m => { if (!u.seenMult.includes(m)) u.seenMult.push(m); });
+  return MULT_TIERS.map(m => { const st = mState(u, m), n = inv.filter(x => x === m).length;
+    return { m, n, seen: u.seenMult.includes(m), d: st.d, p: st.p, ub: st.ub, eff: +(m + .25 * st.p).toFixed(2), hours: 2 + .5 * st.d, cost: { d: multCost(m, 'd', st), p: multCost(m, 'p', st), u: multCost(m, 'u', st) } }; });
+}
 function wipeCreatorCards(u) {            // one-time: take away the creator's cards (level-card grants are kept marked as given, so they do not come back)
   if (!isCreator(u) || u.cardsWipe) return; u.cardsWipe = 1; u.cards = []; u.seenCards = []; u.cardUp = {};
 }
@@ -75,7 +92,7 @@ function addBoost(u, mult, hours) {
 const boostView = u => u.boost && u.boost.until > Date.now() ? { mult: u.boost.mult, until: u.boost.until } : null;
 /* coin shop */
 const CHEST_PRICE = 120, bulkDisc = n => n >= 50 ? .10 : n >= 30 ? .08 : n >= 15 ? .065 : 0, bulkCost = n => Math.round(CHEST_PRICE * n * (1 - bulkDisc(n)));
-const SHOP = [{ id: 'boost2', name: '2x XP booster', desc: 'Double XP from playing for 2 hours', cost: 900 }, { id: 'boost3', name: '3x XP booster', desc: 'Triple XP from playing for 2 hours', cost: 2250 }, { id: 'boost4', name: '4x XP booster', desc: 'Quadruple XP from playing for 2 hours', cost: 4000 }];
+const SHOP = [{ id: 'boost2', name: '2x XP booster', desc: 'Double XP for 2 hours. Goes to your multipliers', cost: 900 }, { id: 'boost3', name: '3x XP booster', desc: 'Triple XP for 2 hours. Goes to your multipliers', cost: 2250 }, { id: 'boost4', name: '4x XP booster', desc: 'Quadruple XP for 2 hours. Goes to your multipliers', cost: 4000 }];
 
 const SPIN_COINS = 25;                                                              // every spin also pays this automatically
 function pickDef(list, taken) { const left = list.filter(c => !taken.includes(c.id)); const a = left.length ? left : list; return a[Math.floor(Math.random() * a.length)]; }
@@ -119,7 +136,7 @@ function chestOpen(u) {
   if (Math.random() < T.boostP) boost = +(T.boost[0] + .25 * Math.floor(Math.random() * ((T.boost[1] - T.boost[0]) / .25 + 1))).toFixed(2);
   if (Math.random() < .6) { const n = +wpick({ 1: 75, 2: 20, 3: 5 }); for (let k = 0; k < n; k++) cards = cards.concat(chestCard(u, wpick(T.cards))); }   // 60% of chests hold cards; tier decides the rarity odds
   if (caps) u.coinBonus = (u.coinBonus || 0) + caps; if (xp) u.xpBonus = (u.xpBonus || 0) + xp;
-  if (boost) u.boostInv = (u.boostInv || []).concat([boost]).slice(-20);
+  if (boost) addMult(u, boost);
   const tier = T.id; u.chestTier = null;
   return { tier, caps, xp, boost, cards };
 }
@@ -127,7 +144,7 @@ const SCHEST = { xpc: { cost: 120, name: 'XP Chest', desc: 'Guaranteed 30 to 100
 function shopChestOpen(u, kind) {
   let caps = 0, xp = 0, boost = null, cards = [];
   if (kind === 'xpc') { xp = wpick({ 30: 30, 40: 22, 50: 16, 60: 12, 70: 9, 80: 6, 90: 3, 100: 2 }); u.xpBonus = (u.xpBonus || 0) + +xp; xp = +xp; }
-  else if (kind === 'boostc') { boost = +wpick({ 1.25: 45, 1.5: 30, 1.75: 13, 2: 8, 2.25: 3, 2.5: 1 }); u.boostInv = (u.boostInv || []).concat([boost]).slice(-20); }
+  else if (kind === 'boostc') { boost = +wpick({ 1.25: 45, 1.5: 30, 1.75: 13, 2: 8, 2.25: 3, 2.5: 1 }); addMult(u, boost); }
   else { const n = Math.random() < .7 ? 1 : 2; for (let k = 0; k < n; k++) cards = cards.concat(chestCard(u, wpick({ common: 50, rare: 33, epic: 13, legendary: 3.5, mythic: .5 }))); }
   return { tier: kind, caps, xp, boost, cards };
 }
@@ -237,7 +254,7 @@ function meView(u) {
   resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } syncSpins(u); syncBoost(u);
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   resetTestCards(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
-  return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardStat: Lv.STAT, cardUp: Object.fromEntries((u.seenCards || []).map(id => [id, Lv.upPeek(u, id)])), cardCost: Object.fromEntries((u.seenCards || []).map(id => { const st = Lv.upPeek(u, id); return [id, { power: Lv.upCost(id, 'power', st), targets: Lv.upCost(id, 'targets', st), plays: Lv.upCost(id, 'plays', st), uses: Lv.upCost(id, 'uses', st) }]; })), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
+  return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardStat: Lv.STAT, cardUp: Object.fromEntries((u.seenCards || []).map(id => [id, Lv.upPeek(u, id)])), cardCost: Object.fromEntries((u.seenCards || []).map(id => { const st = Lv.upPeek(u, id); return [id, { power: Lv.upCost(id, 'power', st), targets: Lv.upCost(id, 'targets', st), plays: Lv.upCost(id, 'plays', st), uses: Lv.upCost(id, 'uses', st) }]; })), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -465,9 +482,17 @@ async function api(req, res, url) {
     syncSpins(me); if (!spinView(me).ready) return fail(res, 400, 'No chests ready right now.');
     const tier = chestTierOf(me); save(); return send(res, 200, { tier });
   }
+  if (p === '/mult/upgrade') {
+    const m = +b.m, tr = String(b.track || ''); if (!MULT_TIERS.includes(m)) return fail(res, 400, 'Unknown multiplier.'); multsView(me);
+    if (!me.seenMult.includes(m)) return fail(res, 400, 'Get that multiplier first.');
+    const st = mState(me, m), cost = multCost(m, tr, st); if (cost == null) return fail(res, 400, 'That upgrade is already maxed out.');
+    if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottle caps.');
+    me.coinSpent = (me.coinSpent || 0) + cost; if (tr === 'd') st.d++; else if (tr === 'p') st.p++; else { st.ub++; addMult(me, m); }
+    save(); return send(res, 200, { me: meView(me) });
+  }
   if (p === '/boost/activate') {
     const i = +b.i, inv = me.boostInv || []; if (!(i >= 0 && i < inv.length)) return fail(res, 400, 'That booster is gone.');
-    const m = inv.splice(i, 1)[0]; me.boostInv = inv; addBoost(me, m, 2); save(); return send(res, 200, { me: meView(me) });
+    const m = inv.splice(i, 1)[0]; me.boostInv = inv; const st = mState(me, m); addBoost(me, +(m + .25 * st.p).toFixed(2), 2 + .5 * st.d); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/chest/open') {
     syncSpins(me); if (!spinView(me).ready) return fail(res, 400, 'No chests ready right now.');
@@ -493,7 +518,7 @@ async function api(req, res, url) {
     const it = SHOP.find(x => x.id === String(b.item || '')); if (!it) return fail(res, 400, 'Unknown item.');
     if (coinsOf(me) < it.cost) return fail(res, 400, 'Not enough bottle caps.');
     me.coinSpent = (me.coinSpent || 0) + it.cost;
-    addBoost(me, +it.id.slice(5), 2);
+    addMult(me, +it.id.slice(5));
     save(); return send(res, 200, { me: meView(me), bought: it.id });
   }
   if (p === '/card/upgrade') {
