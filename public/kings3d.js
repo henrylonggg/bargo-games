@@ -158,9 +158,9 @@ function showTarget(){ const T=THREE_, f=new T.Vector3(); camera.getWorldDirecti
 function toScene(c){ const T=THREE_, wp=new T.Vector3(), wq=new T.Quaternion(); c.mesh.getWorldPosition(wp); c.mesh.getWorldQuaternion(wq); c.mesh.parent&&c.mesh.parent.remove(c.mesh); c.holder.parent&&c.holder.parent.remove(c.holder); scene.add(c.mesh); c.mesh.position.copy(wp); c.mesh.quaternion.copy(wq); c.mesh.rotation.setFromQuaternion(wq); }
 function tuckTarget(k){ return {y:CH*TUCK_S/2}; }
 function addToFan(c,animate){
-  const T=THREE_, k=tabCards.length, holder=new T.Group(), pv=new T.Group(); holder.rotation.y=.4; fanG.add(holder); holder.add(pv); pv.position.z=.1+k*.0035; pv.rotation.x=TILT+Math.min(k,12)*.004; c.holder=holder; c.pv=pv; c.st='tab';
+  const T=THREE_, k=tabCards.length, holder=new T.Group(), pv=new T.Group(); holder.rotation.y=.4; fanG.add(holder); holder.add(pv); pv.position.set(0,.006+k*.0032,.04); pv.rotation.x=1.05; c.holder=holder; c.pv=pv; c.st='tab';
   if(animate){ pv.attach(c.mesh); c.anim={t:0,dur:.85,kind:'tuck',p0:c.mesh.position.clone(),q0:c.mesh.quaternion.clone(),s0:c.mesh.scale.x}; }
-  else { if(c.mesh.parent) c.mesh.parent.remove(c.mesh); pv.add(c.mesh); c.mesh.position.set(0,CH*TUCK_S/2,0); c.mesh.rotation.set(0,0,0); c.mesh.scale.setScalar(TUCK_S); }
+  else { if(c.mesh.parent) c.mesh.parent.remove(c.mesh); pv.add(c.mesh); c.mesh.position.set(0,CH*TUCK_S/2,0); c.mesh.rotation.set(0,Math.PI,0); c.mesh.scale.setScalar(TUCK_S); }
   tabCards.push(c);
 }
 api.sync=function(g,o){
@@ -220,9 +220,9 @@ function frame(now){ if(!running) return; raf=requestAnimationFrame(frame); cons
   cards.concat(tabCards).forEach(c=>{ const a=c.anim; if(c.st==='show'&&cur===c){ const t=showTarget(); c.mesh.position.lerp(t.pos,Math.min(1,dt*10)); c.mesh.quaternion.slerp(t.q,Math.min(1,dt*10)); }
     if(!a) return; a.t+=dt; const k=Math.min(1,a.t/a.dur), e=k*k*(3-2*k);
     if(a.kind==='out'){ const t=showTarget(), p=a.p0.clone().lerp(t.pos,e); p.y+=Math.sin(e*Math.PI)*1.1; c.mesh.position.copy(p); c.mesh.quaternion.slerpQuaternions(a.q0,t.q,e); c.mesh.scale.setScalar(1+e*.55); if(k>=1){ c.anim=null; c.st='show'; sfx('flip'); } }
-    else if(a.kind==='tuck'){ const k2=tabCards.indexOf(c), tgt=new THREE_.Vector3(0,tuckTarget(k2).y,0), qt=new THREE_.Quaternion(); const p=a.p0.clone().lerp(tgt,e); p.y+=Math.sin(e*Math.PI)*.9*(1-e*.3)*.5; c.mesh.position.copy(p); c.mesh.quaternion.slerpQuaternions(a.q0,qt,e); c.mesh.scale.setScalar(a.s0+(TUCK_S-a.s0)*e); if(k>=1){ c.anim=null; c.mesh.position.copy(tgt); c.mesh.quaternion.copy(qt); sfx('ok'); } } });
+    else if(a.kind==='tuck'){ const k2=tabCards.indexOf(c), tgt=new THREE_.Vector3(0,tuckTarget(k2).y,0), qt=new THREE_.Quaternion().setFromEuler(new THREE_.Euler(0,Math.PI,0)); const p=a.p0.clone().lerp(tgt,e); p.y+=Math.sin(e*Math.PI)*.9*(1-e*.3)*.5; c.mesh.position.copy(p); c.mesh.quaternion.slerpQuaternions(a.q0,qt,e); c.mesh.scale.setScalar(a.s0+(TUCK_S-a.s0)*e); if(k>=1){ c.anim=null; c.mesh.position.copy(tgt); c.mesh.quaternion.copy(qt); sfx('ok'); } } });
   tabCards.forEach(c=>{ if(c.fanA!==undefined) c.holder.rotation.y+=(c.fanA-c.holder.rotation.y)*Math.min(1,dt*5); });
-  if(!crackDone){ const tz=tabCards.length?.85:0; tabPivot.rotation.z+=(tz-tabPivot.rotation.z)*Math.min(1,dt*5); tabPivot.position.y=1.995; } gaugeTick(dt);
+  if(!crackDone){ tabPivot.rotation.z=0; tabPivot.position.y+=(1.997+Math.min(tabCards.length,52)*.0032-tabPivot.position.y)*Math.min(1,dt*6); } gaugeTick(dt);
   /* can: Jenga-style lean toward the gaps, tugs from pulled cards, tipsy sway as the pressure builds */
   const u=unbalance(), f=Math.min(1,u.n/18+.2), tgx=u.x*.9*f, tgz=u.z*.9*f;
   phys.vx+=((tgx-phys.tx)*60-phys.vx*3.2)*dt; phys.vz+=((tgz-phys.tz)*60-phys.vz*3.2)*dt; phys.tx+=phys.vx*dt; phys.tz+=phys.vz*dt;
