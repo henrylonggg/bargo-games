@@ -1305,6 +1305,13 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .avlv.z-md .lvbub{width:21px;min-width:21px!important;height:21px!important;font-size:11px}.avlv.z-md .lvbub.d2{font-size:9.5px}.avlv.z-md .lvbub.d3{font-size:6px}
 .avlv.z-lg .lvbub{width:26px;min-width:26px!important;height:26px!important}.lvbub.s{font-size:11px}.lvbub.s.d2{font-size:9.5px}.lvbub.s.d3{font-size:6.5px}
 .lvdot{min-width:26px!important;width:auto;height:26px!important;font-size:14px!important;top:-8px!important;right:-6px!important;padding:0 7px!important}
+.lvbub{width:22px;min-width:22px!important;height:22px!important;font-size:11px}.lvbub.d2{font-size:9px}.lvbub.d3{font-size:6px}
+.avlv.z-sm .lvbub,.avlv.z-xs .lvbub{width:15px;min-width:15px!important;height:15px!important;font-size:8px;top:-4px;right:-5px}.avlv.z-sm .lvbub.d2,.avlv.z-xs .lvbub.d2{font-size:6.5px}.avlv.z-sm .lvbub.d3,.avlv.z-xs .lvbub.d3{font-size:4.5px}
+.avlv.z-md .lvbub{width:18px;min-width:18px!important;height:18px!important;font-size:9px}.avlv.z-md .lvbub.d2{font-size:7.5px}.avlv.z-md .lvbub.d3{font-size:5px}
+.avlv.z-lg .lvbub{width:22px;min-width:22px!important;height:22px!important}.lvbub.s{font-size:9px}.lvbub.s.d2{font-size:7.5px}.lvbub.s.d3{font-size:5px}
+.lvdot{min-width:32px!important;height:32px!important;font-size:17px!important;font-weight:900!important;padding:0 9px!important;top:-11px!important;right:-8px!important;display:flex!important;align-items:center;justify-content:center}.lvdot.clock{height:30px!important;min-width:0!important;font-size:12px!important}
+.lvbar .lvb{width:92px!important}
+.lvbar .lvb svg{width:100%!important;height:auto!important}.lvbar{min-height:112px}
 </style>
 </head>
 <body>
@@ -1979,6 +1986,8 @@ async function cpenClose(){
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-ca]'); if(!b) return; const k=b.dataset.ca;
   if(k==='track'){ const t=document.getElementById('cdtk'); if(t) t.hidden=!t.hidden; }
   else if(k==='tog'){ if(CPEN.run){ cpenStop(); b.textContent='Resume'; } else { CPEN.run=true; b.textContent='Stop'; CPEN.tm=setInterval(()=>{ CPEN.sec++; const el=document.getElementById('cdsec'); if(el) el.textContent=CPEN.sec; try{ buzz(6); }catch(_){} },1000); } }
+  else if(k==='cnt'){ const n=+b.dataset.n||1, el=document.getElementById('cdx'), def=cardDef((session&&session.cardPending&&session.cardPending.id)||''), seq=CPEN.seq; if(el) el.style.display='none'; SFX.init();
+    ui.cntMsg='Card penalty done'; (async()=>{ await countGate({name:profile.username},{n,label:'CARD PENALTY',sub:'Split evenly between the players hit · 0.8 s a count'}); await runCount({name:profile.username},n,0,0.8); ui.cntMsg=null; CPEN.sec=Math.round(n*0.8); cpenClose(); })(); }
   else if(k==='close') cpenClose();
   else if(k==='def'){ cpenStop(); const el=document.getElementById('cdx'); if(el) el.remove(); api('POST','/card/defend',{seq:CPEN.seq,id:b.dataset.id}).then(r=>{ if(r&&r.me) applyMe(r.me); if(r&&r.room) applyRoom(r.room); else if(r&&r.error) toast(r.error); render(); }); }
   else if(k==='skip') api('POST','/card/skip',{}).then(r=>{ if(r&&r.room) applyRoom(r.room); const w=document.getElementById('cwait'); if(w) w.remove(); });
@@ -2017,7 +2026,7 @@ function cardFx(ev){
   const def=cardDef(ev.id), old=document.getElementById('cdx'); if(old){ if(old.dataset.pen) cpenStop(); old.remove(); }
   const look=CARD_LOOK[ev.id]||['#ffc861',`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor" fill-opacity=".3"/></svg>`], hit=!!(session&&session.cardPending&&session.cardPending.seq===ev.seq&&session.cardPending.targets.includes(profile.username)&&!session.cardPending.closed.includes(profile.username)), d=document.createElement('div'); d.id='cdx'; d.className='cdx'+(hit?' hit':''); d.style.setProperty('--cc',look[0]);
   const conf=hit?Array.from({length:34},(_,i)=>`<i style="left:${(i*31+7)%100}%;animation-delay:${(i%11)*.13}s;background:${i%3?look[0]:'#fff'}"></i>`).join(''):'';
-  d.innerHTML=`<div class="cdbg"></div>${hit?'<div class="cdrays"></div><div class="cdring"></div><div class="cdring"></div><div class="cdring"></div><div class="cdflash"></div>':''}${conf}<div class="cdcard"><div class="cdico">${look[1]}</div><div><div class="cdeyebrow">${hit?'YOU GOT HIT!':'CARD PLAYED'}</div><div class="cdname">${esc(def.name)}</div><div class="cdtxt">${esc(ev.line||def.text)}</div>${ev.sec?`<div class="cdamt"><b>${ev.sec} seconds</b></div>`:(def.whole?`<div class="cdamt"><b>WHOLE GAME</b></div>`:'')}${(ev.targets||[]).length>1?`<div class="cdamt"><b>${ev.targets.length} players hit</b></div>`:''}<div class="cdby">played by @${esc(ev.by)}</div></div><div class="cdsheen"></div></div>${hit?`<div class="cdtools">${(()=>{ const pd=session.cardPending, lo=(session&&session.loadout)||[], ds=(profile.cards||[]).filter(c=>c.left>0&&lo.includes(c.id)&&(cardDef(c.id)||{}).def); return (pd&&!pd.noDefend&&ds.length)?`<div class="cdef"><em>Not official until you close it. Defend?</em>${ds.map(c=>`<button class="btn cta sm" data-ca="def" data-id="${esc(c.id)}">${esc(cardDef(c.id).name)} · ${usesTxt(c.left)} left</button>`).join('')}</div>`:''; })()}${def.whole?`<div class="cdtb"><button class="btn cta" data-ca="close">Got it</button></div>`:`<div class="cdtk" id="cdtk" hidden><div class="cdtn"><b id="cdsec">0</b><span>seconds</span></div><button class="btn cta" data-ca="tog">Start</button></div><div class="cdtb"><button class="btn ghost" data-ca="track">Track drink</button><button class="btn cta" data-ca="close">✕ Close</button></div>`}</div>`:''}`;
+  d.innerHTML=`<div class="cdbg"></div>${hit?'<div class="cdrays"></div><div class="cdring"></div><div class="cdring"></div><div class="cdring"></div><div class="cdflash"></div>':''}${conf}<div class="cdcard"><div class="cdico">${look[1]}</div><div><div class="cdeyebrow">${hit?'YOU GOT HIT!':'CARD PLAYED'}</div><div class="cdname">${esc(def.name)}</div><div class="cdtxt">${esc(ev.line||def.text)}</div>${ev.sec?`<div class="cdamt"><b>${ev.sec} seconds</b></div>`:(def.whole?`<div class="cdamt"><b>WHOLE GAME</b></div>`:'')}${(ev.targets||[]).length>1?`<div class="cdamt"><b>${ev.targets.length} players hit</b></div>`:''}<div class="cdby">played by @${esc(ev.by)}</div></div><div class="cdsheen"></div></div>${hit?`<div class="cdtools">${(()=>{ const pd=session.cardPending, lo=(session&&session.loadout)||[], ds=(profile.cards||[]).filter(c=>c.left>0&&lo.includes(c.id)&&(cardDef(c.id)||{}).def); return (pd&&!pd.noDefend&&ds.length)?`<div class="cdef"><em>Not official until you close it. Defend?</em>${ds.map(c=>`<button class="btn cta sm" data-ca="def" data-id="${esc(c.id)}">${esc(cardDef(c.id).name)} · ${usesTxt(c.left)} left</button>`).join('')}</div>`:''; })()}${ev.sec>0?`<div class="cdtb"><button class="btn cta" data-ca="cnt" data-n="${ev.sec}">START COUNT · ${ev.sec}</button></div>`:def.whole?`<div class="cdtb"><button class="btn cta" data-ca="close">Got it</button></div>`:`<div class="cdtk" id="cdtk" hidden><div class="cdtn"><b id="cdsec">0</b><span>seconds</span></div><button class="btn cta" data-ca="tog">Start</button></div><div class="cdtb"><button class="btn ghost" data-ca="track">Track drink</button><button class="btn cta" data-ca="close">✕ Close</button></div>`}</div>`:''}`;
   document.body.appendChild(d);
   try{ SFX.start&&SFX.start(); buzz(hit?[80,40,80,40,80,40,260]:[30,30,90]); }catch(_){}
   if(hit){ document.body.classList.add('cdshake'); setTimeout(()=>document.body.classList.remove('cdshake'),700); setTimeout(()=>{ document.body.classList.add('cdshake'); setTimeout(()=>document.body.classList.remove('cdshake'),450); },900); }
@@ -4084,8 +4093,8 @@ function countGate(player,p){
     SFX.gate(); buzz([60,40,120]);
   });
 }
-async function runCount(player, n, dbl){
-  const ov=$('#ov'), C=2*Math.PI*112, t0=performance.now(), sec=countSecOf(session&&session.game), MS=sec*1000;
+async function runCount(player, n, dbl, secOv){
+  const ov=$('#ov'), C=2*Math.PI*112, t0=performance.now(), sec=secOv||countSecOf(session&&session.game), MS=sec*1000;
   ov.style.setProperty('--ct',sec+'s');
   for(let i=1;i<=n;i++){
     const z=zoneOf(i,n), fs=i>=100?70:i>=10?100:120, left=n-i;
