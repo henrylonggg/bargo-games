@@ -106,7 +106,7 @@ const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count:
 // What other people may see of an account. Private accounts never show stats (and never appear in search).
 const isCreator = u => key(u.username) === 'henry';
 const realLv = u => Lv.levelOf(Lv.xpOf(u, gst, gxs));
-const shownLv = u => (isCreator(u) && Number.isInteger(u.lvPick) && u.lvPick >= 1 && u.lvPick <= Lv.MAXL) ? u.lvPick : realLv(u);   // only the creator can pin a different level; null = earned
+const shownLv = u => (isCreator(u) && Number.isInteger(u.lvPick) && u.lvPick >= 1 && u.lvPick <= Lv.MAXL) ? u.lvPick : (Lv.xpOf(u, gst, gxs) > 0 ? realLv(u) : 0);   // 0 = hasn't earned anything yet (black ring)   // only the creator can pin a different level; null = earned
 const cosm = u => ({ creator: isCreator(u), badgePick: null, tag: (!isCreator(u) && u.tag) ? String(u.tag) : null, ctext: isCreator(u) && u.creatorText ? String(u.creatorText) : null, pv: u.photo ? (u.photoV || 1) : 0, lv: shownLv(u) });
 const r9of = u => { const L = (u.glog || []).filter(e => e.kind === 'golf' && e.counted && e.gh === 9); return { n: L.length, low: L.length ? Math.min(...L.map(e => e.gs)) : null, avg: L.length ? L.reduce((a, e) => a + e.gs, 0) / L.length : null }; };
 const pub = (u, viewer) => (u.private && u !== viewer)
@@ -114,8 +114,8 @@ const pub = (u, viewer) => (u.private && u !== viewer)
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u) }, cosm(u));
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
-  giftTestCards(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L = shownLv(u), xp = L === real ? xp0 : Lv.xpFor(L);
-  return { level: { xp, L, real, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
+  giftTestCards(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
+  return { level: { xp, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -274,7 +274,7 @@ function bumpManual(u, e, delta, liveRoom) {          // change a game's manual 
   const g = liveRoom && liveRoom.game, p = g && g.players.find(x => x.name === u.username); if (p) p.beers = Math.max(0, r2((p.beers || 0) + d));
   return d;
 }
-function adminList() { return Object.values(DB.users).map(x => ({ username: x.username, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)); }
+function adminList() { return Object.values(DB.users).map(x => ({ username: x.username, lv: shownLv(x), avaColor: x.avaColor || null, pv: x.photo ? (x.photoV || 1) : 0, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)); }
 function deleteUser(u) {
   if (u.room) leaveRoom(u);
   const k = key(u.username); delete DB.users[k];
@@ -342,9 +342,21 @@ async function api(req, res, url) {
   if (p === '/me') return send(res, 200, { me: meView(me) });
   if (p.startsWith('/admin/')) {
     if (!isCreator(me)) return fail(res, 403, 'Creator only.');
-    if (p === '/admin/users') return send(res, 200, { users: Object.values(DB.users).map(x => ({ username: x.username, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)) });
+    if (p === '/admin/users') return send(res, 200, { users: adminList() });
     const t = user(String(b.u || '').trim());
     if (!t) return fail(res, 404, 'No such user.');
+    if (p === '/admin/reset') {
+      if (isCreator(t)) return fail(res, 400, 'That’s your own account.');
+      const pc = String(b.passcode || ''); if (!/^\d{6}$/.test(pc)) return fail(res, 400, 'The passcode is 6 digits.');
+      t.salt = crypto.randomBytes(16).toString('hex'); t.hash = hashPass(pc, t.salt); t.pl = 6; delete fails[key(t.username)];
+      Object.keys(DB.tokens).forEach(k => { if (key(DB.tokens[k]) === key(t.username)) delete DB.tokens[k]; });      // signs them out everywhere
+      save(); return send(res, 200, { ok: true });
+    }
+    if (p === '/admin/color') {
+      if (!/^#[0-9a-fA-F]{6}$/.test(String(b.color || ''))) return fail(res, 400, 'Pick a valid color.');
+      t.avaColor = String(b.color); save();
+      return send(res, 200, { users: adminList() });
+    }
     if (p === '/admin/tag') {
       if (isCreator(t)) return fail(res, 400, 'The creator doesn’t take a tag.');
       const text = String(b.text || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16); t.tag = text || null; save();
