@@ -15,16 +15,20 @@ const { Cross } = require('./cross.js');
 const Bots = require('./bots.js');
 const Lv = require('./cards.js');
 const CHEST_MS = 24 * 3600 * 1000;
-const WHEEL_START = +process.env.WHEEL_START_MS || Date.UTC(2027, 0, 2, 15, 0, 0);            // first official spin: Jan 2 2027, 10:00am US Eastern
+const WHEEL_START = +process.env.WHEEL_START_MS || 0;            // first official spin: Jan 2 2027, 10:00am US Eastern
 /* ---- free spins: welcome spins (5, or 10 for henry), tier spins (bronze 1 … legend 6), then one daily spin on a 24h ticker ---- */
 const TIER_AT = [5, 15, 30, 50, 75, 100];
 const spinGate = u => isCreator(u) || Date.now() >= WHEEL_START;          // everyone else waits for the official launch
 function resetCreatorRewards(u) {         // one-time clean slate for the creator: spins back to 10, earlier wheel winnings removed
   if (!isCreator(u) || u.rewardsReset === 2) return; u.rewardsReset = 2;
-  u.xpBonus = 0; u.coinBonus = 0; u.coinSpent = 0; u.coinPeak = 0; u.lvCoinPeak = 0; u.boost = null; u.xpSeen = undefined; u.board = null;
+  u.xpBonus = 0; u.coinBonus = 0; u.coinSpent = 0; u.coinPeak = 0; u.lvCoinPeak = 0; u.boost = null; u.xpSeen = undefined;
   u.cards = []; u.seenCards = []; u.minorG = []; u.bonusG = []; u.cardUp = {};
   u.welcomeG = 1; u.welcomeLeft = 10; u.chestAt = 0; u.bonusSpins = 0; u.tierSpinG = TIER_AT.filter(l => realLv(u) >= l).length;
 }
+function wipeCreatorCards(u) {            // one-time: take away the creator's cards (level-card grants are kept marked as given, so they do not come back)
+  if (!isCreator(u) || u.cardsWipe) return; u.cardsWipe = 1; u.cards = []; u.seenCards = []; u.cardUp = {};
+}
+const SELL = { common: 6, rare: 15, epic: 35, legendary: 80, mythic: 150, cursed: 3 };      // bottle caps per card use; always well under what a card costs to get
 function resetCreatorXpCaps(u) {          // one-time: remove the creator's earlier wheel XP and bottle caps
   if (!isCreator(u) || u.xpCapsReset) return; u.xpCapsReset = 1;
   u.xpBonus = 0; u.coinBonus = 0; u.coinSpent = 0; u.boost = null; u.xpSeen = undefined;
@@ -64,14 +68,12 @@ function addBoost(u, mult, hours) {
 }
 const boostView = u => u.boost && u.boost.until > Date.now() ? { mult: u.boost.mult, until: u.boost.until } : null;
 /* coin shop */
-const SHOP = [{ id: 'spin1', name: '1 chest', desc: 'An instant extra chest', cost: 120 }, { id: 'spin5', name: '5 chests', desc: 'Five extra chests, 100 bottle caps cheaper', cost: 500 },
-  { id: 'boost2', name: '2x XP booster', desc: 'Double XP from playing for 2 hours', cost: 900 }, { id: 'boost3', name: '3x XP booster', desc: 'Triple XP from playing for 2 hours', cost: 2250 }, { id: 'boost4', name: '4x XP booster', desc: 'Quadruple XP from playing for 2 hours', cost: 4000 }];
-/* daily wheel: 50 slots, odds = slots/50 */
+const CHEST_PRICE = 120, bulkDisc = n => n >= 50 ? .10 : n >= 30 ? .08 : n >= 15 ? .065 : 0, bulkCost = n => Math.round(CHEST_PRICE * n * (1 - bulkDisc(n)));
+const SHOP = [{ id: 'boost2', name: '2x XP booster', desc: 'Double XP from playing for 2 hours', cost: 900 }, { id: 'boost3', name: '3x XP booster', desc: 'Triple XP from playing for 2 hours', cost: 2250 }, { id: 'boost4', name: '4x XP booster', desc: 'Quadruple XP from playing for 2 hours', cost: 4000 }];
+
 const SPIN_COINS = 25;                                                              // every spin also pays this automatically
-const Wheel = require('./wheel.js');
-const boardOf = u => (Array.isArray(u.board) && u.board.length === Wheel.BOARD_N) ? u.board : (u.board = Wheel.genBoard());   // the wheel you see is the wheel you spin
 function pickDef(list, taken) { const left = list.filter(c => !taken.includes(c.id)); const a = left.length ? left : list; return a[Math.floor(Math.random() * a.length)]; }
-function wheelGrant(u, type, mult) {       // returns a list of items; mult comes from Double tiles (each hit doubles again)
+function grantItems(u, type, mult) {       // returns a list of items; mult comes from Double tiles (each hit doubles again)
   const real = realLv(u), taken = [];
   if (type.startsWith('xp')) { const xp = +type.slice(2) * mult; u.xpBonus = (u.xpBonus || 0) + xp; return [{ type: 'xp', xp }]; }
   if (type.startsWith('coin')) { const coins = +type.slice(4) * mult; u.coinBonus = (u.coinBonus || 0) + coins; return [{ type: 'coin', coins }]; }
@@ -102,7 +104,7 @@ function chestTierOf(u) { if (!u.chestTier) u.chestTier = wpick(Object.fromEntri
 function chestCard(u, type) {
   if (type === 'mythic') { Lv.grantCard(u, 'wild', 1); return [{ type: 'mythic', card: 'wild', uses: 1 }]; }
   if (type === 'cursed') { Lv.grantCard(u, 'curse', 1); return [{ type: 'cursed', card: 'curse', uses: 1 }]; }
-  return wheelGrant(u, type, 1);
+  return grantItems(u, type, 1);
 }
 function chestOpen(u) {
   syncBoost(u);
@@ -117,15 +119,13 @@ function chestOpen(u) {
   const tier = T.id; u.chestTier = null;
   return { tier, caps, xp, boost, cards };
 }
-const GAMBLE = { xp: { cost: 80, name: 'XP Wheel', desc: 'Win 25 to 150 XP, and Double can multiply it' }, caps: { cost: 120, name: 'Bottle Cap Wheel', desc: 'Win 40 to 400 bottle caps, and Double can multiply it' }, card: { cost: 250, name: 'Card Wheel', desc: 'A chance at a card of any rarity, and Double can multiply it' } };
-function gambleSpin(u, kind) {
-  const G = GAMBLE[kind], board = Wheel.G[kind].board, idxs = [], spins = []; let dm = 1, t;
-  for (;;) { const i = Wheel.gPick(kind, idxs.length < 8); idxs.push(i); t = board[i]; spins.push(t); if (t !== 'double') break; dm *= 2; }
-  let items = [];
-  if (t.startsWith('gx')) { const xp = +t.slice(2) * dm; u.xpBonus = (u.xpBonus || 0) + xp; items = [{ type: 'xp', xp }]; }
-  else if (t.startsWith('gc')) { const c = +t.slice(2) * dm; u.coinBonus = (u.coinBonus || 0) + c; items = [{ type: 'coin', coins: c }]; }
-  else if (t !== 'x') items = wheelGrant(u, t, dm);
-  return { kind, board, idxs, spins, mult: dm, items, cost: G.cost, lost: t === 'x' };
+const SCHEST = { xpc: { cost: 120, name: 'XP Chest', desc: 'Guaranteed 30 to 100 XP' }, boostc: { cost: 250, name: 'Booster Chest', desc: 'Guaranteed XP multiplier, 1.25x to 2.5x for 2 hours' }, cardc: { cost: 220, name: 'Card Chest', desc: 'Guaranteed 1 or 2 cards, any rarity' } };
+function shopChestOpen(u, kind) {
+  let caps = 0, xp = 0, boost = null, cards = [];
+  if (kind === 'xpc') { xp = wpick({ 30: 30, 40: 22, 50: 16, 60: 12, 70: 9, 80: 6, 90: 3, 100: 2 }); u.xpBonus = (u.xpBonus || 0) + +xp; xp = +xp; }
+  else if (kind === 'boostc') { boost = +wpick({ 1.25: 45, 1.5: 30, 1.75: 13, 2: 8, 2.25: 3, 2.5: 1 }); u.boostInv = (u.boostInv || []).concat([boost]).slice(-20); }
+  else { const n = Math.random() < .7 ? 1 : 2; for (let k = 0; k < n; k++) cards = cards.concat(chestCard(u, wpick({ common: 50, rare: 33, epic: 13, legendary: 3.5, mythic: .5 }))); }
+  return { tier: kind, caps, xp, boost, cards };
 }
 function resetTestCards(u) {            // one-time clean slate: removes the test cards the creator was given earlier
   if (!u || u.testCards !== 4) return; u.testCards = 5; u.cards = []; u.seenCards = []; u.minorG = []; u.bonusG = []; u.cardUp = {};
@@ -230,10 +230,10 @@ const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u), cards: cardsPub(u), seen: u.seenCards || [] }, cosm(u));
 function meView(u) {
-  resetCreatorRewards(u); resetCreatorXpCaps(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } syncSpins(u); syncBoost(u);
+  resetCreatorRewards(u); resetCreatorXpCaps(u); wipeCreatorCards(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } syncSpins(u); syncBoost(u);
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   resetTestCards(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
-  return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], gamble: Object.entries(GAMBLE).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardStat: Lv.STAT, cardUp: Object.fromEntries((u.seenCards || []).map(id => [id, Lv.upPeek(u, id)])), cardCost: Object.fromEntries((u.seenCards || []).map(id => { const st = Lv.upPeek(u, id); return [id, { power: Lv.upCost(id, 'power', st), targets: Lv.upCost(id, 'targets', st), plays: Lv.upCost(id, 'plays', st), uses: Lv.upCost(id, 'uses', st) }]; })), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
+  return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardStat: Lv.STAT, cardUp: Object.fromEntries((u.seenCards || []).map(id => [id, Lv.upPeek(u, id)])), cardCost: Object.fromEntries((u.seenCards || []).map(id => { const st = Lv.upPeek(u, id); return [id, { power: Lv.upCost(id, 'power', st), targets: Lv.upCost(id, 'targets', st), plays: Lv.upCost(id, 'plays', st), uses: Lv.upCost(id, 'uses', st) }]; })), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -470,19 +470,26 @@ async function api(req, res, url) {
     const out = chestOpen(me); useSpin(me); save();
     return send(res, 200, { reward: out, me: meView(me) });
   }
-  if (p === '/gamble/board') {
-    const k = String(b.kind || ''), G = GAMBLE[k]; if (!G) return fail(res, 400, 'Unknown wheel.'); if (coinsOf(me) < G.cost) return fail(res, 400, 'Not enough bottle caps.');
-    return send(res, 200, { board: Wheel.G[k].board, cost: G.cost, kind: k, name: G.name });
+  if (p === '/schest/open') {
+    const k = String(b.kind || ''), G = SCHEST[k]; if (!G) return fail(res, 400, 'Unknown chest.'); if (coinsOf(me) < G.cost) return fail(res, 400, 'Not enough bottle caps.');
+    me.coinSpent = (me.coinSpent || 0) + G.cost; const out = shopChestOpen(me, k); out.cost = G.cost; save(); return send(res, 200, { reward: out, me: meView(me) });
   }
-  if (p === '/gamble/spin') {
-    const k = String(b.kind || ''), G = GAMBLE[k]; if (!G) return fail(res, 400, 'Unknown wheel.'); syncBoost(me); if (coinsOf(me) < G.cost) return fail(res, 400, 'Not enough bottle caps.');
-    me.coinSpent = (me.coinSpent || 0) + G.cost; const out = gambleSpin(me, k); save(); return send(res, 200, { reward: out, me: meView(me) });
+  if (p === '/shop/bulk') {
+    const n = Math.floor(+b.n); if (!(n >= 1 && n <= 50)) return fail(res, 400, 'Pick 1 to 50 chests.');
+    const cost = bulkCost(n); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottle caps.');
+    me.coinSpent = (me.coinSpent || 0) + cost; me.bonusSpins = (me.bonusSpins || 0) + n; save(); return send(res, 200, { me: meView(me), bought: n, cost });
+  }
+  if (p === '/card/sell') {
+    const id = String(b.id || ''), c = (me.cards || []).find(x => x.id === id); if (!c || c.left < 1) return fail(res, 400, 'You don’t have that card.');
+    const n = b.n === 'all' ? c.left : Math.floor(+b.n); if (!(n >= 1 && n <= c.left)) return fail(res, 400, 'Pick how many uses to sell.');
+    const gain = n * (SELL[Lv.rarOf(id)] || 0); c.left -= n; me.coinBonus = (me.coinBonus || 0) + gain; save();
+    return send(res, 200, { me: meView(me), gain, sold: n });
   }
   if (p === '/shop/buy') {
     const it = SHOP.find(x => x.id === String(b.item || '')); if (!it) return fail(res, 400, 'Unknown item.');
     if (coinsOf(me) < it.cost) return fail(res, 400, 'Not enough bottle caps.');
     me.coinSpent = (me.coinSpent || 0) + it.cost;
-    if (it.id === 'spin1') me.bonusSpins = (me.bonusSpins || 0) + 1; else if (it.id === 'spin5') me.bonusSpins = (me.bonusSpins || 0) + 5; else addBoost(me, +it.id.slice(5), 2);
+    addBoost(me, +it.id.slice(5), 2);
     save(); return send(res, 200, { me: meView(me), bought: it.id });
   }
   if (p === '/card/upgrade') {
