@@ -577,7 +577,7 @@ function gemAdjust(t, txt) {               // "50" adds, "-50" subtracts, never 
   const base = (t.coinPeak || 0) + (t.lvCoinPeak || 0) + (t.coinBonus || 0) - (t.coinSpent || 0);
   t.coinOffset = target - base; return true;
 }
-function adminList() { return Object.values(DB.users).map(x => ({ username: x.username, gems: coinsOf(x), lv: shownLv(x), xp: Lv.xpOf(x, gst, gxs), avaColor: x.avaColor || null, cb: cosShown(x, 'b'), cl: cosShown(x, 'l'), premium: !!x.premium, own: cosOwned(x), pv: x.photo ? (x.photoV || 1) : 0, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)); }
+function adminList() { return Object.values(DB.users).map(x => ({ username: x.username, gems: coinsOf(x), lv: shownLv(x), xp: Lv.xpOf(x, gst, gxs), avaColor: x.avaColor || null, cb: cosShown(x, 'b'), cl: cosShown(x, 'l'), premium: !!x.premium, own: cosOwned(x), games: gamesOwned(x), pv: x.photo ? (x.photoV || 1) : 0, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)); }
 function deleteUser(u) {
   if (u.room) leaveRoom(u);
   const k = key(u.username); delete DB.users[k];
@@ -840,8 +840,11 @@ async function api(req, res, url) {
     if (p === '/admin/profile') {            // full profile + stats of any account, for the creator
       return send(res, 200, { user: Object.assign({ username: t.username, glog: meView(t).glog, gems: coinsOf(t), premium: !!t.premium, cosOwn: cosOwned(t), avaColor: t.avaColor || null, private: false, stats: t.stats, golf: gst(t), gx: gxs(t), r9: r9of(t), xp: Lv.xpOf(t, gst, gxs), cards: cardsPub(t), seen: t.seenCards || [] }, cosm(t)) });
     }
+    if (p === '/admin/games') {             // the creator can open or close any locked game for a player
+      if (!Array.isArray(b.games)) return fail(res, 400, 'Pick games.');
+      t.games = [...new Set(b.games.map(String).filter(g => GAME_LOCK[g]))]; save(); return send(res, 200, { games: gamesOwned(t) });
+    }
     if (p === '/admin/cosmetic') {
-      if (isCreator(t)) return fail(res, 400, 'You already have everything.');
       if ('premium' in b) t.premium = b.premium ? 1 : 0;
       if (Array.isArray(b.own)) t.cosOwn = [...new Set(b.own.map(String).filter(x => COS_ALL.includes(x)))];
       passSync(t); save(); return send(res, 200, { premium: !!t.premium, own: cosOwned(t) });
