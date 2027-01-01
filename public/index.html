@@ -1343,6 +1343,10 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .obt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.obt b{font-size:14px}.obt span{font-size:12px;color:#c8c0d0}.obt small{font-size:11px;color:#9a93a6}.obx{font-size:12px;font-weight:800;color:#ffc861;flex:none}.obd{font-size:11px;font-weight:900;letter-spacing:.08em;color:#2bf09a;flex:none}
 .obprize{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:linear-gradient(135deg,rgba(165,107,255,.3),rgba(40,10,70,.6));border:1.5px solid #a56bff}.obpi{width:52px;flex:none}.obpi svg{width:100%;height:auto}
 .hbtns{align-items:center}.hbtns .coinbtn{transform:none!important;margin-right:0!important;height:38px!important;padding:0 12px!important;border-radius:19px!important}.hbtns .coinbtn b{font-size:14px}.hbtns .coinbtn svg{width:17px;height:17px}.hbtns .chbtn{height:38px!important;width:46px!important;border-radius:19px!important}.hbtns .chbtn svg{width:26px;height:26px}
+.mepanel .mg.gp div{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px 2px;min-height:44px}
+.mepanel .mg.gp b{font-size:18px!important;line-height:1!important;font-weight:800;text-align:center;width:100%;font-variant-numeric:tabular-nums}
+.mepanel .mg.gp b.pm{color:#fff;font-weight:900}
+.mepanel .mg.gp span{display:block;width:100%;text-align:center;margin-top:4px;line-height:1}
 </style>
 </head>
 <body>
@@ -3173,10 +3177,10 @@ function vGolf(){
   const won=g.card.filter(c=>c.rows[me]&&c.rows[me].win).length;
   const gtot={}; g.players.forEach(p=>{ gtot[p.name]=g.card.reduce((a,h)=>a+((h.rows[p.name]||{}).score||0),0); });
   const sorted=Object.values(gtot).sort((a,b)=>a-b), place=sorted.indexOf(gtot[me])+1, ORD=['1st','2nd','3rd','4th'], PCL=['gold','silver','bronze','gray'];
-  const pmTot=g.card.reduce((a,hh)=>a+(hh.rows[me]&&!hh.rows[me].left?hh.rows[me].score-hh.par:0),0), lastS=g.card.some(hh=>hh.rows[me])?`<span style="color:#fff;font-weight:900">${fmtPM(pmTot)}</span>`:'—';
+  const pmTot=g.card.reduce((a,hh)=>a+(hh.rows[me]&&!hh.rows[me].left?hh.rows[me].score-hh.par:0),0), lastS=g.card.some(hh=>hh.rows[me])?fmtPM(pmTot):'—';
   const gpanel=dry()?(g.players.some(p=>p.name===me)?`<div class="mepanel"><div class="mt"><span class="plc ${PCL[Math.min(place,4)-1]}">${ORD[Math.min(place,4)-1]}<small>of ${g.players.length}</small></span><span>THIS ROUND</span></div>
-    <div class="mg" style="grid-template-columns:repeat(2,1fr)"><div><b>${lastS}</b><span>+/− par</span></div><div><b>${gtot[me]}</b><span>Total score</span></div><div><b>${g.pars[g.hole]}</b><span>Par</span></div><div><b>${won}</b><span>Holes won</span></div></div></div>`:''):mp?`<div class="mepanel" data-act="beersheet" role="button"><div class="mt"><span>YOU · THIS ROUND</span><span class="mb">${glass(mp.count,13)}${fmtBeers(mp.count)}</span></div>
-    <div class="mg"><div><b>${lastS}</b><span>+/− par</span></div><div><b>${g.pars[g.hole]}</b><span>Par</span></div><div><b>${won}</b><span>Holes won</span></div>
+    <div class="mg gp" style="grid-template-columns:repeat(2,1fr)"><div><b class="pm">${lastS}</b><span>+/− par</span></div><div><b>${gtot[me]}</b><span>Total score</span></div><div><b>${g.pars[g.hole]}</b><span>Par</span></div><div><b>${won}</b><span>Holes won</span></div></div></div>`:''):mp?`<div class="mepanel" data-act="beersheet" role="button"><div class="mt"><span>YOU · THIS ROUND</span><span class="mb">${glass(mp.count,13)}${fmtBeers(mp.count)}</span></div>
+    <div class="mg gp"><div><b class="pm">${lastS}</b><span>+/− par</span></div><div><b>${g.pars[g.hole]}</b><span>Par</span></div><div><b>${won}</b><span>Holes won</span></div>
     <div><b>${Math.round(mp.nums||0)}</b><span>Counts</span></div><div><b>${(mp.beers||0).toFixed(2)}</b><span>Drank</span></div><div><b class="dif ${gdiff(mp)>0.005?'up':gdiff(mp)<-0.005?'dn':''}">${fmtDiff(gdiff(mp))}</b><span>vs estimate</span></div></div></div>`:'';
   const dr=canCtl&&!g.drawn, top=g.top;
   const table=`<div class="gtable">
