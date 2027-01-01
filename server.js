@@ -11,6 +11,7 @@ const { Golf } = require('./golf.js');
 const { Tower } = require('./tower.js');
 const { Bus } = require('./bus.js');
 const { Poker } = require('./poker.js');
+const { Kings } = require('./kings.js');
 const { Cross } = require('./cross.js');
 const Bots = require('./bots.js');
 const Lv = require('./cards.js');
@@ -334,8 +335,13 @@ const levelGem = i => { const f = i % 5 === 0; return i > 75 ? 250 : i <= 15 ? (
 function levelCoins(u) { let t = 0; const L = realLv(u); const m = hasPremium(u) ? 2 : 1; for (let i = 2; i <= L; i++) t += levelGem(i) * (i > 75 ? 1 : m); if (hasPremium(u) && L >= 75) t += 2000; if (hasPremium(u)) t += 500; return t; }          // every level pays 25 gems, every 5th pays 100
 function coinsOf(u) { u.coinPeak = Math.max(u.coinPeak || 0, playCoins(u)); u.lvCoinPeak = Math.max(u.lvCoinPeak || 0, levelCoins(u)); return Math.max(0, u.coinPeak + u.lvCoinPeak + (u.coinBonus || 0) - (u.coinSpent || 0) + (u.coinOffset || 0)); }
 const tokenAts = Array.from({ length: 15 }, (_, k) => 4 + 5 * k), lvMult = L => L < 4 ? 1 : Math.round((1.15 + Math.min(14, Math.floor((L + 1) / 5) - 1) * (5 - 1.15) / 14) * 100) / 100;     // levels 4, 9, 14 ... 99: 1.15x rising evenly to 5x
+const BOOST_FAR = Date.UTC(2099, 0, 1);
+function permSync(u) {                   // multipliers are permanent: the best one you own is always on, and a better one takes over from a weaker one
+  let best = (u.boost && u.boost.mult) || 1; (u.boostInv || []).forEach(m => { if (m > best) best = m; }); if (u.boostInv && u.boostInv.length) u.boostInv = [];
+  if (best > 1 && (!u.boost || u.boost.mult !== best || u.boost.until !== BOOST_FAR)) u.boost = { mult: best, until: BOOST_FAR };
+}
 function syncBoost(u) {                  // while a booster is active, XP earned from playing is multiplied (the extra goes into xpBonus)
-  const b = baseXp(u), now = Date.now(); let changed = false;
+  permSync(u); const b = baseXp(u), now = Date.now(); let changed = false;
   if (u.xpSeen === undefined) { u.xpSeen = b; u.xpSeenAt = now; return; }
   const d = b - u.xpSeen;
   const rm = u.room && DB.rooms[u.room], tk = rm && rm.game && rm.tokenOn && rm.tokenOn[u.username] || 1, pm = tk * (u.boost && u.xpSeenAt < u.boost.until ? u.boost.mult : 1);
@@ -343,11 +349,8 @@ function syncBoost(u) {                  // while a booster is active, XP earned
   u.xpSeen = b; u.xpSeenAt = now; if (u.boost && now >= u.boost.until) { u.boost = null; changed = true; }
   if (changed) save();
 }
-function addBoost(u, mult, hours) {
-  syncBoost(u); const now = Date.now(), ms = hours * 3600e3, cur = u.boost && u.boost.until > now ? u.boost : null;
-  if (!cur || mult > cur.mult) u.boost = { mult, until: now + ms }; else cur.until += ms;          // a weaker booster just adds time to the stronger one
-}
-const boostView = u => u.boost && u.boost.until > Date.now() ? { mult: u.boost.mult, until: u.boost.until } : null;
+function addBoost(u, mult) { syncBoost(u); if (!u.boost || mult > u.boost.mult) u.boost = { mult, until: BOOST_FAR }; }         // permanent; a weaker one is simply absorbed
+const boostView = u => { permSync(u); return u.boost && u.boost.until > Date.now() ? { mult: u.boost.mult, until: u.boost.until, perm: true } : null; };
 /* coin shop */
 const CHEST_PRICE = 120, bulkDisc = n => n >= 50 ? .10 : n >= 30 ? .08 : n >= 15 ? .065 : 0, bulkCost = n => Math.round(CHEST_PRICE * n * (1 - bulkDisc(n)));
 const SHOP = [
@@ -363,7 +366,7 @@ function grantItems(u, type, mult) {       // returns a list of items; mult come
   const real = realLv(u), taken = [];
   if (type.startsWith('xp')) { const xp = +type.slice(2) * mult; u.xpBonus = (u.xpBonus || 0) + xp; return [{ type: 'xp', xp }]; }
   if (type.startsWith('coin')) { const coins = +type.slice(4) * mult; u.coinBonus = (u.coinBonus || 0) + coins; return [{ type: 'coin', coins }]; }
-  if (type.startsWith('boost')) { const m = +type.slice(5), hours = Math.min(48, 2 * mult); addBoost(u, m, hours); return [{ type: 'boost', mult: m, hours }]; }
+  if (type.startsWith('boost')) { const m = +type.slice(5), hours = 0; addBoost(u, m); return [{ type: 'boost', mult: m, hours }]; }
   if (type === 'levelup') {
     let gained = 0, extra = 0, L = 0;
     for (let i = 0; i < mult; i++) { const xp = Lv.xpOf(u, gst, gxs); L = Lv.levelOf(xp); if (L >= Lv.MAXL) { extra += 1000; u.xpBonus = (u.xpBonus || 0) + 1000; } else { u.xpBonus = (u.xpBonus || 0) + (Lv.xpFor(L + 1) - xp); gained++; } }
@@ -460,7 +463,7 @@ const SB_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, ''), SB_KEY = pr
 const REMOTE = !!((SB_URL && SB_KEY) || UP_URL), STORE = SB_URL && SB_KEY ? 'supabase' : UP_URL ? 'upstash' : 'file';
 const NAME_RE = /^[a-z0-9_]{3,16}$/, CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const MAX_SEATS = 4;
-const seatsMax = r => r.kind === 'tower' ? 6 : r.kind === 'bus' ? 1 : r.kind === 'deathbox' || r.kind === 'cross' || !r.kind ? 6 : MAX_SEATS;      // Ride the Bus is a solo game
+const seatsMax = r => r.kind === 'kings' ? 8 : r.kind === 'tower' ? 6 : r.kind === 'bus' ? 1 : r.kind === 'deathbox' || r.kind === 'cross' || !r.kind ? 6 : MAX_SEATS;      // Ride the Bus is a solo game
 
 let DB = { users: {}, tokens: {}, rooms: {} };
 const lastBeer = {};
@@ -581,6 +584,7 @@ function autoDrink(r) {              // "drinking off": nobody counts, so every 
     if (g.kind === 'golf') { if (g.phase === 'results') g.players.forEach(p => { g.done[p.name] = true; }); }
     else if (g.kind === 'bus') { if (g.pending && a) Bus.countDone(g, a.name); }
     else if (g.kind === 'cross') { if (g.phase === 'count' && g.pending && a) Cross.countDone(g, a.name); }
+    else if (g.kind === 'kings') { if (g.phase === 'count' || g.phase === 'rule' || g.phase === 'pick') Kings.allDone(g); }
     else if (g.kind === 'poker') { if (g.phase === 'settle') { g.pending = []; g.phase = 'done'; } }
     else if (g.kind === 'tower') { /* the Tower engine handles it */ }
     else if (g.phase === 'count' && g.pending) { const ev = Engine.resolveCount(g); if (ev && (ev.kind === 'shrink' || ev.kind === 'over')) evOf(g, ev, a ? a.name : ''); }
@@ -625,6 +629,7 @@ function roomView(r, who) {
     else if (g.kind === 'tower') game = Tower.view(g);
     else if (g.kind === 'bus') game = Bus.view(g);
     else if (g.kind === 'cross') game = Cross.view(g);
+    else if (g.kind === 'kings') game = Kings.view(g);
     else if (g.kind === 'poker') game = Poker.view(g, [who].concat(who && who === r.host ? r.players.filter(p => p.test && !p.bot).map(p => p.name) : []));
     else {
     const { deck, discard, ...rest } = g;
@@ -655,6 +660,7 @@ function leaveRoom(u) {
   if (playing) {                                            // anyone else: the game goes on without them, their stats stay on the board
     const gp = g.players.find(p => p.name === u.username);
     if (gp && g.kind === 'cross') { Cross.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
+    else if (gp && g.kind === 'kings') { Kings.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
     else if (gp && g.kind === 'poker') { Poker.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
     else if (gp && g.kind === 'bus') { Bus.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
     else if (gp && g.kind === 'tower') { Tower.onLeave(g, u.username); text = '@' + u.username + ' left the game'; }
@@ -801,8 +807,8 @@ async function api(req, res, url) {
   }
   if (p === '/boost/activate') {
     const i = +b.i, inv = me.boostInv || []; if (!(i >= 0 && i < inv.length)) return fail(res, 400, 'That booster is gone.');
-    syncBoost(me); if (boostView(me)) return fail(res, 400, 'A booster is already running. Wait for it to end.');
-    const m = inv.splice(i, 1)[0]; me.boostInv = inv; addBoost(me, m, 2); save(); return send(res, 200, { me: meView(me) });
+    syncBoost(me);
+    const m = inv.splice(i, 1)[0]; me.boostInv = inv; addBoost(me, m); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/chest/open') {
     syncSpins(me); const sv0 = spinView(me); if (!sv0.ready) return fail(res, 400, 'No chests ready right now.');
@@ -1238,9 +1244,9 @@ async function api(req, res, url) {
   /* rooms */
   if (p === '/room/create') {
     if (me.room) leaveRoom(me);
-    const kind = ['golf', 'tower', 'bus', 'poker', 'cross'].includes(b.kind) ? b.kind : 'deathbox';
+    const kind = ['golf', 'tower', 'bus', 'poker', 'cross', 'kings'].includes(b.kind) ? b.kind : 'deathbox';
     if (GAME_LOCK[kind] && !gamesOwned(me).includes(kind)) return fail(res, 403, 'That game is locked. Unlock it with gems or the premium pass.');
-    const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'bus' || kind === 'cross' ? { countSec: 0.75 } : kind === 'poker' ? { bet: 3, countSec: 0.75 } : kind === 'tower' ? { countSec: 0.75, custom: ['', '', '', '', ''] } : kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
+    const code = genCode(), r = { code, v: 1, kind, host: me.username, opts: kind === 'bus' || kind === 'cross' || kind === 'kings' ? { countSec: 0.75 } : kind === 'poker' ? { bet: 3, countSec: 0.75 } : kind === 'tower' ? { countSec: 0.75, custom: ['', '', '', '', ''] } : kind === 'golf' ? { holes: 9, countSec: 0.75 } : { reshuffle: true, hints: false, countSec: 0.75 }, game: null, touched: Date.now(), notice: null,
       players: [{ id: uid(), name: me.username }] };
     if (me.dryDefault && kind !== 'bus') r.opts.noDrink = true;
     DB.rooms[code] = r; me.room = code; deckFill(r, me); save(); return send(res, 200, { room: roomView(r, me.username) });
@@ -1305,12 +1311,23 @@ async function api(req, res, url) {
     if (!host() || r.game) return fail(res, 403, 'Only the host can start the game.');
     r.players.forEach(pl => { const x = !pl.bot && user(pl.name); if (x) syncBoost(x); });
     r.effects = []; r.debt = {};
-    r.game = (r.kind === 'cross' ? Cross : r.kind === 'poker' ? Poker : r.kind === 'bus' ? Bus : r.kind === 'tower' ? Tower : r.kind === 'golf' ? Golf : Engine).create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
-    r.game.solo = r.kind === 'tower' || r.kind === 'bus' || r.kind === 'poker' || r.kind === 'cross' || r.players.length < 2; /* Tower and Bus never touch stats */   /* Tipsy Tower never touches anyone's stats */ r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r, me.username) });
+    r.game = (r.kind === 'kings' ? Kings : r.kind === 'cross' ? Cross : r.kind === 'poker' ? Poker : r.kind === 'bus' ? Bus : r.kind === 'tower' ? Tower : r.kind === 'golf' ? Golf : Engine).create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
+    r.game.solo = r.kind === 'kings' || r.kind === 'tower' || r.kind === 'bus' || r.kind === 'poker' || r.kind === 'cross' || r.players.length < 2; /* Tower and Bus never touch stats */   /* Tipsy Tower never touches anyone's stats */ r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r, me.username) });
   }
   if (p === '/room/again') { if (!host()) return fail(res, 403, 'Only the host can do that.'); r.players.forEach(pl => { const x = !pl.bot && user(pl.name); if (x) syncBoost(x); }); r.game = null; r.effects = []; r.debt = {}; r.cardPending = null; touch(r); return send(res, 200, { room: roomView(r, me.username) }); }
 
   const g = r.game;
+  if (p === '/room/kings') {
+    if (!g || g.kind !== 'kings') return fail(res, 400, 'Not a Kings Cup game.');
+    const op = String(b.op || ''), seatK = n => r.players.find(s => s.name === n), actorK = g.players[g.turn];
+    const may = n => { const st = seatK(n); return !!st && (n === me.username || (st.test && host())); };
+    let ev = { kind: 'error' };
+    if (['draw', 'ok', 'pick'].includes(op)) { if (!actorK || !may(actorK.name)) return fail(res, 403, 'Not your turn.');
+      ev = op === 'draw' ? Kings.draw(g, actorK.name, b.i) : op === 'ok' ? Kings.ok(g, actorK.name) : Kings.pick(g, actorK.name, b.names); }
+    else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); ev = Kings.countDone(g, nm); }
+    if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
+    g.evSeq = (g.evSeq || 0) + 1; touch(r); return send(res, 200, { room: roomView(r, me.username), ev: { kind: ev.kind } });
+  }
   if (p === '/room/cross') {
     if (!g || g.kind !== 'cross') return fail(res, 400, 'Not a Death Cross game.');
     const op = String(b.op || ''), seatX = n => r.players.find(s => s.name === n), actorX = g.players[g.turn];

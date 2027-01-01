@@ -2236,12 +2236,12 @@ function boostDot(){ let d=document.getElementById('boostdot'); const b=profile&
   if(!b||!token){ if(d) d.remove(); return; }
   if(!d){ d=document.createElement('button'); d.id='boostdot'; d.type='button'; d.addEventListener('click',boostInfo); document.body.appendChild(d); }
   const col=boostCol(b.mult); if(d.dataset.m!==String(b.mult)){ d.dataset.m=b.mult; d.style.setProperty('--bc',col); d.innerHTML='<span>'+b.mult+'X</span>'; } }
-function boostInfo(){ const b=profile.boost; if(!b||b.until<=Date.now()) return; modal(`<div style="text-align:center;padding:6px 0 2px">${boostBadge(b.mult,84)}<h2 class="d" style="margin:14px 0 2px">${b.mult}X XP booster</h2><div class="muted">Everything you earn from playing counts ${b.mult}x</div><div class="bstcd" style="--bc:${boostCol(b.mult)}"><em>TIME LEFT</em><b data-until="${b.until}">${fmtCd(b.until-Date.now())}</b></div></div><button class="btn ghost" data-act="closemodal" style="margin-top:12px">Close</button>`); }
+function boostInfo(){ const b=profile.boost; if(!b||b.until<=Date.now()) return; modal(`<div style="text-align:center;padding:6px 0 2px">${boostBadge(b.mult,84)}<h2 class="d" style="margin:14px 0 2px">${b.mult}X XP booster</h2><div class="muted">Everything you earn from playing counts ${b.mult}x</div><div class="bstcd" style="--bc:${boostCol(b.mult)}"><em>PERMANENT</em><b>Always on</b></div><div class="muted" style="margin-top:8px">A better multiplier replaces this one automatically.</div></div><button class="btn ghost" data-act="closemodal" style="margin-top:12px">Close</button>`); }
 setInterval(()=>{ try{ boostDot(); }catch(_){} },1000);
-function boostInvRows(){ return (profile.boostInv||[]).map((m,i)=>`<div class="uprow"><div class="shi bsth">${boostBadge(m,46)}</div><div class="upm"><b>${m}x XP booster</b><span style="font-size:12px;color:var(--mute)">From a chest · lasts 2 hours once activated</span></div><button class="btn cta sm upb" data-act="boostgo" data-i="${i}">Activate</button></div>`).join(''); }
+function boostInvRows(){ return (profile.boostInv||[]).map((m,i)=>`<div class="uprow"><div class="shi bsth">${boostBadge(m,46)}</div><div class="upm"><b>${m}x XP booster</b><span style="font-size:12px;color:var(--mute)">Permanent</span></div><button class="btn cta sm upb" data-act="boostgo" data-i="${i}">Activate</button></div>`).join(''); }
 function homeChips(){
   const b=profile.boost&&profile.boost.until>Date.now()?profile.boost:null, left=b?b.until-Date.now():0, h=Math.floor(left/3600000), mn=Math.floor(left%3600000/60000);
-  if(!b) return ''; return `<div class="hchips">${b?`<div class="hchip boostb x${b.mult}"><b>${b.mult}X XP</b><span>${h}h ${mn}m left</span></div>`:''}</div>`;
+  if(!b) return ''; return `<div class="hchips">${b?`<div class="hchip boostb x${b.mult}"><b>${b.mult}X XP</b><span>PERMANENT</span></div>`:''}</div>`;
 }
 const unitTxt=(u,v)=>u==='x'?'×'+v:u==='sec'?v+' sec':u==='pen'?v+(v===1?' penalty':' penalties'):v+' '+u+(v===1?'':'s');
 function gemArt(i){
