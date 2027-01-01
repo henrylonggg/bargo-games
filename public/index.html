@@ -464,6 +464,15 @@ div.cbadge.bz b{background:none;-webkit-background-clip:border-box;background-cl
 .cdx .cdbg{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,200,97,.25),rgba(6,3,10,.82) 70%)}
 .cdx .cdcard{position:relative;width:min(300px,80vw);padding:26px 20px;text-align:center;border-radius:22px;background:linear-gradient(160deg,#fff1b0,#ffc861 45%,#a8700a);color:#2a1700;box-shadow:0 0 60px rgba(255,200,97,.7),0 20px 50px rgba(0,0,0,.6);border:3px solid #fff3c4;animation:cdpop .6s cubic-bezier(.2,1.4,.4,1) both}
 .cdx .cdeyebrow{font-size:10px;letter-spacing:.2em;font-weight:800;opacity:.7}.cdx .cdname{font-family:var(--disp);font-weight:800;font-size:32px;line-height:1.05;margin:8px 0}.cdx .cdtxt{font-size:16px;font-weight:800}.cdx .cdby{margin-top:10px;font-size:12px;opacity:.7;font-weight:800}
+body.cdshake #app,body.cdshake .scr{animation:cdshk .12s linear infinite}
+@keyframes cdshk{0%{transform:translate(0,0)}25%{transform:translate(-9px,5px) rotate(-.6deg)}50%{transform:translate(8px,-6px) rotate(.6deg)}75%{transform:translate(-6px,-5px)}100%{transform:translate(0,0)}}
+.cdx.hit .cdbg{background:radial-gradient(circle,rgba(255,46,77,.55),rgba(6,3,10,.92) 70%);animation:cdflash .35s steps(2) infinite}
+.cdx.hit .cdcard{width:min(330px,88vw);animation:cdcrazy 1.1s cubic-bezier(.2,1.6,.4,1) both,cdwob .5s ease-in-out 1.1s infinite alternate}
+.cdx.hit .cdname{font-size:40px}.cdx.hit i{position:absolute;top:-20px;width:10px;height:18px;border-radius:3px;animation:cdfall 2.2s linear infinite}
+@keyframes cdflash{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(90deg) brightness(1.3)}}
+@keyframes cdcrazy{0%{transform:scale(0) rotate(-720deg);opacity:0}60%{transform:scale(1.35) rotate(20deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes cdwob{0%{transform:rotate(-3deg) scale(1)}100%{transform:rotate(3deg) scale(1.06)}}
+@keyframes cdfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(720deg)}}
 @keyframes cdpop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
 .lgc{display:block;width:100%;text-align:left;background:var(--s1,rgba(255,255,255,.05));border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;color:inherit;font:inherit;cursor:pointer}
 .lgc .lgh{display:flex;justify-content:space-between;align-items:baseline}.lgc .lgh b{font-family:var(--disp);font-size:17px}.lgc .lgh span,.lgc .lgw{font-size:12px;color:var(--mute)}
@@ -1456,30 +1465,33 @@ function cardWatch(r){
   if(c&&c.seq>ui.cardSeen.seq){ ui.cardSeen.seq=c.seq; cardFx(c); }
 }
 const CARD_TXT={
-  pass:(b)=>`@${b} sits out this turn — no play, no penalty.`,
-  sip:(b,t)=>`@${b} picks @${t} to take 3 sips.`,
-  dodge:(b)=>`@${b}’s next penalty is wiped out.`,
-  reverse:(b,t)=>`@${b} hands their next penalty to @${t}.`,
-  finish:(b,t)=>`@${b} picks @${t} to finish their beer!`,
-  all:(b)=>`Everybody drinks — @${b} says so.`,
-  double:(b,t)=>`@${t} owes a double penalty on their next turn.`,
-  waterfall:(b)=>`Waterfall! Everyone drinks until @${b} stops.`,
-  ghost:(b)=>`@${b} sits out this turn and the next one.`,
-  takeover:(b,t)=>`@${t} drinks @${b}’s next two penalties.`
+  pass:(b,t)=>`@${t} sits out their next turn!`,
+  sip:(b,t)=>`@${t} takes 3 sips!`,
+  dodge:(b,t)=>`@${t} takes 5 sips!`,
+  reverse:(b,t)=>`@${t} gets @${b}’s next penalty!`,
+  finish:(b,t)=>`@${t} finishes their beer!`,
+  all:(b,t)=>`@${t} takes a HUGE gulp!`,
+  double:(b,t)=>`@${t} owes a double penalty next turn!`,
+  waterfall:(b,t)=>`@${t} drinks until @${b} says stop!`,
+  ghost:(b,t)=>`@${t} sits out two turns!`,
+  takeover:(b,t)=>`@${t} drinks @${b}’s next two penalties!`
 };
 function cardDef(id){ return (profile.cardCat||[]).find(c=>c.id===id)||{id,name:id.toUpperCase(),target:'self',text:''}; }
 function cardFx(ev){
   const def=cardDef(ev.id), old=document.getElementById('cdx'); if(old) old.remove();
-  const d=document.createElement('div'); d.id='cdx'; d.className='cdx';
-  d.innerHTML=`<div class="cdbg"></div><div class="cdcard"><div class="cdeyebrow">SPECIALTY CARD</div><div class="cdname">${esc(def.name)}</div><div class="cdtxt">${esc((CARD_TXT[ev.id]||(()=>def.text))(ev.by,ev.target))}</div><div class="cdby">played by @${esc(ev.by)}</div></div>`;
-  document.body.appendChild(d); try{ SFX.start&&SFX.start(); buzz([30,30,90]); }catch(_){}
-  setTimeout(()=>{ d.classList.add('out'); },3000); setTimeout(()=>d.remove(),3400);
+  const hit=ev.target===profile.username, d=document.createElement('div'); d.id='cdx'; d.className='cdx'+(hit?' hit':'');
+  const conf=hit?Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%9)*.08}s;background:hsl(${(i*47)%360} 95% 60%)"></i>`).join(''):'';
+  d.innerHTML=`<div class="cdbg"></div>${conf}<div class="cdcard"><div class="cdeyebrow">${hit?'YOU GOT HIT!':'SPECIALTY CARD'}</div><div class="cdname">${esc(def.name)}</div><div class="cdtxt">${esc((CARD_TXT[ev.id]||(()=>def.text))(ev.by,ev.target))}</div><div class="cdby">played by @${esc(ev.by)}</div></div>`;
+  document.body.appendChild(d);
+  try{ SFX.start&&SFX.start(); buzz(hit?[60,40,60,40,60,40,200]:[30,30,90]); }catch(_){}
+  if(hit){ document.body.classList.add('cdshake'); setTimeout(()=>document.body.classList.remove('cdshake'),1800); }
+  setTimeout(()=>{ d.classList.add('out'); },hit?4200:3000); setTimeout(()=>d.remove(),hit?4600:3400);
 }
 function cardsModal(){
-  const L=(profile.level&&profile.level.L)||1, used=((session&&session.cardUsed)||{})[profile.username]||[], inGame=!!(session&&session.game&&!session.game.over);
+  const L=(profile.level&&profile.level.L)||1, used=((session&&session.cardUsed)||{})[profile.username]||[], inGame=!!(session&&session.players&&session.players.length>=2&&session.game&&!session.game.over);
   const rows=(profile.cards||[]).map(c=>{ const def=cardDef(c.id), u=used.includes(c.id), can=inGame&&!u;
-    return `<div class="cdrow ${u?'used':''}"><div class="cdi"><b>${esc(def.name)}</b><span>${esc(def.text)}</span><em>${c.left} of ${c.uses} use${c.uses===1?'':'s'} left${u?' · played this game':''}</em></div><button class="btn ${can?'cta':'ghost'} sm" ${can?`data-act="${def.target==='other'?'cardpick':'carduse'}" data-id="${esc(c.id)}"`:'disabled'}>${u?'Used':'Play'}</button></div>`; }).join('');
-  modal(`<h2 class="d">Your cards</h2><div class="muted" style="margin-bottom:8px">One play of each card per game. You earn a new card every 5 levels — the higher the level, the more uses it has (up to 5).</div>${rows||`<div class="glass gl2"><div class="muted">No cards yet. You get your first one at level 5 — you’re level ${L}.</div></div>`}${inGame?'':'<div class="muted" style="margin-top:8px">Cards can be played once a game is running.</div>'}<button class="btn ghost" data-act="closemodal" style="margin-top:10px">Close</button>`);
+    return `<div class="cdrow ${u?'used':''}"><div class="cdi"><b>${esc(def.name)}</b><span>${esc(def.text)}</span><em>${c.left} of ${c.uses} use${c.uses===1?'':'s'} left${u?' · played this game':''}</em></div><button class="btn ${can?'cta':'ghost'} sm" ${can?`data-act="cardpick" data-id="${esc(c.id)}"`:'disabled'}>${u?'Used':'Play'}</button></div>`; }).join('');
+  modal(`<h2 class="d">Your cards</h2><div class="muted" style="margin-bottom:8px">One play of each card per game. You earn a new card every 5 levels — the higher the level, the more uses it has (up to 5).</div>${rows||`<div class="glass gl2"><div class="muted">No cards yet. You get your first one at level 5 — you’re level ${L}.</div></div>`}${inGame?'':'<div class="muted" style="margin-top:8px">Cards can only be played in a running multiplayer game.</div>'}<button class="btn ghost" data-act="closemodal" style="margin-top:10px">Close</button>`);
 }
 function lvChip(name){
   const L=lvOf(name), t=(effTier(null,name)||{}).cur, c=t?t.t.c:['#e6e6ec','#9a9aa8','#55555f'];

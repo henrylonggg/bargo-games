@@ -18,17 +18,17 @@ function xpOf(u, gst, gxs) {
   return Math.floor(xp);
 }
 /* one card every 5 levels — later ones hit harder; the list repeats (with more uses) after level 50 */
-const CATALOG = [
-  { id: 'pass',    name: 'Free Pass',      target: 'self',   text: 'Sits out this turn — no play, no penalty.' },
-  { id: 'sip',     name: 'Pick a Sip',     target: 'other',  text: 'Picks someone to take 3 sips.' },
-  { id: 'dodge',   name: 'Dodge',          target: 'self',   text: 'The next penalty they owe is wiped out.' },
-  { id: 'reverse', name: 'Reverse',        target: 'other',  text: 'Hands their next penalty to someone else.' },
-  { id: 'finish',  name: 'Finish It',      target: 'other',  text: 'Picks someone to finish their beer.' },
-  { id: 'all',     name: 'Everybody Drinks', target: 'all',  text: 'Everyone at the table takes a big sip.' },
-  { id: 'double',  name: 'Double Trouble', target: 'other',  text: 'Picks someone to owe a double penalty on their next turn.' },
-  { id: 'waterfall', name: 'Waterfall',    target: 'all',    text: 'Everyone drinks until they stop.' },
-  { id: 'ghost',   name: 'Ghost',          target: 'self',   text: 'Sits out this turn and the next one.' },
-  { id: 'takeover', name: 'Takeover',      target: 'other',  text: 'Picks someone to drink their next two penalties.' }
+const CATALOG = [   // every card is aimed at exactly one other player, and only works in multiplayer
+  { id: 'pass',    name: 'Sit Out',        target: 'other', text: 'Pick a player to sit out their next turn.' },
+  { id: 'sip',     name: 'Pick a Sip',     target: 'other', text: 'Pick a player to take 3 sips.' },
+  { id: 'dodge',   name: 'Big Sip',        target: 'other', text: 'Pick a player to take 5 sips.' },
+  { id: 'reverse', name: 'Hot Potato',     target: 'other', text: 'Hand your next penalty to a player.' },
+  { id: 'finish',  name: 'Finish It',      target: 'other', text: 'Pick a player to finish their beer.' },
+  { id: 'all',     name: 'Big Gulp',       target: 'other', text: 'Pick a player to take a huge gulp.' },
+  { id: 'double',  name: 'Double Trouble', target: 'other', text: 'Pick a player to owe a double penalty next turn.' },
+  { id: 'waterfall', name: 'Waterfall',    target: 'other', text: 'Pick a player to drink until you say stop.' },
+  { id: 'ghost',   name: 'Ghost',          target: 'other', text: 'Pick a player to sit out the next two turns.' },
+  { id: 'takeover', name: 'Takeover',      target: 'other', text: 'Pick a player to drink your next two penalties.' }
 ];
 const usesAt = L => Math.min(5, 2 + Math.floor(L / 15));            // L5–14: 2 uses, L15–29: 3, L30–44: 4, L45+: 5
 const cardAt = M => CATALOG[(M / 5 - 1) % CATALOG.length];
