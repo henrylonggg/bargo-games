@@ -208,9 +208,15 @@ function logBeerAmt(me, amt) {            // put drinking from a card into the b
     me.beerLog.push(a); me.beerLogG.push(e ? e.id : null); if (me.beerLog.length > 30) { me.beerLog.shift(); me.beerLogG.shift(); }
   }
 }
+function finishPending(r, c) {              // everyone has closed (or defended): clear it, and send back any reversed card to the player who played it
+  r.cardPending = null; if (!c.bounce || !c.bounce.length) return;
+  const by = c.bounce[c.bounce.length - 1], sec = (c.sec || 0) * c.bounce.length; r.cardSeq = (r.cardSeq || 0) + 1;
+  r.cardEv = { seq: r.cardSeq, by, id: c.id, lvl: 0, sec, target: c.by, targets: [c.by], line: '@' + by + ' reversed it! @' + c.by + ' takes it back' + (sec ? ': ' + sec + ' seconds.' : '.') };
+  r.cardPending = { seq: r.cardSeq, by, id: c.id, sec, targets: [c.by], closed: [], t: Date.now(), whole: !!c.whole, noDefend: true };
+}
 function pruneCard(r) {                    // drop people who left the room from a running card, and clear it when nobody is left or it got stuck
   const c = r.cardPending; if (!c) return;
-  c.targets = c.targets.filter(n => r.players.some(p => p.name === n)); if (!c.targets.length || c.closed.length >= c.targets.length || Date.now() - c.t > 10 * 60e3) r.cardPending = null;
+  c.targets = c.targets.filter(n => r.players.some(p => p.name === n)); if (!c.targets.length || Date.now() - c.t > 10 * 60e3) r.cardPending = null; else if (c.closed.length >= c.targets.length) finishPending(r, c);
 }
 function resetTestCards(u) {            // one-time clean slate: removes the test cards the creator was given earlier
   if (!u || u.testCards !== 4) return; u.testCards = 5; u.cards = []; u.seenCards = []; u.minorG = []; u.bonusG = []; u.cardUp = {};
@@ -395,7 +401,7 @@ function roomView(r, who) {
     game.deck = deck.map(c => ({ r: c.r })).sort((a, b) => a.r - b.r);      // composition only (for hints) — never the order
     }
   }
-  return { code: r.code, v: r.v, kind: r.kind || 'deathbox', host: r.host, opts: r.opts, game, notice: r.notice || null, cardEv: r.cardEv || null, skipEv: r.skipEv || null, loadout: (who && r.loadout && r.loadout[who]) || [], token: (who && r.tokenOn && r.tokenOn[who]) || 0, cardPending: r.cardPending ? { seq: r.cardPending.seq, by: r.cardPending.by, id: r.cardPending.id, sec: r.cardPending.sec, targets: r.cardPending.targets, closed: r.cardPending.closed } : null, cardUsed: r.cardUse && r.game && r.cardUse[r.game.gid] || null,
+  return { code: r.code, v: r.v, kind: r.kind || 'deathbox', host: r.host, opts: r.opts, game, notice: r.notice || null, cardEv: r.cardEv || null, defEv: r.defEv || null, effects: (r.effects || []).map(e => ({ by: e.by, id: e.id, targets: e.targets, line: e.line })), skipEv: r.skipEv || null, loadout: (who && r.loadout && r.loadout[who]) || [], token: (who && r.tokenOn && r.tokenOn[who]) || 0, cardPending: r.cardPending ? { seq: r.cardPending.seq, by: r.cardPending.by, id: r.cardPending.id, sec: r.cardPending.sec, targets: r.cardPending.targets, closed: r.cardPending.closed, whole: !!r.cardPending.whole, noDefend: !!r.cardPending.noDefend } : null, cardUsed: r.cardUse && r.game && r.cardUse[r.game.gid] || null,
     players: r.players.map(p => { const u = p.test ? null : user(p.name);
       return { id: p.id, name: p.name, test: !!p.test, bot: !!p.bot, avaColor: u ? (u.avaColor || null) : null,
         private: !!(u && u.private), stats: (u && !u.private) ? u.stats : null, ...(u ? cosm(u) : { creator: false, badgePick: null }) }; }) };
@@ -627,14 +633,31 @@ async function api(req, res, url) {
   if (p === '/card/close') {                 // a hit player closes their penalty popup, optionally with the seconds they drank
     const r0 = me.room && DB.rooms[me.room]; if (!r0) return fail(res, 404, 'gone'); pruneCard(r0); const c = r0.cardPending;
     if (c && c.seq === +b.seq && c.targets.includes(me.username) && !c.closed.includes(me.username)) {
-      c.closed.push(me.username); const cs = cardStatsOf(me), pc = (cs.per[c.id] = cs.per[c.id] || { recv: 0, est: 0, act: 0, trk: 0, estTrk: 0 });
+      c.closed.push(me.username); if (c.whole) { if (c.closed.length >= c.targets.length) finishPending(r0, c); touch(r0); save(); return send(res, 200, { me: meView(me), room: roomView(r0, me.username) }); }
+      const cs = cardStatsOf(me), pc = (cs.per[c.id] = cs.per[c.id] || { recv: 0, est: 0, act: 0, trk: 0, estTrk: 0 });
       cs.recv++; cs.estSec += c.sec; pc.recv++; pc.est += c.sec;
       const act = Math.max(0, Math.min(900, Math.round(+b.actual || 0)));
       if (act > 0) { cs.trk++; cs.actSec += act; cs.estTrk += c.sec; pc.trk++; pc.act += act; pc.estTrk += c.sec; logBeerAmt(me, act / BEER_SEC); }
-      if (c.closed.length >= c.targets.length) r0.cardPending = null;
+      if (c.closed.length >= c.targets.length) finishPending(r0, c);
       touch(r0); save();
     }
     return send(res, 200, { me: meView(me), room: roomView(r0, me.username) });
+  }
+  if (p === '/card/defend') {                // a hit player answers with a defensive card before the penalty is official
+    const r0 = me.room && DB.rooms[me.room]; if (!r0) return fail(res, 404, 'gone'); pruneCard(r0); const c = r0.cardPending, g0 = r0.game;
+    if (!c || c.seq !== +b.seq || !c.targets.includes(me.username) || c.closed.includes(me.username)) return fail(res, 400, 'Nothing to defend against.');
+    if (c.noDefend) return fail(res, 400, 'That one can’t be answered.');
+    const id = String(b.id || ''), card = (me.cards || []).find(x => x.id === id), d = Lv.defOf(id);
+    if (!card || !d || !d.def || card.left < 1) return fail(res, 400, 'You don’t have that card.');
+    if (!(r0.loadout && (r0.loadout[me.username] || []).includes(id))) return fail(res, 400, 'That card isn’t in your 3 for this game.');
+    card.left--; if (card.left <= 0) me.cards = me.cards.filter(x => x !== card); cardStatsOf(me).played++;
+    c.closed.push(me.username); c.defended = (c.defended || []).concat([me.username]);
+    if (id === 'rev') { c.bounce = (c.bounce || []).concat([me.username]); if (c.whole) { r0.effects = (r0.effects || []).filter(e => !(e.seq === c.seq && e.targets.includes(me.username))); r0.effects.push({ seq: c.seq, by: me.username, id: c.id, targets: [c.by], line: '@' + me.username + ' reversed it! @' + c.by + ' gets it for the whole game.' }); } }
+    else if (c.whole) r0.effects = (r0.effects || []).filter(e => !(e.seq === c.seq && e.targets.includes(me.username)));
+    if (id === 'skipt' && g0 && !g0.over && r0.kind !== 'poker') { g0.skip = g0.skip || {}; g0.skip[me.username] = (g0.skip[me.username] || 0) + 1; }
+    r0.cardSeq = (r0.cardSeq || 0) + 1; r0.defEv = { seq: r0.cardSeq, by: me.username, id, line: Lv.lineOf(id, me.username, [c.by], 0) };
+    if (c.closed.length >= c.targets.length) finishPending(r0, c);
+    touch(r0); save(); return send(res, 200, { me: meView(me), room: roomView(r0, me.username) });
   }
   if (p === '/card/skip') {                  // anyone stuck waiting can clear it (the player who played it, or the host)
     const r0 = me.room && DB.rooms[me.room]; if (!r0) return fail(res, 404, 'gone'); const c = r0.cardPending;
@@ -764,6 +787,7 @@ async function api(req, res, url) {
     resetTestCards(me); Lv.syncCards(me, realLv(me));
     const id = String(b.id || ''), card = (me.cards || []).find(c => c.id === id), def = Lv.defOf(id);
     if (!card || !def || card.left < 1) return fail(res, 400, 'You don’t have that card.');
+    if (def.def) return fail(res, 400, 'Defensive cards are played when a card hits you.');
     if (!(r.loadout && (r.loadout[me.username] || []).includes(id))) return fail(res, 400, 'That card isn’t in your 3 for this game. Pick them in the lobby by tapping your name.');
     const now = Date.now(), last = (me.cardLast || {})[id] || 0; if (now - last < CARD_COOLDOWN) { const m = Math.ceil((CARD_COOLDOWN - (now - last)) / 60000); return fail(res, 400, 'You can play that card again in ' + (m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + ' min') + '.'); }
     g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
@@ -778,7 +802,8 @@ async function api(req, res, url) {
     me.cardLast = me.cardLast || {}; me.cardLast[id] = now; cardStatsOf(me).played++;
     const sec = Lv.secOf(id, lvl), hit = id === 'cheers' ? targets.concat([me.username]) : targets;
     r.cardSeq = (r.cardSeq || 0) + 1; r.cardEv = { seq: r.cardSeq, by: me.username, id, lvl, sec, target: targets[0], targets, line: Lv.lineOf(id, me.username, targets, lvl) };
-    r.cardPending = { seq: r.cardSeq, by: me.username, id, sec, targets: hit, closed: [], t: now };
+    r.cardPending = { seq: r.cardSeq, by: me.username, id, sec, targets: hit, closed: [], t: now, whole: !!def.whole };
+    if (def.whole) { r.effects = r.effects || []; r.effects.push({ seq: r.cardSeq, by: me.username, id, targets, line: r.cardEv.line }); }
     if ((id === 'pass' || id === 'ghost') && r.kind !== 'poker') { g.skip = g.skip || {}; targets.forEach(n => { g.skip[n] = (g.skip[n] || 0) + (id === 'ghost' ? 2 : 1); }); }          // the turn is really skipped in the app
     if ((id === 'double' || id === 'spotlight') && r.kind === 'deathbox') { r.debt = r.debt || {}; targets.forEach(n => { r.debt[n] = { id, by: me.username }; }); }          // their next wrong guess is repeated
     touch(r); save(); return send(res, 200, { me: meView(me), room: roomView(r, me.username) });
@@ -908,10 +933,11 @@ async function api(req, res, url) {
   if (p === '/room/start') {
     if (!host() || r.game) return fail(res, 403, 'Only the host can start the game.');
     r.players.forEach(pl => { const x = !pl.bot && user(pl.name); if (x) syncBoost(x); });
+    r.effects = []; r.debt = {};
     r.game = (r.kind === 'cross' ? Cross : r.kind === 'poker' ? Poker : r.kind === 'bus' ? Bus : r.kind === 'tower' ? Tower : r.kind === 'golf' ? Golf : Engine).create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
     r.game.solo = r.kind === 'tower' || r.kind === 'bus' || r.kind === 'poker' || r.kind === 'cross' || r.players.length < 2; /* Tower and Bus never touch stats */   /* Tipsy Tower never touches anyone's stats */ r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r, me.username) });
   }
-  if (p === '/room/again') { if (!host()) return fail(res, 403, 'Only the host can do that.'); r.players.forEach(pl => { const x = !pl.bot && user(pl.name); if (x) syncBoost(x); }); r.game = null; touch(r); return send(res, 200, { room: roomView(r, me.username) }); }
+  if (p === '/room/again') { if (!host()) return fail(res, 403, 'Only the host can do that.'); r.players.forEach(pl => { const x = !pl.bot && user(pl.name); if (x) syncBoost(x); }); r.game = null; r.effects = []; r.debt = {}; r.cardPending = null; touch(r); return send(res, 200, { room: roomView(r, me.username) }); }
 
   const g = r.game;
   if (p === '/room/cross') {
