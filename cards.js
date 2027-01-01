@@ -107,7 +107,8 @@ const isWhole = id => !!(defOf(id) || {}).whole, isDef = id => !!(defOf(id) || {
 const defOf = id => ALL().find(c => c.id === id);
 const secOf = (id, lvl) => { const d = defOf(id); return d && d.sec ? Math.round(d.sec * (1 + 0.35 * lvl)) : 0; };
 const targetsOf = (id, lvl) => { const d = defOf(id); return !d || d.target !== 'other' ? 1 : 1 + (lvl >= 3 ? 1 : 0) + (lvl >= 6 ? 1 : 0); };
-const textOf = (id, lvl) => { const d = defOf(id); return d ? d.text.replace('{s}', secOf(id, lvl)) : ''; };
+const forN = (t, n) => n > 1 ? t.replace(/\ba player\b/g, 'up to ' + n + ' players') : t;
+const textOf = (id, lvl) => { const d = defOf(id); return d ? forN(d.text.replace('{s}', secOf(id, lvl)), targetsOf(id, lvl)) : ''; };
 /* the one line everyone sees when a card is played */
 function lineOf(id, by, ts, lvl) {
   const s = secOf(id, lvl), t = ts.map(n => '@' + n).join(' and '), b = '@' + by;
@@ -124,6 +125,9 @@ function lineOf(id, by, ts, lvl) {
     blackout: `${t} drinks for ${s} seconds with their eyes closed!`, encore: `${t} repeats their last penalty, plus ${s} seconds!`,
     asshole: `ASSHOLE! ${b} made everyone finish a full beer!`, rev: `${b} reversed it!`, shield: `${b} blocked it!`, skipt: `${b} dodged it and sits out next turn!`, curse: `Cursed! ${t} drinks for ${s} seconds!`
   };
-  return L[id] || `${t} drinks for ${s} seconds!`;
+  let out = L[id] || `${t} drinks for ${s} seconds!`;
+  if (ts.length > 1) { const V = { drinks: 'drink', sits: 'sit', gets: 'get', takes: 'take', finishes: 'finish', owes: 'owe', spins: 'spin', gives: 'give', chugs: 'chug', repeats: 'repeat', is: 'are' }, j = ts.map(n => '@' + n); const t2 = j.slice(0, -1).join(', ') + ' and ' + j[j.length - 1];
+    out = out.split(t).join(t2).replace(t2 + ' ', t2 + '\u0001').replace(/\u0001(\w+)/, (m, v) => ' ' + (V[v] || v)).replace(' and drinks ', ' and drink '); }
+  return out;
 }
 module.exports = { isWhole, isDef, bonusFor, MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, RARITY, rarOf, cardAt, syncCards, grantCard, startUses, usesAt, minorUses, LV_MAX, UP_UNITS, canUp, lvOfCard, upCost, buyCost, secOf, targetsOf, textOf, lineOf, defOf };
