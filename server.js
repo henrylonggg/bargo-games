@@ -29,7 +29,8 @@ function resetCreatorRewards(u) {         // one-time clean slate for the creato
 }
 /* ---- XP multipliers: collected as uses, upgraded per tier (longer, stronger, more uses) ---- */
 const MULT_TIERS = [1.25, 1.5, 1.75, 2, 2.25, 2.5, 3, 4], MULT_D = 4, MULT_P = 2;
-const usePrice = m => Math.round(m <= 2 ? 350 * (m - 1) : m <= 3 ? 350 + 350 * (m - 2) : 700 + 300 * (m - 3));        // shop prices: 2x 350, 3x 700, 4x 1000; in between is a straight line
+const USE_PRICE = { 1.25: 1500, 1.5: 3000, 1.75: 5000, 2: 8000, 2.25: 15000, 2.5: 28000, 3: 50000, 4: 120000 };
+const usePrice = m => USE_PRICE[m] || 8000;        // shop prices: 2x 350, 3x 700, 4x 1000; in between is a straight line
 function mState(u, m) { u.multUp = u.multUp || {}; const k = String(m); return u.multUp[k] || (u.multUp[k] = { d: 0, p: 0, ub: 0 }); }
 function multCost(m, tr, st) {
   return null;                                                                                 // multipliers cannot be upgraded
@@ -191,9 +192,9 @@ const COS_ALL = COS_B.map(x => 'b:' + x).concat(COS_L.map(x => 'l:' + x));
 const PREM_COS_OLD = [[8, 'l:ember'], [10, 'b:ember'], [15, 'l:glacier'], [20, 'b:glacier'], [30, 'l:volt'], [35, 'b:volt'], [45, 'l:void'], [50, 'b:void'], [60, 'l:aurora'], [65, 'b:aurora'], [75, 'l:crown'], [75, 'b:crown']];
 const PREM_COS = [];      // the premium track no longer hands out rings or bubbles
 const PACKS = [{ id: 'p1', price: '0.99', gems: 1000, bonus: 200 }, { id: 'p2', price: '4.99', gems: 5000, bonus: 1100 }, { id: 'p3', price: '11.99', gems: 13000, bonus: 2000 }, { id: 'p4', price: '24.99', gems: 28000, bonus: 6000, snipe: true }];
-const GAME_LOCK = { cross: 15, tower: 30, bus: 45 }, GAME_PRICE = 4000, GAME_ALL = 10500;      // games locked behind the pass: free at this premium level, or pay gems
+const GAME_LOCK = { tower: 30, kings: 45 }, GAME_PRICE = 4000, GAME_ALL = 7500;      // games locked behind the pass: free at this premium level, or pay gems
 const GATE_START = +process.env.GATE_START_MS || Date.UTC(2027, 0, 4, 5);        // the pass locks start Monday Jan 4 2027 (US Eastern midnight); until then every game is open
-const gamesOwned = u => Date.now() < GATE_START ? Object.keys(GAME_LOCK) : (Array.isArray(u.games) ? u.games : []).filter(x => GAME_LOCK[x]);
+const gamesOwned = u => (Date.now() < GATE_START || isCreator(u)) ? Object.keys(GAME_LOCK) : (Array.isArray(u.games) ? u.games : []).filter(x => GAME_LOCK[x]);
 const PREM_PRICE = 11000, PLUS_PRICE = 20000, skipCost = () => 1000;
 const premChestAt = L => (L % 5 || L > 75) ? null : L === 75 ? 'champion' : (L === 25 || L === 50) ? 'legendary' : ((L / 5) % 2 ? 'rare' : 'epic');      // premium: a chest every 5 levels, rare and epic taking turns
 const freeChestAt = L => L === 50 ? 'rare' : L === 75 ? 'epic' : null;                                          // free track: a chest every 10 levels (random tier) with these two set
@@ -365,8 +366,8 @@ const boostView = u => { permSync(u); return u.boost && u.boost.until > Date.now
 /* coin shop */
 const CHEST_PRICE = 120, bulkDisc = n => n >= 50 ? .10 : n >= 30 ? .08 : n >= 15 ? .065 : 0, bulkCost = n => Math.round(CHEST_PRICE * n * (1 - bulkDisc(n)));
 const SHOP = [
-  { id: 'boost2', name: '2x XP booster', desc: 'One use. Doubles the XP you earn while it runs.', cost: 1500 },
-  { id: 'boost3', name: '3x XP booster', desc: 'One use. Triples the XP you earn while it runs.', cost: 3000 },
+  { id: 'boost2', name: '2x XP booster', desc: 'Permanent. Doubles the XP you earn.', cost: 8000 },
+  { id: 'boost3', name: '3x XP booster', desc: 'Permanent. Triples the XP you earn.', cost: 50000 },
   { id: 'tokwild', name: 'Wild token', desc: '5 card uses to put on any card you like.', cost: 2500 },
   { id: 'tokauto', name: 'Upgrade token', desc: 'One free level on any card.', cost: 6000 }
 ];
