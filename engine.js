@@ -24,7 +24,8 @@ const Engine = {
   clampSec(v){ v=+v; if(!isFinite(v)||v<=0) return 0.75; return Math.round(Math.max(0.3,Math.min(2,v))*20)/20; },
   minToPass(s){ return Math.min(MIN_GUESSES, s.piles.length); },
   // Next player who is still in the game (players who left keep their seat and stats but are skipped).
-  nextTurn(s){ const n=s.players.length; for(let i=1;i<=n;i++){ const j=(s.turn+i)%n; if(!s.players[j].left){ s.turn=j; return; } } },
+  nextTurn(s){ const n=s.players.length; for(let i=1;i<=n;i++){ const j=(s.turn+i)%n; if(!s.players[j].left && !Engine.sk(s,j)){ s.turn=j; return; } } },
+  sk(g,j){ const m=g.skip, p=g.players[j]; if(m && m[p.name]>0){ m[p.name]--; (g.skipLog=g.skipLog||[]).push(p.name); return true; } return false; },
   canPass(s){ return !s.over && s.phase==='guess' && s.streak >= Engine.minToPass(s); },
   // Cards (draws) still needed before the game can end. Drives "cards left to finish"
   // and the fractional-game credit on profiles. Monotonic: only ever goes down.

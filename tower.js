@@ -49,7 +49,8 @@ const Tower = {
   },
   active(g) { return g.players.filter(p => !p.left); },
   actor(g) { return g.players[g.turn]; },
-  next(g) { const n = g.players.length; for (let i = 1; i <= n; i++) { const j = (g.turn + i) % n; if (!g.players[j].left) { g.turn = j; return; } } },
+  next(g) { const n = g.players.length; for (let i = 1; i <= n; i++) { const j = (g.turn + i) % n; if (!g.players[j].left && !Tower.sk(g, j)) { g.turn = j; return; } } },
+  sk(g, j) { const m = g.skip, p = g.players[j]; if (m && m[p.name] > 0) { m[p.name]--; (g.skipLog = g.skipLog || []).push(p.name); return true; } return false; },
   select(g, id) { if (g.phase !== 'pull') return { kind: 'error' }; g.sel = (Number.isInteger(id) && id >= 0 && id < NB) ? id : null; return { kind: 'sel' }; },
   pose(g, poses) { if (g.phase !== 'pull' || !okPoses(poses)) return { kind: 'error' }; g.poses = poses; return { kind: 'pose' }; },
   pulled(g, id, poses) {                      // a block came out cleanly and went back on top → its rule fires

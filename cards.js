@@ -97,7 +97,7 @@ const UP_SCALE = { common: 10, rare: 15, epic: 25, legendary: 40 };      // myth
 const BUY_BASE = { common: 25, rare: 60, epic: 140, legendary: 300, mythic: 700, cursed: 40 };
 const canUp = id => !!UP_SCALE[rarOf(id)];
 const lvOfCard = (u, id) => Math.max(0, Math.min(LV_MAX, (u.cardLv && u.cardLv[id]) || 0));
-const upCost = (id, lvl) => (!canUp(id) || lvl >= LV_MAX) ? null : Math.round(UP_UNITS[lvl] * UP_SCALE[rarOf(id)] * (id === 'finish' ? 1.5 : 1));
+const upCost = (id, lvl) => (!canUp(id) || lvl >= LV_MAX) ? null : Math.round(2 * UP_UNITS[lvl] * UP_SCALE[rarOf(id)] * (id === 'finish' ? 1.5 : 1));
 const buyCost = (id, lvl) => Math.round(BUY_BASE[rarOf(id)] * (1 + 0.5 * lvl) * (id === 'finish' ? 1.5 : 1));   // getting a used-up card back; the higher its level, the more it costs
 const defOf = id => ALL().find(c => c.id === id);
 const secOf = (id, lvl) => { const d = defOf(id); return d && d.sec ? Math.round(d.sec * (1 + 0.35 * lvl)) : 0; };

@@ -93,7 +93,8 @@ const Golf = {
     if (!g.deck.length) { ev.empty = true; return Golf.endHole(g, ev); }       // the draw pile ran out: hole over
     Golf.next(g); ev.to = Golf.actor(g).name; return ev;
   },
-  next(g) { const n = g.players.length; for (let i = 1; i <= n; i++) { const j = (g.turn + i) % n; if (!g.players[j].left) { g.turn = j; return; } } },
+  next(g) { const n = g.players.length; for (let i = 1; i <= n; i++) { const j = (g.turn + i) % n; if (!g.players[j].left && !Golf.sk(g, j)) { g.turn = j; return; } } },
+  sk(g, j) { const m = g.skip, p = g.players[j]; if (m && m[p.name] > 0) { m[p.name]--; (g.skipLog = g.skipLog || []).push(p.name); return true; } return false; },
   endHole(g, ev) {
     const sc = {}, rows = {};
     for (const p of g.players) { const h = g.hands[p.name]; if (!h) continue; h.forEach(x => { x.up = true; }); sc[p.name] = h.reduce((s, x) => s + value(x.c, g.rule), 0); }

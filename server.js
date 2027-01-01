@@ -379,7 +379,8 @@ function botTick(r) {
   }
   touch(r);
 }
-const touch = r => { if (r.opts && r.opts.noDrink) autoDrink(r); r.v++; r.touched = Date.now(); save(); botSched(r); };
+const touch = r => { if (r.game && r.game.skipLog && r.game.skipLog.length) { r.skipSeq = (r.skipSeq || 0) + 1; r.skipEv = { seq: r.skipSeq, names: [...new Set(r.game.skipLog)] }; r.game.skipLog = []; }
+  if (r.opts && r.opts.noDrink) autoDrink(r); r.v++; r.touched = Date.now(); save(); botSched(r); };
 function roomView(r, who) {
   const g = r.game; let game = null;
   if (g) {
@@ -394,7 +395,7 @@ function roomView(r, who) {
     game.deck = deck.map(c => ({ r: c.r })).sort((a, b) => a.r - b.r);      // composition only (for hints) — never the order
     }
   }
-  return { code: r.code, v: r.v, kind: r.kind || 'deathbox', host: r.host, opts: r.opts, game, notice: r.notice || null, cardEv: r.cardEv || null, loadout: (who && r.loadout && r.loadout[who]) || [], token: (who && r.tokenOn && r.tokenOn[who]) || 0, cardPending: r.cardPending ? { seq: r.cardPending.seq, by: r.cardPending.by, id: r.cardPending.id, sec: r.cardPending.sec, targets: r.cardPending.targets, closed: r.cardPending.closed } : null, cardUsed: r.cardUse && r.game && r.cardUse[r.game.gid] || null,
+  return { code: r.code, v: r.v, kind: r.kind || 'deathbox', host: r.host, opts: r.opts, game, notice: r.notice || null, cardEv: r.cardEv || null, skipEv: r.skipEv || null, loadout: (who && r.loadout && r.loadout[who]) || [], token: (who && r.tokenOn && r.tokenOn[who]) || 0, cardPending: r.cardPending ? { seq: r.cardPending.seq, by: r.cardPending.by, id: r.cardPending.id, sec: r.cardPending.sec, targets: r.cardPending.targets, closed: r.cardPending.closed } : null, cardUsed: r.cardUse && r.game && r.cardUse[r.game.gid] || null,
     players: r.players.map(p => { const u = p.test ? null : user(p.name);
       return { id: p.id, name: p.name, test: !!p.test, bot: !!p.bot, avaColor: u ? (u.avaColor || null) : null,
         private: !!(u && u.private), stats: (u && !u.private) ? u.stats : null, ...(u ? cosm(u) : { creator: false, badgePick: null }) }; }) };
@@ -778,6 +779,8 @@ async function api(req, res, url) {
     const sec = Lv.secOf(id, lvl), hit = id === 'cheers' ? targets.concat([me.username]) : targets;
     r.cardSeq = (r.cardSeq || 0) + 1; r.cardEv = { seq: r.cardSeq, by: me.username, id, lvl, sec, target: targets[0], targets, line: Lv.lineOf(id, me.username, targets, lvl) };
     r.cardPending = { seq: r.cardSeq, by: me.username, id, sec, targets: hit, closed: [], t: now };
+    if ((id === 'pass' || id === 'ghost') && r.kind !== 'poker') { g.skip = g.skip || {}; targets.forEach(n => { g.skip[n] = (g.skip[n] || 0) + (id === 'ghost' ? 2 : 1); }); }          // the turn is really skipped in the app
+    if ((id === 'double' || id === 'spotlight') && r.kind === 'deathbox') { r.debt = r.debt || {}; targets.forEach(n => { r.debt[n] = { id, by: me.username }; }); }          // their next wrong guess is repeated
     touch(r); save(); return send(res, 200, { me: meView(me), room: roomView(r, me.username) });
   }
   if (p === '/game/manual' || p === '/game/remove') { var tg = (isCreator(me) && b.as && user(String(b.as))) || me; }
@@ -1001,6 +1004,11 @@ async function api(req, res, url) {
     const ev = Engine.guess(g, +b.slotId, b.dir);
     if (ev.kind === 'error') return fail(res, 400, 'Invalid guess');
     if (hinted && ev.kind !== 'shrink' && ev.kind !== 'over') actor.hints++;
+    if (ev.kind === 'wrong' && r.debt && r.debt[actor.name]) {         // Double Trouble / Spotlight: the same count again, as a timed popup for the player who owes it
+      const d = r.debt[actor.name]; delete r.debt[actor.name]; const secs = Math.max(1, Math.round(ev.n * (g.opts.countSec || 0.75)));
+      r.cardSeq = (r.cardSeq || 0) + 1; r.cardEv = { seq: r.cardSeq, by: d.by, id: d.id, lvl: 0, sec: secs, target: actor.name, targets: [actor.name], line: '@' + actor.name + ' owes it twice! Same count again: ' + secs + ' seconds.' };
+      r.cardPending = { seq: r.cardSeq, by: d.by, id: d.id, sec: secs, targets: [actor.name], closed: [], t: Date.now() };
+    }
     if (!g.solo && au && !(seat && seat.test)) {
       const en = entry(au, r);
       if (hinted && (ev.kind === 'correct' || ev.kind === 'wrong')) { au.stats.hintGuesses++; en.hints++; }

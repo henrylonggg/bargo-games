@@ -14,9 +14,10 @@ const Bus = {
       turn: 0, stage: 0, cards: [], pending: null, last: null, deck: makeDeck(), over: false, evSeq: 0, phase: 'ride' };
   },
   actor(g) { return g.players[g.turn]; },
+  sk(g, j) { const m = g.skip, p = g.players[j]; if (m && m[p.name] > 0) { m[p.name]--; (g.skipLog = g.skipLog || []).push(p.name); return true; } return false; },
   _next(g) {
     const n = g.players.length; g.stage = 0; g.cards = [];
-    for (let i = 1; i <= n; i++) { const j = (g.turn + i) % n, p = g.players[j]; if (!p.left && !p.done) { g.turn = j; return; } }
+    for (let i = 1; i <= n; i++) { const j = (g.turn + i) % n, p = g.players[j]; if (!p.left && !p.done && !Bus.sk(g, j)) { g.turn = j; return; } }
     g.over = true; g.phase = 'over';
   },
   guess(g, guess) {

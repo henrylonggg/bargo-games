@@ -1729,6 +1729,7 @@ const golfFan = () => `<div class="fan gfan">
   <div class="mc" style="--r:17deg;--y:4px">${cardSvg({r:12,s:'D'})}</div></div>`;
 function cardWatch(r){
   const c=r.cardEv, p=r.cardPending;
+  { const k=r.skipEv; if(!ui.skipSeen||ui.skipSeen.code!==r.code) ui.skipSeen={code:r.code,seq:k?k.seq:0}; if(k&&k.seq>ui.skipSeen.seq){ ui.skipSeen.seq=k.seq; toast(k.names.map(n=>'@'+n).join(' and ')+(k.names.length>1?' sit':' sits')+' out this turn (card)'); buzz(30); } }
   if(!ui.cardSeen||ui.cardSeen.code!==r.code) ui.cardSeen={code:r.code,seq:c?c.seq:0};
   if(c&&c.seq>ui.cardSeen.seq){ ui.cardSeen.seq=c.seq; ui.cpenSeq=c.seq; cardFx(c); }
   else if(p&&c&&c.seq===p.seq&&ui.cpenSeq!==p.seq){ ui.cpenSeq=p.seq; cardFx(c); }

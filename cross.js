@@ -25,8 +25,9 @@ const Cross = {
   mult(g) { return RESH[Math.min(g.resh, RESH.length - 1)]; },
   _next(g) {
     g.streak = 0; g.chain = false; const n = g.players.length;
-    for (let i = 1; i <= n; i++) { const j = (g.turn + i) % n; if (!g.players[j].left) { g.turn = j; return; } }
+    for (let i = 1; i <= n; i++) { const j = (g.turn + i) % n; if (!g.players[j].left && !Cross.sk(g, j)) { g.turn = j; return; } }
   },
+  sk(g, j) { const m = g.skip, p = g.players[j]; if (m && m[p.name] > 0) { m[p.name]--; (g.skipLog = g.skipLog || []).push(p.name); return true; } return false; },
   _post(g, ev) {                                   // after a card is placed: empty deck => reshuffle the outer piles (or finish)
     if (g.deck.length) return;
     if (g.mode === 'color') { g.ending = true; return; }
