@@ -109,12 +109,13 @@ function trimCreatorCards(u) {            // one-time, creator only: real cards 
   t.cards = []; t.seenCards = []; t.cardsG = 0; t.minorG = undefined; t.bonusG = []; t.cardLv = {}; t.cardLast = {};
 }
 /* ---- daily streak: claim once per US Eastern calendar day; skip a day and it starts over at day 1 ---- */
-const STREAK = [100, 125, 175, 250, 325, 500, 750];
+const STREAK = [100, 125, 150, 200, 300, 400, 600, 800, 1050, 1250];      // gems at levels under 15; x1.5 from level 15 to 45, x2.25 above that
+const streakMult = L => L < 15 ? 1 : L <= 45 ? 1.5 : 2.25, streakPrize = (i, L) => Math.round(STREAK[i] * streakMult(L) / 5) * 5;
 const dayMinus = (key, n) => { const [y, m, d] = key.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d - n)); return t.getUTCFullYear() + '-' + String(t.getUTCMonth() + 1).padStart(2, '0') + '-' + String(t.getUTCDate()).padStart(2, '0'); };
 function streakView(u) {
   const k = etParts().key, st = u.streak || { n: 0, last: null };
-  const claimed = st.last === k, cont = st.last === dayMinus(k, 1), day = claimed ? st.n : (cont ? st.n % 7 + 1 : 1);
-  return { day, claimed, can: !claimed, prizes: STREAK, reward: STREAK[day - 1], kept: claimed || cont };
+  const claimed = st.last === k, cont = st.last === dayMinus(k, 1), day = claimed ? st.n : (cont ? st.n % 10 + 1 : 1), L = realLv(u), prizes = STREAK.map((_, i) => streakPrize(i, L));
+  return { day, claimed, can: !claimed, prizes, mult: streakMult(L), reward: prizes[day - 1], kept: claimed || cont };
 }
 function launchGrant(u) {                 // one-time, everyone who joined earlier: 1,000 gems and 3 chests to open (new accounts already start with them)
   if (u.launch1) return; u.launch1 = 1; if (!isCreator(u)) u.coinBonus = (u.coinBonus || 0) + 1000; if ((u.welcomeLeft || 0) < 3) u.welcomeLeft = 3;
