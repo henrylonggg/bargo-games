@@ -1,5 +1,5 @@
 'use strict';
-/* Every card in the game. cls: common (light) < rare < epic < legendary (hardest blows) < mythic (social, just drinking more) < champion (level 8, twice a game).
+/* Every card in the game. cls: common (light) < uncommon < rare < epic < legendary (hardest blows) < champion (level 8, twice a game).
    sec = the LEVEL 1 count in real seconds of drinking (it grows with upgrades). {s} in a text is replaced by the count at the holder's level.
    beer: 'half' = half a beer (honor system, no timer).  whole: effect lasts the whole game.  def: defensive, played when a card hits you.
    skip: turns the victim sits out.  debt: their next wrong guess is repeated (Deathbox).  refund: the card comes back if it gets blocked.  ic: icon key for the client. */
@@ -8,7 +8,7 @@ const DEFS = [
   /* ---- COMMON: light blows, 2 to 5 seconds at level 1 ---- */
   D('common', 'nibble', 'Nibble', 3, 'Pick a player to drink for {s} seconds.', { ic: 'drop' }),
   D('common', 'dabs', 'Two Sips', 4, 'Pick a player to drink for {s} seconds.', { ic: 'drops' }),
-  D('common', 'cheers', 'Cheers', 3, 'You and a player both drink for {s} seconds.', { both: 1, ic: 'cheers' }),
+  D('common', 'cheers', 'Cheers', 3, 'You and a player both drink for {s} seconds.', { tr: ['C', 'U', 'D'], both: 1, ic: 'cheers' }),
   D('common', 'lefty', 'Lefty', 4, 'Pick a player to drink {s} seconds with their off hand.', { ic: 'hand' }),
   D('common', 'toast', 'Toast', 4, 'Pick a player to give a toast, then drink for {s} seconds.', { ic: 'glass' }),
   D('common', 'hush', 'Hush', 5, 'Pick a player who can’t talk until their next turn, or they drink for {s} seconds.', { ic: 'hush' }),
@@ -18,21 +18,21 @@ const DEFS = [
   D('common', 'whisper', 'Whisper', 3, 'Pick a player to drink {s} seconds without making a sound.', { ic: 'hush' }),
   D('common', 'pinky', 'Pinky Up', 3, 'Pick a player to drink {s} seconds with their pinky up.', { ic: 'hand' }),
   D('common', 'stare', 'The Stare', 3, 'Pick a player to drink {s} seconds while everyone stares at them.', { ic: 'eye' }),
-  D('common', 'kind', 'Compliment', 3, 'Pick a player: you each say something nice, then they drink {s} seconds.', { ic: 'heart' }),
-  D('common', 'tap', 'Triple Tap', 4, 'Pick a player to tap their can three times, then drink for {s} seconds.', { ic: 'tap' }),
-  D('common', 'hiccup', 'Hiccup', 3, 'Pick a player to fake a hiccup, then drink for {s} seconds.', { ic: 'drop' }),
-  D('common', 'rhyme', 'Rhyme Time', 4, 'Pick a player to say a rhyme, or drink for {s} seconds.', { ic: 'note' }),
+  D('uncommon', 'kind', 'Compliment', 3, 'Pick a player: you each say something nice, then they drink {s} seconds.', { ic: 'heart' }),
+  D('uncommon', 'tap', 'Triple Tap', 4, 'Pick a player to tap their can three times, then drink for {s} seconds.', { ic: 'tap' }),
+  D('uncommon', 'hiccup', 'Hiccup', 3, 'Pick a player to fake a hiccup, then drink for {s} seconds.', { ic: 'drop' }),
+  D('uncommon', 'rhyme', 'Rhyme Time', 4, 'Pick a player to say a rhyme, or drink for {s} seconds.', { ic: 'note' }),
 
   /* ---- RARE ---- */
-  D('rare', 'pass', 'Sit Out', 4, 'Pick a player to sit out their next turn and drink for {s} seconds.', { skip: 1, ic: 'skip' }),
-  D('rare', 'sip', 'Pick a Sip', 5, 'Pick a player to drink for {s} seconds.', { ic: 'drops' }),
+  D('uncommon', 'pass', 'Sit Out', 4, 'Pick a player to sit out their next turn and drink for {s} seconds.', { tr: ['S', 'U', 'D'], skip: 1, ic: 'skip' }),
+  D('uncommon', 'sip', 'Pick a Sip', 5, 'Pick a player to drink for {s} seconds.', { ic: 'drops' }),
   D('rare', 'dodge', 'Big Sip', 6, 'Pick a player to drink for {s} seconds.', { ic: 'glass' }),
-  D('rare', 'clink', 'Clink', 5, 'You and a player both drink for {s} seconds, no breaks.', { both: 1, ic: 'cheers' }),
+  D('rare', 'clink', 'Clink', 5, 'You and a player both drink for {s} seconds, no breaks.', { tr: ['C', 'U', 'D'], both: 1, ic: 'cheers' }),
   D('rare', 'copycat', 'Copycat', 5, 'Pick a player to drink {s} seconds, then the player on their left drinks the same.', { ic: 'copy' }),
   D('rare', 'speed', 'Speed Round', 5, 'Pick a player to drink {s} seconds as fast as they can.', { ic: 'bolt' }),
   D('rare', 'lastcall', 'Last Call', 6, 'Pick a player to drink {s} seconds and stay silent until their next turn.', { ic: 'hush' }),
-  D('rare', 'swapseat', 'Swap Seats', 5, 'Pick a player to swap seats with you, then drink {s} seconds.', { ic: 'swap' }),
-  D('rare', 'standup', 'Stand Up', 5, 'Pick a player to stand on one foot and drink {s} seconds.', { ic: 'spin' }),
+  D('uncommon', 'swapseat', 'Swap Seats', 5, 'Pick a player to swap seats with you, then drink {s} seconds.', { ic: 'swap' }),
+  D('uncommon', 'standup', 'Stand Up', 5, 'Pick a player to stand on one foot and drink {s} seconds.', { ic: 'spin' }),
   D('rare', 'eyelock', 'Eye Lock', 5, 'Pick a player to drink {s} seconds while holding eye contact with you.', { ic: 'eye' }),
   D('rare', 'cats', 'Categories', 6, 'Pick a player to name five things in a category you choose, or drink {s} seconds.', { ic: 'list' }),
   D('rare', 'dizzy', 'Dizzy', 6, 'Pick a player to spin five times, then drink {s} seconds.', { ic: 'spin' }),
@@ -40,7 +40,7 @@ const DEFS = [
   /* ---- EPIC ---- */
   D('epic', 'all', 'Big Gulp', 6, 'Pick a player to take a huge {s}-second gulp.', { ic: 'gulp' }),
   D('epic', 'double', 'Double Trouble', 6, 'Pick a player to owe a double penalty next turn, plus {s} seconds now.', { debt: 1, ic: 'double' }),
-  D('epic', 'ghost', 'Ghost', 6, 'Pick a player to sit out the next two turns and drink for {s} seconds.', { skip: 2, ic: 'ghost' }),
+  D('epic', 'ghost', 'Ghost', 6, 'Pick a player to sit out the next two turns and drink for {s} seconds.', { tr: ['S', 'U', 'D'], skip: 2, ic: 'ghost' }),
   D('epic', 'snipe', 'Snipe', 6, 'Pick a player to drink for {s} seconds.', { ic: 'target' }),
   D('epic', 'spotlight', 'Spotlight', 6, 'Pick a player to take their next penalty twice, plus {s} seconds now.', { debt: 1, ic: 'spot' }),
   D('epic', 'blackout', 'Blackout', 7, 'Pick a player to drink for {s} seconds with their eyes closed.', { ic: 'eyeoff' }),
@@ -68,14 +68,14 @@ const DEFS = [
   D('legendary', 'skipt', 'Skip Turn', 0, 'When a card hits you, cancel it, then sit out your next turn.', { def: 1, target: 'self', ic: 'skipt' }),
 
   /* ---- MYTHIC: the outside cards, they just make someone drink (and suffer) more ---- */
-  D('mythic', 'wild', 'Wild Card', 37, 'Jackpot: pick a player to finish their whole beer and keep going, about {s} seconds in all.', { beer: 'whole', ic: 'wild' }),
-  D('mythic', 'asshole', 'Asshole', 10, 'Pick 1 player to be the asshole. They do a 10 count, then for the rest of the game they must get whatever you or the group wants (drinks, snacks, errands).', { whole: 1, ic: 'ass' }),
-  D('mythic', 'butler', 'Butler', 0, 'Pick a player to be everyone’s butler for the whole game: drinks and snacks on request.', { whole: 1, ic: 'butler' }),
-  D('mythic', 'jester', 'Jester', 5, 'Pick a player to speak in a silly voice for the whole game. Every slip is {s} seconds.', { whole: 1, ic: 'jester' }),
-  D('mythic', 'mute', 'Mute', 6, 'Pick a player who can’t speak for the whole game. Every word is {s} seconds.', { whole: 1, ic: 'hush' }),
-  D('mythic', 'dare', 'Dare Master', 20, 'Pick a player to do a dare of your choice, or drink for {s} seconds.', { ic: 'dare' }),
-  D('mythic', 'sheriff', 'Sheriff', 0, 'You are the sheriff for the whole game: once per round you may hand out a 5-second penalty to anyone.', { whole: 1, target: 'self', ic: 'badge' }),
-  D('mythic', 'bard', 'Bard', 5, 'Pick a player to answer everything in rhyme for the whole game. Every miss is {s} seconds.', { whole: 1, ic: 'note' }),
+  D('legendary', 'wild', 'Wild Card', 37, 'Jackpot: pick a player to finish their whole beer and keep going, about {s} seconds in all.', { tr: ['C', 'U', 'D'], beer: 'whole', ic: 'wild' }),
+  D('legendary', 'asshole', 'Asshole', 10, 'Pick 1 player to be the asshole. They do a 10 count, then for the rest of the game they must get whatever you or the group wants (drinks, snacks, errands).', { tr: ['C', 'U', 'D'], whole: 1, ic: 'ass' }),
+  D('rare', 'butler', 'Butler', 0, 'Pick a player to be everyone’s butler for the whole game: drinks and snacks on request.', { tr: ['C', 'U', 'D'], whole: 1, ic: 'butler' }),
+  D('rare', 'jester', 'Jester', 5, 'Pick a player to speak in a silly voice for the whole game. Every slip is {s} seconds.', { tr: ['C', 'U', 'D'], whole: 1, ic: 'jester' }),
+  D('uncommon', 'mute', 'Mute', 6, 'Pick a player who can’t speak for the whole game. Every word is {s} seconds.', { tr: ['C', 'U', 'D'], whole: 1, ic: 'hush' }),
+  D('epic', 'dare', 'Dare Master', 20, 'Pick a player to do a dare of your choice, or drink for {s} seconds.', { tr: ['C', 'U', 'D'], ic: 'dare' }),
+  D('epic', 'sheriff', 'Sheriff', 0, 'You are the sheriff for the whole game: once per round you may hand out a 5-second penalty to anyone.', { tr: ['C', 'U', 'D'], whole: 1, target: 'self', ic: 'badge' }),
+  D('uncommon', 'bard', 'Bard', 5, 'Pick a player to answer everything in rhyme for the whole game. Every miss is {s} seconds.', { tr: ['C', 'U', 'D'], whole: 1, ic: 'note' }),
 
   /* ---- CHAMPION: level 8 lets you play it twice a game, and the second play hits DOUBLE, blocked or not ---- */
   D('champion', 'twin', 'Twin Strike', 8, 'Pick a player to drink for {s} seconds. Level 8: play it twice in a game, and the second hit is double.', { ic: 'twin' }),
@@ -83,7 +83,7 @@ const DEFS = [
   D('champion', 'thunder', 'Thunder Clap', 8, 'Pick a player to drink {s} seconds, and everyone else drinks 3 seconds with a clap. Second play is double.', { ic: 'bolt' }),
   D('champion', 'dragon', 'Dragon’s Breath', 10, 'Pick a player to chug for {s} seconds with no breaks. Second play is double.', { ic: 'dragon' }),
   D('champion', 'phoenix', 'Phoenix', 8, 'Pick a player to drink {s} seconds. If they block it, the card flies back to you. Second play is double.', { refund: 1, ic: 'phoenix' }),
-  D('champion', 'eclipse', 'Eclipse', 8, 'Pick a player to sit out their next turn and drink {s} seconds. Second play is double.', { skip: 1, ic: 'eclipse' }),
+  D('champion', 'eclipse', 'Eclipse', 8, 'Pick a player to sit out their next turn and drink {s} seconds. Second play is double.', { tr: ['S', 'U', 'D'], skip: 1, ic: 'eclipse' }),
   D('champion', 'apex', 'Apex', 0, 'Pick a player to drink half a beer. Second play is a whole beer.', { beer: 'half', ic: 'apex' }),
   D('champion', 'warlord', 'Warlord', 0, 'For the whole game: whenever you are hit, the player you pick drinks too.', { whole: 1, ic: 'warlord' })
 ];
