@@ -29,6 +29,14 @@ const CATALOG = [   // every card is aimed at exactly one other player, and only
   { id: 'ghost',   name: 'Ghost',          target: 'other', text: 'Pick a player to sit out the next two turns.' },
   { id: 'takeover', name: 'Takeover',      target: 'other', text: 'Pick a player to drink your next two penalties.' }
 ];
+/* one-time bonus cards, one between each pair of badge tiers (bronze 5 · silver 15 · gold 30 · platinum 50 · diamond 75 · legend 100) */
+const BONUS = [
+  { id: 'snipe',   lvl: 12, name: 'Snipe',         target: 'other', once: true, text: 'One time only: pick a player to take 7 sips.' },
+  { id: 'spotlight', lvl: 22, name: 'Spotlight',   target: 'other', once: true, text: 'One time only: pick a player to take their next penalty twice.' },
+  { id: 'bounty',  lvl: 42, name: 'Bounty',        target: 'other', once: true, text: 'One time only: pick a player to drink 10 sips.' },
+  { id: 'nuke',    lvl: 62, name: 'Nuke',          target: 'other', once: true, text: 'One time only: pick a player to finish their drink and take 5 more sips.' },
+  { id: 'decree',  lvl: 87, name: 'Royal Decree',  target: 'other', once: true, text: 'One time only: pick a player to chug with no breaks.' }
+];
 const usesAt = L => Math.min(5, 2 + Math.floor(L / 15));            // L5–14: 2 uses, L15–29: 3, L30–44: 4, L45+: 5
 const cardAt = M => CATALOG[(M / 5 - 1) % CATALOG.length];
 function syncCards(u, level) {
@@ -39,6 +47,8 @@ function syncCards(u, level) {
     if (have) { have.left += n; have.uses = Math.max(have.uses, n); have.lvl = M; } else u.cards.push({ id: c.id, lvl: M, uses: n, left: n });
     u.cardsG = M;
   }
+  if (!Array.isArray(u.bonusG)) u.bonusG = [];
+  BONUS.forEach(b => { if (level >= b.lvl && !u.bonusG.includes(b.id)) { u.bonusG.push(b.id); if (!u.cards.some(c => c.id === b.id)) u.cards.push({ id: b.id, lvl: b.lvl, uses: 1, left: 1, once: true }); } });
   return u.cards;
 }
-module.exports = { MAXL, xpFor, levelOf, xpOf, CATALOG, usesAt, cardAt, syncCards };
+module.exports = { MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, usesAt, cardAt, syncCards };

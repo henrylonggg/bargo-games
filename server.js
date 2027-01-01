@@ -15,9 +15,10 @@ const { Cross } = require('./cross.js');
 const Bots = require('./bots.js');
 const Lv = require('./cards.js');
 function giftTestCards(u) {             // the creator gets one of every card (5 uses each) once, for testing
-  if (!u || !isCreator(u) || u.testCards === 2) return; u.testCards = 2;
+  if (!u || !isCreator(u) || u.testCards === 3) return; u.testCards = 3;
   if (!Array.isArray(u.cards)) u.cards = [];
-  Lv.CATALOG.forEach(def => { const have = u.cards.find(c => c.id === def.id); if (have) { have.uses = 5; have.left = 5; } else u.cards.push({ id: def.id, lvl: 0, uses: 5, left: 5 }); });
+  u.bonusG = Lv.BONUS.map(b => b.id);
+  Lv.CATALOG.concat(Lv.BONUS).forEach(def => { const have = u.cards.find(c => c.id === def.id); const n = def.once ? 1 : 5; if (have) { have.uses = n; have.left = n; } else u.cards.push({ id: def.id, lvl: 0, uses: n, left: n, ...(def.once ? { once: true } : {}) }); });
 }
 
 const PORT = +process.env.PORT || 3000;
@@ -107,9 +108,9 @@ const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count:
 const isCreator = u => key(u.username) === 'henry';
 const realLv = u => Lv.levelOf(Lv.xpOf(u, gst, gxs));
 const shownLv = u => (isCreator(u) && Number.isInteger(u.lvPick) && u.lvPick >= 1 && u.lvPick <= Lv.MAXL) ? u.lvPick : (Lv.xpOf(u, gst, gxs) > 0 ? realLv(u) : 0);   // 0 = hasn't earned anything yet (black ring)   // only the creator can pin a different level; null = earned
-let _br = { t: 0, m: {} };      // top three by manual beers logged, across every account (cached a few seconds)
+let _br = { t: 0, m: {} };      // top three by total XP across every account (cached a few seconds)
 function beerRank(u) {
-  if (Date.now() - _br.t > 4000) { const m = {}; Object.values(DB.users).filter(x => (+x.stats.beers || 0) > 0).sort((a, b) => (b.stats.beers - a.stats.beers) || ((a.created || 0) - (b.created || 0))).slice(0, 3).forEach((x, i) => { m[key(x.username)] = i + 1; }); _br = { t: Date.now(), m }; }
+  if (Date.now() - _br.t > 4000) { const m = {}; Object.values(DB.users).map(x => ({ x, xp: Lv.xpOf(x, gst, gxs) })).filter(r => r.xp > 0).sort((a, b) => (b.xp - a.xp) || ((a.x.created || 0) - (b.x.created || 0))).slice(0, 3).forEach((r, i) => { m[key(r.x.username)] = i + 1; }); _br = { t: Date.now(), m }; }
   return _br.m[key(u.username)] || null;
 }
 const cosm = u => ({ creator: isCreator(u), badgePick: null, br: beerRank(u), tag: (!isCreator(u) && u.tag) ? String(u.tag) : null, ctext: isCreator(u) && u.creatorText ? String(u.creatorText) : null, pv: u.photo ? (u.photoV || 1) : 0, lv: shownLv(u) });
@@ -120,7 +121,7 @@ const pub = (u, viewer) => (u.private && u !== viewer)
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   giftTestCards(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
-  return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
+  return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -444,7 +445,7 @@ async function api(req, res, url) {
     if (!g || g.over) return fail(res, 400, 'Cards can only be played during a game.');
     if (r.opts && r.opts.noDrink) return fail(res, 400, 'Cards are for games with drinking on.');
     giftTestCards(me); const L = realLv(me); Lv.syncCards(me, L);
-    const card = (me.cards || []).find(c => c.id === String(b.id)), def = Lv.CATALOG.find(c => c.id === String(b.id));
+    const card = (me.cards || []).find(c => c.id === String(b.id)), def = Lv.CATALOG.concat(Lv.BONUS).find(c => c.id === String(b.id));
     if (!card || !def || card.left < 1) return fail(res, 400, 'You don’t have that card.');
     g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
     r.cardUse = r.cardUse || {}; const used = (r.cardUse[g.gid] = r.cardUse[g.gid] || {}), mine = (used[me.username] = used[me.username] || []);
