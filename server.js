@@ -100,11 +100,13 @@ const baseXp = u => Lv.xpOf(u, gst, gxs) - (u.xpBonus || 0);
 const playCoins = u => Math.floor(Math.max(0, baseXp(u)) / 10);                  // playing earns coins automatically: 1 per 10 XP of play
 function levelCoins(u) { let t = 0; const L = realLv(u); for (let i = 2; i <= L; i++) t += i % 5 === 0 ? 100 : 25; return t; }          // every level pays 25 gems, every 5th pays 100
 function coinsOf(u) { u.coinPeak = Math.max(u.coinPeak || 0, playCoins(u)); u.lvCoinPeak = Math.max(u.lvCoinPeak || 0, levelCoins(u)); return Math.max(0, u.coinPeak + u.lvCoinPeak + (u.coinBonus || 0) - (u.coinSpent || 0) + (u.coinOffset || 0)); }
+const lvMult = L => L < 4 ? 1 : Math.round((1.15 + Math.min(19, Math.floor((L + 1) / 5) - 1) * (5 - 1.15) / 19) * 100) / 100;     // levels 4, 9, 14 ... 99: 1.15x rising evenly to 5x
 function syncBoost(u) {                  // while a booster is active, XP earned from playing is multiplied (the extra goes into xpBonus)
   const b = baseXp(u), now = Date.now(); let changed = false;
   if (u.xpSeen === undefined) { u.xpSeen = b; u.xpSeenAt = now; return; }
   const d = b - u.xpSeen;
-  if (d > 0 && u.boost && u.xpSeenAt < u.boost.until) { u.xpBonus = (u.xpBonus || 0) + Math.round(d * (u.boost.mult - 1)); changed = true; }
+  const pm = lvMult(realLv(u)) * (u.boost && u.xpSeenAt < u.boost.until ? u.boost.mult : 1);
+  if (d > 0 && pm > 1) { u.xpBonus = (u.xpBonus || 0) + Math.round(d * (pm - 1)); changed = true; }
   u.xpSeen = b; u.xpSeenAt = now; if (u.boost && now >= u.boost.until) { u.boost = null; changed = true; }
   if (changed) save();
 }
@@ -115,7 +117,7 @@ function addBoost(u, mult, hours) {
 const boostView = u => u.boost && u.boost.until > Date.now() ? { mult: u.boost.mult, until: u.boost.until } : null;
 /* coin shop */
 const CHEST_PRICE = 120, bulkDisc = n => n >= 50 ? .10 : n >= 30 ? .08 : n >= 15 ? .065 : 0, bulkCost = n => Math.round(CHEST_PRICE * n * (1 - bulkDisc(n)));
-const SHOP = [{ id: 'boost2', name: '2x XP booster', desc: 'Double XP for 2 hours. Goes to your multipliers', cost: 350 }, { id: 'boost3', name: '3x XP booster', desc: 'Triple XP for 2 hours. Goes to your multipliers', cost: 700 }, { id: 'boost4', name: '4x XP booster', desc: 'Quadruple XP for 2 hours. Goes to your multipliers', cost: 1000 }];
+const SHOP = [];                                   // multipliers are no longer for sale; they come from levels
 
 const SPIN_COINS = 25;                                                              // every spin also pays this automatically
 function pickDef(list, taken) { const left = list.filter(c => !taken.includes(c.id)); const a = left.length ? left : list; return a[Math.floor(Math.random() * a.length)]; }
@@ -139,11 +141,11 @@ function grantItems(u, type, mult) {       // returns a list of items; mult come
 }
 /* ---- daily chests (replace the wheel): every chest always has caps + XP, and may have a booster and a card ---- */
 const CHEST_TIERS = [       // every part is rolled on its own, so a chest can be just caps, just XP, any mix, and hold several cards
-  { id: 'common',    p: 50, caps: [25, 50],   xp: [10, 20],  boostP: .05, boost: [1.25, 1.5],       cards: { common: 86, rare: 13.5, epic: .5 } },
-  { id: 'rare',      p: 30, caps: [45, 80],  xp: [18, 30], boostP: .10, boost: [1.25, 1.75], cards: { common: 62, rare: 31, epic: 6.5, legendary: .5 } },
-  { id: 'epic',      p: 15, caps: [70, 115],  xp: [28, 43], boostP: .20, boost: [1.5, 2],      cards: { common: 38, rare: 42, epic: 17, legendary: 2.5, mythic: .25, cursed: .75 } },
-  { id: 'legendary', p: 5,  caps: [110, 150],  xp: [40, 50],   boostP: .45, boost: [1.75, 2.5],       cards: { common: 18, rare: 38, epic: 31, legendary: 10, mythic: 1.5, cursed: 1.5 } },
-  { id: 'champion',  p: 0,  caps: [220, 320],  xp: [70, 100],  boostP: .70, boost: [2, 3],             cards: { rare: 20, epic: 40, legendary: 26, mythic: 7, cursed: 7 } }   // shop only, never rolled for free chests
+  { id: 'common',    p: 50, caps: [25, 50],   xp: [10, 20],  boostP: 0, boost: [1.25, 1.5],       cards: { common: 86, rare: 13.5, epic: .5 } },
+  { id: 'rare',      p: 30, caps: [45, 80],  xp: [18, 30], boostP: 0, boost: [1.25, 1.75], cards: { common: 62, rare: 31, epic: 6.5, legendary: .5 } },
+  { id: 'epic',      p: 15, caps: [70, 115],  xp: [28, 43], boostP: 0, boost: [1.5, 2],      cards: { common: 38, rare: 42, epic: 17, legendary: 2.5, mythic: .25, cursed: .75 } },
+  { id: 'legendary', p: 5,  caps: [110, 150],  xp: [40, 50],   boostP: 0, boost: [1.75, 2.5],       cards: { common: 18, rare: 38, epic: 31, legendary: 10, mythic: 1.5, cursed: 1.5 } },
+  { id: 'champion',  p: 0,  caps: [220, 320],  xp: [70, 100],  boostP: 0, boost: [2, 3],             cards: { rare: 20, epic: 40, legendary: 26, mythic: 7, cursed: 7 } }   // shop only, never rolled for free chests
 ];
 const rint = (a, b, step) => a + step * Math.floor(Math.random() * ((b - a) / step + 1));
 function wpick(o) { const t = Object.values(o).reduce((a, b) => a + b, 0); let r = Math.random() * t; for (const k in o) { if ((r -= o[k]) < 0) return k; } return Object.keys(o)[0]; }
@@ -164,9 +166,9 @@ function chestRoll(u, T, minCards) {
 }
 const SCHEST = {      // pick your tier: each always holds gems, XP and at least one card (champion at least two); prices climb with rarity
   rare: { cost: 250, name: 'Rare Chest', desc: 'Gems, XP and a guaranteed card', min: 1 },
-  epic: { cost: 600, name: 'Epic Chest', desc: 'Better gems, XP, cards and boosters', min: 1 },
-  legendary: { cost: 1400, name: 'Legendary Chest', desc: 'Big rewards with top-tier cards', min: 1 },
-  champion: { cost: 3200, name: 'Champion Chest', desc: 'The best chest: 2+ cards, mythic and cursed chances', min: 2 }
+  epic: { cost: 500, name: 'Epic Chest', desc: 'Better gems, XP, cards and boosters', min: 1 },
+  legendary: { cost: 1000, name: 'Legendary Chest', desc: 'Big rewards with top-tier cards', min: 1 },
+  champion: { cost: 2500, name: 'Champion Chest', desc: 'The best chest: 2+ cards, mythic and cursed chances', min: 2 }
 };
 function shopChestOpen(u, kind) { syncBoost(u); return chestRoll(u, CHEST_TIERS.find(t => t.id === kind), SCHEST[kind].min); }
 const CARD_COOLDOWN = 4 * 3600e3, CARD_GAME_MAX = 2, BEER_SEC = 60;      // the same card once per 4 hours; two cards per player per game; 60 seconds of drinking = 1 beer
@@ -299,7 +301,7 @@ function meView(u) {
   resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } freshStart(u); syncSpins(u); freshStart3(u); lvPay(u); redoCreatorChests(u); syncBoost(u);
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   resetTestCards(u); cardsV2(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
-  return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), multSell: Object.fromEntries(MULT_TIERS.map(m => [m, Math.round(usePrice(m) * .25)])), bulkTiers: [[15, 6.5], [30, 8], [50, 10]], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardLv: u.cardLv || {}, cardLast: u.cardLast || {}, cardInfo: Object.fromEntries((u.seenCards || []).map(id => [id, cardInfoOf(u, id)])), cardStats: cardStatsView(u), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
+  return { xpMult: lvMult(real), xpMultNext: (() => { let l = real + 1; while (l <= 99 && lvMult(l) === lvMult(real)) l++; return l <= 99 ? { at: l, m: lvMult(l) } : null; })(), level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), multSell: Object.fromEntries(MULT_TIERS.map(m => [m, Math.round(usePrice(m) * .25)])), bulkTiers: [[15, 6.5], [30, 8], [50, 10]], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardLv: u.cardLv || {}, cardLast: u.cardLast || {}, cardInfo: Object.fromEntries((u.seenCards || []).map(id => [id, cardInfoOf(u, id)])), cardStats: cardStatsView(u), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
