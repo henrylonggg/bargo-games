@@ -1505,6 +1505,48 @@ body.bumptheme #bg::before{background:radial-gradient(circle,rgba(255,59,78,.22)
 .cfw .cfic{width:6.2em;height:6.2em;font-size:1em;top:40%}.cfw .cfic svg{width:3.4em;height:3.4em;stroke-width:1.7;filter:drop-shadow(0 .08em .12em rgba(0,0,0,.35))}
 .cfw .cflb{align-self:stretch;width:auto}.cfw .cfnm{align-self:stretch;width:auto}
 .cfw .cflock svg{width:2.4em;height:2.4em}
+
+/* v5: every card is crest-shaped, art fills the card, plain level text, green upgrade buttons */
+.cfw .cf{border:0;clip-path:polygon(0 9%,9% 0,36% 0,50% 4.5%,64% 0,91% 0,100% 9%,100% 91%,91% 100%,64% 100%,50% 95.5%,36% 100%,9% 100%,0 91%);box-shadow:inset 0 0 0 .28em var(--cb),inset 0 0 1.5em rgba(255,255,255,.35)}
+.cfw .cf.r-champion{box-shadow:inset 0 0 0 .3em rgba(255,255,255,.85),inset 0 0 1.6em rgba(255,255,255,.55)}
+.cfw{filter:drop-shadow(0 .45em .6em rgba(0,0,0,.55)) drop-shadow(0 0 .25em var(--glw,transparent))}
+.cfw.r-common{--glw:rgba(207,230,245,.5)}.cfw.r-uncommon{--glw:rgba(75,227,107,.7)}.cfw.r-rare{--glw:rgba(61,139,255,.8)}.cfw.r-epic{--glw:rgba(180,92,255,.85)}.cfw.r-legendary{--glw:rgba(255,138,31,.95)}.cfw.r-champion{--glw:rgba(255,226,122,1)}
+.cfw .cfic{width:12em;height:12em;top:42%;border-radius:0;background:none!important;box-shadow:none!important}
+.cfw .cfic .cart{width:100%;height:100%;display:block;overflow:visible}
+.cfw .cfic svg:not(.cart){width:3.4em;height:3.4em}
+.cfw .cflb{display:none}
+.cfw .cflvl{position:relative;align-self:center;margin:0 0 .75em;padding:.15em .9em;border-radius:.7em;font-family:var(--disp);font-size:1.02em;font-weight:900;color:#fff;background:rgba(10,6,20,.62);text-shadow:0 .08em .15em #000;letter-spacing:.02em;white-space:nowrap}
+.cfw .cf.r-champion .cflvl{margin-bottom:1.15em}
+.cfw .cfnm{margin-bottom:.3em}
+.cfw .cf.grey .cfic{opacity:.55}
+.flipb .cb{border:0;clip-path:polygon(0 4%,5% 0,36% 0,50% 2.2%,64% 0,95% 0,100% 4%,100% 96%,95% 100%,64% 100%,50% 97.8%,36% 100%,5% 100%,0 96%);box-shadow:inset 0 0 0 3px var(--cc);padding-top:20px}
+.flipb{filter:drop-shadow(0 0 .5em var(--cc))}
+.cbu .btn.cta,.cbu .btn.cta:not(:disabled),.trkb.cta,.upb.cta,.btn.cta[data-act="cardup"],.btn.cta[data-act="cardbuy"],.btn.cta[data-act="dealbuy"]{background:linear-gradient(180deg,#3ff0a0,#11a564)!important;color:#03140b!important;box-shadow:0 6px 16px rgba(20,200,120,.4)!important;border-color:transparent!important}
+.sortbar{display:flex;gap:6px;align-items:center;margin:4px 0 10px;overflow:hidden}.sortbar em{font-style:normal;font-size:10px;font-weight:900;letter-spacing:.16em;color:var(--mute);flex:none}
+.sortbar button{flex:1;min-width:0;padding:8px 2px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#d8cfd6;font-size:11.5px;font-weight:800;white-space:nowrap}.sortbar button.on{background:linear-gradient(180deg,#3ff0a0,#11a564);color:#03140b;border-color:transparent}
+
+/* level 7 and 8: special effects, always in the card's own class color */
+@property --fa{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes cffa{to{--fa:360deg}}
+.cffx{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;padding:.28em;box-sizing:border-box}
+.cffx::before{content:"";position:absolute;inset:0;background:conic-gradient(from var(--fa),transparent 0 55%,var(--cc) 72%,#fff 80%,transparent 92%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:.34em;animation:cffa 2.6s linear infinite}
+.cffx i{position:absolute;bottom:-4%;width:.32em;height:.32em;border-radius:50%;background:#fff;box-shadow:0 0 .5em .12em var(--cc);opacity:0;animation:cfrise 3.2s ease-in infinite}
+.cffx i:nth-child(1){left:10%;animation-delay:0s}.cffx i:nth-child(2){left:24%;animation-delay:.6s}.cffx i:nth-child(3){left:38%;animation-delay:1.3s}.cffx i:nth-child(4){left:52%;animation-delay:.3s}.cffx i:nth-child(5){left:66%;animation-delay:1.8s}.cffx i:nth-child(6){left:80%;animation-delay:1s}.cffx i:nth-child(7){left:90%;animation-delay:2.3s}
+.cffx i:nth-child(8){left:16%;animation-delay:2.1s}.cffx i:nth-child(9){left:45%;animation-delay:2.6s}.cffx i:nth-child(10){left:60%;animation-delay:.9s}.cffx i:nth-child(11){left:74%;animation-delay:1.5s}.cffx i:nth-child(12){left:32%;animation-delay:2.9s}
+@keyframes cfrise{0%{transform:translateY(0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translateY(-15em) scale(1.1);opacity:0}}
+.cfw.lv7{animation:cfg7 2.2s ease-in-out infinite}@keyframes cfg7{50%{filter:drop-shadow(0 .45em .6em rgba(0,0,0,.55)) drop-shadow(0 0 .7em var(--glw))}}
+.cf.lv7 .cfic{animation:cfbob 3s ease-in-out infinite}@keyframes cfbob{50%{transform:translate(-50%,-53%) scale(1.04)}}
+.cf.lv7 .cfsh{animation-duration:2.2s}
+.cf.lv7 .cflvl,.cf.lv8 .cflvl{background:linear-gradient(180deg,var(--cc),rgba(10,6,20,.85));color:#fff;box-shadow:0 0 .8em var(--cc)}
+/* level 8: prismatic ring, aura flames, lightning, strobing glow */
+.cfw.lv8{animation:cfg8 1.3s ease-in-out infinite}@keyframes cfg8{0%,100%{filter:drop-shadow(0 .45em .6em rgba(0,0,0,.6)) drop-shadow(0 0 .5em #ffe27a)}50%{filter:drop-shadow(0 .45em .6em rgba(0,0,0,.6)) drop-shadow(0 0 1.3em #ff5ad0) drop-shadow(0 0 2em #5ad8ff)}}
+.cf.lv8 .cffx::before{background:conic-gradient(from var(--fa),#ff4d4d,#ffd24a,#4dff88,#4dd2ff,#a04dff,#ff4dd2,#ff4d4d);animation-duration:1.6s;padding:.4em}
+.cf.lv8 .cffx i{background:#fff;box-shadow:0 0 .6em .2em #ffd24a,0 0 1em .3em #ff5ad0;animation-duration:2.2s}
+.cf.lv8::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.95) 49%,transparent 58%),radial-gradient(circle at 50% 42%,rgba(255,255,255,.55),transparent 55%);mix-blend-mode:overlay;animation:cfflash 2.4s ease-in-out infinite}
+@keyframes cfflash{0%,60%,100%{opacity:0;transform:translateX(-60%)}65%{opacity:1}75%{opacity:.2;transform:translateX(40%)}78%{opacity:1}90%{opacity:0;transform:translateX(70%)}}
+.cf.lv8 .cfic{animation:cfbob8 1.6s ease-in-out infinite;filter:drop-shadow(0 0 .45em #fff) drop-shadow(0 0 .9em #ffd24a)}@keyframes cfbob8{50%{transform:translate(-50%,-55%) scale(1.09)}}
+.cf.lv8 .cfrays{animation-duration:6s;opacity:1}
+.cfw .cflock{top:1.7em;left:auto;right:.7em;transform:none;font-size:.9em}.cfw .cflock svg{width:1.6em;height:1.6em}
 </style>
 </head>
 <body>
@@ -1521,6 +1563,7 @@ body.bumptheme #bg::before{background:radial-gradient(circle,rgba(255,59,78,.22)
   exact same code can run on the server (Node/Socket.io/Clerk-
   authenticated rooms) and be the single source of truth later.
   ============================================================ -->
+<script src="/cardart.js?v=1"></script>
 <script src="/kings3d.js" defer></script>
 <script id="engine">
 'use strict';
@@ -2360,9 +2403,10 @@ function trkFace(id,k,val,unl){ const d=cardDef(id);
   if(k==='C') return val>=60?Math.floor(val/60)+'h'+(val%60?String(val%60).padStart(2,'0'):''):val+'m';
   if(d.beer==='half') return val?'½+'+val+'s':'½ beer'; if(d.beer==='whole') return val+'s';
   return d.sec?val+'s':(val?'+'+val+'s':'—'); }
-function cardFace(id,o){ o=o||{}; const d=cardDef(id), rar=rarOfId(id), R=RAR[rar], lk=CARD_LOOK[id]||[R.c,ICONS[d.ic]||ICONS.drop], I=(profile.cardInfo||{})[id];
-  const mx=(I&&I.max)||(rar==='champion'?8:(rar==='epic'||rar==='legendary')?7:6), lvl=o.lvl!=null?o.lvl:(I?I.lvl:0), pct=Math.min(100,Math.round(lvl/mx*100));
-  return `<div class="cfw r-${rar} ${o.grey?'grey':''}"><div class="cf r-${rar} ${o.grey?'grey':''}" style="--cc:${R.c}"><div class="cfrays"></div><div class="cfsh"></div><div class="cfcl">${R.n.toUpperCase()}</div><div class="cfic"><span class="cfhalo"></span>${lk[1]}</div><div class="cfnm">${esc(d.name)}</div><div class="cflb"><div class="cflf" style="width:${o.grey?0:Math.max(lvl?12:0,pct)}%"></div><span>${o.grey?'NOT FOUND':'LEVEL '+lvl+(lvl>=7?' ∞':'')}</span></div>${o.grey?`<div class="cflock">${LOCKSVG}</div>`:''}</div></div>`; }
+function cardFace(id,o){ o=o||{}; const d=cardDef(id), rar=rarOfId(id), R=RAR[rar], I=(profile.cardInfo||{})[id];
+  const lvl=o.lvl!=null?o.lvl:(I?I.lvl:0), art=(window.CARDART?CARDART(id):(CARD_LOOK[id]||[0,ICONS.drop])[1]);
+  const fx=o.grey?'':lvl>=8?'lv8':lvl>=7?'lv7':'';
+  return `<div class="cfw r-${rar} ${fx} ${o.grey?'grey':''}"><div class="cf r-${rar} ${fx} ${o.grey?'grey':''}" style="--cc:${R.c}"><div class="cfrays"></div><div class="cfsh"></div>${fx?`<div class="cffx">${'<i></i>'.repeat(fx==='lv8'?12:7)}</div>`:''}<div class="cfcl">${R.n.toUpperCase()}</div><div class="cfic">${art}</div><div class="cfnm">${esc(d.name)}</div><div class="cflvl">${o.grey?'Not found':'Lvl. '+lvl+(lvl>=7?' ∞':'')}</div>${o.grey?`<div class="cflock">${LOCKSVG}</div>`:''}</div></div>`; }
 function cardBack(id,T,unl){ const d=cardDef(id), rar=rarOfId(id), R=RAR[rar], tv=cardTV(id), ks=d.tr||['P','U','D'], I=(profile.cardInfo||{})[id], got=!!I||((profile.seen||[]).includes(id)), coins=profile.coins||0; T=T||cardLevels(id);
   const lowest=Math.min(...ks.map(k=>T[k]||0)), lvl=I?I.lvl:0, top=I&&I.top!=null?I.top:null;
   const rows=ks.map(k=>{ const t=I&&I.tracks?I.tracks.find(x=>x.k===k):null, L=T[k]||0, val=tv[k]?tv[k][Math.min(6,L)]:0, nx=(tv[k]&&L<6)?tv[k][L+1]:null, cost=t?t.cost:null, can=got&&I&&I.canUp&&L<6&&cost!=null;
@@ -2379,11 +2423,17 @@ function colTile(c,all,own,seen,tap,mine){
   return `<${tap?'button':'div'} class="cft ${got?'got':'locked'} ${o&&o.left>0?'own':''}" ${tap?`data-act="carddet" data-id="${c.id}"`:''}>${face}<span class="cfcap">${cap}</span></${tap?'button':'div'}>`;
 }
 function rarKey(){ return `<div class="rarkey">${['champion','legendary','epic','rare','uncommon','common'].map(k=>`<span style="--cc:${RAR[k].c}"><i></i>${RAR[k].n}</span>`).join('')}</div>`; }
+const SORTS=[['rar-d','Rarity ↓'],['rar-a','Rarity ↑'],['lvl-d','Level ↓'],['lvl-a','Level ↑']];
+function sortBar(){ const s=ui.csort||'rar-d'; return `<div class="sortbar"><em>SORT</em>${SORTS.map(x=>`<button class="${s===x[0]?'on':''}" data-act="csort" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>`; }
 function colGroups(own,seen,tap,only){
-  const all=profile.cardAll||[], ORD=['champion','legendary','epic','rare','uncommon','common'], rk=c=>c.rar||rarOfId(c.id), mine=tap;
+  const all=profile.cardAll||[], ORD=['champion','legendary','epic','rare','uncommon','common'], rk=c=>c.rar||rarOfId(c.id), mine=tap, sort=ui.csort||'rar-d';
   const has=c=>(own[c.id]&&own[c.id].left>0)||seen.has(c.id);
+  const lv=c=>{ const I=(profile.cardInfo||{})[c.id]; return has(c)&&I?I.lvl:-1; };
   const list=only?all.filter(has):all; let out='';
-  ORD.forEach(r=>{ const l=list.filter(c=>rk(c)===r).sort((a,b)=>(has(b)?1:0)-(has(a)?1:0)); if(!l.length) return; const tot=all.filter(c=>rk(c)===r).length, got=all.filter(c=>rk(c)===r&&has(c)).length;
+  if(sort.startsWith('lvl')){ const dir=sort==='lvl-a'?1:-1, ri=c=>ORD.length-ORD.indexOf(rk(c));
+    const l=list.slice().sort((a,b)=>(lv(a)-lv(b))*dir||(ri(b)-ri(a))*dir||a.name.localeCompare(b.name));
+    return l.length?`<div class="cgrid v2" style="margin-top:10px">${l.map(c=>colTile(c,all,own,seen,tap,mine)).join('')}</div>`:'<div class="glass gl2"><div class="muted">Nothing here yet. Open chests to find cards.</div></div>'; }
+  (sort==='rar-a'?ORD.slice().reverse():ORD).forEach(r=>{ const l=list.filter(c=>rk(c)===r).sort((a,b)=>(has(b)?1:0)-(has(a)?1:0)||lv(b)-lv(a)); if(!l.length) return; const tot=all.filter(c=>rk(c)===r).length, got=all.filter(c=>rk(c)===r&&has(c)).length;
     out+=`<div class="cgh" style="--cc:${RAR[r].c}"><b>${RAR[r].n}</b><span>${got} of ${tot}</span></div><div class="cgrid v2">${l.map(c=>colTile(c,all,own,seen,tap,mine)).join('')}</div>`; });
   return out||'<div class="glass gl2"><div class="muted">Nothing here yet. Open chests to find cards.</div></div>';
 }
@@ -2408,7 +2458,7 @@ function vCollect(){
   const found=all.filter(c=>seen.has(c.id)).length, banked=(profile.cards||[]).reduce((a,c)=>a+(c.left>=9000?0:c.left),0);
   const ch=profile.chest, sub=ch&&ch.ready?`${ch.total} chest${ch.total===1?'':'s'} ready on the Play tab`:ch?`${ch.next===ch.start?'Chests open in':'Next daily chest in'} <b data-until="${ch.next}">${fmtCd(ch.next-Date.now())}</b>`:'';
   const hero=`<div class="colhero"><div class="colring" style="--p:${(found/Math.max(1,all.length)*100).toFixed(0)}"><b>${found}</b><span>of ${all.length}</span></div><div class="colm"><em>${tab==='coll'?'YOUR COLLECTION':'ALL CARDS'}</em><b>${profile.god?'All the cards':banked+' card use'+(banked===1?'':'s')+' banked'}</b><span>${sub}</span><div class="colcoin">${COIN_SVG}<b>${(profile.coins||0).toLocaleString()}</b> gems · tap any card to see it</div></div></div>`;
-  return `<div class="scr colscr">${tabs}${tab==='coll'?deckRow()+tokRow():''}${hero}${rarKey()}${colGroups(own,seen,true,tab==='coll')}</div>`;
+  return `<div class="scr colscr">${tabs}${tab==='coll'?deckRow()+tokRow():''}${hero}${sortBar()}${colGroups(own,seen,true,tab==='coll')}</div>`;
 }
 /* a friend's (or, for the creator, any player's) profile with Stats and Cards tabs */
 function profView(name,tab,view){
@@ -3262,6 +3312,7 @@ const ACTIONS = {
     modal(`<h2 class="d">XP leaderboard</h2><div class="muted" style="margin-bottom:8px">Top 10 of ${r.total} players.</div>${r.top.map(row).join('')}${r.me&&!inTop?`<div class="xldiv"><i></i><span>your rank</span><i></i></div>${row(r.me)}`:''}<button class="btn ghost" data-act="closemodal" style="margin-top:12px">Close</button>`); },
   chestopen(d){ const k=d&&d.kind; if(k) cvOpen('',+d.n||1,k); else chestopen(); },
   ctab(d){ ui.ctab=d.k; render(); },
+  csort(d){ ui.csort=d.k; render(); },
   multdet(d){ multDetail(+d.m); },
   async multsell(d){ const r=await api('POST','/mult/sell',{m:+d.m,n:d.n==='all'?'all':+d.n}); if(r&&r.me){ applyMe(r.me); toast('Sold '+r.sold+' for '+r.gain+' gems'); render(); multDetail(+d.m); } else toast((r&&r.error)||'Couldn’t sell'); },
   async multup(d){ const r=await api('POST','/mult/upgrade',{m:+d.m,track:d.tr}); if(r&&r.me){ applyMe(r.me); render(); multDetail(+d.m); } else toast((r&&r.error)||'Couldn’t upgrade'); },
