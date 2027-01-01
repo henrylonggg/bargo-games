@@ -993,6 +993,15 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .coinbtn{display:flex;align-items:center;gap:6px;height:42px;padding:0 13px;border-radius:21px;border:1.5px solid rgba(255,200,97,.55);background:linear-gradient(135deg,#3a2406,#1c0d04);color:#ffd66a;font:inherit;cursor:pointer;flex:none}.coinbtn b{font-family:var(--disp);font-size:16px}.coinbtn .coin{font-size:20px}
 .shi{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none}.shi svg{width:38px;height:38px}.shx{font-family:var(--disp);font-size:22px;border-radius:12px;padding:6px 8px}.shx.x2{background:#c6ff3d;color:#122000}.shx.x3{background:#00e5ff;color:#00222a}
 .whchip{opacity:.55}.whchip.on{opacity:1;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.14)}
+
+.whx .whclose{top:calc(env(safe-area-inset-top,0px) + 10px)!important;right:12px!important;width:46px!important;height:46px!important;z-index:40!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.whx .whclose svg{pointer-events:none}
+.whbox{margin-top:62px!important}.whbox .whsvg{position:absolute;left:0;top:0}.whsvg{filter:none!important}.whbase{filter:drop-shadow(0 10px 30px rgba(0,0,0,.6))!important}
+.whrot{will-change:transform;transform-origin:50% 50%;backface-visibility:hidden}.whtopl{pointer-events:none}
+.wa{left:-22px!important;top:-220px!important;width:44px!important;height:70px!important}.wa .wai svg{display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))}.wa.sel .wai{transform:scale(1.18)!important;filter:drop-shadow(0 0 14px var(--ac))!important}
+
+.wa{left:-27px!important;top:-236px!important;width:54px!important;height:86px!important;pointer-events:none!important}.wa .wai svg{width:100%;height:100%}
+.wa.sel .wai{transform:none!important}
+.whbox{margin-top:66px!important}
 </style>
 </head>
 <body>
@@ -1654,7 +1663,7 @@ const RARE_IDS=['pass','sip','dodge','reverse','finish'], LEG_IDS=['snipe','spot
 const rarOfId=id=>id==='wild'?'mythic':id==='curse'?'cursed':LEG_IDS.includes(id)?'legendary':COM_IDS.includes(id)?'common':RARE_IDS.includes(id)?'rare':'epic';
 Object.keys(CARD_LOOK).forEach(id=>{ CARD_LOOK[id][0]=RAR[rarOfId(id)].c; });
 const rarCol=id=>RAR[rarOfId(id)].c, rarTag=id=>RAR[rarOfId(id)].n.toUpperCase();
-const COIN_SVG='<svg class="coin" viewBox="0 0 24 24" width="1em" height="1em"><circle cx="12" cy="12" r="10.5" fill="#f3b82b" stroke="#8a5a06" stroke-width="1.6"/><circle cx="12" cy="12" r="7.3" fill="none" stroke="#fff3b8" stroke-width="1.3" stroke-opacity=".8"/><path d="M9.6 7.5h3.2a2.2 2.2 0 010 4.4H9.6zm0 4.4h3.6a2.3 2.3 0 010 4.6H9.6z" fill="#8a5a06"/></svg>';
+const COIN_SVG='<svg class="coin" viewBox="0 0 24 24" width="1em" height="1em"><path d="M12 1.6l2.2 1.5 2.6-.5 1.4 2.3 2.6.7.3 2.7 1.9 1.9-1.1 2.5 1.1 2.5-1.9 1.9-.3 2.7-2.6.7-1.4 2.3-2.6-.5L12 22.4l-2.2-1.5-2.6.5-1.4-2.3-2.6-.7-.3-2.7L1 13.8l1.1-2.5L1 8.8l1.9-1.9.3-2.7 2.6-.7 1.4-2.3 2.6.5z" fill="#d9a21b" stroke="#7a4e05" stroke-width="1"/><circle cx="12" cy="12" r="6.6" fill="#f6cf5c" stroke="#7a4e05" stroke-width="1.1"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="#fff3b8" stroke-width="1.2" stroke-opacity=".85"/></svg>';
 function cardFx(ev){
   const def=cardDef(ev.id), old=document.getElementById('cdx'); if(old) old.remove();
   const look=CARD_LOOK[ev.id]||['#ffc861',`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor" fill-opacity=".3"/></svg>`], hit=(ev.targets||[ev.target]).includes(profile.username), d=document.createElement('div'); d.id='cdx'; d.className='cdx'+(hit?' hit':''); d.style.setProperty('--cc',look[0]);
@@ -1720,7 +1729,7 @@ function vCollect(){
   const found=all.filter(c=>seen.has(c.id)).length, banked=(profile.cards||[]).reduce((a,c)=>a+c.left,0);
   const ch=profile.chest, left=ch&&!ch.ready?Math.max(0,ch.next-Date.now()):0, hh=Math.floor(left/3600000), mm=Math.floor(left%3600000/60000);
   const sub=ch&&ch.ready?`${ch.total} spin${ch.total===1?'':'s'} ready on the Play tab`:ch?`${ch.next===ch.start?'Wheel opens in':'Next daily spin in'} <b data-until="${ch.next}">${fmtCd(ch.next-Date.now())}</b>`:'';
-  return `<div class="scr colscr"><div class="colhero"><div class="colring" style="--p:${(found/Math.max(1,all.length)*100).toFixed(0)}"><b>${found}</b><span>of ${all.length}</span></div><div class="colm"><em>YOUR COLLECTION</em><b>${banked} card use${banked===1?'':'s'} banked</b><span>${sub}</span><div class="colcoin">${COIN_SVG}<b>${(profile.coins||0).toLocaleString()}</b> coins · tap a card to upgrade it</div></div></div>${rarKey()}${colGroups(own,seen,true)}</div>`;
+  return `<div class="scr colscr"><div class="colhero"><div class="colring" style="--p:${(found/Math.max(1,all.length)*100).toFixed(0)}"><b>${found}</b><span>of ${all.length}</span></div><div class="colm"><em>YOUR COLLECTION</em><b>${banked} card use${banked===1?'':'s'} banked</b><span>${sub}</span><div class="colcoin">${COIN_SVG}<b>${(profile.coins||0).toLocaleString()}</b> bottle caps · tap a card to upgrade it</div></div></div>${rarKey()}${colGroups(own,seen,true)}</div>`;
 }
 /* a friend's (or, for the creator, any player's) profile with Stats and Cards tabs */
 function profView(name,tab,view){
@@ -1738,24 +1747,31 @@ function profView(name,tab,view){
 const WHEEL_DEF=[
  {id:'xp100',lab:'100',v:100,p:'',x:' XP',c:'#4fa32a',tc:'#f2ffe6',nm:'100 XP'},{id:'xp250',lab:'250',v:250,p:'',x:' XP',c:'#e8562a',tc:'#fff1ea',nm:'250 XP'},
  {id:'xp500',lab:'500',v:500,p:'',x:' XP',c:'#0f766e',tc:'#eafffb',nm:'500 XP'},{id:'xp1000',lab:'1000 XP',v:1000,p:'',x:' XP',c:'#ffffff',tc:'#1a1020',nm:'1000 XP'},
- {id:'coin100',lab:'100 COINS',v:100,p:'',x:' COINS',c:'#8a6414',tc:'#fff0b0',nm:'100 coins'},{id:'coin250',lab:'250 COINS',v:250,p:'',x:' COINS',c:'#8a6414',tc:'#fff0b0',nm:'250 coins'},{id:'coin500',lab:'500 COINS',v:500,p:'',x:' COINS',c:'#8a6414',tc:'#fff0b0',nm:'500 coins'},
+ {id:'coin100',lab:'100 BOTTLE CAPS',v:100,p:'',x:' BOTTLE CAPS',c:'#8a6414',tc:'#fff0b0',nm:'100 bottle caps'},{id:'coin250',lab:'250 BOTTLE CAPS',v:250,p:'',x:' BOTTLE CAPS',c:'#8a6414',tc:'#fff0b0',nm:'250 bottle caps'},{id:'coin500',lab:'500 BOTTLE CAPS',v:500,p:'',x:' BOTTLE CAPS',c:'#8a6414',tc:'#fff0b0',nm:'500 bottle caps'},
  {id:'boost2',lab:'2X XP',c:'#c6ff3d',tc:'#122000',nm:'2x XP · 2 hrs'},{id:'boost3',lab:'3X XP',c:'#00e5ff',tc:'#00222a',nm:'3x XP · 2 hrs'},
  {id:'levelup',lab:'LEVEL UP',c:'#ff2fa0',tc:'#fff',nm:'Level up'},{id:'double',lab:'DOUBLE',c:'#121216',tc:'#ffe14a',nm:'Double everything'},
  {id:'common',lab:'COMMON',c:RAR.common.c,tc:'#10131a',nm:'Common card'},{id:'rare',lab:'RARE',c:RAR.rare.c,tc:'#04101c',nm:'Rare card'},
  {id:'epic',lab:'EPIC',c:RAR.epic.c,tc:'#fff',nm:'Epic card'},{id:'legendary',lab:'LEGENDARY',c:RAR.legendary.c,tc:'#1a0f00',nm:'Legendary card'}];
-const WARR=[{k:'green',a:-30,c:'#2bf09a',n:'GREEN'},{k:'blue',a:0,c:'#3fa7ff',n:'BLUE'},{k:'red',a:30,c:'#ff4d68',n:'RED'}];
+const WARR=[{k:'main',a:0,c:'#ff4d68',n:'MAIN'}];   // one pointer, top center
 const WHEEL_ICO=(()=>{ const cs=['#2c3a63','#3fa7ff','#ff2fa0','#ffb627','#17857f','#b45cff','#e8562a','#aab4c8']; let p=''; cs.forEach((c,i)=>{ const a0=i*Math.PI/4,a1=(i+1)*Math.PI/4,f=a=>(24+22*Math.sin(a)).toFixed(1)+' '+(24-22*Math.cos(a)).toFixed(1); p+=`<path d="M24 24L${f(a0)}A22 22 0 0 1 ${f(a1)}Z" fill="${c}"/>`; }); return `<svg viewBox="0 0 48 48" width="50" height="50">${p}<circle cx="24" cy="24" r="23" fill="none" stroke="#ffc861" stroke-width="2.5"/><circle cx="24" cy="24" r="6" fill="#2a0e05" stroke="#ffc861" stroke-width="2"/></svg>`; })();
+function whSegs(order){ const u=order.reduce((a,id)=>a+(id==='double'?1:2),0), k=360/u; let a=0; return order.map(id=>{ const w=(id==='double'?1:2)*k, s={id,a0:a,a1:a+w,mid:a+w/2,w}; a+=w; return s; }); }
+function whSlotAt(x){ const ang=((x%360)+360)%360, i=W.seg.findIndex(s=>ang>=s.a0&&ang<s.a1); return i<0?0:i; }
 function whSvg(order){
-  const N=order.length,S=360/N,cx=200,cy=200,ro=184,ri=58,P=(r,a)=>{const t=a*Math.PI/180;return (cx+r*Math.sin(t)).toFixed(2)+','+(cy-r*Math.cos(t)).toFixed(2);};
-  let sl=''; order.forEach((id,i)=>{ const d=WHEEL_DEF.find(x=>x.id===id),a0=i*S,a1=(i+1)*S,mid=(i+.5)*S, fs=d.lab.length>8?13.5:16;
-    sl+=`<path d="M${P(ri,a0)} L${P(ro,a0)} A${ro} ${ro} 0 0 1 ${P(ro,a1)} L${P(ri,a1)} A${ri} ${ri} 0 0 0 ${P(ri,a0)}Z" fill="${d.c}" stroke="rgba(0,0,0,.55)" stroke-width="1.4"/><path d="M${P(ro-3,a0+1.2)} A${ro-3} ${ro-3} 0 0 1 ${P(ro-3,a1-1.2)}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/><text transform="translate(${cx} ${cy}) rotate(${(mid-90).toFixed(2)}) translate(${ro-14} 0)" text-anchor="end" dominant-baseline="central" fill="${d.tc}" data-v="${d.v||''}" data-p="${d.p||''}" data-x="${d.x||''}" data-fs="${fs}" font-size="${fs}" font-weight="800" font-family="Archivo Black,Arial Black,sans-serif" letter-spacing=".03em">${d.lab}</text>`; });
+  const seg=whSegs(order),cx=200,cy=200,ro=184,ri=58,P=(r,a)=>{const t=a*Math.PI/180;return (cx+r*Math.sin(t)).toFixed(2)+','+(cy-r*Math.cos(t)).toFixed(2);};
+  let sl='', pegs='';
+  seg.forEach(g=>{ const d=WHEEL_DEF.find(x=>x.id===g.id), half=g.id==='double', fs=half?13:(d.lab.length>8?15:19), arc=g.w>20?1.6:1, pp=P(ro+3,g.a0).split(',');
+    sl+=`<path d="M${P(ri,g.a0)} L${P(ro,g.a0)} A${ro} ${ro} 0 0 1 ${P(ro,g.a1)} L${P(ri,g.a1)} A${ri} ${ri} 0 0 0 ${P(ri,g.a0)}Z" fill="${d.c}" stroke="rgba(0,0,0,.55)" stroke-width="1.4"/><path d="M${P(ro-3,g.a0+arc)} A${ro-3} ${ro-3} 0 0 1 ${P(ro-3,g.a1-arc)}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/><text transform="translate(${cx} ${cy}) rotate(${(g.mid-90).toFixed(2)}) translate(${ro-14} 0)" text-anchor="end" dominant-baseline="central" fill="${d.tc}" data-v="${d.v||''}" data-p="${d.p||''}" data-x="${d.x||''}" data-fs="${fs}" font-size="${fs}" font-weight="800" font-family="Archivo Black,Arial Black,sans-serif" letter-spacing=".03em">${d.lab}</text>`;
+    pegs+=`<circle cx="${pp[0]}" cy="${pp[1]}" r="3.4" fill="#fff4c4" stroke="#8a5a06" stroke-width="1.2"/>`; });
   let bl=''; for(let i=0;i<40;i++){ const a=i*9*Math.PI/180; bl+=`<circle class="whbl ${i%2?'a':'b'}" cx="${(cx+196*Math.sin(a)).toFixed(1)}" cy="${(cy-196*Math.cos(a)).toFixed(1)}" r="2.8"/>`; }
-  return `<svg viewBox="0 0 400 400" class="whsvg"><defs><radialGradient id="whh" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#d9962b"/><stop offset="1" stop-color="#6b3c08"/></radialGradient><linearGradient id="whr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#c88a1e"/><stop offset="1" stop-color="#ffe08a"/></linearGradient><radialGradient id="whs" cx=".35" cy=".28" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="whd" cx=".5" cy=".5" r=".5"><stop offset=".3" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
-  <circle cx="200" cy="200" r="199" fill="#1a0a05"/><circle cx="200" cy="200" r="196" fill="none" stroke="url(#whr)" stroke-width="9"/>${bl}
-  <g id="whg">${sl}<g id="whwin"></g></g><circle cx="200" cy="200" r="184" fill="url(#whs)" pointer-events="none"/><circle cx="200" cy="200" r="120" fill="url(#whd)" pointer-events="none" opacity=".5"/>
+  const V='viewBox="0 0 400 400"';
+  return `<svg ${V} class="whsvg whbase"><circle cx="200" cy="200" r="199" fill="#1a0a05"/></svg>
+  <svg ${V} class="whsvg whrot" id="whrot">${sl}<g id="whwin"></g>${pegs}</svg>
+  <svg ${V} class="whsvg whtopl"><defs><radialGradient id="whh" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#d9962b"/><stop offset="1" stop-color="#6b3c08"/></radialGradient><linearGradient id="whr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#c88a1e"/><stop offset="1" stop-color="#ffe08a"/></linearGradient><radialGradient id="whs" cx=".35" cy=".28" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="whd" cx=".5" cy=".5" r=".5"><stop offset=".3" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="200" cy="200" r="196" fill="none" stroke="url(#whr)" stroke-width="9"/>${bl}<circle cx="200" cy="200" r="184" fill="url(#whs)"/><circle cx="200" cy="200" r="120" fill="url(#whd)" opacity=".5"/>
   <circle cx="200" cy="200" r="57" fill="url(#whh)" stroke="#3a1c04" stroke-width="3"/><circle cx="200" cy="200" r="43" fill="#22090a" stroke="#ffd66a" stroke-width="2.5"/><text x="200" y="200" text-anchor="middle" dominant-baseline="central" fill="#ffd66a" font-size="15" font-weight="800" font-family="Archivo Black,Arial Black,sans-serif" id="whhub">BARGO</text></svg>`;
 }
-function whChips(odds){ const seen=new Set(W.ord); return WHEEL_DEF.map(d=>`<span class="whchip ${seen.has(d.id)?'on':''}" style="--cc:${d.c}"><i></i>${d.nm}<b>${odds&&odds[d.id]!=null?odds[d.id]+'%':''}</b></span>`).join(''); }
+const whFlap=a=>`<svg viewBox="0 0 44 70" width="44" height="70"><defs><linearGradient id="fl${a.k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".25" stop-color="${a.c}"/><stop offset="1" stop-color="${a.c}"/></linearGradient></defs><path d="M22 68 L4 25 C0 12 9 3 22 3 C35 3 44 12 40 25 Z" fill="url(#fl${a.k})" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M22 58 L10 27" stroke="rgba(0,0,0,.22)" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="22" cy="20" r="8.5" fill="#1a0a05" stroke="#ffd66a" stroke-width="2.6"/><circle cx="22" cy="20" r="3.2" fill="#ffd66a"/></svg>`;
+function whChips(odds){ const on=new Set(W.ord); return WHEEL_DEF.filter(d=>on.has(d.id)).map(d=>`<span class="whchip on" style="--cc:${d.c}"><i></i>${d.nm}<b>${odds&&odds[d.id]!=null?odds[d.id]+'%':''}</b></span>`).join(''); }
 function homeChips(){
   const b=profile.boost&&profile.boost.until>Date.now()?profile.boost:null, left=b?b.until-Date.now():0, h=Math.floor(left/3600000), mn=Math.floor(left%3600000/60000);
   if(!b) return ''; return `<div class="hchips">${b?`<div class="hchip boostb x${b.mult}"><b>${b.mult}X XP</b><span>${h}h ${mn}m left</span></div>`:''}</div>`;
@@ -1765,7 +1781,7 @@ function shopModal(){
   const coins=profile.coins||0, b=profile.boost&&profile.boost.until>Date.now()?profile.boost:null;
   const ico={spin1:WHEEL_ICO,spin5:WHEEL_ICO,boost2:'<b class="shx x2">2X</b>',boost3:'<b class="shx x3">3X</b>'};
   const items=(profile.shop||[]).map(it=>`<div class="uprow"><div class="shi">${ico[it.id]||''}</div><div class="upm"><b>${esc(it.name)}</b><span style="font-size:12px;color:var(--mute)">${esc(it.desc)}</span></div><button class="btn ${coins>=it.cost?'cta':'ghost'} sm upb" data-act="buy" data-id="${it.id}" ${coins>=it.cost?'':'disabled'}>${COIN_SVG} ${it.cost.toLocaleString()}</button></div>`).join('');
-  modal(`<h2 class="d">Coins</h2><div class="updc" style="margin-top:0">${COIN_SVG}<b>${coins.toLocaleString()}</b> coins</div><div class="upnote">You earn coins from playing, 50 for every wheel spin, and on the wheel itself.${b?` Your ${b.mult}X XP booster is active.`:''}</div>
+  modal(`<h2 class="d">Bottle caps</h2><div class="updc" style="margin-top:0">${COIN_SVG}<b>${coins.toLocaleString()}</b> coins</div><div class="upnote">You earn bottle caps from playing, 25 for every wheel spin, and on the wheel itself.${b?` Your ${b.mult}X XP booster is active.`:''}</div>
     <div class="uprow"><div class="shi"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#ffd66a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="12" height="16" rx="2"/><path d="M9 21h10a2 2 0 002-2V8"/></svg></div><div class="upm"><b>Upgrade your cards</b><span style="font-size:12px;color:var(--mute)">More sips, more players, more plays, more uses</span></div><button class="btn cta sm upb" data-act="tabgo" data-k="collect">Open</button></div>${items}<button class="btn ghost" data-act="closemodal" style="margin-top:12px">Close</button>`);
 }
 function cardDetail(id){
@@ -1778,7 +1794,7 @@ function cardDetail(id){
     row('Players it hits',up.t+(up.t===1?' player':' players'),up.t<3?(up.t+1)+' players':'',up.t,3,'targets'),
     row('Plays per game',up.g+(up.g===1?' time':' times'),up.g<3?(up.g+1)+' times':'',up.g,3,'plays'),
     row('Uses left',String(own?own.left:0),'+1',0,0,'uses') ].join('');
-  modal(`<div class="updh" style="--cc:${R.c}"><div class="updi">${lk[1]}</div><div class="updm"><em>${R.n.toUpperCase()} CARD</em><b>${esc(def.name)}</b><span>${esc(def.text||'')}</span></div></div><div class="updc">${COIN_SVG}<b>${coins.toLocaleString()}</b> coins</div><div class="upnote">Higher rarity cards cost more to upgrade. Coins come from playing, every wheel spin, and the wheel itself.</div>${rows}<button class="btn ghost" data-act="closemodal" style="margin-top:12px">Close</button>`);
+  modal(`<div class="updh" style="--cc:${R.c}"><div class="updi">${lk[1]}</div><div class="updm"><em>${R.n.toUpperCase()} CARD</em><b>${esc(def.name)}</b><span>${esc(def.text||'')}</span></div></div><div class="updc">${COIN_SVG}<b>${coins.toLocaleString()}</b> coins</div><div class="upnote">Higher rarity cards cost more to upgrade. Bottle caps come from playing, every wheel spin, and the wheel itself.</div>${rows}<button class="btn ghost" data-act="closemodal" style="margin-top:12px">Close</button>`);
 }
 const coinShort=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','')+'M':n>=1e4?(n/1e3).toFixed(1).replace('.0','')+'K':n.toLocaleString();
 function fmtCd(ms){ ms=Math.max(0,ms); const t=Math.floor(ms/1000), p=n=>String(n).padStart(2,'0'); return p(Math.floor(t/3600))+':'+p(Math.floor(t%3600/60))+':'+p(t%60); }
@@ -1795,21 +1811,21 @@ function whClose(){ if(!W) return; W.dead=true; cancelAnimationFrame(W.raf); con
 function whSet(p,s){ const a=document.getElementById('whprompt'), b=document.getElementById('whsub'); if(a) a.innerHTML=p; if(b) b.textContent=s||''; }
 async function chestopen(){
   if(W||ui.busy) return; ui.busy=true; const br=await api('POST','/chest/board',{}); ui.busy=false; if(!br||!br.board){ toast((br&&br.error)||'Couldn’t open the wheel'); return; }
-  const ord=br.board, ws=Math.max(.55,Math.min(1,(innerHeight-330)/384,(innerWidth-16)/340));
-  W={ord,S:360/ord.length,R:0,phase:'pick',A:null,arrow:null,anim:null,t:0,flick:0,tk:0,idx:0,lastBuzz:0,raf:0};
+  const ord=br.board, ws=Math.max(.5,Math.min(1,(innerHeight-330)/400,(innerWidth-16)/340));
+  W={ord,seg:whSegs(ord),R:0,phase:'ready',A:0,arrow:'main',anim:null,t:0,flick:0,tk:0,idx:0,lastBuzz:0,raf:0};
   const d=document.createElement('div'); d.id='whx'; d.className='whx';
-  d.innerHTML=`<div class="whbg"></div><div class="whrays"></div><button class="whclose" data-w="close" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <div class="whtop"><em>${profile.chest&&profile.chest.test?'TEST SPIN':'DAILY SPIN'}</em><b id="whprompt">PICK YOUR ARROW</b><span id="whsub">The arrow you choose decides your prize</span></div>
-  <div class="whbox" style="zoom:${ws}">${whSvg(ord)}${WARR.map(a=>`<div class="wap" style="transform:rotate(${a.a}deg)"><button class="wa" data-w="arrow" data-k="${a.k}" style="--ac:${a.c}" aria-label="${a.n} arrow"><span class="wai"><svg viewBox="0 0 38 46" width="38" height="46"><path d="M19 45C19 45 3 28 3 16a16 16 0 0132 0c0 12-16 29-16 29z" fill="var(--ac)" stroke="#fff" stroke-width="2.5"/><circle cx="19" cy="16" r="6" fill="#fff" fill-opacity=".85"/></svg></span></button></div>`).join('')}<div class="whflash" id="whflash"></div></div>
-  <div class="whleg">${whChips(br.odds)}</div><div class="whnote">A fresh wheel every spin. Lit prizes are on this wheel, with your real odds. Land on DOUBLE and everything doubles, again and again.</div>
-  <div class="whbot"><button class="btn cta whspin" id="whspin" data-w="spin" disabled>PICK AN ARROW</button></div><div class="whres" id="whres"></div><div class="whconf" id="whconf"></div>`;
-  d.addEventListener('click',whClick); document.body.appendChild(d); try{ SFX.init(); SFX.start(); buzz(20); }catch(_){}
+  d.innerHTML=`<div class="whbg"></div><div class="whrays"></div><button class="whclose" type="button" data-w="close" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="whtop"><em>${profile.chest&&profile.chest.test?'TEST SPIN':'DAILY SPIN'}</em><b id="whprompt">SPIN THE WHEEL</b><span id="whsub">Whatever lands under the arrow is yours</span></div>
+  <div class="whbox" style="zoom:${ws}">${whSvg(ord)}${WARR.map(a=>`<div class="wap" style="transform:rotate(${a.a}deg)"><button class="wa sel" tabindex="-1" data-w="arrow" data-k="${a.k}" style="--ac:${a.c}" aria-label="${a.n} arrow"><span class="wai">${whFlap(a)}</span></button></div>`).join('')}<div class="whflash" id="whflash"></div></div>
+  <div class="whleg">${whChips(br.odds)}</div><div class="whnote">Every wheel: 2 XP, 2 bottle cap prizes, a booster, level up, 4 card rarities and 2 half-size Doubles. Odds are exact.</div>
+  <div class="whbot"><button class="btn cta whspin go" id="whspin" data-w="spin">SPIN</button></div><div class="whres" id="whres"></div><div class="whconf" id="whconf"></div>`;
+  d.addEventListener('click',whClick); document.body.appendChild(d); W.idx=whSlotAt(W.A-W.R); try{ SFX.init(); SFX.start(); buzz(20); }catch(_){}
   W.raf=requestAnimationFrame(whLoop);
 }
 function whClick(e){
   const t=e.target.closest('[data-w]'); if(!t||!W) return; const k=t.dataset.w;
-  if(k==='close'){ if(W.phase==='pick'||W.phase==='ready') whClose(); return; }
-  if(k==='arrow'){ if(W.phase!=='pick'&&W.phase!=='ready') return; const a=WARR.find(x=>x.k===t.dataset.k); W.arrow=a.k; W.A=a.a; W.phase='ready'; W.idx=Math.floor((W.A-W.R)/W.S);
+  if(k==='close'){ if(W.phase==='spin'&&!W.res) return; const me=W.me; whClose(); if(me){ applyMe(me); toast('Your spin was collected'); } render(); return; }
+  if(k==='arrow'){ if(W.phase!=='pick'&&W.phase!=='ready') return; const a=WARR.find(x=>x.k===t.dataset.k); W.arrow=a.k; W.A=a.a; W.phase='ready'; W.idx=whSlotAt(W.A-W.R);
     document.querySelectorAll('#whx .wa').forEach(b=>{ b.classList.toggle('sel',b===t); b.classList.toggle('dim',b!==t); });
     whSet(`<span style="color:${a.c}">${a.n} ARROW</span> LOCKED IN`,'Hit SPIN. Whatever it lands on is yours'); const s=document.getElementById('whspin'); s.disabled=false; s.textContent='SPIN'; s.classList.add('go'); try{ SFX.select(); }catch(_){} buzz(15); return; }
   if(k==='spin'){ if(W.phase!=='ready') return; whGo(); return; }
@@ -1817,33 +1833,33 @@ function whClick(e){
   if(k==='collect'){ const me=W.me; whClose(); if(me) applyMe(me); render(); return; }
 }
 async function whGo(){
-  W.phase='spin'; const s=document.getElementById('whspin'); s.disabled=true; s.textContent='SPINNING'; s.classList.remove('go'); document.querySelector('#whx .whclose').style.display='none';
+  W.phase='spin'; const s=document.getElementById('whspin'); s.disabled=true; s.textContent='SPINNING'; s.classList.remove('go'); 
   whSet('SPINNING','Good luck'); const r=await api('POST','/chest/open',{arrow:W.arrow});
   if(!W) return; if(!r||!r.reward){ toast((r&&r.error)||'Couldn’t spin'); W.phase='ready'; s.disabled=false; s.textContent='SPIN'; s.classList.add('go'); document.querySelector('#whx .whclose').style.display=''; return; }
   W.res=r.reward; W.me=r.me; const sp=r.reward.idxs; let k=0; W.mult=1;
-  const step=()=>{ whSpinTo(sp[k],k===0?6.4:5.2,()=>{
+  const step=()=>{ whSpinTo(sp[k],k===0?4.6:3.6,()=>{
     if(k<sp.length-1){ k++; W.mult*=2; const f=document.getElementById('whflash'); f.textContent='DOUBLE x'+W.mult; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); whRelabel(W.mult); whSet('<span style="color:#ffe14a">DOUBLE x'+W.mult+'!</span> SPINNING AGAIN','Everything on the board counts x'+W.mult); whBurst('#ffe14a'); try{ SFX.final(); }catch(_){} buzz([60,40,60,40,160]); setTimeout(()=>{ if(W) step(); },1500); }
     else whReveal(); }); };
   step();
 }
-function whRelabel(m){ document.querySelectorAll('#whg text[data-v]').forEach(t=>{ const v=+t.dataset.v; if(!v) return; const str=t.dataset.p+(v*m).toLocaleString('en-US').replace(/,/g,'')+t.dataset.x; t.textContent=str; t.setAttribute('font-size',(+t.dataset.fs*(str.length>9?.8:str.length>7?.9:1)).toFixed(1)); }); const h=document.getElementById('whhub'); if(h){ h.textContent='x'+m; h.setAttribute('font-size','24'); } }
+function whRelabel(m){ document.querySelectorAll('#whrot text[data-v]').forEach(t=>{ const v=+t.dataset.v; if(!v) return; const str=t.dataset.p+(v*m).toLocaleString('en-US').replace(/,/g,'')+t.dataset.x; t.textContent=str; t.setAttribute('font-size',(+t.dataset.fs*(str.length>9?.8:str.length>7?.9:1)).toFixed(1)); }); const h=document.getElementById('whhub'); if(h){ h.textContent='x'+m; h.setAttribute('font-size','24'); } }
 function whSpinTo(j,dur,cb){
-  const S=W.S, jit=(Math.random()-.5)*S*.55;
-  const R0=W.R, R0b=R0-10, base=W.A-(j+.5)*S-jit, mod=((base-R0b)%360+360)%360, R1=R0b+360*(dur>5.5?5:3)+mod;
+  const sg=W.seg[j], jit=(Math.random()-.5)*sg.w*.55;
+  const R0=W.R, R0b=R0-10, base=W.A-sg.mid-jit, mod=((base-R0b)%360+360)%360, R1=R0b+360*(dur>4?4:3)+mod;
   W.phase='spin'; W.anim={t0:performance.now(),dur,R0,R0b,R1,cb,j}; const g=document.getElementById('whwin'); if(g) g.innerHTML='';
 }
 function whLoop(ts){
   if(!W||W.dead) return; const dt=Math.min(.05,(ts-(W.t||ts))/1000); W.t=ts;
   if(W.anim){ const a=W.anim, el=(ts-a.t0)/1000; let R;
-    if(el<.35) R=a.R0-10*Math.sin(el/.35*Math.PI/2); else { const p=Math.min(1,(el-.35)/a.dur); R=a.R0b+(a.R1-a.R0b)*(1-Math.pow(1-p,3.6)); if(p>=1){ W.R=a.R1; W.anim=null; whApply(); whLand(a); W.raf=requestAnimationFrame(whLoop); return; } }
+    if(el<.25) R=a.R0-10*Math.sin(el/.25*Math.PI/2); else { const p=Math.min(1,(el-.25)/a.dur); R=a.R0b+(a.R1-a.R0b)*(1-Math.pow(1-p,3.6)); if(p>=1){ W.R=a.R1; W.anim=null; whApply(); whLand(a); W.raf=requestAnimationFrame(whLoop); return; } }
     W.R=R; }
   else if(W.phase==='pick'||W.phase==='ready') W.R+=dt*8;
-  if(W.A!==null){ const idx=Math.floor((W.A-W.R)/W.S); if(idx!==W.idx){ W.idx=idx; W.flick=1; if(W.phase==='spin'&&ts-W.tk>42){ W.tk=ts; try{ SFX.tone(1500+Math.random()*250,.02,'square',.035); }catch(_){} if(ts-W.lastBuzz>70){ W.lastBuzz=ts; buzz(5); } } } }
+  if(W.A!==null){ const idx=whSlotAt(W.A-W.R); if(idx!==W.idx){ W.idx=idx; W.flick=1; if(W.phase==='spin'&&ts-W.tk>42){ W.tk=ts; try{ SFX.tone(1500+Math.random()*250,.02,'square',.035); }catch(_){} if(ts-W.lastBuzz>70){ W.lastBuzz=ts; buzz(5); } } } }
   W.flick=Math.max(0,W.flick-dt*7); whApply(); W.raf=requestAnimationFrame(whLoop);
 }
-function whApply(){ const g=document.getElementById('whg'); if(g) g.setAttribute('transform','rotate('+W.R.toFixed(2)+' 200 200)'); const s=document.querySelector('#whx .wa.sel'); if(s) s.style.transform=W.flick>0.01?'rotate('+(-W.flick*18).toFixed(1)+'deg)':''; }
+function whApply(){ const g=document.getElementById('whrot'); if(g) g.style.transform='rotate('+W.R.toFixed(2)+'deg)'; const s=document.querySelector('#whx .wa.sel'); if(s) s.style.transform=W.flick>0.01?'rotate('+(-W.flick*20).toFixed(1)+'deg)':''; }
 function whLand(a){
-  const S=W.S, ro=184, ri=58, P=(r,d)=>{const t=d*Math.PI/180;return (200+r*Math.sin(t)).toFixed(2)+','+(200-r*Math.cos(t)).toFixed(2);}, a0=a.j*S, a1=(a.j+1)*S, g=document.getElementById('whwin');
+  const ro=184, ri=58, P=(r,d)=>{const t=d*Math.PI/180;return (200+r*Math.sin(t)).toFixed(2)+','+(200-r*Math.cos(t)).toFixed(2);}, a0=W.seg[a.j].a0, a1=W.seg[a.j].a1, g=document.getElementById('whwin');
   if(g) g.innerHTML=`<path class="whw" d="M${P(ri,a0)} L${P(ro,a0)} A${ro} ${ro} 0 0 1 ${P(ro,a1)} L${P(ri,a1)} A${ri} ${ri} 0 0 0 ${P(ri,a0)}Z" fill="#fff" stroke="#fff" stroke-width="3"/>`;
   try{ SFX.done(); }catch(_){} buzz([30,30,90]); const cb=a.cb; if(cb) setTimeout(()=>{ if(W) cb(); },700);
 }
@@ -1854,13 +1870,13 @@ function whReveal(){
   const r=W.res, it=r.items, m=r.mult, el=document.getElementById('whres'), k=it[0].type, pre=m>1?'×'+m+' · ':''; W.phase='done';
   const more=(W.me&&W.me.chest&&W.me.chest.total)||0; let col='#ffd24a', tag, big, note='', cards='', showBig=true;
   if(k==='xp'){ const xp=it.reduce((a,i)=>a+i.xp,0); tag=pre+'XP'; big='+'+xp.toLocaleString()+' XP'; note=m>1?(xp/m)+' × '+m+' added to your total':'Added to your total'; }
-  else if(k==='coin'){ const c=it.reduce((a,i)=>a+i.coins,0); col='#ffd66a'; tag=pre+'COINS'; big='+'+c.toLocaleString()+' COINS'; note='Spend them on card upgrades in the Cards tab'; }
+  else if(k==='coin'){ const c=it.reduce((a,i)=>a+i.coins,0); col='#ffd66a'; tag=pre+'BOTTLE CAPS'; big='+'+c.toLocaleString()+' BOTTLE CAPS'; note='Spend them on card upgrades in the Cards tab'; }
   else if(k==='boost'){ const b=it[0]; col=b.mult===3?'#00e5ff':'#c6ff3d'; tag=pre+'XP BOOSTER'; big=b.mult+'X XP'; note='Everything you earn from playing counts '+b.mult+'x for '+b.hours+' hours'; }
   else if(k==='levelup'){ const L=it[0], x=it.find(i=>i.type==='xp'); col='#ff2fa0'; tag=L.count>1?L.count+' LEVEL UPS':'LEVEL UP'; big='LEVEL '+L.level; note='You start level '+L.level+' at 0 XP into it'+(x?' · +'+x.xp.toLocaleString()+' bonus XP':''); }
   else { const id=it[0].card, rr=rarOfId(id); col=RAR[rr].c; tag=pre+RAR[rr].n.toUpperCase()+(it.length>1?' CARDS':' CARD'); big=it.length>1?it.length+' CARDS':cardDef(id).name; showBig=it.length===1 ? false : true;
     cards=it.map(i=>{ const def=cardDef(i.card), lk=CARD_LOOK[i.card]||[col,''], R=RAR[rarOfId(i.card)]; return `<div class="whcard" style="--cc:${R.c}"><div class="whci">${lk[1]}</div><div class="whcm"><b>${esc(def.name)}</b><em>${R.n.toUpperCase()}</em><span>${esc(def.text||'')}</span></div><div class="whcu"><b>${i.uses}</b><span>use${i.uses===1?'':'s'}</span></div></div>`; }).join(''); }
   el.style.setProperty('--cc',col);
-  el.innerHTML=`<em class="whtag">${esc(tag)}</em>${showBig?`<div class="whbig">${esc(big)}</div>`:''}${note?`<div class="whnt">${esc(note)}</div>`:''}${cards}${r.bonus?`<div class="whbonus">${COIN_SVG} +${r.bonus} coins for spinning</div>`:''}${more?`<button class="btn cta" data-w="again" style="margin-top:12px;width:100%">Spin again · ${more} left</button><button class="btn ghost" data-w="collect" style="margin-top:8px;width:100%">Done</button>`:`<button class="btn cta" data-w="collect" style="margin-top:12px;width:100%">Collect</button>`}`;
+  el.innerHTML=`<em class="whtag">${esc(tag)}</em>${showBig?`<div class="whbig">${esc(big)}</div>`:''}${note?`<div class="whnt">${esc(note)}</div>`:''}${cards}${r.bonus?`<div class="whbonus">${COIN_SVG} +${r.bonus} bottle caps for spinning</div>`:''}${more?`<button class="btn cta" data-w="again" style="margin-top:12px;width:100%">Spin again · ${more} left</button><button class="btn ghost" data-w="collect" style="margin-top:8px;width:100%">Done</button>`:`<button class="btn cta" data-w="collect" style="margin-top:12px;width:100%">Collect</button>`}`;
   el.classList.add('show'); whSet('YOU LANDED ON',''); whBurst(col); buzz([40,40,40,40,160]);
 }
 function lvBar(){
@@ -1877,7 +1893,7 @@ function vHome(){
   let body='';
   const st=profile.stats;
   if(ui.tab==='play'){
-    body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Welcome back</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="coinbtn" data-act="shop" aria-label="Coins">${COIN_SVG}<b>${coinShort(profile.coins||0)}</b></button></div>
+    body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Welcome back</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="coinbtn" data-act="shop" aria-label="Bottle caps">${COIN_SVG}<b>${coinShort(profile.coins||0)}</b></button></div>
     ${lvBar()}${homeChips()}${giftCard()}
     <div class="glass joincard"><div class="eyebrow" style="margin-bottom:10px">Join any game with a code</div>
       <div class="row"><div class="codeboxes" id="join">${[0,1,2,3].map(i=>`<input class="cb" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" maxlength="1" autocomplete="off" spellcheck="false" placeholder="·" data-i="${i}" aria-label="Room code digit ${i+1}">`).join('')}</div><button class="btn light" data-act="join" style="min-height:56px">Join</button></div>
@@ -3400,7 +3416,7 @@ function ovBody(d,compact){
 function vOverall(){
   const st=profile.stats, L=(profile.glog||[]).filter(e=>e.kind==='golf'&&e.counted&&e.gh===9);
   const r9={n:L.length,low:L.length?Math.min(...L.map(e=>e.gs)):null,avg:L.length?L.reduce((a,e)=>a+e.gs,0)/L.length:null};
-  return `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="coinbtn" data-act="shop" aria-label="Coins">${COIN_SVG}<b>${coinShort(profile.coins||0)}</b></button></div>
+  return `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Your profile</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="coinbtn" data-act="shop" aria-label="Bottle caps">${COIN_SVG}<b>${coinShort(profile.coins||0)}</b></button></div>
   ${ovBody({stats:st,golf:profile.golf,gx:profile.gx,r9})}`;
 }
 

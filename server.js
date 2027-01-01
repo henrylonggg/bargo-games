@@ -19,6 +19,12 @@ const WHEEL_START = +process.env.WHEEL_START_MS || Date.UTC(2027, 0, 2, 15, 0, 0
 /* ---- free spins: welcome spins (5, or 10 for henry), tier spins (bronze 1 … legend 6), then one daily spin on a 24h ticker ---- */
 const TIER_AT = [5, 15, 30, 50, 75, 100];
 const spinGate = u => isCreator(u) || Date.now() >= WHEEL_START;          // everyone else waits for the official launch
+function resetCreatorRewards(u) {         // one-time clean slate for the creator: spins back to 10, earlier wheel winnings removed
+  if (!isCreator(u) || u.rewardsReset) return; u.rewardsReset = 1;
+  u.xpBonus = 0; u.coinBonus = 0; u.coinSpent = 0; u.coinPeak = 0; u.boost = null; u.xpSeen = undefined; u.board = null;
+  u.cards = []; u.seenCards = []; u.minorG = []; u.bonusG = []; u.cardUp = {};
+  u.welcomeG = 1; u.welcomeLeft = 10; u.chestAt = 0; u.bonusSpins = 0; u.tierSpinG = TIER_AT.filter(l => realLv(u) >= l).length;
+}
 function syncSpins(u) {
   if (!u.welcomeG) { u.welcomeG = 1; u.welcomeLeft = isCreator(u) ? 10 : 5; u.chestAt = 0; }
   const n = TIER_AT.filter(l => realLv(u) >= l).length; u.tierSpinG = u.tierSpinG || 0;
@@ -56,9 +62,8 @@ const boostView = u => u.boost && u.boost.until > Date.now() ? { mult: u.boost.m
 const SHOP = [{ id: 'spin1', name: '1 spin', desc: 'An instant extra spin of the wheel', cost: 250 }, { id: 'spin5', name: '5 spins', desc: 'Five extra spins, 250 coins cheaper', cost: 1000 },
   { id: 'boost2', name: '2x XP booster', desc: 'Double XP from playing for 2 hours', cost: 600 }, { id: 'boost3', name: '3x XP booster', desc: 'Triple XP from playing for 2 hours', cost: 1500 }];
 /* daily wheel: 50 slots, odds = slots/50 */
-const SPIN_COINS = 50;                                                              // every spin also pays this automatically
+const SPIN_COINS = 25;                                                              // every spin also pays this automatically
 const Wheel = require('./wheel.js');
-let ODDS = null;                                                   // real per-prize odds, measured once
 const boardOf = u => (Array.isArray(u.board) && u.board.length === Wheel.BOARD_N) ? u.board : (u.board = Wheel.genBoard());   // the wheel you see is the wheel you spin
 function pickDef(list, taken) { const left = list.filter(c => !taken.includes(c.id)); const a = left.length ? left : list; return a[Math.floor(Math.random() * a.length)]; }
 function wheelGrant(u, type, mult) {       // returns a list of items; mult comes from Double tiles (each hit doubles again)
@@ -83,7 +88,7 @@ function chestOpen(u) {
   syncBoost(u);
   const board = boardOf(u), idxs = [], spins = []; let mult = 1, t;
   for (;;) {                                                       // the winner is a random slot; Double can be hit again and again
-    const cand = board.map((id, i) => i).filter(i => !(idxs.length >= 8 && board[i] === 'double')), idx = cand[Math.floor(Math.random() * cand.length)];
+    const idx = Wheel.pickIdx(board, idxs.length < 8);
     idxs.push(idx); t = board[idx]; spins.push(t); if (t !== 'double') break; mult *= 2;
   }
   const items = wheelGrant(u, t, mult);
@@ -194,7 +199,7 @@ const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u), cards: cardsPub(u), seen: u.seenCards || [] }, cosm(u));
 function meView(u) {
-  syncSpins(u); syncBoost(u);
+  resetCreatorRewards(u); syncSpins(u); syncBoost(u);
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   resetTestCards(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
   return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boost: boostView(u), cardStat: Lv.STAT, cardUp: Object.fromEntries((u.seenCards || []).map(id => [id, Lv.upPeek(u, id)])), cardCost: Object.fromEntries((u.seenCards || []).map(id => { const st = Lv.upPeek(u, id); return [id, { power: Lv.upCost(id, 'power', st), targets: Lv.upCost(id, 'targets', st), plays: Lv.upCost(id, 'plays', st), uses: Lv.upCost(id, 'uses', st) }]; })), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
@@ -423,7 +428,7 @@ async function api(req, res, url) {
 
   if (p === '/chest/board') {
     syncSpins(me); if (!spinView(me).ready) return fail(res, 400, 'No spins ready right now.');
-    const board = boardOf(me); save(); return send(res, 200, { board, odds: ODDS || (ODDS = Wheel.odds(20000)) });
+    const board = boardOf(me); save(); return send(res, 200, { board, odds: Wheel.boardOdds(board) });
   }
   if (p === '/chest/open') {
     syncSpins(me); if (!spinView(me).ready) return fail(res, 400, 'No spins ready right now.');
@@ -432,7 +437,7 @@ async function api(req, res, url) {
   }
   if (p === '/shop/buy') {
     const it = SHOP.find(x => x.id === String(b.item || '')); if (!it) return fail(res, 400, 'Unknown item.');
-    if (coinsOf(me) < it.cost) return fail(res, 400, 'Not enough coins.');
+    if (coinsOf(me) < it.cost) return fail(res, 400, 'Not enough bottle caps.');
     me.coinSpent = (me.coinSpent || 0) + it.cost;
     if (it.id === 'spin1') me.bonusSpins = (me.bonusSpins || 0) + 1; else if (it.id === 'spin5') me.bonusSpins = (me.bonusSpins || 0) + 5; else addBoost(me, it.id === 'boost3' ? 3 : 2, 2);
     save(); return send(res, 200, { me: meView(me), bought: it.id });
@@ -443,7 +448,7 @@ async function api(req, res, url) {
     if (def.target === 'self') return fail(res, 400, 'Cursed cards can’t be upgraded.');
     const st = Lv.upState(me, id), cost = Lv.upCost(id, track, st);
     if (cost == null) return fail(res, 400, 'That upgrade is already maxed out.');
-    if (coinsOf(me) < cost) return fail(res, 400, 'Not enough coins.');
+    if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottle caps.');
     me.coinSpent = (me.coinSpent || 0) + cost;
     if (track === 'power') st.p++; else if (track === 'targets') st.t++; else if (track === 'plays') st.g++; else if (track === 'uses') { st.ub = (st.ub || 0) + 1; Lv.grantCard(me, id, 1); }
     save(); return send(res, 200, { me: meView(me) });
