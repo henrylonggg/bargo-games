@@ -1429,12 +1429,13 @@ async function api(req, res, url) {
         if (ev.finished) { e0.bw++; X.won++; e0.pcards = ev.cardsUsed; if (!X.best || ev.cardsUsed < X.best) X.best = ev.cardsUsed; } }
       if (u0 && ev.lost) { entry(u0, r).pl++; gxs(u0).bump.lost++; }
     }
+    else if (op === 'flip') { if (!actorB || !may(actorB.name)) return fail(res, 403, 'Not your turn.'); ev = Bump.flip(g, actorB.name); }
     else if (op === 'countdone') {
       const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); const pn = g.pending && g.pending.n; ev = Bump.countDone(g, nm); if (ev.kind === 'counted') gxCount(r, nm, 'bump', pn, g.opts.countSec);
       if (ev.kind === 'counted' && g.over && !g.won) { const u0 = realUser(r, nm); if (u0) { entry(u0, r).pl++; gxs(u0).bump.lost++; } }
     }
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
-    const out = evOf(g, ev, actorB.name); for (const k of ['ok', 'card', 'stage', 'finished', 'ride', 'drinks', 'bump', 'lost', 'from', 'to', 'cardsUsed']) if (ev[k] !== undefined) out[k] = ev[k];
+    const out = evOf(g, ev, actorB.name); for (const k of ['ok', 'card', 'stage', 'finished', 'ride', 'drinks', 'bump', 'lost', 'from', 'to', 'cardsUsed', 'flip', 'landedBump']) if (ev[k] !== undefined) out[k] = ev[k];
     touch(r); return send(res, 200, { room: roomView(r, me.username), ev: out });
   }
   if (p === '/room/bus') {

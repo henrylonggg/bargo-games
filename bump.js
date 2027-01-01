@@ -2,7 +2,7 @@
 /* Speed Bump engine (server-authoritative), a one-rider game like Ride the Bus.
    Eight piles in a row. The first pile and the fifth are face-down speed bumps. You start on pile 1 (flipping it costs 1 drink).
    Standing on piles 1-4 you guess higher/lower for the next pile, standing on 5-8 you guess its color (from pile 8 it is the finish).
-   Right: move one pile right. Wrong: drink 1 and move one pile left, and landing on a bump costs 1 more. One drink is 6 counts.
+   Right: move one pile right. Wrong: a 3 count and one pile left; if that lands on a bump it is a 6 count. Flipping a bump is one drink (6 counts).
    Win by crossing the end; if the deck runs out first, you lose. */
 const COUNTS_PER_DRINK = 6, N = 8, BUMPS = [0, 4];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -13,14 +13,19 @@ const Bump = {
   create(players, opts) {
     const g = { kind: 'bump', solo: false, opts: { countSec: Bump.clampSec(opts && opts.countSec) }, players: players.map(p => ({ id: p.id, name: p.name, left: false, done: false, cards: 0, wrong: 0, correct: 0 })),
       turn: 0, pos: 0, piles: Array(N).fill(null), pending: null, last: null, deck: makeDeck(), drawn: 0, over: false, won: false, phase: 'ride', evSeq: 0 };
-    g.piles[0] = g.deck.pop(); g.drawn = 1; g.pending = { drinks: 1, n: COUNTS_PER_DRINK, why: 'start' };      // flipping the first bump costs a drink
+    g.piles[0] = g.deck.pop(); g.drawn = 1; g.down = [0];      // the first bump starts face down: tap it to flip it (1 drink)
     return g;
   },
   actor(g) { return g.players[g.turn]; },
   stageOf(g) { return g.pos < 4 ? 'hilo' : 'color'; },
   _lose(g) { g.over = true; g.phase = 'over'; g.won = false; const p = Bump.actor(g); if (p) p.done = true; },
+  flip(g, name) {
+    const p = Bump.actor(g); if (g.over || g.pending || !p || p.name !== name || p.left || p.done || !(g.down || []).includes(g.pos)) return { kind: 'error' };
+    g.down = g.down.filter(i => i !== g.pos); g.pending = { drinks: 1, n: COUNTS_PER_DRINK, why: 'flip' };
+    return { kind: 'bump', flip: true, card: g.piles[g.pos], stage: g.pos, name: p.name, drinks: 1 };
+  },
   guess(g, guess) {
-    const p = Bump.actor(g); if (g.over || g.pending || !p || p.left || p.done) return { kind: 'error' };
+    const p = Bump.actor(g); if (g.over || g.pending || !p || p.left || p.done || (g.down || []).includes(g.pos)) return { kind: 'error' };
     const hilo = g.pos < 4; if (!(hilo ? ['higher', 'lower'] : ['red', 'black']).includes(guess)) return { kind: 'error' };
     if (!g.deck.length) { Bump._lose(g); return { kind: 'bump', lost: true, name: p.name }; }
     const c = g.deck.pop(), from = g.pos; g.drawn++; p.cards++;
@@ -30,10 +35,10 @@ const Bump = {
     if (ok) {
       p.correct++;
       if (from === N - 1) { p.done = true; g.won = true; g.over = true; g.phase = 'over'; g.finish = c; ev.finished = true; ev.ride = p.cards; ev.cardsUsed = g.drawn; ev.to = N; }
-      else { g.pos++; g.piles[g.pos] = c; ev.to = g.pos; }
+      else { g.pos++; g.piles[g.pos] = c; ev.to = g.pos; if (BUMPS.includes(g.pos)) { g.down = (g.down || []).concat([g.pos]); ev.landedBump = true; } }
     } else {
       p.wrong++; const to = Math.max(0, from - 1), bump = BUMPS.includes(to); g.pos = to; if (from + 1 < N) g.piles[from + 1] = null;
-      const d = 1 + (bump ? 1 : 0); g.pending = { drinks: d, n: d * COUNTS_PER_DRINK, why: bump ? 'bump' : 'wrong' }; ev.drinks = d; ev.bump = bump; ev.to = to;
+      const n = bump ? 6 : 3, d = n / COUNTS_PER_DRINK; g.pending = { drinks: d, n, why: bump ? 'bump' : 'wrong' };      // a wrong guess is a 3 count, a wrong guess that drops you back onto a bump is a 6 count ev.drinks = d; ev.bump = bump; ev.to = to;
     }
     return ev;
   },
@@ -45,6 +50,6 @@ const Bump = {
     const p = g.players.find(x => x.name === name); if (!p) return; p.left = true;
     if (!g.over) { g.pending = null; g.over = true; g.phase = 'over'; g.won = false; }
   },
-  view(g) { const { deck, ...rest } = g; const o = JSON.parse(JSON.stringify(rest)); o.left = deck.length; return o; }
+  view(g) { const { deck, ...rest } = g; const o = JSON.parse(JSON.stringify(rest)); o.left = deck.length; (g.down || []).forEach(i => { o.piles[i] = { down: true }; }); return o; }
 };
 module.exports = { Bump };
