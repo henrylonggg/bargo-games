@@ -102,7 +102,8 @@ const RMULT = { common: 1, rare: 1.5, epic: 2.5, legendary: 4, mythic: 6, cursed
 const upState = (u, id) => { if (!u.cardUp) u.cardUp = {}; return u.cardUp[id] || (u.cardUp[id] = { p: 0, t: 1, g: 1, ub: 0 }); };
 const upPeek = (u, id) => (u.cardUp && u.cardUp[id]) || { p: 0, t: 1, g: 1, ub: 0 };
 const amtOf = (id, p) => { const s = STAT[id]; return s ? s.b + s.s * p : null; };
-function upCost(id, track, st) {
+function upCost(id, track, st) { const r = upCost0(id, track, st); return r == null ? null : Math.round(r * 1.5); }
+function upCost0(id, track, st) {
   const m = RMULT[rarOf(id)] || 1, d = ALL().find(x => x.id === id); if (!d || d.target === 'self') return null;
   if (track === 'power') return STAT[id] && st.p < POWER_MAX ? Math.round(60 * m * (st.p + 1)) : null;
   if (track === 'targets') return st.t < TARGET_MAX ? Math.round((st.t === 1 ? 250 : 600) * m) : null;

@@ -21,7 +21,7 @@ const TIER_AT = [5, 15, 30, 50, 75, 100];
 const spinGate = u => isCreator(u) || Date.now() >= WHEEL_START;          // everyone else waits for the official launch
 function resetCreatorRewards(u) {         // one-time clean slate for the creator: spins back to 10, earlier wheel winnings removed
   if (!isCreator(u) || u.rewardsReset) return; u.rewardsReset = 1;
-  u.xpBonus = 0; u.coinBonus = 0; u.coinSpent = 0; u.coinPeak = 0; u.boost = null; u.xpSeen = undefined; u.board = null;
+  u.xpBonus = 0; u.coinBonus = 0; u.coinSpent = 0; u.coinPeak = 0; u.lvCoinPeak = 0; u.boost = null; u.xpSeen = undefined; u.board = null;
   u.cards = []; u.seenCards = []; u.minorG = []; u.bonusG = []; u.cardUp = {};
   u.welcomeG = 1; u.welcomeLeft = 10; u.chestAt = 0; u.bonusSpins = 0; u.tierSpinG = TIER_AT.filter(l => realLv(u) >= l).length;
 }
@@ -44,7 +44,8 @@ function useSpin(u) {
 /* ---- coins + XP boosters ---- */
 const baseXp = u => Lv.xpOf(u, gst, gxs) - (u.xpBonus || 0);
 const playCoins = u => Math.floor(Math.max(0, baseXp(u)) / 10);                  // playing earns coins automatically: 1 per 10 XP of play
-function coinsOf(u) { u.coinPeak = Math.max(u.coinPeak || 0, playCoins(u)); return Math.max(0, u.coinPeak + (u.coinBonus || 0) - (u.coinSpent || 0)); }
+function levelCoins(u) { let t = 0; const L = realLv(u); for (let i = 1; i <= L; i++) t += i % 5 === 0 ? 250 : 100; return t; }          // every level pays 100 bottle caps, every 5th pays 250
+function coinsOf(u) { u.coinPeak = Math.max(u.coinPeak || 0, playCoins(u)); u.lvCoinPeak = Math.max(u.lvCoinPeak || 0, levelCoins(u)); return Math.max(0, u.coinPeak + u.lvCoinPeak + (u.coinBonus || 0) - (u.coinSpent || 0)); }
 function syncBoost(u) {                  // while a booster is active, XP earned from playing is multiplied (the extra goes into xpBonus)
   const b = baseXp(u), now = Date.now(); let changed = false;
   if (u.xpSeen === undefined) { u.xpSeen = b; u.xpSeenAt = now; return; }
@@ -59,8 +60,8 @@ function addBoost(u, mult, hours) {
 }
 const boostView = u => u.boost && u.boost.until > Date.now() ? { mult: u.boost.mult, until: u.boost.until } : null;
 /* coin shop */
-const SHOP = [{ id: 'spin1', name: '1 spin', desc: 'An instant extra spin of the wheel', cost: 250 }, { id: 'spin5', name: '5 spins', desc: 'Five extra spins, 250 bottle caps cheaper', cost: 1000 },
-  { id: 'boost2', name: '2x XP booster', desc: 'Double XP from playing for 2 hours', cost: 600 }, { id: 'boost3', name: '3x XP booster', desc: 'Triple XP from playing for 2 hours', cost: 1500 }];
+const SHOP = [{ id: 'spin1', name: '1 spin', desc: 'An instant extra spin of the wheel', cost: 400 }, { id: 'spin5', name: '5 spins', desc: 'Five extra spins, 300 bottle caps cheaper', cost: 1700 },
+  { id: 'boost2', name: '2x XP booster', desc: 'Double XP from playing for 2 hours', cost: 900 }, { id: 'boost3', name: '3x XP booster', desc: 'Triple XP from playing for 2 hours', cost: 2250 }];
 /* daily wheel: 50 slots, odds = slots/50 */
 const SPIN_COINS = 25;                                                              // every spin also pays this automatically
 const Wheel = require('./wheel.js');
@@ -96,7 +97,7 @@ function chestOpen(u) {
   u.board = null;                                                  // next spin deals a fresh wheel
   return { board, idxs, spins, mult, items, bonus: SPIN_COINS };
 }
-const GAMBLE = { xp: { cost: 200, name: 'XP Multiplier Wheel', desc: 'Win an XP booster up to 10x for 2 hours' }, caps: { cost: 100, name: 'Bottle Cap Wheel', desc: 'Win your stake back multiplied, up to 10x' }, card: { cost: 300, name: 'Card Wheel', desc: 'Win rare cards, more of them the bigger the multiplier' } };
+const GAMBLE = { xp: { cost: 300, name: 'XP Multiplier Wheel', desc: 'Win an XP booster up to 10x for 2 hours' }, caps: { cost: 150, name: 'Bottle Cap Wheel', desc: 'Win your stake back multiplied, up to 10x' }, card: { cost: 450, name: 'Card Wheel', desc: 'Win rare cards, more of them the bigger the multiplier' } };
 function gambleSpin(u, kind) {
   const G = GAMBLE[kind], board = Wheel.G_BOARD, idxs = [], spins = []; let dm = 1, t;
   for (;;) { const i = Wheel.gPick(board, idxs.length < 8); idxs.push(i); t = board[i]; spins.push(t); if (t !== 'double') break; dm *= 2; }
