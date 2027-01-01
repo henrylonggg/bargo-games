@@ -110,11 +110,12 @@ const buyCost = (id, lvl) => Math.round(BUY_BASE[rarOf(id)] * (1 + 0.5 * lvl) * 
 const isWhole = id => !!(defOf(id) || {}).whole, isDef = id => !!(defOf(id) || {}).def;
 const defOf = id => ALL().find(c => c.id === id);
 const secOf = (id, lvl) => { const d = defOf(id); return d && d.sec ? d.sec * (lvl >= 6 ? 4 : lvl >= 2 ? 2 : 1) : 0; };          // the count doubles at level 2 and doubles again at level 6
-const targetsOf = (id, lvl) => { const d = defOf(id); return !d || d.target !== 'other' ? 1 : 1 + (lvl >= 3 ? 1 : 0) + (lvl >= 6 ? 1 : 0); };
+const targetsOf = (id, lvl) => { if (id === 'wild' && lvl >= 7) return 4; const d = defOf(id); return !d || d.target !== 'other' ? 1 : 1 + (lvl >= 3 ? 1 : 0) + (lvl >= 6 ? 1 : 0); };
 const forN = (t, n) => n > 1 ? t.replace(/\ba player\b/g, 'up to ' + n + ' players') : t;
-const textOf = (id, lvl) => { const d = defOf(id); return d ? forN(d.text.replace('{s}', secOf(id, lvl)), targetsOf(id, lvl)) : ''; };
+const textOf = (id, lvl) => { if (id === 'wild' && lvl >= 7) return 'Jackpot: pick 4 players. 3 of them drink half their beer and the last one finishes a whole one. Honor system.'; const d = defOf(id); return d ? forN(d.text.replace('{s}', secOf(id, lvl)), targetsOf(id, lvl)) : ''; };
 /* the one line everyone sees when a card is played */
 function lineOf(id, by, ts, lvl) {
+  if (id === 'wild' && lvl >= 7 && ts.length >= 2) { const h = ts.slice(0, -1).map(n => '@' + n), last = '@' + ts[ts.length - 1]; return `JACKPOT! ${h.length > 1 ? h.slice(0, -1).join(', ') + ' and ' + h[h.length - 1] : h[0]} drink half their beer, and ${last} finishes a whole one!`; }
   const s = secOf(id, lvl), t = ts.map(n => '@' + n).join(' and '), b = '@' + by;
   const L = {
     pass: `${t} sits out their next turn and drinks for ${s} seconds!`, sip: `${t} drinks for ${s} seconds!`, dodge: `${t} drinks for ${s} seconds!`,
