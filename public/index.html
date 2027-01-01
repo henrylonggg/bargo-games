@@ -1354,9 +1354,9 @@ const gpOf=name=>{ const g=session&&session.game; return g?g.players.find(p=>p.n
 const GLASS_SVG=`<svg viewBox="0 0 24 28" width="84" height="98"><defs><clipPath id="bhclip"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z"/></clipPath><linearGradient id="bhg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#e08a00"/></linearGradient></defs>
     <g clip-path="url(#bhclip)"><rect id="bhfill" x="0" y="26" width="24" height="28" fill="url(#bhg)"/><rect x="5" y="4" width="2" height="20" fill="#fff" opacity=".18"/></g>
     <path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
-function beerCard(st,ro,gp){
+function beerCard(st,ro,gp,all){
   if(gp&&gp.count===undefined) gp=null;
-  const gk=(session&&session.game&&['tower','bus','poker','cross'].includes(session.game.kind))?session.game.kind:null, GX=gk&&profile.gx&&profile.gx[gk];
+  const gk=(!all&&session&&session.game&&['tower','bus','poker','cross'].includes(session.game.kind))?session.game.kind:null, GX=gk&&profile.gx&&profile.gx[gk];
   const est=gk?((GX&&GX.count)||0)/COUNTS_PER_BEER:(gp?gp.count:st.count)/COUNTS_PER_BEER, act=gk?((GX&&GX.beers)||0):gp?(gp.beers||0):(st.beers||0), d=act-est, c=d>0.005?'up':d<-0.005?'dn':'';
   const glassSvg=GLASS_SVG;
   return `<div class="glass p beercard" ${ro?'':'data-own="1"'}><div class="eyebrow" style="margin-bottom:10px">${gk?({tower:'Tipsy Tower',bus:'Ride the Bus',poker:'Poker'})[gk]+' · all time':gp?'This game':'Beers'} · estimate vs actually drank</div>
@@ -1364,7 +1364,7 @@ function beerCard(st,ro,gp){
       ${ro?`<div class="beerhold ro">${glassSvg.replace(/bhclip|bhg|bhfill/g,m=>m+'x')}</div>`:`<button class="beerhold" id="beerhold" aria-label="Hold until the glass fills to log a beer you drank. Tap to remove one.">${glassSvg}<em id="bhlab">HOLD</em></button>`}
       <div><b>${act.toFixed(2)}</b><span>Actually drank</span></div></div>
     <div class="bcdiff ${c}"><b>${d>0.005?'+':d<-0.005?'−':''}${Math.abs(d).toFixed(2)}</b><span>vs estimate${c==='up'?' · you drank more':c==='dn'?' · you drank less':''}</span></div>
-    ${ro?'<p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">You can look but not change this — only they can log their own beers.</p>':''}
+    ${ro&&!all?'<p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">You can look but not change this — only they can log their own beers.</p>':''}
     ${ro?'':`<button class="btn ghost sm" data-act="beertype" style="margin:10px auto 0;display:block">Type an exact amount</button><p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">Hold the glass and let go at the level you really drank: halfway up logs 0.50, full logs 1.00. Tap once to undo your last entry. Your overall ranking uses all the beers you log.</p>`}</div>`;
 }
 const sgKey=()=>ui.sg==='golf'?'golf':'dbx';
@@ -2069,6 +2069,7 @@ const ACTIONS = {
     const st=profile.stats, col=profile.avaColor||'#ff2e4d';
     modal(`<h2 class="d">Your profile</h2>
       <div class="row" style="gap:14px;align-items:center"><div id="pavprev" class="ava" style="width:64px;height:64px;font-size:28px;${avaStyle(profile.username)}">${(dbUser(profile.username)||{}).pv?'':esc(profile.username[0]||'?')}</div><div class="nmcol"><b style="font-size:18px">@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div>${lvChip(profile.username)}</div>
+      ${beerCard(Object.assign({beers:0},profile.stats),true,null,true)}
       <div class="eyebrow" style="margin-top:6px">Profile photo</div>
       <div class="row" style="gap:8px"><label class="btn sm grow" style="text-align:center;cursor:pointer">Upload photo<input id="pavfile" type="file" accept="image/*" hidden></label>${(dbUser(profile.username)||{}).pv?'<button class="btn ghost sm" data-act="rmphoto">Remove</button>':''}</div>
       <div class="eyebrow" style="margin-top:6px">Picture color</div>
@@ -2150,7 +2151,7 @@ const ACTIONS = {
   async rmphoto(){ const r=await api('POST','/profile',{photo:null}); if(r.me){ applyMe(r.me); toast('Photo removed'); render(); ACTIONS.profile(); } },
   async savectext(){ const el=$('#ctxt'), v=el?el.value:''; const r=await api('POST','/profile',{creatorText:v}); if(r.me){ applyMe(r.me); toast(v.trim()?'Badge text saved':'Badge reset to Creator'); render(); ACTIONS.profile(); } else toast(r.error||'Couldn’t save'); },
   friend(d){ const u=dbUser(d.n); if(!u||!u.stats){ toast('@'+d.n+' keeps their stats private'); return; }
-    modal(`<div class="row" style="gap:12px;align-items:center;margin-bottom:10px">${avatar(u.username,'lg')}<div class="nmcol"><b style="font-size:18px">@${esc(u.username)}</b>${tierPill(u.stats,u.username)}</div>${lvChip(u.username)}</div>${ovBody({stats:u.stats,golf:u.golf,gx:u.gx,r9:u.r9},true)}<button class="btn ghost" data-act="unfriend" data-n="${esc(u.username)}" style="margin-top:12px">Remove friend</button><button class="btn" data-act="closemodal">Close</button>`); }
+    modal(`<div class="row" style="gap:12px;align-items:center;margin-bottom:10px">${avatar(u.username,'lg')}<div class="nmcol"><b style="font-size:18px">@${esc(u.username)}</b>${tierPill(u.stats,u.username)}</div>${lvChip(u.username)}</div>${u.stats?beerCard(Object.assign({beers:0},u.stats),true,null,true):''}${ovBody({stats:u.stats,golf:u.golf,gx:u.gx,r9:u.r9},true)}<button class="btn ghost" data-act="unfriend" data-n="${esc(u.username)}" style="margin-top:12px">Remove friend</button><button class="btn" data-act="closemodal">Close</button>`); }
 };
 function dispatch(e){
   const t=e.target.closest('[data-act]'); if(!t) return;
