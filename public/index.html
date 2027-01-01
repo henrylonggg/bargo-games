@@ -3994,7 +3994,8 @@ Object.assign(ACTIONS,{
   async bpcount(){
     if(ui.counting||ui.busy) return; const g=session.game, pl=g.players[g.turn]; if(!g.pending||!pl) return;
     const n=g.pending.n, dr=g.pending.drinks; ui.counting=true; ui.busy=true; ui.cntMsg='Back on the road'; clearOv();
-    await countGate(pl,{n,label:'SPEED BUMP',sub:`${g.pending.why==='start'?'First bump':g.pending.why==='bump'?'Wrong + speed bump':'Wrong guess'} · ${bpDr(dr)} · ${countSecOf(g)} s a count`}); await runCount(pl,n,0);
+    if(g.pending.why==='start') await countGate(pl,{n,label:'SPEED BUMP',btn:'START DRINKING',sub:`First speed bump · ${bpDr(dr)} · ${countSecOf(g)} s a count`});      // only the opening bump waits for a tap; every wrong guess drops straight into the counter
+    await runCount(pl,n,0);
     let r=null; for(let i=0;i<4&&!(r&&r.ok);i++){ r=await mutate(()=>api('POST','/room/bump',{op:'countdone',name:pl.name})); if(!r.ok){ if([400,403,404].includes(r.status)) break; await sleep(1200); } }
     if(r&&r.ok) applyRoom(r.room); else if(r&&r.error) toast(r.error);
     ui.cntMsg=null; ui.counting=false; ui.busy=false; render();
@@ -4489,7 +4490,7 @@ function countGate(player,p){
       <div class="gsub">${p.sub||((p.tie?`${p.size} cards in the pile × 2`:`${p.size} ${p.size===1?'card':'cards'} in the pile`)+' · '+countSecOf(session&&session.game)+' s a count')}</div>
       ${segBar(p.n,0)}
       <div class="legend"><span><i class="y"></i>Count</span><span><i class="r"></i>Almost</span><span><i class="b"></i>Last one</span></div>
-      <button class="btn cta" data-act="startcount">START COUNT</button></div>`;
+      <button class="btn cta" data-act="startcount">${p.btn||'START COUNT'}</button></div>`;
     SFX.gate(); buzz([60,40,120]);
   });
 }
