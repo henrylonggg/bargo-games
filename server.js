@@ -205,7 +205,7 @@ function refundJoe(u) {                  // one-time: gives joe back what he pai
   if (Array.isArray(u.cards)) u.cards = u.cards.filter(c => c.id !== 'asshole');
 }
 /* ---- weekly objectives: one per game, 125 gems each. Visible to the creator only for now ---- */
-const OBJ_XP = [25, 40, 65, 90], OBJ_YEAR = 2027, OBJ_MONTH = 0;      // January 2027
+const OBJ_XP = [30, 60, 90, 120], OBJ_YEAR = 2027, OBJ_MONTH = 0;      // January 2027
 const OBJ_WEEKS = [[1, 32], [1, 32], [1, 32], [1, 32]].map(([a, b]) => [Date.UTC(OBJ_YEAR, OBJ_MONTH, a, 5), Date.UTC(OBJ_YEAR, OBJ_MONTH, b, 5)]);      // US Eastern (EST) midnight
 const OBJ_GAMES = [
   { g: 'deathbox', name: 'Deathbox', t: [20, 40, 70, 110], text: n => 'Get ' + n + ' guesses right', f: e => e.correct || 0 },
