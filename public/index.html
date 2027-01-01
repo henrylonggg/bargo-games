@@ -1096,7 +1096,7 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .pipsrow em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--gold)}.pipsrow .xmt{font-size:12px;font-weight:800;color:var(--mute);margin-left:4px}
 @keyframes pipbreath{0%,100%{box-shadow:0 0 0 3px rgba(255,46,77,.16),0 0 10px rgba(255,80,60,.6)}50%{box-shadow:0 0 0 4px rgba(255,46,77,.24),0 0 18px rgba(255,90,60,.9)}}
 @keyframes pipring{0%{transform:scale(.8);opacity:.7}70%,100%{transform:scale(1.35);opacity:0}}
-.lvwrap{position:relative;margin:0 0 12px}.lvwrap .lvbar{margin:0;padding-right:58px}
+.lvwrap{position:relative;margin:0 0 12px}.lvwrap .lvbar{margin:0}
 .lvarrow{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:3;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.35);border:1.5px solid rgba(255,255,255,.35);transition:transform .3s,background .2s}.lvarrow.on{transform:translateY(-50%) rotate(180deg);background:rgba(255,200,97,.25);border-color:#ffc861}
 .lvdot{position:absolute;top:-7px;right:-5px;z-index:4;min-width:24px;height:24px;padding:0 6px;border-radius:99px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(145deg,#ff5a6e,#d4122f);border:2px solid #14060b;box-shadow:0 0 12px rgba(255,46,77,.85);animation:dotpulse 2s ease-in-out infinite}
 @keyframes dotpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
@@ -1104,6 +1104,7 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 @keyframes lvdin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .cdr{display:flex;align-items:center;gap:10px;padding:8px 2px}.cdr+.cdr{border-top:1px solid var(--line)}.cdri{width:46px;height:46px;flex:none}.cdri svg{width:100%;height:100%}.cdrm{flex:1;min-width:0;display:flex;flex-direction:column}.cdrm b{font-size:14px}.cdrm span{font-size:11px;color:var(--mute)}.cdr.wait{opacity:.85}
 .rkb{background:none!important;border:0!important;box-shadow:none!important;color:#9aa0ad!important;padding:0!important;font-size:12px!important;letter-spacing:.04em!important;font-weight:800;gap:4px}
+.lvdot{cursor:pointer;font-family:inherit}.lvdot.none{background:linear-gradient(145deg,#6b6b78,#3a3a44);box-shadow:none;animation:none}
 </style>
 </head>
 <body>
@@ -2081,7 +2082,7 @@ function lvBlock(){
   const rows=[]; if(c&&c.ready){ const one=(lbl,sub)=>rows.push(`<div class="cdr"><div class="cdri">${chestSvg('daily')}</div><div class="cdrm"><b>${lbl}</b><span>${sub}</span></div><button class="btn cta sm" data-act="chestopen">OPEN</button></div>`);
     for(let i=1;i<=(c.welcome||0);i++) one('Welcome chest '+i,'Free gift for joining'); for(let i=1;i<=(c.bonus||0);i++) one('Bonus chest '+i,'From the shop'); if(c.daily) one('Daily chest','Your free chest every 24 hours'); }
   if(c&&!c.daily&&c.next>Date.now()) rows.push(`<div class="cdr wait"><div class="cdri">${chestSvg('daily')}</div><div class="cdrm"><b>${c.next===c.start?'Chests open in':'Next daily chest in'}</b><span data-until="${c.next}" style="font-weight:800;color:#fff">${fmtCd(c.next-Date.now())}</span></div></div>`);
-  return `<div class="lvwrap">${lvBar()}<button class="lvarrow ${open?'on':''}" data-act="chesttog" aria-label="${open?'Hide':'Show'} your daily chests" aria-expanded="${open}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>${!open&&n>0?`<span class="lvdot" aria-label="${n} chest${n===1?'':'s'} ready">${n}</span>`:''}${open?`<div class="lvdrop"><div class="eyebrow" style="margin:0 0 8px">${c&&c.ready?'YOUR CHESTS':'DAILY CHEST'}</div>${rows.join('')||'<div class="muted">No chests right now.</div>'}</div>`:''}</div>`;
+  return `<div class="lvwrap">${lvBar()}${!open?`<button class="lvdot ${n?'':'none'}" data-act="chesttog" aria-label="${n} chest${n===1?'':'s'} ready, tap to show" aria-expanded="false">${n}</button>`:''}${open?`<div class="lvdrop"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><div class="eyebrow" style="margin:0">${c&&c.ready?'YOUR CHESTS':'DAILY CHEST'}</div><button class="btn ghost sm" data-act="chesttog" aria-label="Hide chests">Hide ▴</button></div>${rows.join('')||'<div class="muted">No chests right now.</div>'}</div>`:''}</div>`;
 }
 function vHome(){
   let body='';
