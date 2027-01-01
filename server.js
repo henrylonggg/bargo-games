@@ -57,8 +57,9 @@ const SHOP = [{ id: 'spin1', name: '1 spin', desc: 'An instant extra spin of the
   { id: 'boost2', name: '2x XP booster', desc: 'Double XP from playing for 2 hours', cost: 600 }, { id: 'boost3', name: '3x XP booster', desc: 'Triple XP from playing for 2 hours', cost: 1500 }];
 /* daily wheel: 50 slots, odds = slots/50 */
 const SPIN_COINS = 50;                                                              // every spin also pays this automatically
-const WHEEL = [['xp100', 9], ['xp250', 5], ['xp500', 3], ['xp1000', 1], ['coin100', 5], ['coin250', 2], ['coin500', 1], ['boost2', 3], ['boost3', 1], ['levelup', 2], ['double', 1], ['common', 7], ['rare', 5], ['epic', 3], ['legendary', 2]];
-function wheelRoll(noDouble) { const pool = noDouble ? WHEEL.filter(w => w[0] !== 'double') : WHEEL; let r = Math.random() * pool.reduce((a, c) => a + c[1], 0); for (const c of pool) { if ((r -= c[1]) < 0) return c[0]; } return pool[0][0]; }
+const Wheel = require('./wheel.js');
+let ODDS = null;                                                   // real per-prize odds, measured once
+const boardOf = u => (Array.isArray(u.board) && u.board.length === Wheel.BOARD_N) ? u.board : (u.board = Wheel.genBoard());   // the wheel you see is the wheel you spin
 function pickDef(list, taken) { const left = list.filter(c => !taken.includes(c.id)); const a = left.length ? left : list; return a[Math.floor(Math.random() * a.length)]; }
 function wheelGrant(u, type, mult) {       // returns a list of items; mult comes from Double tiles (each hit doubles again)
   const real = realLv(u), taken = [];
@@ -80,11 +81,15 @@ function wheelGrant(u, type, mult) {       // returns a list of items; mult come
 }
 function chestOpen(u) {
   syncBoost(u);
-  const spins = []; let mult = 1, t;
-  for (;;) { t = wheelRoll(spins.length >= 8); spins.push(t); if (t !== 'double') break; mult *= 2; }   // Double can hit again and again
+  const board = boardOf(u), idxs = [], spins = []; let mult = 1, t;
+  for (;;) {                                                       // the winner is a random slot; Double can be hit again and again
+    const cand = board.map((id, i) => i).filter(i => !(idxs.length >= 8 && board[i] === 'double')), idx = cand[Math.floor(Math.random() * cand.length)];
+    idxs.push(idx); t = board[idx]; spins.push(t); if (t !== 'double') break; mult *= 2;
+  }
   const items = wheelGrant(u, t, mult);
   u.coinBonus = (u.coinBonus || 0) + SPIN_COINS;
-  return { spins, mult, items, bonus: SPIN_COINS };
+  u.board = null;                                                  // next spin deals a fresh wheel
+  return { board, idxs, spins, mult, items, bonus: SPIN_COINS };
 }
 function resetTestCards(u) {            // one-time clean slate: removes the test cards the creator was given earlier
   if (!u || u.testCards !== 4) return; u.testCards = 5; u.cards = []; u.seenCards = []; u.minorG = []; u.bonusG = []; u.cardUp = {};
@@ -416,6 +421,10 @@ async function api(req, res, url) {
   const tok = (req.headers.authorization || '').replace(/^Bearer /, ''), me = user(DB.tokens[tok]);
   if (!me) return fail(res, 401, 'Signed out');
 
+  if (p === '/chest/board') {
+    syncSpins(me); if (!spinView(me).ready) return fail(res, 400, 'No spins ready right now.');
+    const board = boardOf(me); save(); return send(res, 200, { board, odds: ODDS || (ODDS = Wheel.odds(20000)) });
+  }
   if (p === '/chest/open') {
     syncSpins(me); if (!spinView(me).ready) return fail(res, 400, 'No spins ready right now.');
     const out = chestOpen(me); useSpin(me); save();
