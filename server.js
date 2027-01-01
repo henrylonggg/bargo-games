@@ -29,6 +29,9 @@ function wipeCreatorCards(u) {            // one-time: take away the creator's c
   if (!isCreator(u) || u.cardsWipe) return; u.cardsWipe = 1; u.cards = []; u.seenCards = []; u.cardUp = {};
 }
 const SELL = { common: 6, rare: 15, epic: 35, legendary: 80, mythic: 150, cursed: 3 };      // bottle caps per card use; always well under what a card costs to get
+function wipeCreatorXp(u) {               // one-time: the creator starts from scratch on XP with the chests
+  if (!isCreator(u) || u.xpWipe) return; u.xpWipe = 1; u.xpBonus = 0; u.boost = null; u.boostInv = []; u.xpSeen = undefined;
+}
 function resetCreatorXpCaps(u) {          // one-time: remove the creator's earlier wheel XP and bottle caps
   if (!isCreator(u) || u.xpCapsReset) return; u.xpCapsReset = 1;
   u.xpBonus = 0; u.coinBonus = 0; u.coinSpent = 0; u.boost = null; u.xpSeen = undefined;
@@ -230,7 +233,7 @@ const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u), cards: cardsPub(u), seen: u.seenCards || [] }, cosm(u));
 function meView(u) {
-  resetCreatorRewards(u); resetCreatorXpCaps(u); wipeCreatorCards(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } syncSpins(u); syncBoost(u);
+  resetCreatorRewards(u); resetCreatorXpCaps(u); wipeCreatorCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } syncSpins(u); syncBoost(u);
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   resetTestCards(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
   return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardStat: Lv.STAT, cardUp: Object.fromEntries((u.seenCards || []).map(id => [id, Lv.upPeek(u, id)])), cardCost: Object.fromEntries((u.seenCards || []).map(id => { const st = Lv.upPeek(u, id); return [id, { power: Lv.upCost(id, 'power', st), targets: Lv.upCost(id, 'targets', st), plays: Lv.upCost(id, 'plays', st), uses: Lv.upCost(id, 'uses', st) }]; })), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
