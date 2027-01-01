@@ -23,7 +23,7 @@ function resetCreatorRewards(u) {         // one-time clean slate for the creato
   if (!isCreator(u) || u.rewardsReset === 2) return; u.rewardsReset = 2;
   u.xpBonus = 0; u.coinBonus = 0; u.coinSpent = 0; u.coinPeak = 0; u.lvCoinPeak = 0; u.boost = null; u.xpSeen = undefined;
   u.cards = []; u.seenCards = []; u.minorG = []; u.bonusG = []; u.cardUp = {};
-  u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = Date.now(); u.bonusSpins = 0; u.tierSpinG = TIER_AT.filter(l => realLv(u) >= l).length;
+  u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = 0; u.bonusSpins = 0; u.tierSpinG = TIER_AT.filter(l => realLv(u) >= l).length;
 }
 /* ---- XP multipliers: collected as uses, upgraded per tier (longer, stronger, more uses) ---- */
 const MULT_TIERS = [1.25, 1.5, 1.75, 2, 2.25, 2.5, 3, 4], MULT_D = 4, MULT_P = 2;
@@ -60,24 +60,25 @@ function freshStart(u) {                 // one-time, everyone: gems, chest XP a
   if (u.fresh2) return; u.fresh2 = 1; u.xpBonus = 0; u.boost = null; u.boostInv = []; u.xpSeen = undefined;
   u.coinOffset = 0; u.coinOffset = -coinsOf(u); u.capsZero = 1; u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = Date.now(); u.clock2 = 1; u.welcome3 = 1;
 }
+function freshStart3(u) {                // one-time, everyone: gems to zero, 3 chests, and the 24h clock waits until the 3rd is opened
+  if (u.fresh3) return; u.fresh3 = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = 0; u.chestTier = undefined;
+}
 function welcomeToThree(u) {              // one-time: welcome chests are 3 for everyone; the 24h clock starts when the 3rd is opened
   if (u.welcome3) return; u.welcome3 = 1; if ((u.welcomeLeft || 0) > 3) u.welcomeLeft = 3;
 }
 function syncSpins(u) {
-  if (!u.welcomeG) { u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = Date.now(); }
-  if (!u.clock2) { u.clock2 = 1; u.chestAt = Date.now(); }            // one-time: everyone's 24h daily clock starts right now, no matter how many welcome chests are left
-  if (!u.chestAt) u.chestAt = Date.now();
+  if (!u.welcomeG) { u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = 0; }     // everyone, now and later, starts with 3 chests; the 24h clock starts when they open the 3rd
   const n = TIER_AT.filter(l => realLv(u) >= l).length; u.tierSpinG = u.tierSpinG || 0;
   while (u.tierSpinG < n) { u.tierSpinG++; u.bonusSpins = (u.bonusSpins || 0) + u.tierSpinG; }   // reaching tier n gives n spins
 }
-const dailyNext = u => (u.chestAt || Date.now()) + CHEST_MS;   // the 24h clock runs from the start, alongside the welcome chests
-const dailyReady = u => Date.now() >= dailyNext(u);
+const dailyNext = u => u.chestAt ? u.chestAt + CHEST_MS : 0;   // clock only runs once the 3 welcome chests are all opened
+const dailyReady = u => (u.welcomeLeft || 0) <= 0 && !!u.chestAt && Date.now() >= dailyNext(u);
 function spinView(u) {
   const gate = spinGate(u), w = gate ? (u.welcomeLeft || 0) : 0, bo = gate ? (u.bonusSpins || 0) : 0, d = gate && dailyReady(u) ? 1 : 0;
   return { ready: w + bo + d > 0, welcome: w, bonus: bo, daily: d, total: w + bo + d, next: gate ? dailyNext(u) : WHEEL_START, start: WHEEL_START, test: isCreator(u) && Date.now() < WHEEL_START };
 }
 function useSpin(u) {
-  if ((u.welcomeLeft || 0) > 0) u.welcomeLeft--;   // the last welcome spin starts the 24h ticker
+  if ((u.welcomeLeft || 0) > 0) { u.welcomeLeft--; if (u.welcomeLeft === 0) u.chestAt = Date.now(); }   // opening the 3rd welcome chest starts the 24h ticker
   else if ((u.bonusSpins || 0) > 0) u.bonusSpins--;
   else u.chestAt = Date.now();
 }
@@ -260,7 +261,7 @@ const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u), cards: cardsPub(u), seen: u.seenCards || [] }, cosm(u));
 function meView(u) {
-  resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } freshStart(u); syncSpins(u); syncBoost(u);
+  resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } freshStart(u); syncSpins(u); freshStart3(u); syncBoost(u);
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   resetTestCards(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
   return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), multSell: Object.fromEntries(MULT_TIERS.map(m => [m, Math.round(usePrice(m) * .25)])), bulkTiers: [[15, 6.5], [30, 8], [50, 10]], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardStat: Lv.STAT, cardUp: Object.fromEntries((u.seenCards || []).map(id => [id, Lv.upPeek(u, id)])), cardCost: Object.fromEntries((u.seenCards || []).map(id => { const st = Lv.upPeek(u, id); return [id, { power: Lv.upCost(id, 'power', st), targets: Lv.upCost(id, 'targets', st), plays: Lv.upCost(id, 'plays', st), uses: Lv.upCost(id, 'uses', st) }]; })), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
