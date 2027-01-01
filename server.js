@@ -398,7 +398,7 @@ async function api(req, res, url) {
     if (!Array.isArray(me.beerLogG)) me.beerLogG = [];
     if (me.beerLogG.length !== me.beerLog.length) me.beerLogG = me.beerLog.map(() => null);
     if (b.op === 'add') {
-      const amt = r2(Math.max(0, Math.min(1, +b.amt)));
+      const amt = r2(Math.max(0, Math.min(b.typed ? 20 : 1, +b.amt)));
       if (!(amt >= 0.01)) return fail(res, 400, 'Hold a little longer.');
       if (now - (lastBeer[me.username] || 0) < 400) return fail(res, 429, 'Slow down.');
       lastBeer[me.username] = now;
