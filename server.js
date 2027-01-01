@@ -170,10 +170,10 @@ const COS_L = SETS.concat(['gold', 'emerald', 'ruby', 'sapphire', 'amethyst', 'n
 const COS_ALL = COS_B.map(x => 'b:' + x).concat(COS_L.map(x => 'l:' + x));
 const PREM_COS_OLD = [[8, 'l:ember'], [10, 'b:ember'], [15, 'l:glacier'], [20, 'b:glacier'], [30, 'l:volt'], [35, 'b:volt'], [45, 'l:void'], [50, 'b:void'], [60, 'l:aurora'], [65, 'b:aurora'], [75, 'l:crown'], [75, 'b:crown']];
 const PREM_COS = [];      // the premium track no longer hands out rings or bubbles
-const PACKS = [{ id: 'p1', price: '.99', gems: 1000, bonus: 200 }, { id: 'p2', price: '4.99', gems: 5000, bonus: 1100 }, { id: 'p3', price: '11.99', gems: 13000, bonus: 2000 }, { id: 'p4', price: '24.99', gems: 28000, bonus: 6000 }];
+const PACKS = [{ id: 'p1', price: '0.99', gems: 1000, bonus: 200 }, { id: 'p2', price: '4.99', gems: 5000, bonus: 1100 }, { id: 'p3', price: '11.99', gems: 13000, bonus: 2000 }, { id: 'p4', price: '24.99', gems: 28000, bonus: 6000, snipe: true }];
 const GAME_LOCK = { cross: 15, tower: 30, bus: 45 }, GAME_PRICE = 4000, GAME_ALL = 10500;      // games locked behind the pass: free at this premium level, or pay gems
 const gamesOwned = u => (Array.isArray(u.games) ? u.games : []).filter(x => GAME_LOCK[x]);
-const PREM_PRICE = 13500, PLUS_PRICE = 18500, skipCost = L => 500 + 60 * L;
+const PREM_PRICE = 11000, PLUS_PRICE = 20000, skipCost = () => 1000;
 const premChestAt = L => L % 5 ? null : L === 75 ? 'champion' : (L === 25 || L === 50) ? 'legendary' : ((L / 5) % 2 ? 'rare' : 'epic');      // premium: a chest every 5 levels, rare and epic taking turns
 const freeChestAt = L => L === 50 ? 'rare' : L === 75 ? 'epic' : null;                                          // free track: a chest every 10 levels (random tier) with these two set
 const hasPremium = u => !!u.premium;
@@ -188,7 +188,7 @@ function refundJoe(u) {                  // one-time: gives joe back what he pai
 function passSync(u) {                    // pays the chests and unlocks for every level reached (free track for all, premium track for premium accounts)
   const L = realLv(u); if (!u.pq || typeof u.pq !== 'object') u.pq = {}; const add = t => { u.pq[t] = (u.pq[t] || 0) + 1; };
   for (let i = (u.freeG2 || 0) + 1; i <= L; i++) { if (i % 10 === 0 || i === 75) add(freeChestAt(i) || wpick({ common: 60, rare: 37, epic: 3 })); if (i === 70) unlimCard(u, 'snipe'); u.freeG2 = i; }
-  if (!hasPremium(u)) return; if (!Array.isArray(u.cosOwn)) u.cosOwn = [];
+  if (!hasPremium(u)) return; if (!Array.isArray(u.cosOwn)) u.cosOwn = []; if (!u.ass7) { u.ass7 = 1; unlimCard(u, 'asshole'); }      // premium: level 7 Asshole card from level 1
   for (let i = (u.premG2 || 0) + 1; i <= L; i++) { const t = premChestAt(i); if (t) add(t); Object.keys(GAME_LOCK).forEach(g => { if (GAME_LOCK[g] === i) { if (!Array.isArray(u.games)) u.games = []; if (!u.games.includes(g)) u.games.push(g); } }); u.premG2 = i; }
 }
 const levelGem = i => { const f = i % 5 === 0; return i <= 15 ? (f ? 75 : 25) : i <= 30 ? (f ? 150 : 50) : i <= 50 ? (f ? 300 : 75) : (f ? 500 : 125); };      // gems paid for reaching level i (from level 2)
@@ -694,7 +694,7 @@ async function api(req, res, url) {
   if (p === '/store/order') {             // a player pressed checkout on a gem pack: the creator sees it and adds the gems
     const pk = PACKS.find(x => x.id === String(b.pack || '')); if (!pk) return fail(res, 400, 'Unknown pack.');
     DB.orders = DB.orders || []; if (DB.orders.filter(o => o.status === 'pending' && key(o.user) === key(me.username)).length >= 5) return fail(res, 400, 'You already have several orders waiting.');
-    DB.orders.push({ id: crypto.randomBytes(4).toString('hex'), user: me.username, pack: pk.id, price: pk.price, gems: pk.gems, bonus: pk.bonus, t: Date.now(), status: 'pending' }); save(); return send(res, 200, { ok: true });
+    DB.orders.push({ id: crypto.randomBytes(4).toString('hex'), user: me.username, pack: pk.id, price: pk.price, gems: pk.gems, bonus: pk.bonus, snipe: !!pk.snipe, t: Date.now(), status: 'pending' }); save(); return send(res, 200, { ok: true });
   }
   if (p === '/pchest/open') {
     const tier = String(b.tier || ''), T = CHEST_TIERS.find(t => t.id === tier); passSync(me); const have = (me.pq || {})[tier] || 0; if (!T || have < 1) return fail(res, 400, 'No chests of that kind.');
@@ -832,7 +832,7 @@ async function api(req, res, url) {
     if (p === '/admin/users') return send(res, 200, { users: adminList(), orders: (DB.orders || []).filter(o => o.status === 'pending') });
     if (p === '/admin/order') {
       const o = (DB.orders || []).find(x => x.id === String(b.id || '') && x.status === 'pending'); if (!o) return fail(res, 404, 'That order is already handled.');
-      if (b.grant) { const t = user(o.user); if (!t) return fail(res, 404, 'That user is gone.'); t.coinBonus = (t.coinBonus || 0) + o.gems + o.bonus; o.status = 'granted'; } else o.status = 'dismissed';
+      if (b.grant) { const t = user(o.user); if (!t) return fail(res, 404, 'That user is gone.'); t.coinBonus = (t.coinBonus || 0) + o.gems + o.bonus; o.status = 'granted'; if (o.snipe) unlimCard(t, 'snipe'); } else o.status = 'dismissed';
       o.done = Date.now(); save(); return send(res, 200, { orders: DB.orders.filter(x => x.status === 'pending'), users: adminList() });
     }
     const t = user(String(b.u || '').trim());
