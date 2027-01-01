@@ -84,7 +84,7 @@ function useSpin(u) {
 /* ---- coins + XP boosters ---- */
 const baseXp = u => Lv.xpOf(u, gst, gxs) - (u.xpBonus || 0);
 const playCoins = u => Math.floor(Math.max(0, baseXp(u)) / 10);                  // playing earns coins automatically: 1 per 10 XP of play
-function levelCoins(u) { let t = 0; const L = realLv(u); for (let i = 1; i <= L; i++) t += i % 5 === 0 ? 250 : 100; return t; }          // every level pays 100 gems, every 5th pays 250
+function levelCoins(u) { let t = 0; const L = realLv(u); for (let i = 1; i <= L; i++) t += i % 5 === 0 ? 100 : 25; return t; }          // every level pays 25 gems, every 5th pays 100
 function coinsOf(u) { u.coinPeak = Math.max(u.coinPeak || 0, playCoins(u)); u.lvCoinPeak = Math.max(u.lvCoinPeak || 0, levelCoins(u)); return Math.max(0, u.coinPeak + u.lvCoinPeak + (u.coinBonus || 0) - (u.coinSpent || 0) + (u.coinOffset || 0)); }
 function syncBoost(u) {                  // while a booster is active, XP earned from playing is multiplied (the extra goes into xpBonus)
   const b = baseXp(u), now = Date.now(); let changed = false;
