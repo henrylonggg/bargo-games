@@ -677,7 +677,7 @@ async function api(req, res, url) {
     if (plus && me.plusCard) return fail(res, 400, 'You already have Premium+.');
     if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' gems.');
     me.coinSpent = (me.coinSpent || 0) + cost; if (!have) { me.premium = true; me.premG2 = 0; }
-    if (plus) { const to = Math.min(75, realLv(me) + 15); me.xpBonus = (me.xpBonus || 0) + Math.max(0, Lv.xpFor(to) - Lv.xpOf(me, gst, gxs)); me.plusCard = 1; unlimCard(me, 'snipe'); }
+    if (plus) { const to = Math.min(75, realLv(me) + 15); me.xpBonus = (me.xpBonus || 0) + Math.max(0, Lv.xpFor(to) - Lv.xpOf(me, gst, gxs)); me.plusCard = 1; }
     passSync(me); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/level/skip') {
