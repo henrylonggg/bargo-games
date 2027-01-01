@@ -345,6 +345,12 @@ async function api(req, res, url) {
   const tok = (req.headers.authorization || '').replace(/^Bearer /, ''), me = user(DB.tokens[tok]);
   if (!me) return fail(res, 401, 'Signed out');
 
+  if (p === '/leaderboard') {              // top 10 by total XP, plus the asker's own row and true rank
+    const all = Object.values(DB.users).map(x => ({ x, xp: Lv.xpOf(x, gst, gxs) })).sort((a, b) => (b.xp - a.xp) || ((a.x.created || 0) - (b.x.created || 0)));
+    const row = (r, i) => ({ rank: i + 1, username: r.x.username, xp: r.xp, lv: shownLv(r.x), avaColor: r.x.avaColor || null, pv: r.x.photo ? (r.x.photoV || 1) : 0 });
+    const mi = all.findIndex(r => r.x === me);
+    return send(res, 200, { top: all.slice(0, 10).map(row), me: mi >= 0 ? row(all[mi], mi) : null, total: all.length });
+  }
   if (p === '/me') return send(res, 200, { me: meView(me) });
   if (p.startsWith('/admin/')) {
     if (!isCreator(me)) return fail(res, 403, 'Creator only.');

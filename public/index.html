@@ -281,6 +281,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 @keyframes banner{0%{transform:translateX(120%)}12%{transform:translateX(0)}86%{transform:translateX(0);opacity:1}100%{transform:translateX(-120%);opacity:0}}
 #toast{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 12px);z-index:70;text-align:center;display:none;pointer-events:none}
 #toast.on{display:block}
+body.lvpopen #modal{z-index:9100}body.lvpopen #toast{z-index:9200}
 #toast div{display:inline-block;max-width:88%;padding:11px 18px;border-radius:99px;background:rgba(14,2,6,.92);border:1px solid var(--line);font-weight:700;font-size:14px;box-shadow:0 14px 40px rgba(0,0,0,.6);animation:toast 1.7s ease both}
 @keyframes toast{0%{opacity:0;transform:translateY(-14px) scale(.9)}12%,82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
 #modal{position:fixed;inset:0;display:none;z-index:80;background:rgba(5,0,2,.7);align-items:flex-end;justify-content:center;}
@@ -879,6 +880,11 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .lvpcu{text-align:center;flex:none}.lvpcu b{display:block;font-family:var(--disp);font-size:26px;color:var(--cc)}.lvpcu span{font-size:10px;color:var(--mute)}
 .lvpg{margin:0 0 14px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:12px}.lvpg>b{display:block;margin-bottom:6px;font-size:13px}.lvpg div{display:flex;justify-content:space-between;padding:3px 0;color:var(--mute)}.lvpg div b{color:#fff}
 .lvpc.bonus{border-style:dashed;background:linear-gradient(145deg,color-mix(in srgb,var(--cc) 38%,#1a0a10),#0e0408)}.lvpc.bonus .lvpcu b{font-size:22px}
+.xlb{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;border:1px solid transparent;margin-bottom:4px}.xlb+.xlb{border-top-color:transparent}
+.xlr{width:26px;text-align:center;font-family:var(--disp);font-weight:800;font-size:16px}.xlx{font-size:12px;color:var(--mute);font-weight:800}
+.xlb.you{background:linear-gradient(135deg,rgba(255,200,97,.22),rgba(255,46,77,.18));border:1.5px solid #ffc861;box-shadow:0 0 18px rgba(255,200,97,.35)}.xlb.you .xlx{color:#ffe7b0}
+.xldiv{display:flex;align-items:center;gap:10px;margin:8px 0;color:var(--mute);font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:800}.xldiv i{flex:1;height:0;border-top:2px dashed rgba(255,255,255,.3)}
+.lvplb{position:absolute;right:64px;top:max(12px,env(safe-area-inset-top))}
 .lvpend{text-align:center;padding:22px;font-size:11px;letter-spacing:.24em;font-weight:800;color:#ff4d68}
 
 /* ---- home level card ---- */
@@ -1282,7 +1288,7 @@ function badgesFor(name){
   return tierPill(st,name);
 }
 function rankBadge(name){ const u=dbUser(name), r=name===profile.username?profile.br:(u&&u.br); if(!r) return ''; const X={1:['1ST','#ffd866','#7a5200'],2:['2ND','#dfe6f0','#4b5565'],3:['3RD','#f0a46a','#6b3210']}[r];
-  return `<div class="rkb r${r}" title="#${r} in total XP" style="--rc:${X[1]};--rd:${X[2]}"><svg viewBox="0 0 24 24" width="11" height="11"><path d="M7 3h10v4a5 5 0 01-10 0zM4 4h3v2a2 2 0 01-2 2H4zM17 4h3v2a2 2 0 01-2 2h-1zM11 12h2v4h3v2H8v-2h3z" fill="currentColor"/></svg>${X[0]} · XP</div>`; }
+  return `<div class="rkb r${r}" data-act="xplb" style="cursor:pointer" title="#${r} in total XP" style="--rc:${X[1]};--rd:${X[2]}"><svg viewBox="0 0 24 24" width="11" height="11"><path d="M7 3h10v4a5 5 0 01-10 0zM4 4h3v2a2 2 0 01-2 2H4zM17 4h3v2a2 2 0 01-2 2h-1zM11 12h2v4h3v2H8v-2h3z" fill="currentColor"/></svg>${X[0]} · XP</div>`; }
 function tierPill(st,name){
   const T=effTier(st,name), cur=T.cur, u0=dbUser(name), cb=(isCreatorName(name)?creatorBadge(name):'')+rankBadge(name)+((u0&&u0.tag&&!isCreatorName(name))?tagBadge(u0.tag):'');
   let pill='';
@@ -1584,8 +1590,8 @@ function lvpOpen(){
   }
   const t=tierOf2(real), old=document.getElementById('lvp'); if(old) old.remove();
   const d=document.createElement('div'); d.id='lvp'; d.className='lvp';
-  d.innerHTML=`<div class="lvph"><button class="ico" data-act="lvpclose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lvpt1"><div class="lvpbd">${badgeSvg(t||LADDER[0],64,'',real)}</div><div><div class="lvpk">LEVEL PATH</div><b>Level ${real}${t?' · '+t.label:''}</b><span>${xp.toLocaleString()} XP${real<100?' · '+(xpForLv(real+1)-xp).toLocaleString()+' to level '+(real+1):' · max level'}</span></div></div><div class="lvx big"><i style="width:${(pct*100).toFixed(1)}%"></i></div></div><div class="lvsc" id="lvsc"><div class="lvpg"><b>How you earn XP</b><div><span>Each beer you log</span><b>30 XP</b></div><div><span>Right guess (Deathbox / Death Cross)</span><b>1.5 XP</b></div><div><span>Golf hole played</span><b>4 XP</b></div><div><span>Poker win</span><b>8 XP</b></div><div><span>Ride the Bus win</span><b>25 XP</b></div><div><span>Accuracy (30+ guesses)</span><b>up to 150 XP</b></div><div><span>Best streak</span><b>2 XP each, up to 20</b></div></div>${rows.join('')}<div class="lvpend">MAX LEVEL · LEGEND</div></div>`;
-  document.body.appendChild(d); const c=document.querySelector('#lvp .lvpr.cur'); if(c) document.getElementById('lvsc').scrollTop=Math.max(0,c.offsetTop-150);
+  d.innerHTML=`<div class="lvph"><button class="btn ghost sm lvplb" data-act="xplb">Leaderboard</button><button class="ico" data-act="lvpclose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lvpt1"><div class="lvpbd">${badgeSvg(t||LADDER[0],64,'',real)}</div><div><div class="lvpk">LEVEL PATH</div><b>Level ${real}${t?' · '+t.label:''}</b><span>${xp.toLocaleString()} XP${real<100?' · '+(xpForLv(real+1)-xp).toLocaleString()+' to level '+(real+1):' · max level'}</span></div></div><div class="lvx big"><i style="width:${(pct*100).toFixed(1)}%"></i></div></div><div class="lvsc" id="lvsc"><div class="lvpg"><b>How you earn XP</b><div><span>Each beer you log</span><b>30 XP</b></div><div><span>Right guess (Deathbox / Death Cross)</span><b>1.5 XP</b></div><div><span>Golf hole played</span><b>4 XP</b></div><div><span>Poker win</span><b>8 XP</b></div><div><span>Ride the Bus win</span><b>25 XP</b></div><div><span>Accuracy (30+ guesses)</span><b>up to 150 XP</b></div><div><span>Best streak</span><b>2 XP each, up to 20</b></div></div>${rows.join('')}<div class="lvpend">MAX LEVEL · LEGEND</div></div>`;
+  d.addEventListener('click',dispatch); document.body.appendChild(d); document.body.classList.add('lvpopen'); const c=document.querySelector('#lvp .lvpr.cur'); if(c) document.getElementById('lvsc').scrollTop=Math.max(0,c.offsetTop-150);
 }
 function tierOf2(L){ let t=null; LADDER.forEach(e=>{ if(L>=e.min) t=e; }); return t; }
 function lvBar(){
@@ -2244,7 +2250,13 @@ const ACTIONS = {
       <button class="btn" data-act="closemodal" style="margin-top:12px">Close</button>`);
   },
   lvpath(){ lvpOpen(); },
-  lvpclose(){ const d=document.getElementById('lvp'); if(d) d.remove(); },
+  async xplb(){ const r=await api('POST','/leaderboard',{}); if(!r||!r.top) return toast('Couldn’t load the leaderboard');
+    const all=r.top.concat(r.me&&!r.top.some(x=>x.username===r.me.username)?[r.me]:[]); all.forEach(x=>remember({username:x.username,lv:x.lv,avaColor:x.avaColor,pv:x.pv}));
+    const me=profile.username, row=x=>{ const you=x.username===me, m=({1:'#ffd866',2:'#dfe6f0',3:'#f0a46a'})[x.rank]||'rgba(255,255,255,.55)';
+      return `<div class="xlb ${you?'you':''}"><div class="xlr" style="color:${m}">${x.rank}</div>${avatar(x.username,'sm')}<b class="grow">@${esc(x.username)}${you?' · you':''}</b><span class="xlx">${x.xp.toLocaleString()} XP</span></div>`; };
+    const inTop=r.me&&r.top.some(x=>x.username===r.me.username);
+    modal(`<h2 class="d">XP leaderboard</h2><div class="muted" style="margin-bottom:8px">Top 10 of ${r.total} players by total XP.</div>${r.top.map(row).join('')}${r.me&&!inTop?`<div class="xldiv"><i></i><span>your rank</span><i></i></div>${row(r.me)}`:''}<button class="btn ghost" data-act="closemodal" style="margin-top:12px">Close</button>`); },
+  lvpclose(){ const d=document.getElementById('lvp'); if(d) d.remove(); document.body.classList.remove('lvpopen'); },
   delacct(){
     modal(`<h2 class="d">Delete account?</h2>
       <div class="muted">This permanently erases <b style="color:#fff">@${esc(profile.username)}</b>: your profile, stats, badge, friends and any game in progress. It can't be undone.</div>
