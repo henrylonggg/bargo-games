@@ -1605,9 +1605,62 @@ body.bumptheme #bg::before{background:radial-gradient(circle,rgba(255,59,78,.22)
 .cbu{padding:6px 8px!important;margin:4px 0!important;gap:3px 6px!important}.cbu .btn{padding:5px 8px!important;min-height:0;font-size:12.5px}
 .cbun{text-align:left}.cbun b{font-size:13px}.cbun em{font-size:9px}
 .cbuh{margin:2px 0 0}
+
+/* v6: strict layout (no overlaps) + slick class borders */
+.cfw .cf{justify-content:flex-start!important;padding-top:2.6em!important}
+.cfw .cf.r-epic,.cfw .cf.r-legendary,.cfw .cf.r-champion{padding-top:5.5em!important}
+.cfw .cf .cfic{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:100%!important;height:auto!important;flex:1 1 0;min-height:0;margin:0!important;display:flex;align-items:center;justify-content:center;animation:none}
+.cfw .cf .cfic .cart{width:auto!important;height:100%!important;max-width:100%;aspect-ratio:1}
+.cf.lv7 .cfic{animation:cfbob2 3s ease-in-out infinite!important}.cf.lv8 .cfic{animation:cfbob3 1.6s ease-in-out infinite!important}
+@keyframes cfbob2{50%{transform:translateY(-4%) scale(1.04)}}@keyframes cfbob3{50%{transform:translateY(-6%) scale(1.1)}}
+.cfw .cfcl{top:1.15em!important}.cf.r-epic .cfcl,.cf.r-legendary .cfcl,.cf.r-champion .cfcl{top:3.6em!important}
+.cfgem{top:1em!important}.cf.r-champion .cfgem{top:.85em!important}
+.cfw .cfnm{margin:.3em .9em .2em!important;flex:none}.cfw .cflvl{margin:0 0 1.35em!important;flex:none}
+.cfw .cf.r-champion .cflvl{margin-bottom:1.5em!important}
+.cfw .cflock{top:auto!important;bottom:4.3em;right:1.4em!important}
+/* frames */
+.cfrm{position:absolute;inset:0;z-index:2;pointer-events:none}.cfrm .cfor{z-index:auto}
+.cf.r-common .cfor .e{stroke:url(#gSil);stroke-width:8}.cf.r-common .cfor .o{stroke:url(#gBlu);stroke-width:3}.cf.r-common .cfor .n{stroke:#fff;opacity:.8}
+.cf.r-uncommon .cfor .e{stroke:url(#gSil);stroke-width:8}.cf.r-uncommon .cfor .o{stroke:url(#gGrn);stroke-width:3.5}.cf.r-uncommon .cfor .n{stroke:#eaffee;opacity:.8}
+.cf.r-rare .cfor .e{stroke:url(#gBlu);stroke-width:9}.cf.r-rare .cfor .o{stroke:url(#gSil);stroke-width:3.5}.cf.r-rare .cfor .n{stroke:#bfe0ff}
+.cf.r-epic .cfor .e{stroke:url(#gPur);stroke-width:11;filter:drop-shadow(0 0 3px #c08cff)}.cf.r-epic .cfor .o{stroke:url(#gSil);stroke-width:3;filter:none}.cf.r-epic .cfor .n{stroke:#e9c9ff;stroke-width:1.5}
+.cf.r-legendary .cfor .e{stroke:url(#gGld);stroke-width:13;filter:drop-shadow(0 0 4px #ffb020)}.cf.r-legendary .cfor .o{stroke:#fff3b8;stroke-width:2;stroke-dasharray:1 4;filter:none}.cf.r-legendary .cfor .n{stroke:url(#gGld);stroke-width:3}
+.cf.r-champion .cfor .e{stroke:url(#gPrism);stroke-width:14;filter:drop-shadow(0 0 5px #fff)}.cf.r-champion .cfor .o{stroke:url(#gGld);stroke-width:4;filter:none}.cf.r-champion .cfor .n{stroke:#fff;stroke-width:1.5}
+.st{position:absolute;width:.8em;height:.8em;margin:-.4em 0 0 -.4em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--mt2) 55%,var(--mt3));box-shadow:0 0 .3em rgba(0,0,0,.6)}
+.st.s1{left:50%;top:0}.st.s2{left:0;top:11%}.st.s3{left:100%;top:11%}.st.s4{left:0;top:89%}.st.s5{left:100%;top:89%}
+.cf.r-common .st,.cf.r-uncommon .st{width:.5em;height:.5em;margin:-.25em 0 0 -.25em}.cf.r-rare .st{width:.65em;height:.65em;margin:-.33em 0 0 -.33em}
+.cf.r-epic .st,.cf.r-legendary .st{width:1em;height:1em;margin:-.5em 0 0 -.5em;background:radial-gradient(circle at 35% 30%,#fff,var(--gem) 50%,var(--mt3));border:.08em solid var(--mt1)}
+.cf.r-champion .st{width:1.2em;height:1.2em;margin:-.6em 0 0 -.6em;background:conic-gradient(#ff5a5a,#ffd24a,#4dff88,#4dd2ff,#a04dff,#ff4dd2,#ff5a5a);border:.1em solid #fff;animation:cfgemp 2s ease-in-out infinite}
+.cf.r-epic .cfor .o,.cf.r-legendary .cfor .o{}
+
+.cfw .cf{aspect-ratio:3/4.6!important;padding-top:2.2em!important}
+.cfw .cf.r-epic,.cfw .cf.r-legendary,.cfw .cf.r-champion{padding-top:4.7em!important}
+.cf.r-epic .cfcl,.cf.r-legendary .cfcl,.cf.r-champion .cfcl{top:3.05em!important}
+.cfgem{top:.75em!important;width:1.15em!important;height:1.15em!important;margin-left:-.58em!important}.cf.r-champion .cfgem{top:.6em!important;width:1.4em!important;height:1.4em!important;margin-left:-.7em!important}
+.cfw .cfcl{top:.9em!important}
+.cfw .cfnm span{white-space:nowrap;font-size:.8em!important;padding:.38em .5em!important;overflow:hidden;text-overflow:clip}
+.cfw .cflvl{margin-bottom:1.2em!important}.cfw .cf.r-champion .cflvl{margin-bottom:1.3em!important}
+.cfw .cf .cfic .cart{height:112%!important;flex:none}
+
+/* flip: two flat faces that both stay front-facing (no backface, so nothing mirrored ever shows) */
+.flipc{perspective:1200px}
+.flipi{transform-style:flat!important;transform:none!important;transition:none!important}
+.flipf,.flipb{backface-visibility:visible!important;-webkit-backface-visibility:visible!important;will-change:transform;transition:transform .32s cubic-bezier(.4,0,.6,1),opacity 0s linear .32s}
+.flipf{transform:rotateY(0);opacity:1}
+.flipb{transform:rotateY(-90deg);opacity:0;transition:transform .32s cubic-bezier(.2,.7,.3,1) .32s,opacity 0s linear .32s}
+.flipc.f .flipf{transform:rotateY(90deg);opacity:0;transition:transform .32s cubic-bezier(.4,0,.6,1),opacity 0s linear .32s}
+.flipc.f .flipb{transform:rotateY(0);opacity:1;transition:transform .32s cubic-bezier(.2,.7,.3,1) .32s,opacity 0s linear .32s}
+.flipc:not(.f) .flipf{transition:transform .32s cubic-bezier(.2,.7,.3,1) .32s,opacity 0s linear .32s}
+.flipc:not(.f) .flipb{transition:transform .32s cubic-bezier(.4,0,.6,1),opacity 0s linear .32s}
+.flipb{filter:none!important}.flipb .cb{filter:drop-shadow(0 0 .5em var(--cc))}
+.cfw .cfnm span.lg1{font-size:.7em!important}.cfw .cfnm span.lg2{font-size:.6em!important}
+
+.cfgem{display:none!important}
+.cfw .cf.r-epic,.cfw .cf.r-legendary,.cfw .cf.r-champion{padding-top:2.4em!important}
+.cf.r-epic .cfcl,.cf.r-legendary .cfcl,.cf.r-champion .cfcl{top:1em!important;font-size:.55em!important}
 </style>
 </head>
-<body>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gSil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#b7c4d6"/><stop offset=".6" stop-color="#f4f8ff"/><stop offset="1" stop-color="#7b8aa0"/></linearGradient><linearGradient id="gBlu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#1c5fd6"/></linearGradient><linearGradient id="gGrn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6ffe9"/><stop offset=".5" stop-color="#5fd67a"/><stop offset="1" stop-color="#1e7a36"/></linearGradient><linearGradient id="gPur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3ddff"/><stop offset=".4" stop-color="#b56bff"/><stop offset=".7" stop-color="#e7c8ff"/><stop offset="1" stop-color="#5a1fa0"/></linearGradient><linearGradient id="gGld" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7c4"/><stop offset=".3" stop-color="#ffc83a"/><stop offset=".55" stop-color="#fff0a0"/><stop offset=".8" stop-color="#d98a00"/><stop offset="1" stop-color="#8a5400"/></linearGradient><linearGradient id="gPrism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a5a"/><stop offset=".2" stop-color="#ffd24a"/><stop offset=".4" stop-color="#4dff88"/><stop offset=".6" stop-color="#4dd2ff"/><stop offset=".8" stop-color="#a04dff"/><stop offset="1" stop-color="#ff4dd2"/></linearGradient></defs></svg>
 <div id="bg"></div>
 <div id="app"></div>
 <div id="flash"></div>
@@ -2464,7 +2517,7 @@ function trkFace(id,k,val,unl){ const d=cardDef(id);
 function cardFace(id,o){ o=o||{}; const d=cardDef(id), rar=rarOfId(id), R=RAR[rar], I=(profile.cardInfo||{})[id];
   const lvl=o.lvl!=null?o.lvl:(I?I.lvl:0), art=(window.CARDART?CARDART(id):(CARD_LOOK[id]||[0,ICONS.drop])[1]);
   const fx=o.grey?'':lvl>=8?'lv8':lvl>=7?'lv7':'';
-  return `<div class="cfw r-${rar} ${fx} ${o.grey?'grey':''}"><div class="cf r-${rar} ${fx} ${o.grey?'grey':''}" style="--cc:${R.c}"><div class="cfrays"></div><div class="cfsh"></div>${fx?`<div class="cffx">${'<i></i>'.repeat(fx==='lv8'?12:7)}</div>`:''}<div class="cfcl">${R.n.toUpperCase()}</div><svg class="cfor" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="e" points="50,0 100,11 100,89 50,100 0,89 0,11"/><polygon class="o" points="50,3.2 96.5,13 96.5,87 50,96.8 3.5,87 3.5,13"/><polygon class="n" points="50,4.8 95,14.4 95,85.6 50,95.2 5,85.6 5,14.4"/></svg><div class="cfgem"></div><div class="cfic">${art}</div><div class="cfnm"><span>${esc(d.name)}</span></div><div class="cflvl">${o.grey?'Not found':'Lvl. '+lvl+(lvl>=7?' ∞':'')}</div>${o.grey?`<div class="cflock">${LOCKSVG}</div>`:''}</div></div>`; }
+  return `<div class="cfw r-${rar} ${fx} ${o.grey?'grey':''}"><div class="cf r-${rar} ${fx} ${o.grey?'grey':''}" style="--cc:${R.c}"><div class="cfrays"></div><div class="cfsh"></div>${fx?`<div class="cffx">${'<i></i>'.repeat(fx==='lv8'?12:7)}</div>`:''}<div class="cfcl">${R.n.toUpperCase()}</div><div class="cfrm"><svg class="cfor" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="e" points="50,0 100,11 100,89 50,100 0,89 0,11"/><polygon class="o" points="50,3.2 96.5,13 96.5,87 50,96.8 3.5,87 3.5,13"/><polygon class="n" points="50,4.8 95,14.4 95,85.6 50,95.2 5,85.6 5,14.4"/></svg><b class="st s1"></b><b class="st s2"></b><b class="st s3"></b><b class="st s4"></b><b class="st s5"></b></div><div class="cfgem"></div><div class="cfic">${art}</div><div class="cfnm"><span class="${d.name.length>12?'lg2':d.name.length>9?'lg1':''}">${esc(d.name)}</span></div><div class="cflvl">${o.grey?'Not found':'Lvl. '+lvl+(lvl>=7?' ∞':'')}</div>${o.grey?`<div class="cflock">${LOCKSVG}</div>`:''}</div></div>`; }
 function cardBack(id,T,unl){ const d=cardDef(id), rar=rarOfId(id), R=RAR[rar], tv=cardTV(id), ks=d.tr||['P','U','D'], I=(profile.cardInfo||{})[id], got=!!I||((profile.seen||[]).includes(id)), coins=profile.coins||0; T=T||cardLevels(id);
   const lowest=Math.min(...ks.map(k=>T[k]||0)), lvl=I?I.lvl:0, top=I&&I.top!=null?I.top:null;
   const rows=ks.map(k=>{ const t=I&&I.tracks?I.tracks.find(x=>x.k===k):null, L=T[k]||0, val=tv[k]?tv[k][Math.min(6,L)]:0, nx=(tv[k]&&L<6)?tv[k][L+1]:null, cost=t?t.cost:null, can=got&&I&&I.canUp&&L<6&&cost!=null;
