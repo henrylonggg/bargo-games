@@ -67,7 +67,7 @@ const minorAt = L => MINOR[Math.floor((L - 3) / 5) % MINOR.length];
 /* specials that only come out of chests */
 const SPECIAL = [
   { id: 'wild',  name: 'Wild Card', target: 'other', sec: 37, text: 'Jackpot: pick a player to finish their beer and keep going, about {s} seconds in all.' },
-  { id: 'asshole', name: 'Asshole', target: 'all', sec: 0, whole: 1, text: 'Everyone else finishes a full beer. The app can’t time it, so it is on the honor system.' },
+  { id: 'asshole', name: 'Asshole', target: 'other', sec: 0, whole: 1, text: 'Pick 1 player to be the asshole. For the rest of the game they must get whatever you or the group wants (drinks, snacks, errands).' },
   { id: 'curse', name: 'Cursed Card', target: 'self', sec: 5, text: 'Bad luck. Play it on yourself: drink for {s} seconds.' }
 ];
 const RARITY = { common: { name: 'Common', col: '#2bf09a' }, rare: { name: 'Rare', col: '#3fa7ff' }, epic: { name: 'Epic', col: '#b45cff' }, legendary: { name: 'Legendary', col: '#ffb627' }, mythic: { name: 'Mythic', col: '#ff3d81' }, cursed: { name: 'Cursed', col: '#ff8a1f' } };
@@ -111,7 +111,7 @@ const isWhole = id => !!(defOf(id) || {}).whole, isDef = id => !!(defOf(id) || {
 const defOf = id => ALL().find(c => c.id === id);
 const secOf = (id, lvl) => { const d = defOf(id); return d && d.sec ? Math.round(d.sec * Math.pow(1.1, Math.max(0, Math.min(lvl, 6) - 1))) : 0; };          // the count grows about 10% per level, and it is per player
 const secEach = (id, lvl, n) => { const s = secOf(id, lvl); return n > 1 && s ? Math.max(1, Math.round(s / n)) : s; };      // the total count for the level, shared out evenly: the average per player hit
-const targetsOf = (id, lvl) => { if (id === 'wild' && lvl >= 7) return 4; const d = defOf(id); return !d || d.target !== 'other' ? 1 : 1 + (lvl >= 3 ? 1 : 0) + (lvl >= 6 ? 1 : 0); };
+const targetsOf = (id, lvl) => { if (id === 'wild' && lvl >= 7) return 4; if (id === 'asshole') return 1; const d = defOf(id); return !d || d.target !== 'other' ? 1 : 1 + (lvl >= 3 ? 1 : 0) + (lvl >= 6 ? 1 : 0); };
 const forN = (t, n) => n > 1 ? t.replace(/\ba player\b/g, 'up to ' + n + ' players') + (/\d/.test(t) ? ' That count is the total, shared evenly between the players hit.' : '') : t;
 const textOf = (id, lvl) => { if (id === 'finish') return lvl >= 6 ? 'Pick 3 players: 2 drink half a beer and the last one finishes a whole one. Honor system.' : lvl >= 3 ? 'Pick up to 2 players to drink half a beer each. Honor system.' : 'Pick a player to drink half a beer. Honor system.'; if (id === 'wild' && lvl >= 7) return 'Jackpot: pick 4 players. 3 of them drink half their beer and the last one finishes a whole one. Honor system.'; const d = defOf(id); return d ? forN(d.text.replace('{s}', secOf(id, lvl)), targetsOf(id, lvl)) : ''; };
 /* the one line everyone sees when a card is played */
@@ -130,7 +130,7 @@ function lineOf(id, by, ts, lvl, sOv) {
     toast: `${t} gives a toast, then drinks for ${s} seconds!`, hush: `${t} can’t talk until their next turn, or drinks for ${s} seconds!`, point: `${t} drinks for ${s} seconds, then picks someone for a shorter one!`,
     spin: `${t} spins three times, then drinks for ${s} seconds!`, wild: `JACKPOT! ${t} finishes their beer and keeps going, about ${s} seconds!`,
     blackout: `${t} drinks for ${s} seconds with their eyes closed!`, encore: `${t} repeats their last penalty, plus ${s} seconds!`,
-    asshole: `ASSHOLE! ${b} made everyone finish a full beer!`, rev: `${b} reversed it!`, shield: `${b} blocked it!`, skipt: `${b} dodged it and sits out next turn!`, curse: `Cursed! ${t} drinks for ${s} seconds!`
+    asshole: `${t} is the ASSHOLE for the rest of the game! They get whatever ${b} or the group wants!`, rev: `${b} reversed it!`, shield: `${b} blocked it!`, skipt: `${b} dodged it and sits out next turn!`, curse: `Cursed! ${t} drinks for ${s} seconds!`
   };
   let out = L[id] || `${t} drinks for ${s} seconds!`;
   if (sOv != null && ts.length > 1) out = out.replace(/(\d+) seconds/, '$1 seconds each');
