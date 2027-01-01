@@ -158,10 +158,11 @@ function showTarget(){ const T=THREE_, f=new T.Vector3(); camera.getWorldDirecti
 function toScene(c){ const T=THREE_, wp=new T.Vector3(), wq=new T.Quaternion(); c.mesh.getWorldPosition(wp); c.mesh.getWorldQuaternion(wq); c.mesh.parent&&c.mesh.parent.remove(c.mesh); c.holder.parent&&c.holder.parent.remove(c.holder); scene.add(c.mesh); c.mesh.position.copy(wp); c.mesh.quaternion.copy(wq); c.mesh.rotation.setFromQuaternion(wq); }
 function tuckTarget(k){ return {y:CH*TUCK_S/2}; }
 function addToFan(c,animate){
-  const T=THREE_, k=tabCards.length, ins=k<3?k:Math.floor(Math.random()*(k+1)), holder=new T.Group(), pv=new T.Group(); holder.rotation.y=.4; fanG.add(holder); holder.add(pv); pv.position.set(0,.006+k*.0032,.04); pv.rotation.x=1.05; c.holder=holder; c.pv=pv; c.st='tab';
+  const T=THREE_, k=tabCards.length, ins=k<3?k:Math.floor(Math.random()*(k+1)), holder=new T.Group(), pv=new T.Group();
+  fanG.add(holder); holder.add(pv); pv.position.set(0,.006,.1); pv.rotation.x=1.05; c.holder=holder; c.pv=pv; c.st='tab'; c._fresh=true;
+  tabCards.splice(ins,0,c); layoutFan(false);            // the new card takes its slot between two neighbours; they slide apart to make room
   if(animate){ pv.attach(c.mesh); c.anim={t:0,dur:.85,kind:'tuck',p0:c.mesh.position.clone(),q0:c.mesh.quaternion.clone(),s0:c.mesh.scale.x}; }
   else { if(c.mesh.parent) c.mesh.parent.remove(c.mesh); pv.add(c.mesh); c.mesh.position.set(0,CH*TUCK_S/2,0); c.mesh.rotation.set(0,Math.PI,0); c.mesh.scale.setScalar(TUCK_S); }
-  tabCards.splice(ins,0,c);
 }
 api.sync=function(g,o){
   if(!built||!g) return; o=o||{}; canPick=!!o.canPick; hz=g.hz||0;
@@ -187,7 +188,7 @@ api.sync=function(g,o){
   if(!g.over&&crackDone){ crackDone=false; }
   if(g.phase==='play'&&!o.canPick) { if(sel>=0) sel=-1; }
 };
-function layoutFan(snap){ const n=tabCards.length, step=Math.min(.34,5.4/Math.max(n,1)); tabCards.forEach((c,k)=>{ c.fanA=.4+(k-(n-1)/2)*step; if(snap) c.holder.rotation.y=c.fanA; }); }
+function layoutFan(snap){ const n=tabCards.length, step=Math.min(.34,5.4/Math.max(n,1)); tabCards.forEach((c,k)=>{ c.fanA=.4+(k-(n-1)/2)*step; if(snap||c._fresh){ c.holder.rotation.y=c.fanA; c._fresh=false; } }); }
 let gEl=null, gPct=0, gVec=null;
 function buildGauge(){ if(gEl) return; gEl=document.createElement('div'); gEl.id='kgauge'; gEl.style.cssText='position:fixed;left:calc(50% - 72px);top:calc(env(safe-area-inset-top,0px) + 2px);z-index:6;pointer-events:none;width:220px;height:124px;transform:scale(.5);transform-origin:0 0;margin-left:0';
   let ticks=''; for(let i=0;i<=20;i++){ const a=Math.PI*(1-i/20), r1=i%5?78:74, r2=86, x1=110+Math.cos(a)*r1, y1=100-Math.sin(a)*r1, x2=110+Math.cos(a)*r2, y2=100-Math.sin(a)*r2; ticks+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${i%5?'rgba(190,220,255,.45)':'#fff'}" stroke-width="${i%5?1:2}"/>`; }
