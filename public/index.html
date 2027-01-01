@@ -1547,6 +1547,33 @@ body.bumptheme #bg::before{background:radial-gradient(circle,rgba(255,59,78,.22)
 .cf.lv8 .cfic{animation:cfbob8 1.6s ease-in-out infinite;filter:drop-shadow(0 0 .45em #fff) drop-shadow(0 0 .9em #ffd24a)}@keyframes cfbob8{50%{transform:translate(-50%,-55%) scale(1.09)}}
 .cf.lv8 .cfrays{animation-duration:6s;opacity:1}
 .cfw .cflock{top:1.7em;left:auto;right:.7em;transform:none;font-size:.9em}.cfw .cflock svg{width:1.6em;height:1.6em}
+
+/* prestige: ornate frames, banner name plates, gems, foil */
+.cfw .cf{--mt1:#f4f6fa;--mt2:#9aa6b8;--mt3:#4a5568;--gem:#9fd0ff}
+.cfw .cf.r-uncommon{--mt1:#eafff0;--mt2:#79c98f;--mt3:#2b6a3c;--gem:#7dff9a}
+.cfw .cf.r-rare{--mt1:#e8f1ff;--mt2:#7aa8ff;--mt3:#1d3f8a;--gem:#6ab4ff}
+.cfw .cf.r-epic{--mt1:#f6e8ff;--mt2:#c08cff;--mt3:#5a1fa0;--gem:#e07bff}
+.cfw .cf.r-legendary{--mt1:#fff4c8;--mt2:#ffc640;--mt3:#8a4a00;--gem:#ff5a2a}
+.cfw .cf.r-champion{--mt1:#fffbe0;--mt2:#ffd84a;--mt3:#8a5a00;--gem:#ff3df0}
+.cfor{position:absolute;inset:.62em;border-radius:.7em;border:.09em solid var(--mt2);box-shadow:inset 0 0 0 .05em rgba(255,255,255,.5),0 0 .3em rgba(255,255,255,.3);pointer-events:none;z-index:2;opacity:.95}
+.cf.r-common .cfor,.cf.r-uncommon .cfor{opacity:.55}
+.cfor i{position:absolute;width:.9em;height:.9em;background:linear-gradient(135deg,var(--mt1),var(--mt2) 55%,var(--mt3));transform:rotate(45deg);border-radius:.15em;box-shadow:0 0 .3em rgba(0,0,0,.5)}
+.cfor i:nth-child(1){left:-.5em;top:-.5em}.cfor i:nth-child(2){right:-.5em;top:-.5em}.cfor i:nth-child(3){left:-.5em;bottom:-.5em}.cfor i:nth-child(4){right:-.5em;bottom:-.5em}
+.cf.r-common .cfor i,.cf.r-uncommon .cfor i{display:none}
+.cf.r-rare .cfor i{width:.6em;height:.6em}
+.cf.r-epic .cfor i,.cf.r-legendary .cfor i,.cf.r-champion .cfor i{border:.07em solid #fff}
+.cf.r-legendary .cfor,.cf.r-champion .cfor{border-width:.14em;border-image:linear-gradient(160deg,var(--mt1),var(--mt2),var(--mt3),var(--mt2),var(--mt1)) 1;border-radius:0;box-shadow:0 0 .5em rgba(255,220,120,.7),inset 0 0 .6em rgba(255,220,120,.35)}
+.cfgem{display:none;position:absolute;top:1.5em;left:50%;width:1.35em;height:1.35em;margin-left:-.68em;transform:rotate(45deg);background:radial-gradient(circle at 35% 30%,#fff,var(--gem) 45%,var(--mt3));border:.1em solid var(--mt1);border-radius:.2em;box-shadow:0 0 .7em var(--gem),0 .1em .3em #000;z-index:6}
+.cf.r-epic .cfgem,.cf.r-legendary .cfgem,.cf.r-champion .cfgem{display:block}.cf.r-champion .cfgem{width:1.7em;height:1.7em;margin-left:-.85em;top:1.35em;animation:cfgemp 2s ease-in-out infinite}@keyframes cfgemp{50%{box-shadow:0 0 1.2em #fff,0 0 2em var(--gem)}}
+.cfw .cfcl{top:.95em;z-index:3}.cf.r-epic .cfcl,.cf.r-legendary .cfcl,.cf.r-champion .cfcl{top:3.05em;font-size:.5em;letter-spacing:.34em;color:var(--mt1);text-shadow:0 .1em .3em #000}
+.cfw .cfnm{position:relative;z-index:3;margin:0 .3em .3em;padding:0;background:none;color:#fff;text-shadow:none}
+.cfw .cfnm span{display:block;width:100%;padding:.32em .9em;background:linear-gradient(180deg,var(--mt1),var(--mt2) 40%,var(--mt3));color:#160a00;font-size:.92em;letter-spacing:.01em;text-shadow:0 .06em 0 rgba(255,255,255,.45);clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);box-shadow:inset 0 0 0 .1em rgba(255,255,255,.35)}
+.cf.r-common .cfnm span{color:#0d2536}.cf.r-rare .cfnm span,.cf.r-epic .cfnm span{color:#fff;text-shadow:0 .08em .12em rgba(0,0,0,.6)}.cf.r-legendary .cfnm span,.cf.r-champion .cfnm span{color:#3a1a00}
+.cfw .cf.r-champion .cfnm span{background:linear-gradient(180deg,#fff6c0,#ffd84a 40%,#b8760a);box-shadow:0 0 .6em rgba(255,220,100,.9),inset 0 0 0 .1em rgba(255,255,255,.6)}
+/* foil sweep on epic and up */
+.cf.r-epic::before,.cf.r-legendary::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 .9em,rgba(255,255,255,.12) 1em 1.6em,rgba(255,255,255,0) 1.7em 2.6em);mix-blend-mode:overlay;animation:cffoil 5s linear infinite}@keyframes cffoil{to{background-position:6em 0}}
+.cfw .cfic{top:43%;z-index:2}
+.cfw .cf.grey{filter:grayscale(.85) brightness(.85)}.cfw .cf.grey .cfor,.cfw .cf.grey .cfgem{opacity:.6}
 </style>
 </head>
 <body>
@@ -2406,7 +2433,7 @@ function trkFace(id,k,val,unl){ const d=cardDef(id);
 function cardFace(id,o){ o=o||{}; const d=cardDef(id), rar=rarOfId(id), R=RAR[rar], I=(profile.cardInfo||{})[id];
   const lvl=o.lvl!=null?o.lvl:(I?I.lvl:0), art=(window.CARDART?CARDART(id):(CARD_LOOK[id]||[0,ICONS.drop])[1]);
   const fx=o.grey?'':lvl>=8?'lv8':lvl>=7?'lv7':'';
-  return `<div class="cfw r-${rar} ${fx} ${o.grey?'grey':''}"><div class="cf r-${rar} ${fx} ${o.grey?'grey':''}" style="--cc:${R.c}"><div class="cfrays"></div><div class="cfsh"></div>${fx?`<div class="cffx">${'<i></i>'.repeat(fx==='lv8'?12:7)}</div>`:''}<div class="cfcl">${R.n.toUpperCase()}</div><div class="cfic">${art}</div><div class="cfnm">${esc(d.name)}</div><div class="cflvl">${o.grey?'Not found':'Lvl. '+lvl+(lvl>=7?' ∞':'')}</div>${o.grey?`<div class="cflock">${LOCKSVG}</div>`:''}</div></div>`; }
+  return `<div class="cfw r-${rar} ${fx} ${o.grey?'grey':''}"><div class="cf r-${rar} ${fx} ${o.grey?'grey':''}" style="--cc:${R.c}"><div class="cfrays"></div><div class="cfsh"></div>${fx?`<div class="cffx">${'<i></i>'.repeat(fx==='lv8'?12:7)}</div>`:''}<div class="cfcl">${R.n.toUpperCase()}</div><div class="cfor"><i></i><i></i><i></i><i></i></div><div class="cfgem"></div><div class="cfic">${art}</div><div class="cfnm"><span>${esc(d.name)}</span></div><div class="cflvl">${o.grey?'Not found':'Lvl. '+lvl+(lvl>=7?' ∞':'')}</div>${o.grey?`<div class="cflock">${LOCKSVG}</div>`:''}</div></div>`; }
 function cardBack(id,T,unl){ const d=cardDef(id), rar=rarOfId(id), R=RAR[rar], tv=cardTV(id), ks=d.tr||['P','U','D'], I=(profile.cardInfo||{})[id], got=!!I||((profile.seen||[]).includes(id)), coins=profile.coins||0; T=T||cardLevels(id);
   const lowest=Math.min(...ks.map(k=>T[k]||0)), lvl=I?I.lvl:0, top=I&&I.top!=null?I.top:null;
   const rows=ks.map(k=>{ const t=I&&I.tracks?I.tracks.find(x=>x.k===k):null, L=T[k]||0, val=tv[k]?tv[k][Math.min(6,L)]:0, nx=(tv[k]&&L<6)?tv[k][L+1]:null, cost=t?t.cost:null, can=got&&I&&I.canUp&&L<6&&cost!=null;
