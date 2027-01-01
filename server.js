@@ -162,8 +162,22 @@ function useSpin(u) {
 /* ---- coins + XP boosters ---- */
 const baseXp = u => Lv.xpOf(u, gst, gxs) - (u.xpBonus || 0);
 const playCoins = u => Math.floor(Math.max(0, baseXp(u)) / 10);                  // playing earns coins automatically: 1 per 10 XP of play
+/* ---- premium track + cosmetics (premium and cosmetics are given by the creator for now) ---- */
+const COS_B = ['wood', 'grass', 'snake', 'zebra', 'leopard', 'tiger', 'camo', 'carbon', 'marble', 'lava', 'ice', 'galaxy', 'neon', 'gold', 'brick', 'waves'];
+const COS_L = ['gold', 'emerald', 'ruby', 'sapphire', 'amethyst', 'neon', 'flame', 'frost', 'rainbow', 'obsidian'];
+const COS_ALL = COS_B.map(x => 'b:' + x).concat(COS_L.map(x => 'l:' + x));
+const PREM_COS = [[5, 'b:wood'], [8, 'l:emerald'], [10, 'b:grass'], [13, 'l:ruby'], [15, 'b:snake'], [18, 'l:sapphire'], [20, 'b:zebra'], [23, 'l:amethyst'], [25, 'b:leopard'], [28, 'l:flame'], [30, 'b:tiger'], [33, 'l:frost'], [35, 'b:camo'], [38, 'l:neon'], [40, 'b:carbon'], [43, 'l:rainbow'], [45, 'b:marble'], [48, 'l:obsidian'], [50, 'b:lava'], [55, 'b:ice'], [60, 'b:waves'], [65, 'b:brick'], [70, 'b:galaxy'], [75, 'b:gold'], [75, 'l:gold']];
+const hasPremium = u => isCreator(u) || !!u.premium;
+const cosOwned = u => isCreator(u) ? COS_ALL.slice() : (Array.isArray(u.cosOwn) ? u.cosOwn.filter(x => COS_ALL.includes(x)) : []);
+const cosShown = (u, k) => { const id = k === 'b' ? u.cosBorder : u.cosLevel; return id && cosOwned(u).includes(k + ':' + id) ? id : null; };
+function premSync(u) {                     // premium track: a bonus chest on every 5th level and cosmetic unlocks, paid for levels reached while premium
+  if (!hasPremium(u)) return; const L = realLv(u), from = u.premG || 0; if (L <= from) return;
+  if (!Array.isArray(u.cosOwn)) u.cosOwn = [];
+  for (let i = from + 1; i <= L; i++) { if (i % 5 === 0) u.bonusSpins = (u.bonusSpins || 0) + 1; PREM_COS.forEach(([l, id]) => { if (l === i && !u.cosOwn.includes(id)) u.cosOwn.push(id); }); }
+  u.premG = L;
+}
 const levelGem = i => { const f = i % 5 === 0; return i <= 15 ? (f ? 75 : 25) : i <= 30 ? (f ? 150 : 50) : i <= 50 ? (f ? 300 : 75) : (f ? 500 : 125); };      // gems paid for reaching level i (from level 2)
-function levelCoins(u) { let t = 0; const L = realLv(u); for (let i = 2; i <= L; i++) t += levelGem(i); return t; }          // every level pays 25 gems, every 5th pays 100
+function levelCoins(u) { let t = 0; const L = realLv(u); const m = hasPremium(u) ? 2 : 1; for (let i = 2; i <= L; i++) t += levelGem(i) * m; return t; }          // every level pays 25 gems, every 5th pays 100
 function coinsOf(u) { u.coinPeak = Math.max(u.coinPeak || 0, playCoins(u)); u.lvCoinPeak = Math.max(u.lvCoinPeak || 0, levelCoins(u)); return Math.max(0, u.coinPeak + u.lvCoinPeak + (u.coinBonus || 0) - (u.coinSpent || 0) + (u.coinOffset || 0)); }
 const tokenAts = Array.from({ length: 15 }, (_, k) => 4 + 5 * k), lvMult = L => L < 4 ? 1 : Math.round((1.15 + Math.min(14, Math.floor((L + 1) / 5) - 1) * (5 - 1.15) / 14) * 100) / 100;     // levels 4, 9, 14 ... 99: 1.15x rising evenly to 5x
 function syncBoost(u) {                  // while a booster is active, XP earned from playing is multiplied (the extra goes into xpBonus)
@@ -362,17 +376,17 @@ function beerRank(u) {
   if (Date.now() - _br.t > 4000) { const m = {}; Object.values(DB.users).map(x => ({ x, xp: Lv.xpOf(x, gst, gxs) })).filter(r => r.xp > 0).sort((a, b) => (b.xp - a.xp) || ((a.x.created || 0) - (b.x.created || 0))).forEach((r, i) => { m[key(r.x.username)] = i + 1; }); _br = { t: Date.now(), m }; }
   return _br.m[key(u.username)] || null;
 }
-const cosm = u => ({ creator: isCreator(u), god: isCreator(u) && !!u.god, badgePick: null, br: beerRank(u), tag: (!isCreator(u) && u.tag) ? String(u.tag) : null, ctext: isCreator(u) && u.creatorText ? String(u.creatorText) : null, pv: u.photo ? (u.photoV || 1) : 0, lv: shownLv(u) });
+const cosm = u => ({ cb: cosShown(u, 'b'), cl: cosShown(u, 'l'), pm: hasPremium(u), creator: isCreator(u), god: isCreator(u) && !!u.god, badgePick: null, br: beerRank(u), tag: (!isCreator(u) && u.tag) ? String(u.tag) : null, ctext: isCreator(u) && u.creatorText ? String(u.creatorText) : null, pv: u.photo ? (u.photoV || 1) : 0, lv: shownLv(u) });
 const r9of = u => { const L = (u.glog || []).filter(e => e.kind === 'golf' && e.counted && e.gh === 9); return { n: L.length, low: L.length ? Math.min(...L.map(e => e.gs)) : null, avg: L.length ? L.reduce((a, e) => a + e.gs, 0) / L.length : null }; };
 const cardsPub = u => (u.cards || []).filter(c => c.left > 0).map(c => ({ id: c.id, left: c.left, uses: c.uses }));
 const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u), cards: cardsPub(u), seen: u.seenCards || [] }, cosm(u));
 function meView(u) {
-  seasonRoll(u); resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } freshStart(u); syncSpins(u); freshStart3(u); lvPay(u); launchGrant(u); redoCreatorChests(u); redoCreatorChests2(u); resetCreatorNow(u); creatorGems1000(u); trimCreatorCards(u); syncBoost(u);
+  seasonRoll(u); resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } freshStart(u); syncSpins(u); freshStart3(u); lvPay(u); launchGrant(u); redoCreatorChests(u); redoCreatorChests2(u); resetCreatorNow(u); creatorGems1000(u); trimCreatorCards(u); premSync(u); syncBoost(u);
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   resetTestCards(u); cardsV2(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
-  return { streak: streakView(u), wheel: wheelView(u), god: isCreator(u) && !!u.god, tokens: tokenAts.map(at => ({ at, m: lvMult(at), own: real >= at })), level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, season: { n: seasonNow(), endsAt: seasonNow() === 1 ? SEASON2_AT : 0 }, cardBonus: Lv.bonusFor(seasonNow()), cardAll: Lv.ALL().filter(c => !c.s || c.s <= seasonNow()).map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), multSell: Object.fromEntries(MULT_TIERS.map(m => [m, Math.round(usePrice(m) * .25)])), bulkTiers: [[15, 6.5], [30, 8], [50, 10]], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardLv: u.cardLv || {}, cardLast: u.cardLast || {}, cardInfo: Object.fromEntries((u.seenCards || []).map(id => [id, cardInfoOf(u, id)])), cardStats: cardStatsView(u), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
+  return { prem: hasPremium(u), cosOwn: cosOwned(u), cosB: cosShown(u, 'b'), cosL: cosShown(u, 'l'), premCos: PREM_COS, streak: streakView(u), wheel: wheelView(u), god: isCreator(u) && !!u.god, tokens: tokenAts.map(at => ({ at, m: lvMult(at), own: real >= at })), level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, season: { n: seasonNow(), endsAt: seasonNow() === 1 ? SEASON2_AT : 0 }, cardBonus: Lv.bonusFor(seasonNow()), cardAll: Lv.ALL().filter(c => !c.s || c.s <= seasonNow()).map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), multSell: Object.fromEntries(MULT_TIERS.map(m => [m, Math.round(usePrice(m) * .25)])), bulkTiers: [[15, 6.5], [30, 8], [50, 10]], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardLv: u.cardLv || {}, cardLast: u.cardLast || {}, cardInfo: Object.fromEntries((u.seenCards || []).map(id => [id, cardInfoOf(u, id)])), cardStats: cardStatsView(u), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -538,7 +552,7 @@ function gemAdjust(t, txt) {               // "50" adds, "-50" subtracts, never 
   const base = (t.coinPeak || 0) + (t.lvCoinPeak || 0) + (t.coinBonus || 0) - (t.coinSpent || 0);
   t.coinOffset = target - base; return true;
 }
-function adminList() { return Object.values(DB.users).map(x => ({ username: x.username, gems: coinsOf(x), lv: shownLv(x), xp: Lv.xpOf(x, gst, gxs), avaColor: x.avaColor || null, pv: x.photo ? (x.photoV || 1) : 0, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)); }
+function adminList() { return Object.values(DB.users).map(x => ({ username: x.username, gems: coinsOf(x), lv: shownLv(x), xp: Lv.xpOf(x, gst, gxs), avaColor: x.avaColor || null, cb: cosShown(x, 'b'), cl: cosShown(x, 'l'), premium: !!x.premium, own: cosOwned(x), pv: x.photo ? (x.photoV || 1) : 0, tag: x.tag || null, games: Math.round(x.stats.games || 0), created: x.created || 0, online: !!x.room })).sort((a, b) => a.username.localeCompare(b.username)); }
 function deleteUser(u) {
   if (u.room) leaveRoom(u);
   const k = key(u.username); delete DB.users[k];
@@ -724,7 +738,7 @@ async function api(req, res, url) {
   }
   if (p === '/leaderboard') {              // top 10 by total XP, plus the asker's own row and true rank
     const all = Object.values(DB.users).map(x => ({ x, xp: Lv.xpOf(x, gst, gxs) })).sort((a, b) => (b.xp - a.xp) || ((a.x.created || 0) - (b.x.created || 0)));
-    const row = (r, i) => ({ rank: i + 1, username: r.x.username, xp: r.xp, lv: shownLv(r.x), avaColor: r.x.avaColor || null, pv: r.x.photo ? (r.x.photoV || 1) : 0 });
+    const row = (r, i) => ({ rank: i + 1, username: r.x.username, xp: r.xp, lv: shownLv(r.x), avaColor: r.x.avaColor || null, cb: cosShown(r.x, 'b'), cl: cosShown(r.x, 'l'), pv: r.x.photo ? (r.x.photoV || 1) : 0 });
     const mi = all.findIndex(r => r.x === me);
     return send(res, 200, { top: all.slice(0, 10).map(row), me: mi >= 0 ? row(all[mi], mi) : null, total: all.length });
   }
@@ -738,6 +752,12 @@ async function api(req, res, url) {
     if (me.wheelDayLeft) me.wheelDayLeft--; else me.wheelBank--;
     let x = Math.random() * 100, pick = WHEEL[0]; for (const w of WHEEL) { if (x < w.w) { pick = w; break; } x -= w.w; }
     if (pick.v) me.coinBonus = (me.coinBonus || 0) + pick.v; save(); return send(res, 200, { win: pick.v, me: meView(me) });
+  }
+  if (p === '/profile/cosmetic') {
+    const own = cosOwned(me), pick = (k, v) => { if (v === null || v === '' || v === undefined) return null; v = String(v); return own.includes(k + ':' + v) ? v : false; };
+    if ('border' in b) { const v = pick('b', b.border); if (v === false) return fail(res, 400, 'You don’t own that border.'); me.cosBorder = v; }
+    if ('level' in b) { const v = pick('l', b.level); if (v === false) return fail(res, 400, 'You don’t own that level style.'); me.cosLevel = v; }
+    save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/profile/god') {
     if (!isCreator(me)) return fail(res, 403, 'Creator only.');
@@ -754,7 +774,13 @@ async function api(req, res, url) {
     const t = user(String(b.u || '').trim());
     if (!t) return fail(res, 404, 'No such user.');
     if (p === '/admin/profile') {            // full profile + stats of any account, for the creator
-      return send(res, 200, { user: Object.assign({ username: t.username, glog: meView(t).glog, gems: coinsOf(t), avaColor: t.avaColor || null, private: false, stats: t.stats, golf: gst(t), gx: gxs(t), r9: r9of(t), xp: Lv.xpOf(t, gst, gxs), cards: cardsPub(t), seen: t.seenCards || [] }, cosm(t)) });
+      return send(res, 200, { user: Object.assign({ username: t.username, glog: meView(t).glog, gems: coinsOf(t), premium: !!t.premium, cosOwn: cosOwned(t), avaColor: t.avaColor || null, private: false, stats: t.stats, golf: gst(t), gx: gxs(t), r9: r9of(t), xp: Lv.xpOf(t, gst, gxs), cards: cardsPub(t), seen: t.seenCards || [] }, cosm(t)) });
+    }
+    if (p === '/admin/cosmetic') {
+      if (isCreator(t)) return fail(res, 400, 'You already have everything.');
+      if ('premium' in b) t.premium = b.premium ? 1 : 0;
+      if (Array.isArray(b.own)) t.cosOwn = [...new Set(b.own.map(String).filter(x => COS_ALL.includes(x)))];
+      premSync(t); save(); return send(res, 200, { premium: !!t.premium, own: cosOwned(t) });
     }
     if (p === '/admin/gems') {
       if (!gemAdjust(t, b.amount)) return fail(res, 400, 'Enter a whole number. Use a minus sign to subtract.');

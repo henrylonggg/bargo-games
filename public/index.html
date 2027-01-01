@@ -1127,6 +1127,56 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .stgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stk{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}.stk i{font-style:normal;font-size:9.5px;letter-spacing:.14em;font-weight:800;color:var(--mute)}.stk .stg{height:24px;display:grid;place-items:center}.stk .stg svg{width:22px;height:22px}.stk b{font-size:16px}.stk.done{border-color:rgba(43,240,154,.5);background:rgba(43,240,154,.1)}.stk.cur{border-color:#ffc861;background:linear-gradient(160deg,rgba(255,200,97,.28),rgba(255,46,77,.14));box-shadow:0 0 16px rgba(255,200,97,.4)}.stk.big{grid-column:span 2;flex-direction:row;justify-content:center;gap:8px}
 .cdri{position:relative}.cdx3{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-weight:900;font-size:11px;padding:1px 6px;border-radius:99px;background:#ffc861;color:#2a1500}
 .gtiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hero.gt{aspect-ratio:1;min-height:0;padding:12px 8px 12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;text-align:center;color:inherit;cursor:pointer;border-radius:24px}.gt>svg,.gt>div{flex:1 1 auto;min-height:0;width:100%;max-height:74%;height:auto;margin:0}.gt .fan{position:relative;height:auto;width:100%;margin:0}.gt .twlogo{width:100%;height:auto;max-height:100%}.gt .gtn{flex:none;font-family:var(--disp);font-size:17px;font-weight:900;letter-spacing:.02em;line-height:1.05}.gt:active{transform:scale(.97)}
+.ctl.lvring.nob{animation:none;box-shadow:none;background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 30%,#1a0a10),#0e0408) padding-box,transparent border-box}.ctl.lvring.nob::before{display:none}
+/* premium cosmetics */
+.cb-wood{--cbp:repeating-linear-gradient(100deg,#8a5a2b 0 5px,#5e3a17 5px 8px,#b07a40 8px 12px)}
+.cb-grass{--cbp:repeating-linear-gradient(80deg,#2fae4a 0 3px,#176b2c 3px 6px,#72e07a 6px 8px)}
+.cb-snake{--cbp:radial-gradient(#c6f07a 1.1px,transparent 1.6px) 0 0/6px 6px,repeating-conic-gradient(#2b6a3a 0 10deg,#143321 10deg 20deg)}
+.cb-zebra{--cbp:repeating-conic-gradient(#ffffff 0 9deg,#0c0c0e 9deg 18deg)}
+.cb-leopard{--cbp:radial-gradient(circle at 30% 30%,#2e1a0c 0 2.4px,transparent 3px) 0 0/10px 10px,radial-gradient(circle at 72% 70%,#2e1a0c 0 2px,transparent 2.6px) 0 0/10px 10px,#dfa844}
+.cb-tiger{--cbp:repeating-conic-gradient(#f28c1e 0 13deg,#160c06 13deg 19deg)}
+.cb-camo{--cbp:radial-gradient(circle at 25% 30%,#45582a 0 4px,transparent 4.6px) 0 0/15px 15px,radial-gradient(circle at 70% 60%,#27351a 0 5px,transparent 5.6px) 0 0/15px 15px,radial-gradient(circle at 50% 88%,#8a7a45 0 4px,transparent 4.6px) 0 0/15px 15px,#5f7f3c}
+.cb-carbon{--cbp:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,#15151a 0 3px,#2a2a31 3px 6px)}
+.cb-marble{--cbp:conic-gradient(#f6f6fa,#bfc4ce,#ffffff,#8e95a3,#f6f6fa,#d5d9e2,#ffffff)}
+.cb-lava{--cbp:conic-gradient(#ff3b00,#ffb000,#a80000,#ff6a00,#ffd000,#c21500,#ff3b00)}
+.cb-ice{--cbp:conic-gradient(#eafcff,#7fd6ff,#ffffff,#4fb3ea,#eafcff)}
+.cb-galaxy{--cbp:radial-gradient(#fff 0.9px,transparent 1.3px) 0 0/9px 9px,conic-gradient(#2b0a5e,#7a1fc9,#0d1b6b,#d24be8,#2b0a5e)}
+.cb-neon{--cbp:conic-gradient(#ff2bd6,#2bf0ff,#7dff2b,#ffe82b,#ff2bd6)}
+.cb-gold{--cbp:conic-gradient(#fff3b0,#ffc83a,#a86a00,#ffe27a,#c58a10,#fff3b0)}
+.cb-brick{--cbp:repeating-linear-gradient(90deg,transparent 0 9px,#2e1510 9px 10px),repeating-linear-gradient(0deg,#a2432f 0 5px,#2e1510 5px 6px)}
+.cb-waves{--cbp:repeating-radial-gradient(circle at 50% 50%,#2a7bd6 0 3px,#a2dcff 3px 6px)}
+.avlv.cb>.ava{position:relative}.avlv.cb>.ava::after{content:"";position:absolute;inset:-8px;border-radius:50%;pointer-events:none;z-index:0;background:var(--cbp);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4.5px));filter:drop-shadow(0 0 3px rgba(0,0,0,.55))}.avlv.cb.z-sm>.ava::after,.avlv.cb.z-xs>.ava::after{inset:-6px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
+.avlv.cl-gold .lvbub{background:linear-gradient(145deg,#fff3b0,#ffc83a 55%,#a86a00)!important;color:#2a1a00!important;border-color:#fff3b0!important}
+.cl-gold.clprev,.clprev.cl-gold{background:linear-gradient(145deg,#fff3b0,#ffc83a 55%,#a86a00);color:#2a1a00;border-color:#fff3b0}
+.avlv.cl-emerald .lvbub{background:linear-gradient(145deg,#a5ffd6,#1fae72 55%,#07502f)!important;color:#022515!important;border-color:#a5ffd6!important}
+.cl-emerald.clprev,.clprev.cl-emerald{background:linear-gradient(145deg,#a5ffd6,#1fae72 55%,#07502f);color:#022515;border-color:#a5ffd6}
+.avlv.cl-ruby .lvbub{background:linear-gradient(145deg,#ffb0ba,#e0203c 55%,#560014)!important;color:#fff!important;border-color:#ffb0ba!important}
+.cl-ruby.clprev,.clprev.cl-ruby{background:linear-gradient(145deg,#ffb0ba,#e0203c 55%,#560014);color:#fff;border-color:#ffb0ba}
+.avlv.cl-sapphire .lvbub{background:linear-gradient(145deg,#b3d6ff,#2d6bff 55%,#0a1f66)!important;color:#fff!important;border-color:#b3d6ff!important}
+.cl-sapphire.clprev,.clprev.cl-sapphire{background:linear-gradient(145deg,#b3d6ff,#2d6bff 55%,#0a1f66);color:#fff;border-color:#b3d6ff}
+.avlv.cl-amethyst .lvbub{background:linear-gradient(145deg,#ecc9ff,#9b4bff 55%,#3a0d6e)!important;color:#fff!important;border-color:#ecc9ff!important}
+.cl-amethyst.clprev,.clprev.cl-amethyst{background:linear-gradient(145deg,#ecc9ff,#9b4bff 55%,#3a0d6e);color:#fff;border-color:#ecc9ff}
+.avlv.cl-neon .lvbub{background:linear-gradient(135deg,#ff2bd6,#2bf0ff)!important;color:#05010a!important;border-color:#fff!important}
+.cl-neon.clprev,.clprev.cl-neon{background:linear-gradient(135deg,#ff2bd6,#2bf0ff);color:#05010a;border-color:#fff}
+.avlv.cl-flame .lvbub{background:linear-gradient(145deg,#ffe27a,#ff7a1a 55%,#b0140a)!important;color:#fff!important;border-color:#ffe27a!important}
+.cl-flame.clprev,.clprev.cl-flame{background:linear-gradient(145deg,#ffe27a,#ff7a1a 55%,#b0140a);color:#fff;border-color:#ffe27a}
+.avlv.cl-frost .lvbub{background:linear-gradient(145deg,#f7feff,#7fd6ff 55%,#2a78a8)!important;color:#04304a!important;border-color:#f7feff!important}
+.cl-frost.clprev,.clprev.cl-frost{background:linear-gradient(145deg,#f7feff,#7fd6ff 55%,#2a78a8);color:#04304a;border-color:#f7feff}
+.avlv.cl-rainbow .lvbub{background:linear-gradient(135deg,#ff4d4d,#ffb627,#ffe83a,#3ddc84,#3aa0ff,#a855ff)!important;color:#fff!important;border-color:#fff!important}
+.cl-rainbow.clprev,.clprev.cl-rainbow{background:linear-gradient(135deg,#ff4d4d,#ffb627,#ffe83a,#3ddc84,#3aa0ff,#a855ff);color:#fff;border-color:#fff}
+.avlv.cl-obsidian .lvbub{background:linear-gradient(145deg,#41414c,#0a0a0e 70%)!important;color:#ffd24a!important;border-color:#ffd24a!important}
+.cl-obsidian.clprev,.clprev.cl-obsidian{background:linear-gradient(145deg,#41414c,#0a0a0e 70%);color:#ffd24a;border-color:#ffd24a}
+.cosring{width:40px;height:40px;border-radius:50%;background:var(--cbp);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6.5px));flex:none}
+.clprev{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:99px;border:2px solid;font-weight:900;font-size:15px;font-family:var(--disp)}
+.cosg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cosi{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px 7px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.04);color:inherit;font-size:10.5px;font-weight:700;text-transform:capitalize}.cosi.on{border-color:#ffc861;box-shadow:0 0 14px rgba(255,200,97,.35);background:rgba(255,200,97,.1)}.cosi.lock{opacity:.4}.cosi.own{border-color:rgba(43,240,154,.55)}
+.lvpr2{grid-template-columns:1fr 46px 1fr;gap:6px}.lvlane{display:flex;flex-direction:column;gap:6px;min-width:0}.lvlt{font-size:12px;font-weight:800;min-height:15px;padding-left:2px}.lvpr2:not(.done) .lvlt{color:var(--mute)}
+.lvi{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);min-width:0;position:relative}.lvi b{font-size:12.5px;line-height:1.1}.lvim{display:flex;flex-direction:column;min-width:0;line-height:1.15;gap:1px}.lvim em{font-style:normal;font-size:8.5px;letter-spacing:.12em;color:var(--mute);font-weight:800}.lvim span{font-size:10px;color:var(--mute)}
+.lvi.gem{justify-content:center;gap:5px}.lvi.gem svg:not(.lvck){width:16px;height:16px}.lvi .lvck{color:#2bf09a;margin-left:2px}.lvi.got{border-color:rgba(43,240,154,.45)}
+.lvi.card .lvii{width:26px;height:26px;display:grid;place-items:center;color:var(--cc);font-size:22px;flex:none}.lvi.card{border-color:color-mix(in srgb,var(--cc) 45%,transparent)}.lvi .lvix{margin-left:auto;font-weight:900;font-size:12px;color:var(--mute)}.lvi.tok{gap:6px}.lvi .lvbd{flex:none;line-height:0}
+.lvlane.p .lvi{border-color:rgba(255,200,97,.5);background:linear-gradient(135deg,rgba(255,200,97,.2),rgba(255,46,77,.08));box-shadow:0 0 12px rgba(255,200,97,.12)}.lvlane.p .lvi.got{border-color:rgba(43,240,154,.6)}.lvlane.p.off .lvi{opacity:.5;filter:saturate(.55)}
+.lvchs{width:34px;flex:none}.lvchs svg{width:100%;height:auto}.lvlane.p .cosring{width:34px;height:34px}.lvlane.p .clprev{min-width:30px;height:30px;font-size:13px}
+.lvlh{position:sticky;top:-14px;z-index:6;display:grid;grid-template-columns:1fr 46px 1fr;gap:6px;padding:9px 0;margin-bottom:6px;background:#150308;font-size:11px;letter-spacing:.2em;font-weight:900;text-align:center;border-bottom:1px solid var(--line)}.lvlh .pm{color:#ffc861}.lvlh .pm svg{vertical-align:-2px}
+.lvpbn{display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:10px;border-radius:16px;border:1px solid rgba(255,200,97,.35);background:linear-gradient(135deg,rgba(255,200,97,.16),rgba(255,46,77,.1))}.lvpbn.on{border-color:#ffc861;box-shadow:0 0 16px rgba(255,200,97,.25)}.lvpbi{font-size:26px;color:#ffc861;flex:none;display:grid;place-items:center}.lvpbn b{display:block;font-size:14px}.lvpbn span{font-size:11.5px;color:var(--mute);line-height:1.3}
 </style>
 </head>
 <body>
@@ -1332,10 +1382,10 @@ const saveProfile = () => store.set(LS_PREFS, JSON.stringify({sound:profile.soun
 const saveSession = () => {};
 const NAME_RE = /^[a-z0-9_]{3,16}$/;
 function applyMe(m){
-  const sig=JSON.stringify([m.streak,m.wheel,m.god,m.mults,m.boostInv,m.level,m.tokens,m.coins,m.boost,m.cardInfo,m.cardStats,m.cards,m.chest,m.seen,m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag,f.br,(f.cards||[]).length,(f.seen||[]).length]),m.room,m.avaColor,m.private,m.dryDefault,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv,m.towerSets]);
-  profile.streak=m.streak||null; profile.god=!!m.god; profile.wheel=m.wheel||{n:0}; profile.isCr=!!m.creator; profile.tokens=m.tokens||[]; profile.username=m.username; profile.gamble=m.gamble||[]; profile.schest=m.schest||[]; profile.chestPrice=m.chestPrice||120; profile.sellPer=m.sellPer||{}; profile.boostInv=m.boostInv||[]; profile.mults=m.mults||[]; profile.multSell=m.multSell||{}; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.dryDefault=!!m.dryDefault; profile.level=m.level||null; profile.br=m.br||null; profile.cards=m.cards||[]; profile.cardCat=m.cardCatalog||[]; profile.cardBonus=m.cardBonus||[]; profile.cardAll=m.cardAll||[]; profile.seen=m.seen||[]; profile.chest=m.chest||null; profile.coins=m.coins||0; profile.shop=m.shop||[]; profile.boost=m.boost||null; profile.cardLv=m.cardLv||{}; profile.cardLast=m.cardLast||{}; profile.cardInfo=m.cardInfo||{}; profile.cardStats=m.cardStats||null;   profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.ctext=m.ctext||null; profile.friends=m.friends.map(f=>f.username); profile.towerSets=m.towerSets||[];
+  const sig=JSON.stringify([m.prem,m.cosOwn,m.cosB,m.cosL,m.streak,m.wheel,m.god,m.mults,m.boostInv,m.level,m.tokens,m.coins,m.boost,m.cardInfo,m.cardStats,m.cards,m.chest,m.seen,m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag,f.br,(f.cards||[]).length,(f.seen||[]).length]),m.room,m.avaColor,m.private,m.dryDefault,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv,m.towerSets]);
+  profile.streak=m.streak||null; profile.prem=!!m.prem; profile.cosOwn=m.cosOwn||[]; profile.premCos=m.premCos||[]; profile.god=!!m.god; profile.wheel=m.wheel||{n:0}; profile.isCr=!!m.creator; profile.tokens=m.tokens||[]; profile.username=m.username; profile.gamble=m.gamble||[]; profile.schest=m.schest||[]; profile.chestPrice=m.chestPrice||120; profile.sellPer=m.sellPer||{}; profile.boostInv=m.boostInv||[]; profile.mults=m.mults||[]; profile.multSell=m.multSell||{}; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.dryDefault=!!m.dryDefault; profile.level=m.level||null; profile.br=m.br||null; profile.cards=m.cards||[]; profile.cardCat=m.cardCatalog||[]; profile.cardBonus=m.cardBonus||[]; profile.cardAll=m.cardAll||[]; profile.seen=m.seen||[]; profile.chest=m.chest||null; profile.coins=m.coins||0; profile.shop=m.shop||[]; profile.boost=m.boost||null; profile.cardLv=m.cardLv||{}; profile.cardLast=m.cardLast||{}; profile.cardInfo=m.cardInfo||{}; profile.cardStats=m.cardStats||null;   profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.ctext=m.ctext||null; profile.friends=m.friends.map(f=>f.username); profile.towerSets=m.towerSets||[];
   profile.incoming=[]; profile.outgoing=[]; profile.invites=[]; profile.room=m.room;
-  remember({username:m.username,br:m.br||null,lv:m.lv||1,avaColor:m.avaColor,pv:m.pv||0,stats:m.stats,private:!!m.private,creator:!!m.creator,ctext:m.ctext||null,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
+  remember({username:m.username,cb:m.cb||m.cosB||null,cl:m.cl||m.cosL||null,br:m.br||null,lv:m.lv||1,avaColor:m.avaColor,pv:m.pv||0,stats:m.stats,private:!!m.private,creator:!!m.creator,ctext:m.ctext||null,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
   const changed = sig!==ui.meSig; ui.meSig=sig; return changed;
 }
 async function api(method,path,body){
@@ -1553,7 +1603,7 @@ let deferredInstall=null;
 window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredInstall=e; });
 window.addEventListener('appinstalled', ()=>{ device.a2hs=true; saveDevice(); });
 const avatar = (n,c) => { const u=dbUser(n), L=lvOf(n), k=L>0?lvCol(n):{c:['#000','#000','#000'],g:'rgba(0,0,0,0)'};
-  return `<div class="avlv z-${c||'md'}${L>0&&!k.dark?' tr':''}" style="--bc:${L>0?k.c[1]:'#000'};--bg:${k.g}"><div class="ava ${c||''}" style="${avaStyle(n)}">${u&&u.pv?'':esc((n[0]||'?'))}</div>${L>0?`<span class="lvbub" style="${bubSt(k)};pointer-events:none">${L>=75?'MAX':L}</span>`:''}</div>`; };
+  return `<div class="avlv z-${c||'md'}${L>0&&!k.dark?' tr':''}${u&&u.cb?' cb cb-'+u.cb:''}${u&&u.cl?' cl-'+u.cl:''}" style="--bc:${L>0?k.c[1]:'#000'};--bg:${k.g}"><div class="ava ${c||''}" style="${avaStyle(n)}">${u&&u.pv?'':esc((n[0]||'?'))}</div>${L>0?`<span class="lvbub" style="${bubSt(k)};pointer-events:none">${L>=75?'MAX':L}</span>`:''}</div>`; };
 function glass(count,size){
   const per=count%COUNTS_PER_BEER, f=(count>0&&per===0)?1:per/COUNTS_PER_BEER, id='g'+Math.random().toString(36).slice(2,7), top=26-23*f;
   return `<svg width="${size}" height="${Math.round(size*1.17)}" viewBox="0 0 24 28"><defs><clipPath id="${id}"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z"/></clipPath></defs><g clip-path="url(#${id})"><rect x="0" y="${top}" width="24" height="28" fill="#ffb21f"/><rect x="0" y="${top}" width="24" height="3.200" fill="#fff6d8" opacity=".9"/></g><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.600"/></svg>`;
@@ -1650,7 +1700,7 @@ function vAuth(){
     <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(key).join('')}<span></span>${key(0)}<button class="key del" data-act="keydel" aria-label="Delete">⌫</button></div></div>`;
 }
 async function admLoad(){ ui.adm=ui.adm||{users:[]}; const r=await api('POST','/admin/users',{}); if(r&&r.users){ ui.adm.users=r.users; admRemember(r.users); if(screen()==='home'&&ui.tab==='users') softRender(); } }
-function admRemember(us){ us.forEach(u=>remember({username:u.username,lv:u.lv||0,avaColor:u.avaColor||null,pv:u.pv||0})); }
+function admRemember(us){ us.forEach(u=>remember({username:u.username,lv:u.lv||0,avaColor:u.avaColor||null,pv:u.pv||0,cb:u.cb||null,cl:u.cl||null})); }
 function admRows(us){   // sorted by rarity (badge tier), highest first, then XP
   const tn=u=>{ const t=tierOfLv(u.lv||0).cur; return t?t.label:'Unranked'; };
   const srt=us.slice().sort((a,b)=>((b.lv||0)-(a.lv||0))||((b.xp||0)-(a.xp||0))||a.username.localeCompare(b.username)); let last=null, out='';
@@ -1864,32 +1914,34 @@ function lvCol(name){ const t=(effTier(null,name)||{}).cur; return t?{c:t.t.c,g:
 const bubSt=k=>k.dark?'background:#000;color:#c9c9d1;border-color:#3a3a44':`background:linear-gradient(145deg,${k.c[0]},${k.c[1]} 55%,${k.c[2]})`;
 function lvAva(name,inner){   // avatar with a tier-colored ring and a round level bubble at its top right
   const L=lvOf(name), k=L>0?lvCol(name):{c:['#000','#000','#000'],g:'rgba(0,0,0,0)'}, c=k.c, big=String(L).length>2;
-  return `<div class="avlv${L>0&&!k.dark?' tr':''}" style="--bc:${L>0?c[1]:'#000'};--bg:${k.g}">${inner}${L>0?`<span class="lvbub${big?' s':''}" data-act="badge" data-n="${esc(name)}" style="${bubSt(k)}" aria-label="Level ${L}">${L>=75?'MAX':L}</span>`:''}</div>`;
+  const cu=dbUser(name)||{}; return `<div class="avlv${L>0&&!k.dark?' tr':''}${cu.cb?' cb cb-'+cu.cb:''}${cu.cl?' cl-'+cu.cl:''}" style="--bc:${L>0?c[1]:'#000'};--bg:${k.g}">${inner}${L>0?`<span class="lvbub${big?' s':''}" data-act="badge" data-n="${esc(name)}" style="${bubSt(k)}" aria-label="Level ${L}">${L>=75?'MAX':L}</span>`:''}</div>`;
 }
 const lvGem=i=>{ const f=i%5===0; return i<=15?(f?75:25):i<=30?(f?150:50):i<=50?(f?300:75):(f?500:125); };
 function lvpOpen(){
   const X=profile.level||{xp:0,L:1,real:1,cur:0,next:50}, real=X.real||X.L, xp=X.xpReal!==undefined?X.xpReal:X.xp, cats=profile.cardCat||[];
   const tierAt=L=>{ let t=null; LADDER.forEach(e=>{ if(L>=e.min) t=e; }); return t; };
   const pct=X.next&&!X.forced?Math.max(0,Math.min(1,(xp-xpForLv(real))/(xpForLv(real+1)-xpForLv(real)))):(real>=75?1:0);
-  const rows=[]; for(let L=1;L<=75;L++){
-    const done=L<=real, cur=L===real, tier=LADDER.find(e=>e.min===L), rew=L%5===0, cardDef0=rew?cardAtLv(L):null, T=rew?tierAt(L):null;
-    const look=rew?(CARD_LOOK[cardDef0.id]||['#ffc861',`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor" fill-opacity=".3"/></svg>`]):null, col=T?T.t.c[1]:'#9a9aa8';
-    const node=`<div class="lvpn ${done?'done':''} ${cur?'cur':''} ${rew?'big':''}" style="--c:${col}">${done&&!cur&&!rew?`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`:L}</div>`;
-    let body=`<div class="lvpl"><b>Level ${L}</b><span>${xpForLv(L).toLocaleString()} XP${L>1?' · +'+(xpForLv(L)-xpForLv(L-1)).toLocaleString():''}</span></div>`;
-    if(tier) body+=`<div class="lvpt" style="--c:${tier.t.c[1]}"><div>${badgeSvg(tier,46,'',L)}</div><div><b>${tier.label} badge</b><span>Your ring and bubble turn ${tier.label.toLowerCase()} · +${LADDER.indexOf(tier)+1} free chest${LADDER.indexOf(tier)?'s':''}</span></div></div>`;
-    if(rew) body+=`<div class="lvpc ${done?'got':''}" style="--cc:${look[0]};--c:${col}"><div class="lvpci">${look[1]}</div><div class="lvpcm"><em>${rarTag(cardDef0.id)} CARD${done?' · UNLOCKED':''}</em><b>${esc(cardDef0.name)}</b><span>${esc(cardDef0.text||'')}</span></div><div class="lvpcu"><b>${usesAtLv(L)}</b><span>uses</span></div></div>`;
-    const mn=(L%5===3&&L<=98)?minorAtLv(L):null;
-    if(mn){ const ml=CARD_LOOK[mn.id]||['#9fb0c8','']; body+=`<div class="lvpc minor ${done?'got':''}" style="--cc:${ml[0]};--c:${ml[0]}"><div class="lvpci">${ml[1]}</div><div class="lvpcm"><em>${rarTag(mn.id)} CARD${done?' · UNLOCKED':''}</em><b>${esc(mn.name)}</b><span>${esc(mn.text)}</span></div><div class="lvpcu"><b>${minorUsesLv(L)}</b><span>use${minorUsesLv(L)===1?'':'s'}</span></div></div>`; }
-    if(L>1){ body+=`<div class="lvgem ${done?'got':''}"><span>${COIN_SVG}<b>+${lvGem(L)} gems</b></span><em>${done?'CLAIMED':'LOCKED'}</em></div>`; } else body+=`<div class="lvgem got"><span><b>Start</b></span><em>LEVEL 1</em></div>`;
-    const tk=(profile.tokens||[]).find(x=>x.at===L);
-    if(tk) body+=`<div class="lvgem tok ${done?'got':''}"><span>${boostBadge(tk.m,26)}<b>${tk.m}x XP token</b></span><em>${done?'EARNED':'LOCKED'}</em></div>`;
-    const bo=(profile.cardBonus||[]).find(b=>b.lvl===L);
-    if(bo){ const bl=CARD_LOOK[bo.id]||['#ffc861','']; body+=`<div class="lvpc bonus ${done?'got':''}" style="--cc:${bl[0]};--c:${bl[0]}"><div class="lvpci">${bl[1]}</div><div class="lvpcm"><em>${rarTag(bo.id)} · ONE TIME ONLY${done?' · UNLOCKED':''}</em><b>${esc(bo.name)}</b><span>${esc(bo.text.replace('One time only: ',''))}</span></div><div class="lvpcu"><b>1</b><span>use</span></div></div>`; }
-    rows.push(`<div class="lvpr ${done?'done':''} ${cur?'cur':''} ${rew||bo||mn?'rew':''}" data-l="${L}"><div class="lvprail">${node}</div><div class="lvpb">${body}</div></div>`);
+  const prem=!!profile.prem, PC=profile.premCos||[], rows=[], STAR='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor" fill-opacity=".3"/></svg>', CHK='<svg class="lvck" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+  const cardItem=(cd,uses,done,cls)=>{ const lk=CARD_LOOK[cd.id]||['#ffc861',STAR]; return `<div class="lvi card ${cls||''} ${done?'got':''}" style="--cc:${lk[0]}"><div class="lvii">${lk[1]}</div><div class="lvim"><em>${rarTag(cd.id)}</em><b>${esc(cd.name)}</b></div><span class="lvix">${uses}×</span></div>`; };
+  for(let L=1;L<=75;L++){
+    const done=L<=real, cur=L===real, tier=LADDER.find(e=>e.min===L), rew=L%5===0, cd0=rew?cardAtLv(L):null, T=rew?tierAt(L):null, col=T?T.t.c[1]:'#9a9aa8';
+    const node=`<div class="lvpn ${done?'done':''} ${cur?'cur':''} ${rew?'big':''}" style="--c:${col}">${done&&!cur&&!rew?CHK:L}</div>`;
+    let fr='';
+    if(tier) fr+=`<div class="lvi tierb ${done?'got':''}" style="--c:${tier.t.c[1]}"><div class="lvbd">${badgeSvg(tier,40,'',L)}</div><div class="lvim"><b>${tier.label} badge</b><span>+${LADDER.indexOf(tier)+1} chest${LADDER.indexOf(tier)?'s':''}</span></div></div>`;
+    if(rew) fr+=cardItem(cd0,usesAtLv(L),done);
+    const mn=(L%5===3&&L<=98)?minorAtLv(L):null; if(mn) fr+=cardItem(mn,minorUsesLv(L),done,'minor');
+    const bo=(profile.cardBonus||[]).find(b=>b.lvl===L); if(bo) fr+=cardItem(bo,1,done,'bonus');
+    const tk=(profile.tokens||[]).find(x=>x.at===L); if(tk) fr+=`<div class="lvi tok ${done?'got':''}">${boostBadge(tk.m,26)}<div class="lvim"><b>${tk.m}x XP token</b><span>permanent</span></div></div>`;
+    fr+=L>1?`<div class="lvi gem ${done?'got':''}">${COIN_SVG}<b>+${lvGem(L)}</b>${done?CHK:''}</div>`:`<div class="lvi gem got"><b>Start</b></div>`;
+    let pr='';
+    if(L>1) pr+=`<div class="lvi gem ${prem&&done?'got':''}">${COIN_SVG}<b>+${lvGem(L)*2}</b>${prem&&done?CHK:''}</div>`;
+    if(L%5===0) pr+=`<div class="lvi chs ${prem&&done?'got':''}"><div class="lvchs">${chestSvg('epic')}</div><div class="lvim"><b>Premium chest</b><span>bonus chest</span></div></div>`;
+    PC.filter(x=>x[0]===L).forEach(x=>{ const kn=x[1].split(':'), nm=kn[1]; pr+=kn[0]==='b'?`<div class="lvi cos ${prem&&done?'got':''}"><div class="cosring cb-${nm}"></div><div class="lvim"><em>BORDER</em><b>${nm}</b></div></div>`:`<div class="lvi cos ${prem&&done?'got':''}"><span class="clprev cl-${nm}">${L}</span><div class="lvim"><em>LEVEL STYLE</em><b>${nm}</b></div></div>`; });
+    rows.push(`<div class="lvpr lvpr2 ${done?'done':''} ${cur?'cur':''}" data-l="${L}"><div class="lvlane f"><div class="lvlt">Level ${L}</div>${fr}</div><div class="lvprail">${node}</div><div class="lvlane p ${prem?'on':'off'}"><div class="lvlt">&nbsp;</div>${pr}</div></div>`);
   }
   const t=tierOf2(real), old=document.getElementById('lvp'); if(old) old.remove();
   const d=document.createElement('div'); d.id='lvp'; d.className='lvp';
-  d.innerHTML=`<div class="lvph"><button class="ico" data-act="lvpclose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lvpt1"><div class="lvpbd">${badgeSvg(t||LADDER[0],64,'',real)}</div><div><div class="lvpk">SEASON ${(profile.season||{}).n||1} · LEVEL PATH</div><b>Level ${real}${t?' · '+t.label:''}</b><span>${xp.toLocaleString()} XP${real<100?' · '+(xpForLv(real+1)-xp).toLocaleString()+' to level '+(real+1):' · max level'}</span></div></div><div class="lvx big"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="lvphr"><button class="btn ghost sm" data-act="xplb">Leaderboard</button></div></div><div class="lvsc" id="lvsc"><div class="lvpg"><details class="lvdd"><summary><b>How you earn XP</b><svg class="lvch" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><div class="lvddb"><div><span>Each beer you log</span><b>30 XP</b></div><div><span>Right guess (Deathbox / Death Cross)</span><b>1.5 XP</b></div><div><span>Golf hole played</span><b>4 XP</b></div><div><span>Poker win</span><b>8 XP</b></div><div><span>Ride the Bus win</span><b>25 XP</b></div><div><span>Accuracy (30+ guesses)</span><b>up to 150 XP</b></div><div><span>Best streak</span><b>2 XP each, up to 20</b></div></div></details></div>${(()=>{ const se=profile.season||{n:1,endsAt:0}; return `<div class="lvpg"><b>Season ${se.n}</b>${se.endsAt?`Ends Jan 31 at 11:59 PM. On Feb 1 a new season starts with the same path and new cards. Your gems and cards stay.`:`The path starts over every season. Your gems and cards stay.`}</div>`; })()}${rows.join('')}<div class="lvpend">MAX LEVEL · LEGEND</div></div>`;
+  d.innerHTML=`<div class="lvph"><button class="ico" data-act="lvpclose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lvpt1"><div class="lvpbd">${badgeSvg(t||LADDER[0],64,'',real)}</div><div><div class="lvpk">SEASON ${(profile.season||{}).n||1} · LEVEL PATH</div><b>Level ${real}${t?' · '+t.label:''}</b><span>${xp.toLocaleString()} XP${real<100?' · '+(xpForLv(real+1)-xp).toLocaleString()+' to level '+(real+1):' · max level'}</span></div></div><div class="lvx big"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="lvphr"><button class="btn ghost sm" data-act="xplb">Leaderboard</button></div></div><div class="lvsc" id="lvsc"><div class="lvpg"><details class="lvdd"><summary><b>How you earn XP</b><svg class="lvch" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><div class="lvddb"><div><span>Each beer you log</span><b>30 XP</b></div><div><span>Right guess (Deathbox / Death Cross)</span><b>1.5 XP</b></div><div><span>Golf hole played</span><b>4 XP</b></div><div><span>Poker win</span><b>8 XP</b></div><div><span>Ride the Bus win</span><b>25 XP</b></div><div><span>Accuracy (30+ guesses)</span><b>up to 150 XP</b></div><div><span>Best streak</span><b>2 XP each, up to 20</b></div></div></details></div>${(()=>{ const se=profile.season||{n:1,endsAt:0}; return `<div class="lvpg"><b>Season ${se.n}</b>${se.endsAt?`Ends Jan 31 at 11:59 PM. On Feb 1 a new season starts with the same path and new cards. Your gems and cards stay.`:`The path starts over every season. Your gems and cards stay.`}</div>`; })()}${`<div class="lvpbn ${prem?'on':''}"><div class="lvpbi">${STAR}</div><div><b>${prem?'Premium unlocked':'Premium track'}</b><span>${prem?'You earn double gems, a bonus chest every 5 levels and exclusive borders and level styles.':'Double gems, a bonus chest every 5 levels and exclusive borders and level styles. Not unlocked yet.'}</span></div></div><div class="lvlh"><div>FREE</div><div></div><div class="pm">${STAR} PREMIUM${prem?'':' · LOCKED'}</div></div>`}${rows.join('')}<div class="lvpend">MAX LEVEL · LEGEND</div></div>`;
   d.addEventListener('click',dispatch); document.body.appendChild(d); document.body.classList.add('lvpopen'); const c=document.querySelector('#lvp .lvpr.cur'); if(c) document.getElementById('lvsc').scrollTop=Math.max(0,c.offsetTop-150);
 }
 function tierOf2(L){ let t=null; LADDER.forEach(e=>{ if(L>=e.min) t=e; }); return t; }
@@ -1898,16 +1950,16 @@ const LOCKSVG='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" str
 function colTile(c,all,own,seen,tap){
   const lk=CARD_LOOK[c.id]||['#ffc861',''], o=own[c.id], got=seen.has(c.id), rar=c.rar||rarOfId(c.id), R=RAR[rar];
   const i=all.filter(x=>x.kind===c.kind).indexOf(c), lockTxt=c.kind==='major'?'Level '+((i+1)*5):c.kind==='bonus'?'Level '+c.lvl:c.kind==='minor'?'Level '+(3+i*5):'From chests';
-  const lv=got?(((profile.cardInfo||{})[c.id]||{}).lvl||0):0, rg=lv?['','black','bronze','silver','silver','gold','gold'][lv]:'', dbl=lv&&lv%2===0;
+  const lv=got?(((profile.cardInfo||{})[c.id]||{}).lvl||0):0, rg=lv?['','bronze nob','bronze nob','silver','silver','gold','gold'][lv]:'', dbl=lv>2&&lv%2===0;
   return `<div class="ctl ${c.kind} r-${rar} ${got?'got':'locked'} ${o?'own':''} ${lv?'lvring rg-'+rg+(dbl?' dbl':''):''}" style="--cc:${R.c}" ${tap&&got&&c.id!=='curse'?`data-act="carddet" data-id="${c.id}"`:''}><div class="ctr">${R.n.toUpperCase()}</div><div class="cti">${got?lk[1]:LOCKSVG}</div>${lv?`<div class="ctlv"><small>LEVEL</small>${lv}</div>`:''}<b>${got?esc(c.name):'???'}</b><span>${got?esc(cardTxt(c.id)):esc(lockTxt)}</span><div class="ctu">${o&&o.left>0?o.left+' left':got?'used up':''}</div>${tap&&got&&c.id!=='curse'?`<div class="ctup">${((profile.cardInfo||{})[c.id]||{}).canUp?'UPGRADE ›':'DETAILS ›'}</div>`:''}</div>`;
 }
 function rarKey(){ return `<div class="rarkey">${['common','rare','epic','legendary','mythic','cursed'].map(k=>`<span style="--cc:${RAR[k].c}"><i></i>${RAR[k].n}</span>`).join('')}</div>`; }
-function colGroups(own,seen,tap){
+function colGroups(own,seen,tap,only){
   const all=profile.cardAll||[], ORD=['common','rare','epic','legendary','mythic','cursed'], rk=c=>c.rar||rarOfId(c.id);
   const sort=l=>l.slice().sort((a,b)=>ORD.indexOf(rk(a))-ORD.indexOf(rk(b)));
   const has=c=>(own[c.id]&&own[c.id].left>0)||seen.has(c.id);
   const sec=(title,list)=>{ if(!list.length) return ''; let out=`<div class="cgsec">${title}<em>${list.length}</em></div>`; ORD.forEach(r=>{ const l=list.filter(c=>rk(c)===r); if(l.length) out+=`<div class="cgh" style="--cc:${RAR[r].c}"><b>${RAR[r].n}</b></div><div class="cgrid">${l.map(c=>colTile(c,all,own,seen,tap)).join('')}</div>`; }); return out; };
-  return sec('Your cards',sort(all.filter(has)))+sec('Still hidden',sort(all.filter(c=>!has(c))));
+  return sec(only?'Collection':'Your cards',sort(all.filter(has)))+(only?'':sec('Still hidden',sort(all.filter(c=>!has(c)))));
 }
 function multView(){
   const T=profile.tokens||[], own=T.filter(t=>t.own), nxt=T.find(t=>!t.own), inRoom=session&&session.code, lo=(session&&session.token)||0;
@@ -1939,7 +1991,7 @@ function profView(name,tab,view){
   const tabs=`<div class="ptabs">${[['stats','Stats'],['cards','Cards']].concat(view==='adm'?[['logs','Logs']]:[]).map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="ptab" data-n="${esc(u.username)}" data-t="${k}" data-v="${view}">${l}</button>`).join('')}</div>`;
   let body;
   if(tab==='cards'){ const own={}; (u.cards||[]).forEach(c=>own[c.id]=c); const seen=new Set(u.seen||[]), found=all.filter(c=>seen.has(c.id)).length, banked=(u.cards||[]).reduce((a,c)=>a+c.left,0);
-    body=`<div class="muted" style="margin:0 2px 6px">${found} of ${all.length} discovered · ${banked} card use${banked===1?'':'s'} banked</div>${colGroups(own,seen)}`; }
+    body=`<div class="muted" style="margin:0 2px 6px">${found} card${found===1?'':'s'} in their collection · ${banked} card use${banked===1?'':'s'} banked</div>${colGroups(own,seen,false,true)}`; }
   else if(tab==='logs'){ const L=u.glog||[]; body=L.length?`<div class="muted" style="margin:0 2px 6px">${L.length} game log${L.length===1?'':'s'} · tap one to edit or delete</div>`+L.map(e=>{ const k=e.kind||'deathbox', others=(e.players||[]).filter(n=>n!==u.username).map(n=>'@'+n).join(', ');
       return `<button class="lgc" data-act="admlog" data-n="${esc(u.username)}" data-id="${esc(e.id)}"><div class="lgh"><b>${LG_NM[k]||k}</b><span>${lgAgo(e.ts)}</span></div><div class="lgw">${esc(others||'Solo')} · ${(+e.beers||0).toFixed(2)} beers</div></button>`; }).join(''):'<div class="glass gl2"><div class="muted">No game logs yet.</div></div>'; }
   else body=ovBody({stats:u.stats,golf:u.golf,gx:u.gx,r9:u.r9},true);
@@ -2413,7 +2465,7 @@ function ctl(g){                                    // can this device act for t
 function applyRoom(r){
   if(!r){ session=null; return; }
   if(session&&session.code===r.code&&r.v<session.v) return;
-  r.players.forEach(p=>{ p.me=p.name===profile.username; if(!p.test){ const o={username:p.name,br:p.br||null,lv:p.lv||1,avaColor:p.avaColor,pv:p.pv||0,creator:!!p.creator,ctext:p.ctext||null,tag:p.tag||null,badgePick:Number.isInteger(p.badgePick)?p.badgePick:null,private:!!p.private}; if(p.name!==profile.username&&p.stats) o.stats=p.stats; remember(o); } });
+  r.players.forEach(p=>{ p.me=p.name===profile.username; if(!p.test){ const o={username:p.name,cb:p.cb||null,cl:p.cl||null,br:p.br||null,lv:p.lv||1,avaColor:p.avaColor,pv:p.pv||0,creator:!!p.creator,ctext:p.ctext||null,tag:p.tag||null,badgePick:Number.isInteger(p.badgePick)?p.badgePick:null,private:!!p.private}; if(p.name!==profile.username&&p.stats) o.stats=p.stats; remember(o); } });
   if(r.game) r.game.players.forEach(p=>{ p.me=p.name===profile.username; });
   if(r.game && r.game.piles && ui.selected!==null && !r.game.piles.some(x=>x.id===ui.selected)) ui.selected=null;
   session=r; cardWatch(r);
@@ -2567,6 +2619,12 @@ const ACTIONS = {
       <div class="muted" style="font-size:12px">If they’ve uploaded a photo, the photo shows instead — only they can change that.</div>
       <div class="eyebrow" style="margin-top:14px">Gems · now ${u.gems==null?'?':u.gems}</div>
       <div class="row" style="gap:8px"><input id="admgem" class="field grow" type="text" inputmode="text" maxlength="10" autocomplete="off" placeholder="50 adds, -50 subtracts" aria-label="Gems amount"><button class="btn sm" data-act="admgems" data-n="${esc(u.username)}">Save</button></div>
+      <div class="eyebrow" style="margin-top:14px">Premium & cosmetics</div>
+      <button class="btn ${u.premium?'cta':'ghost'} sm" data-act="admprem" data-n="${esc(u.username)}" style="width:100%">${u.premium?'Premium track: ON (tap to remove)':'Give premium track'}</button>
+      <div class="muted" style="font-size:12px;margin:8px 0 6px">Borders they own (tap to give or take away)</div>
+      <div class="cosg">${COS_B.map(n=>`<button class="cosi ${(u.own||[]).includes('b:'+n)?'own on':''}" data-act="admcos" data-n="${esc(u.username)}" data-id="b:${n}"><div class="cosring cb-${n}"></div>${n}</button>`).join('')}</div>
+      <div class="muted" style="font-size:12px;margin:10px 0 6px">Level styles they own</div>
+      <div class="cosg">${COS_L.map(n=>`<button class="cosi ${(u.own||[]).includes('l:'+n)?'own on':''}" data-act="admcos" data-n="${esc(u.username)}" data-id="l:${n}"><span class="clprev cl-${n}">${u.lv||1}</span>${n}</button>`).join('')}</div>
       <div class="eyebrow" style="margin-top:14px">Reset passcode</div>
       <div class="row" style="gap:8px"><input id="admpc" class="field grow" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="new 6-digit passcode" aria-label="New passcode"><button class="btn sm" data-act="admreset" data-n="${esc(u.username)}">Reset</button></div>
       <div class="muted" style="font-size:12px">Tell them the new passcode yourself. It signs them out everywhere.</div>
@@ -2696,6 +2754,7 @@ const ACTIONS = {
       <div class="toggle"><div><b>Drinking</b><div class="muted">${profile.dryDefault?'OFF · New rooms you create start with drinking off (no counts, no beer tracking).':'ON · New rooms start with drinking on. You can still switch it per room.'}</div></div><button class="sw ${profile.dryDefault?'':'on'}" data-act="drytoggle" aria-label="Drinking default"></button></div>
       ${profile.creator?`<div class="eyebrow" style="margin-top:10px">Creator badge text</div><div class="row" style="gap:8px"><input id="ctxt" class="field grow" maxlength="14" value="${esc(profile.ctext||'')}" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Creator" aria-label="Creator badge text"><button class="btn sm" data-act="savectext">Save</button></div>`:''}
 
+      ${(profile.cosOwn||[]).length?'<button class="btn ghost" data-act="cospick">Borders & level style</button>':''}
       <button class="btn" data-act="badge" data-n="${esc(profile.username)}">View my badge</button>
       ${profile.creator?`<div class="eyebrow" style="margin-top:14px">Gems · you have ${profile.coins}</div><div class="row" style="gap:8px"><input id="mygem" class="field grow" type="text" maxlength="10" autocomplete="off" placeholder="50 adds, -50 subtracts" aria-label="Gems amount"><button class="btn sm" data-act="gemsave">Save</button></div>`:''}
       <div class="eyebrow" style="margin-top:14px">Settings</div>
@@ -2745,7 +2804,7 @@ const ACTIONS = {
   lvpath(){ lvpOpen(); },
   chesttog(){ ui.cdrop=!ui.cdrop; render(); },
   async xplb(){ const r=await api('POST','/leaderboard',{}); if(!r||!r.top) return toast('Couldn’t load the leaderboard');
-    const all=r.top.concat(r.me&&!r.top.some(x=>x.username===r.me.username)?[r.me]:[]); all.forEach(x=>remember({username:x.username,lv:x.lv,avaColor:x.avaColor,pv:x.pv}));
+    const all=r.top.concat(r.me&&!r.top.some(x=>x.username===r.me.username)?[r.me]:[]); all.forEach(x=>remember({username:x.username,lv:x.lv,avaColor:x.avaColor,pv:x.pv,cb:x.cb||null,cl:x.cl||null}));
     const me=profile.username, ordn=n=>{ const v=n%100; return n+(v>=11&&v<=13?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th'); }, row=x=>{ const you=x.username===me;
       return `<div class="xlb ${you?'you':''}"><div class="xlr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg><span>${ordn(x.rank)}</span></div>${avatar(x.username,'sm')}<b class="grow">@${esc(x.username)}${you?' · you':''}</b></div>`; };
     const inTop=r.me&&r.top.some(x=>x.username===r.me.username);
@@ -3079,6 +3138,20 @@ function streakModal(){ const s=profile.streak; if(!s) return;
 ACTIONS.streakopen=()=>streakModal();
 ACTIONS.streakclaim=async()=>{ const r=await api('POST','/streak/claim',{}); if(r&&r.me){ applyMe(r.me); streakModal(); toast('+'+r.gain+' gems'); } else toast((r&&r.error)||'Couldn’t claim'); };
 { const _am=applyMe; applyMe=function(m){ _am(m); try{ const s=profile.streak; if(s&&s.can&&!ui.stkShown&&!(session&&session.code)&&$('#modal').className!=='on'){ ui.stkShown=1; setTimeout(()=>{ if($('#modal').className!=='on'&&!(session&&session.code)&&profile.streak&&profile.streak.can) streakModal(); },700); } }catch(e){} }; }
+
+/* ---- cosmetics ---- */
+const COS_B=['wood','grass','snake','zebra','leopard','tiger','camo','carbon','marble','lava','ice','galaxy','neon','gold','brick','waves'], COS_L=['gold','emerald','ruby','sapphire','amethyst','neon','flame','frost','rainbow','obsidian'];
+function cosPick(){ const own=profile.cosOwn||[], cu=dbUser(profile.username)||{}, lv=Math.max(1,lvOf(profile.username)||1);
+  const bt=COS_B.map(n=>{ const o=own.includes('b:'+n); return `<button class="cosi ${o?'own':'lock'} ${cu.cb===n?'on':''}" ${o?`data-act="cossel" data-k="border" data-id="${n}"`:'disabled'}><div class="cosring cb-${n}"></div>${n}</button>`; }).join('');
+  const lt=COS_L.map(n=>{ const o=own.includes('l:'+n); return `<button class="cosi ${o?'own':'lock'} ${cu.cl===n?'on':''}" ${o?`data-act="cossel" data-k="level" data-id="${n}"`:'disabled'}><span class="clprev cl-${n}">${lv}</span>${n}</button>`; }).join('');
+  modal(`<h2 class="d" style="text-align:center;margin:0 0 10px">Borders & level style</h2><div style="display:flex;justify-content:center;align-items:center;height:70px;margin:6px 0 10px"><div style="width:48px;height:48px;position:relative">${avatar(profile.username,'lg')}</div></div>
+    <div class="eyebrow">Border</div><div class="cosg" style="margin:8px 0"><button class="cosi own ${cu.cb?'':'on'}" data-act="cossel" data-k="border" data-id=""><div class="cosring" style="--cbp:#555"></div>none</button>${bt}</div>
+    <div class="eyebrow" style="margin-top:12px">Level style</div><div class="cosg" style="margin:8px 0"><button class="cosi own ${cu.cl?'':'on'}" data-act="cossel" data-k="level" data-id=""><span class="clprev" style="background:#444;color:#fff;border-color:#888">${lv}</span>default</button>${lt}</div>
+    <button class="btn ghost" data-act="closemodal" style="margin-top:8px">Done</button>`); }
+ACTIONS.cospick=()=>cosPick();
+ACTIONS.cossel=async d=>{ const body={}; body[d.k]=d.id||null; const r=await api('POST','/profile/cosmetic',body); if(r&&r.me){ applyMe(r.me); cosPick(); render(); } else toast((r&&r.error)||'Couldn’t change that'); };
+ACTIONS.admprem=async d=>{ const a=((ui.adm&&ui.adm.users)||[]).find(x=>x.username===d.n); if(!a) return; const r=await api('POST','/admin/cosmetic',{u:d.n,premium:!a.premium}); if(r&&r.own){ a.premium=r.premium; a.own=r.own; toast('@'+d.n+(a.premium?' has premium':' no longer has premium')); ACTIONS.admopen(d); } else toast((r&&r.error)||'Couldn’t save'); };
+ACTIONS.admcos=async d=>{ const a=((ui.adm&&ui.adm.users)||[]).find(x=>x.username===d.n); if(!a) return; const cur=(a.own||[]).slice(), i=cur.indexOf(d.id); if(i>=0) cur.splice(i,1); else cur.push(d.id); const r=await api('POST','/admin/cosmetic',{u:d.n,own:cur}); if(r&&r.own){ a.own=r.own; a.premium=r.premium; ACTIONS.admopen(d); } else toast((r&&r.error)||'Couldn’t save'); };
 const GOLF_ACTIONS={
   async creategolf(){
     const r=await mutate(()=>api('POST','/room/create',{kind:'golf'})); if(!r.ok) return toast(r.error||'Couldn’t create a room');
