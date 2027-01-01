@@ -27,9 +27,11 @@ function resetCreatorRewards(u) {         // one-time clean slate for the creato
 }
 /* ---- XP multipliers: collected as uses, upgraded per tier (longer, stronger, more uses) ---- */
 const MULT_TIERS = [1.25, 1.5, 1.75, 2, 2.25, 2.5, 3, 4], MULT_D = 4, MULT_P = 2;
-const usePrice = m => Math.round(900 * Math.pow(m - 1, 1.3));        // matches the shop: 2x 900, 3x about 2250, 4x about 4000
+const usePrice = m => Math.round(m <= 2 ? 350 * (m - 1) : m <= 3 ? 350 + 350 * (m - 2) : 700 + 300 * (m - 3));        // shop prices: 2x 350, 3x 700, 4x 1000; in between is a straight line
 function mState(u, m) { u.multUp = u.multUp || {}; const k = String(m); return u.multUp[k] || (u.multUp[k] = { d: 0, p: 0, ub: 0 }); }
 function multCost(m, tr, st) {
+  return null;                                                                                 // multipliers cannot be upgraded
+
   const base = usePrice(m);
   if (tr === 'd') return st.d < MULT_D ? Math.round(base * .5 * (st.d + 1)) : null;          // +30 min each, up to +2h
   if (tr === 'p') return st.p < MULT_P ? Math.round(base * 1.5 * (st.p + 1)) : null;         // +0.25x each, up to +0.5x
@@ -40,7 +42,7 @@ function addMult(u, m) { u.boostInv = (u.boostInv || []).concat([m]).slice(-60);
 function multsView(u) {
   const inv = u.boostInv || []; u.seenMult = u.seenMult || []; inv.forEach(m => { if (!u.seenMult.includes(m)) u.seenMult.push(m); });
   return MULT_TIERS.map(m => { const st = mState(u, m), n = inv.filter(x => x === m).length;
-    return { m, n, seen: u.seenMult.includes(m), d: st.d, p: st.p, ub: st.ub, eff: +(m + .25 * st.p).toFixed(2), hours: 2 + .5 * st.d, cost: { d: multCost(m, 'd', st), p: multCost(m, 'p', st), u: multCost(m, 'u', st) } }; });
+    return { m, n, seen: u.seenMult.includes(m), d: 0, p: 0, ub: 0, eff: m, hours: 2, cost: { d: null, p: null, u: null } }; });
 }
 function restoreCreatorLevelCards(u) {    // one-time: give the creator back the cards his level earns (the wipe kept them marked as already given)
   if (!isCreator(u) || u.lvCardsBack) return; u.lvCardsBack = 1; u.cardsG = 0; u.minorG = undefined; u.bonusG = [];
@@ -106,7 +108,7 @@ function addBoost(u, mult, hours) {
 const boostView = u => u.boost && u.boost.until > Date.now() ? { mult: u.boost.mult, until: u.boost.until } : null;
 /* coin shop */
 const CHEST_PRICE = 120, bulkDisc = n => n >= 50 ? .10 : n >= 30 ? .08 : n >= 15 ? .065 : 0, bulkCost = n => Math.round(CHEST_PRICE * n * (1 - bulkDisc(n)));
-const SHOP = [{ id: 'boost2', name: '2x XP booster', desc: 'Double XP for 2 hours. Goes to your multipliers', cost: 900 }, { id: 'boost3', name: '3x XP booster', desc: 'Triple XP for 2 hours. Goes to your multipliers', cost: 2250 }, { id: 'boost4', name: '4x XP booster', desc: 'Quadruple XP for 2 hours. Goes to your multipliers', cost: 4000 }];
+const SHOP = [{ id: 'boost2', name: '2x XP booster', desc: 'Double XP for 2 hours. Goes to your multipliers', cost: 350 }, { id: 'boost3', name: '3x XP booster', desc: 'Triple XP for 2 hours. Goes to your multipliers', cost: 700 }, { id: 'boost4', name: '4x XP booster', desc: 'Quadruple XP for 2 hours. Goes to your multipliers', cost: 1000 }];
 
 const SPIN_COINS = 25;                                                              // every spin also pays this automatically
 function pickDef(list, taken) { const left = list.filter(c => !taken.includes(c.id)); const a = left.length ? left : list; return a[Math.floor(Math.random() * a.length)]; }
@@ -494,7 +496,8 @@ async function api(req, res, url) {
     syncSpins(me); if (!spinView(me).ready) return fail(res, 400, 'No chests ready right now.');
     const tier = chestTierOf(me); save(); return send(res, 200, { tier });
   }
-  if (p === '/mult/upgrade') {
+  if (p === '/mult/upgrade') return fail(res, 400, 'Multipliers can’t be upgraded.');
+  if (false) {
     const m = +b.m, tr = String(b.track || ''); if (!MULT_TIERS.includes(m)) return fail(res, 400, 'Unknown multiplier.'); multsView(me);
     if (!me.seenMult.includes(m)) return fail(res, 400, 'Get that multiplier first.');
     const st = mState(me, m), cost = multCost(m, tr, st); if (cost == null) return fail(res, 400, 'That upgrade is already maxed out.');
@@ -504,7 +507,8 @@ async function api(req, res, url) {
   }
   if (p === '/boost/activate') {
     const i = +b.i, inv = me.boostInv || []; if (!(i >= 0 && i < inv.length)) return fail(res, 400, 'That booster is gone.');
-    const m = inv.splice(i, 1)[0]; me.boostInv = inv; const st = mState(me, m); addBoost(me, +(m + .25 * st.p).toFixed(2), 2 + .5 * st.d); save(); return send(res, 200, { me: meView(me) });
+    syncBoost(me); if (boostView(me)) return fail(res, 400, 'A booster is already running. Wait for it to end.');
+    const m = inv.splice(i, 1)[0]; me.boostInv = inv; addBoost(me, m, 2); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/chest/open') {
     syncSpins(me); if (!spinView(me).ready) return fail(res, 400, 'No chests ready right now.');
