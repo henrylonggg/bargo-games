@@ -458,7 +458,7 @@ async function flush() {
 process.on('SIGTERM', async () => { await flush(); process.exit(0); });
 
 /* ---------- helpers ---------- */
-const blankGolf = () => ({ holes: 0, sum: 0, low: null, high: null, count: 0, beers: 0, games: 0 });
+const blankGolf = () => ({ par: 0, holes: 0, sum: 0, low: null, high: null, count: 0, beers: 0, games: 0 });
 const gst = u => u.golf || (u.golf = blankGolf());
 /* extra per-game stats for Tipsy Tower, Ride the Bus and Poker (estimate = counts done normalised to the 0.75 s pace, beers = manual log) */
 const gxs = u => { const x = u.gx || (u.gx = {});
@@ -620,7 +620,7 @@ function golfCredit(r) {                // hole just finished? hand its drinks t
     const h = g.card[g.credHoles++];
     for (const n of Object.keys(h.rows)) { const seat = r.players.find(s => s.name === n), u = seat && !seat.test && user(n); if (!u) continue;
       const rw = h.rows[n], eqq = (r.opts && r.opts.noDrink) ? 0 : rw.eq; u.stats.count += eqq; const en = entry(u, r); en.count += eqq;
-      if (!rw.left) { const gs = gst(u); gs.holes++; gs.sum += rw.score; gs.count += eqq; gs.low = gs.low === null ? rw.score : Math.min(gs.low, rw.score); gs.high = gs.high === null ? rw.score : Math.max(gs.high, rw.score);
+      if (!rw.left) { const gs = gst(u); gs.holes++; gs.par = (gs.par || 0) + (h.par || 0); gs.sum += rw.score; gs.count += eqq; gs.low = gs.low === null ? rw.score : Math.min(gs.low, rw.score); gs.high = gs.high === null ? rw.score : Math.max(gs.high, rw.score);
         en.gh++; en.gs += rw.score; en.gl = en.gl === null ? rw.score : Math.min(en.gl, rw.score); en.gx = en.gx === null ? rw.score : Math.max(en.gx, rw.score); } }
   }
   creditProgress(r);

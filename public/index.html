@@ -1908,7 +1908,7 @@ const sgKey=()=>ui.sg==='golf'?'golf':'dbx';
 const sgTabs=()=>`<div class="seg2 sgt">${[['dbx','Deathbox'],['golf','Golf']].map(([k,l])=>`<button class="${sgKey()===k?'on':''}" data-act="sgame" data-k="${k}">${l}</button>`).join('')}</div>`;
 function golfStatsHtml(){
   const g=profile.golf||{holes:0,sum:0,low:null,high:null,count:0,beers:0,games:0}, est=g.count/COUNTS_PER_BEER, avg=g.holes?(g.sum/g.holes):null;
-  return `<div class="glass p golfsum"><div class="eyebrow">Golf</div><div class="gbig"><b>${g.holes?avg.toFixed(1):'—'}</b><span>avg score per hole</span></div></div>
+  return `<div class="glass p golfsum"><div class="eyebrow">Golf</div><div class="gbig"><b>${g.holes?avg.toFixed(1):'—'}</b><span>avg score per hole</span></div><div class="gbig" style="margin-top:8px"><b style="color:#fff;font-weight:900">${g.holes?fmtPM(g.sum-(g.par||0)):'—'}</b><span>overall +/− par</span></div></div>
     <div class="statgrid">
       <div class="stat">${nb(g.beers||0,2)}<span>Beers drank</span></div>
       <div class="stat">${nb(est,2)}<span>≈ Beers estimated</span></div>
@@ -3153,6 +3153,7 @@ function vGolfLobby(){
     ${isHost?`<button class="btn cta" data-act="start">${n<2?'Start Solo Round':'Tee Off'}</button>`:`<button class="btn cta" disabled>Waiting for @${esc(s.host)} to start…</button>`}
     <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
 }
+const fmtPM=n=>n===0?'E':(n>0?'+':'\u2212')+Math.abs(n);
 function vGolf(){
   const g=session.game, me=profile.username, act=g.players[g.turn], play=g.phase==='play', canCtl=ctl(g)&&play&&!ui.busy&&!ui.gpeeking;
   const view=(ctl(g)&&play)?act.name:(g.hands[me]?me:act.name), knocked=g.knock&&g.knock.by;
@@ -3172,10 +3173,10 @@ function vGolf(){
   const won=g.card.filter(c=>c.rows[me]&&c.rows[me].win).length;
   const gtot={}; g.players.forEach(p=>{ gtot[p.name]=g.card.reduce((a,h)=>a+((h.rows[p.name]||{}).score||0),0); });
   const sorted=Object.values(gtot).sort((a,b)=>a-b), place=sorted.indexOf(gtot[me])+1, ORD=['1st','2nd','3rd','4th'], PCL=['gold','silver','bronze','gray'];
-  const lh=g.card.length&&g.card[g.card.length-1].rows[me]?g.card[g.card.length-1]:null, lastS=lh?(lh.rows[me].score-lh.par===0?'E':(lh.rows[me].score-lh.par>0?'+':'−')+Math.abs(lh.rows[me].score-lh.par)):'—';
+  const pmTot=g.card.reduce((a,hh)=>a+(hh.rows[me]&&!hh.rows[me].left?hh.rows[me].score-hh.par:0),0), lastS=g.card.some(hh=>hh.rows[me])?`<span style="color:#fff;font-weight:900">${fmtPM(pmTot)}</span>`:'—';
   const gpanel=dry()?(g.players.some(p=>p.name===me)?`<div class="mepanel"><div class="mt"><span class="plc ${PCL[Math.min(place,4)-1]}">${ORD[Math.min(place,4)-1]}<small>of ${g.players.length}</small></span><span>THIS ROUND</span></div>
-    <div class="mg" style="grid-template-columns:repeat(2,1fr)"><div><b>${gtot[me]}</b><span>Total score</span></div><div><b>${lastS}</b><span>Last hole</span></div><div><b>${g.pars[g.hole]}</b><span>Par</span></div><div><b>${won}</b><span>Holes won</span></div></div></div>`:''):mp?`<div class="mepanel" data-act="beersheet" role="button"><div class="mt"><span>YOU · THIS ROUND</span><span class="mb">${glass(mp.count,13)}${fmtBeers(mp.count)}</span></div>
-    <div class="mg"><div><b>${lastS}</b><span>Last hole</span></div><div><b>${g.pars[g.hole]}</b><span>Par</span></div><div><b>${won}</b><span>Holes won</span></div>
+    <div class="mg" style="grid-template-columns:repeat(2,1fr)"><div><b>${lastS}</b><span>+/− par</span></div><div><b>${gtot[me]}</b><span>Total score</span></div><div><b>${g.pars[g.hole]}</b><span>Par</span></div><div><b>${won}</b><span>Holes won</span></div></div></div>`:''):mp?`<div class="mepanel" data-act="beersheet" role="button"><div class="mt"><span>YOU · THIS ROUND</span><span class="mb">${glass(mp.count,13)}${fmtBeers(mp.count)}</span></div>
+    <div class="mg"><div><b>${lastS}</b><span>+/− par</span></div><div><b>${g.pars[g.hole]}</b><span>Par</span></div><div><b>${won}</b><span>Holes won</span></div>
     <div><b>${Math.round(mp.nums||0)}</b><span>Counts</span></div><div><b>${(mp.beers||0).toFixed(2)}</b><span>Drank</span></div><div><b class="dif ${gdiff(mp)>0.005?'up':gdiff(mp)<-0.005?'dn':''}">${fmtDiff(gdiff(mp))}</b><span>vs estimate</span></div></div></div>`:'';
   const dr=canCtl&&!g.drawn, top=g.top;
   const table=`<div class="gtable">
@@ -4006,7 +4007,7 @@ function ovBody(d,compact){
   return `<div class="ovhero"><div class="eyebrow">OVERALL STATS</div>${compact?'':'<h2 class="d">Every game, one scoreboard</h2>'}${ovBeers(estAll,actAll)}${compact?'':'<p class="muted" style="margin:8px 0 0;font-size:12px">Estimated beers come from the counts you’ve done. Actual beers are the ones you log by tapping your name in a game. Variance is the difference.</p>'}</div>
   ${ovGame('dbx','Deathbox',SKULL.replace('width="84" height="84"','width="54" height="54"'),dEst,dAct,ovBig(st.correct+st.wrong?nb(st.correct/(st.correct+st.wrong)*100,1,'%'):'<b>—</b>','Accuracy',(st.correct+st.wrong)+' guesses'))}
   ${ovGame('cross','Death Cross',crossLogo().replace('class="twlogo"','width="54" height="34"'),kEst,(K.beers||0),ovBig((K.h||0)?nb((K.c||0)/K.h*100,1,'%'):'<b>—</b>','Accuracy',(K.h||0)+' guesses'))}
-  ${ovGame('golf','Golf',golfBall(),gEst,gAct,`<div class="ogrid3">${ovBig(avg===null?'<b>—</b>':nb(avg,1,''),'Avg score','per hole')}${ovBig(R9.low===null?'<b>—</b>':nb(R9.low,0,''),'Lowest round','9 holes')}${ovBig(R9.avg===null?'<b>—</b>':nb(R9.avg,1,''),'9-hole avg','round score')}</div>`)}
+  ${ovGame('golf','Golf',golfBall(),gEst,gAct,`<div class="ogrid3">${ovBig(avg===null?'<b>—</b>':`<b style="color:#fff;font-weight:900">${fmtPM(G.sum-(G.par||0))}</b>`,'Overall +/−','vs par')}${ovBig(R9.low===null?'<b>—</b>':nb(R9.low,0,''),'Lowest round','9 holes')}${ovBig(R9.avg===null?'<b>—</b>':nb(R9.avg,1,''),'9-hole avg','round score')}</div>`)}
   ${ovGame('tower','Tipsy Tower',towerFan(),tEst,(T.beers||0),ovBig(tAcc===null?'<b>—</b>':nb(tAcc,1,'%'),'Accuracy',(T.pulls||0)+' pulls · '+(T.falls||0)+' collapse'+((T.falls||0)===1?'':'s')))}
   ${ovGame('bus','Ride the Bus',busLogo(),bEst,(B.beers||0),ovBig(nb(B.won||0,0,''),'Times won','got off the bus'))}
   ${CS?ovGame('cards','Cards',`<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#ffc861" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="15" rx="2.5"/><path d="M9 3h10a2 2 0 012 2v12"/></svg>`,cEst,cAct,`<div class="ogrid3">${ovBig(nb(CS.played||0,0,''),'Cards played','this account')}${ovBig(nb(CS.recv||0,0,''),'Cards taken','hit by others')}${ovBig(CS.estTrk?nb((CS.actSec||0)/CS.estTrk*100,0,'%'):'<b>—</b>','Drank vs card','of the estimate')}</div><div class="ogrid2" style="margin-top:8px">${ovBig(nb(CS.estSec||0,0,'s'),'Estimated','seconds from cards')}${ovBig(nb(CS.actSec||0,0,'s'),'Actual','seconds you tracked')}</div>${Object.keys(CS.per||{}).length?`<div class="eyebrow" style="margin:12px 0 4px">By card</div>${Object.entries(CS.per).sort((a,b)=>b[1].recv-a[1].recv).slice(0,8).map(([id,v])=>`<div class="lvrow"><b style="min-width:110px">${esc(cardDef(id).name)}</b><span>${v.recv} taken · est ${v.est}s${v.trk?' · tracked '+v.act+'s vs '+v.estTrk+'s':''}</span></div>`).join('')}`:''}`):''}
