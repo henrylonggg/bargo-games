@@ -1513,10 +1513,10 @@ function badgesFor(name){
   if(!st && u && u.private && !isCreatorName(name) && !u.tag) return '';
   return tierPill(st,name);
 }
-function rankBadge(name){ const u=dbUser(name), r=name===profile.username?profile.br:(u&&u.br); if(!r) return ''; const X={1:['1st'],2:['2nd'],3:['3rd']}[r]||[r+'th'];
+function rankBadge(name){ const u=dbUser(name), r=name===profile.username?profile.br:(u&&u.br); if(!r) return ''; const X=[({1:'1st',2:'2nd',3:'3rd'})[r]||r+'th'];
   return `<div class="rkb r${r}" data-act="xplb" style="cursor:pointer" title="${X[0]} place"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>${X[0]}</div>`; }
 function tierPill(st,name){
-  const T=effTier(st,name), cur=T.cur, u0=dbUser(name), cb=rankBadge(name)+((u0&&u0.tag&&!isCreatorName(name))?tagBadge(u0.tag):'');
+  const T=effTier(st,name), cur=T.cur, u0=dbUser(name), cb=rankBadge(name);
   let pill='';
   const L=lvOf(name);
   if(!cur) pill = '';
@@ -1644,7 +1644,7 @@ function admRows(us){   // sorted by rarity (badge tier), highest first, then XP
   const tn=u=>{ const t=tierOfLv(u.lv||0).cur; return t?t.label:'Unranked'; };
   const srt=us.slice().sort((a,b)=>((b.lv||0)-(a.lv||0))||((b.xp||0)-(a.xp||0))||a.username.localeCompare(b.username)); let last=null, out='';
   srt.forEach(u=>{ const k=tn(u); if(k!==last){ last=k; const t=tierOfLv(u.lv||0).cur; out+=`<div class="eyebrow admtier" style="--tc:${t?t.t.c[1]:'#8a8a96'}">${esc(k.toUpperCase())} · ${srt.filter(x=>tn(x)===k).length}</div>`; }
-    out+=`<div class="lb" data-act="admview" data-n="${esc(u.username)}" style="cursor:pointer">${avatar(u.username,'sm')}<b class="grow">@${esc(u.username)}</b>${u.tag?tagBadge(u.tag):''}<span class="muted">${(u.xp||0).toLocaleString()} XP</span></div>`; });
+    out+=`<div class="lb" data-act="admview" data-n="${esc(u.username)}" style="cursor:pointer">${avatar(u.username,'sm')}<b class="grow">@${esc(u.username)}</b><span class="muted">${(u.xp||0).toLocaleString()} XP</span></div>`; });
   return out;
 }
 function vAdmin(){
@@ -2740,7 +2740,7 @@ const ACTIONS = {
     const head = cur ? `<div class="bdgwrap" style="--t1:${cur.t.n[0]};--t2:${cur.t.n[1]}">${badgeSvg(cur,150,'big',L)}</div><div class="tname" style="--t1:${cur.t.n[0]};--t2:${cur.t.n[1]}">${cur.label} · Level ${L}</div>`
                       : `<div class="bdgwrap" style="opacity:.45;filter:grayscale(1)">${badgeSvg(LADDER[0],130,'',L)}</div><div class="tname" style="--t1:#bbb;--t2:#777">Level ${L}</div>`;
     if(me) return lvpOpen();
-    if(!me) return modal(`<h2 class="d" style="text-align:center">@${esc(d.n)}</h2>${isCreatorName(d.n)?'<div style="display:flex;justify-content:center;margin-bottom:6px">'+creatorBadge(d.n)+'</div>':''}${head}<button class="btn" data-act="closemodal">Close</button>`);
+    if(!me) return modal(`<h2 class="d" style="text-align:center">@${esc(d.n)}</h2>${head}<button class="btn" data-act="closemodal">Close</button>`);
     const X=profile.level||{xp:0,L:1,cur:0,next:50}, pct=X.next?Math.max(0,Math.min(1,(X.xp-X.cur)/(X.next-X.cur))):1;
     const bar=`<div class="lvx big"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="muted" style="text-align:center;margin-bottom:10px"><b style="color:#fff">${X.xp.toLocaleString()}</b> XP${X.next?` · <b style="color:#fff">${(X.next-X.xp).toLocaleString()}</b> to level ${X.L+1}`:' · max level'}</div>`;
     const rows=[]; for(let M=Math.floor(X.L/5)*5+5,n=0;M<=100&&n<6;M+=5,n++){ const c=cardAtLv(M), t=LADDER.find(e=>e.min===M); rows.push(`<div class="lvrow"><b>Lv ${M}</b><span>${xpForLv(M).toLocaleString()} XP</span><em>${t?t.label+' badge + ':''}${c.name} card · ${usesAtLv(M)} uses</em></div>`); }
