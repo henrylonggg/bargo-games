@@ -57,6 +57,10 @@ const SPECIAL = [
   { id: 'wild',  name: 'Wild Card', target: 'other', once: true, text: 'Jackpot: pick a player to finish their drink and take 10 sips.' },
   { id: 'curse', name: 'Cursed Card', target: 'self', once: true, text: 'Bad luck. Play it on yourself: you take 3 sips.' }
 ];
+/* rarity: every card has one, with a matching color used on the tiles, the battle pass and the daily wheel */
+const RARITY = { common: { name: 'Common', col: '#aab4c8' }, rare: { name: 'Rare', col: '#3fa7ff' }, epic: { name: 'Epic', col: '#b45cff' }, legendary: { name: 'Legendary', col: '#ffb627' }, mythic: { name: 'Mythic', col: '#ff3d81' }, cursed: { name: 'Cursed', col: '#7fd94f' } };
+const RARE_IDS = ['pass', 'sip', 'dodge', 'reverse', 'finish'];
+const rarOf = id => id === 'wild' ? 'mythic' : id === 'curse' ? 'cursed' : BONUS.some(c => c.id === id) ? 'legendary' : MINOR.some(c => c.id === id) ? 'common' : RARE_IDS.includes(id) ? 'rare' : 'epic';
 const ALL = () => CATALOG.concat(BONUS, MINOR, SPECIAL);
 const cardAt = M => CATALOG[(M / 5 - 1) % CATALOG.length];
 function syncCards(u, level) {
@@ -84,4 +88,26 @@ function grantCard(u, id, uses) {              // add uses of a card to a player
   if (have) { have.left += uses; have.uses = Math.max(have.uses, uses); } else u.cards.push({ id, lvl: 0, uses, left: uses });
   if (!u.seenCards.includes(id)) u.seenCards.push(id);
 }
-module.exports = { MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, grantCard, minorUses, usesAt, cardAt, syncCards };
+
+/* card upgrades, paid for with coins. Tracks: power (the card's number), people hit, plays per game, extra uses. */
+const STAT = {
+  nibble: { l: 'Sips', u: 'sip', b: 1, s: 1 }, dabs: { l: 'Sips', u: 'sip', b: 2, s: 1 }, cheers: { l: 'Sips each', u: 'sip', b: 1, s: 1 }, lefty: { l: 'Off-hand sips', u: 'sip', b: 1, s: 1 },
+  toast: { l: 'Sips after the toast', u: 'sip', b: 1, s: 1 }, hush: { l: 'Turns silent', u: 'turn', b: 1, s: 1 }, point: { l: 'Sips', u: 'sip', b: 2, s: 1 }, spin: { l: 'Spins', u: 'spin', b: 3, s: 1 },
+  pass: { l: 'Turns sat out', u: 'turn', b: 1, s: 1 }, sip: { l: 'Sips', u: 'sip', b: 3, s: 1 }, dodge: { l: 'Sips', u: 'sip', b: 5, s: 1 }, reverse: { l: 'Bonus sips', u: 'sip', b: 0, s: 1 }, finish: { l: 'Bonus sips', u: 'sip', b: 0, s: 1 },
+  all: { l: 'Gulp length', u: 'sec', b: 3, s: 1 }, double: { l: 'Penalty multiplier', u: 'x', b: 2, s: 1 }, waterfall: { l: 'Waterfall length', u: 'sec', b: 5, s: 2 }, ghost: { l: 'Turns sat out', u: 'turn', b: 2, s: 1 }, takeover: { l: 'Penalties taken', u: 'pen', b: 2, s: 1 },
+  snipe: { l: 'Sips', u: 'sip', b: 7, s: 1 }, spotlight: { l: 'Penalty multiplier', u: 'x', b: 2, s: 1 }, bounty: { l: 'Sips', u: 'sip', b: 10, s: 2 }, nuke: { l: 'Bonus sips', u: 'sip', b: 5, s: 2 }, decree: { l: 'Chug length', u: 'sec', b: 5, s: 2 }, wild: { l: 'Bonus sips', u: 'sip', b: 10, s: 2 }
+};
+const POWER_MAX = 5, TARGET_MAX = 3, PLAYS_MAX = 3, USES_MAX = 12;
+const RMULT = { common: 1, rare: 1.5, epic: 2.5, legendary: 4, mythic: 6, cursed: 1 };      // higher rarity = pricier upgrades
+const upState = (u, id) => { if (!u.cardUp) u.cardUp = {}; return u.cardUp[id] || (u.cardUp[id] = { p: 0, t: 1, g: 1, ub: 0 }); };
+const upPeek = (u, id) => (u.cardUp && u.cardUp[id]) || { p: 0, t: 1, g: 1, ub: 0 };
+const amtOf = (id, p) => { const s = STAT[id]; return s ? s.b + s.s * p : null; };
+function upCost(id, track, st) {
+  const m = RMULT[rarOf(id)] || 1, d = ALL().find(x => x.id === id); if (!d || d.target === 'self') return null;
+  if (track === 'power') return STAT[id] && st.p < POWER_MAX ? Math.round(60 * m * (st.p + 1)) : null;
+  if (track === 'targets') return st.t < TARGET_MAX ? Math.round((st.t === 1 ? 250 : 600) * m) : null;
+  if (track === 'plays') return st.g < PLAYS_MAX ? Math.round((st.g === 1 ? 300 : 700) * m) : null;
+  if (track === 'uses') return (st.ub || 0) < USES_MAX ? Math.round(40 * m * (1 + (st.ub || 0) * 0.25)) : null;
+  return null;
+}
+module.exports = { STAT, RMULT, POWER_MAX, TARGET_MAX, PLAYS_MAX, USES_MAX, upState, upPeek, amtOf, upCost, RARITY, rarOf, MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, grantCard, minorUses, usesAt, cardAt, syncCards };

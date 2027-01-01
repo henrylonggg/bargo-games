@@ -15,31 +15,79 @@ const { Cross } = require('./cross.js');
 const Bots = require('./bots.js');
 const Lv = require('./cards.js');
 const CHEST_MS = 24 * 3600 * 1000;
-const chestReady = u => !u.chestAt || Date.now() - u.chestAt >= CHEST_MS;
-/* daily chest odds (per open): small XP is common, big XP / level-up / jackpot are rare, a bad card sneaks in */
-const CHEST = [
-  ['xp', 50, 3.5], ['xp', 100, 26], ['xp', 200, 20], ['xp', 500, 8], ['xp', 1000, 1.5],
-  ['minor', 0, 22], ['major', 0, 9], ['curse', 0, 6], ['levelup', 0, 2.5], ['wild', 0, 1.5]
-];
-function chestRoll() { let r = Math.random() * CHEST.reduce((a, c) => a + c[2], 0); for (const c of CHEST) { if ((r -= c[2]) < 0) return c; } return CHEST[1]; }
-function chestOpen(u) {
-  const roll = chestRoll(), real = realLv(u), out = { type: roll[0] };
-  if (roll[0] === 'xp') { u.xpBonus = (u.xpBonus || 0) + roll[1]; out.xp = roll[1]; }
-  else if (roll[0] === 'levelup') {
-    const xp = Lv.xpOf(u, gst, gxs), L = Lv.levelOf(xp);
-    if (L >= Lv.MAXL) { u.xpBonus = (u.xpBonus || 0) + 1000; out.type = 'xp'; out.xp = 1000; }
-    else { u.xpBonus = (u.xpBonus || 0) + (Lv.xpFor(L + 1) - xp); out.level = L + 1; }       // lands exactly on the next level with 0 XP into it
-  }
-  else if (roll[0] === 'minor') { const def = Lv.MINOR[Math.floor(Math.random() * Lv.MINOR.length)], n = Lv.minorUses(Math.max(3, real)); Lv.grantCard(u, def.id, n); out.card = def.id; out.uses = n; }
-  else if (roll[0] === 'major') { const def = Lv.CATALOG[Math.floor(Math.random() * Lv.CATALOG.length)], n = Lv.usesAt(Math.max(5, real)); Lv.grantCard(u, def.id, n); out.card = def.id; out.uses = n; }
-  else { Lv.grantCard(u, roll[0], 1); out.card = roll[0]; out.uses = 1; }
-  u.chestAt = Date.now(); return out;
+const WHEEL_START = +process.env.WHEEL_START_MS || Date.UTC(2027, 0, 2, 15, 0, 0);            // first official spin: Jan 2 2027, 10:00am US Eastern
+/* ---- free spins: welcome spins (5, or 10 for henry), tier spins (bronze 1 … legend 6), then one daily spin on a 24h ticker ---- */
+const TIER_AT = [5, 15, 30, 50, 75, 100];
+const spinGate = u => isCreator(u) || Date.now() >= WHEEL_START;          // everyone else waits for the official launch
+function syncSpins(u) {
+  if (!u.welcomeG) { u.welcomeG = 1; u.welcomeLeft = isCreator(u) ? 10 : 5; u.chestAt = 0; }
+  const n = TIER_AT.filter(l => realLv(u) >= l).length; u.tierSpinG = u.tierSpinG || 0;
+  while (u.tierSpinG < n) { u.tierSpinG++; u.bonusSpins = (u.bonusSpins || 0) + u.tierSpinG; }   // reaching tier n gives n spins
 }
-function giftTestCards(u) {             // the creator gets one of every card (5 uses each) once, for testing
-  if (!u || !isCreator(u) || u.testCards === 4) return; u.testCards = 4;
-  if (!Array.isArray(u.cards)) u.cards = [];
-  u.bonusG = Lv.BONUS.map(b => b.id);
-  Lv.ALL().forEach(def => { const have = u.cards.find(c => c.id === def.id); const n = def.once ? 1 : 5; if (have) { have.uses = n; have.left = n; } else u.cards.push({ id: def.id, lvl: 0, uses: n, left: n, ...(def.once ? { once: true } : {}) }); });
+const dailyNext = u => ((u.welcomeLeft || 0) > 0 || !u.chestAt) ? 0 : u.chestAt + CHEST_MS;   // the 24h ticker only starts once the welcome spins are used
+const dailyReady = u => (u.welcomeLeft || 0) === 0 && Date.now() >= dailyNext(u);
+function spinView(u) {
+  const gate = spinGate(u), w = gate ? (u.welcomeLeft || 0) : 0, bo = gate ? (u.bonusSpins || 0) : 0, d = gate && dailyReady(u) ? 1 : 0;
+  return { ready: w + bo + d > 0, welcome: w, bonus: bo, daily: d, total: w + bo + d, next: gate ? dailyNext(u) : WHEEL_START, start: WHEEL_START, test: isCreator(u) && Date.now() < WHEEL_START };
+}
+function useSpin(u) {
+  if ((u.welcomeLeft || 0) > 0) { u.welcomeLeft--; if (u.welcomeLeft === 0) u.chestAt = Date.now(); }   // the last welcome spin starts the 24h ticker
+  else if ((u.bonusSpins || 0) > 0) u.bonusSpins--;
+  else u.chestAt = Date.now();
+}
+/* ---- coins + XP boosters ---- */
+const baseXp = u => Lv.xpOf(u, gst, gxs) - (u.xpBonus || 0);
+const playCoins = u => Math.floor(Math.max(0, baseXp(u)) / 10);                  // playing earns coins automatically: 1 per 10 XP of play
+function coinsOf(u) { u.coinPeak = Math.max(u.coinPeak || 0, playCoins(u)); return Math.max(0, u.coinPeak + (u.coinBonus || 0) - (u.coinSpent || 0)); }
+function syncBoost(u) {                  // while a booster is active, XP earned from playing is multiplied (the extra goes into xpBonus)
+  const b = baseXp(u), now = Date.now(); let changed = false;
+  if (u.xpSeen === undefined) { u.xpSeen = b; u.xpSeenAt = now; return; }
+  const d = b - u.xpSeen;
+  if (d > 0 && u.boost && u.xpSeenAt < u.boost.until) { u.xpBonus = (u.xpBonus || 0) + Math.round(d * (u.boost.mult - 1)); changed = true; }
+  u.xpSeen = b; u.xpSeenAt = now; if (u.boost && now >= u.boost.until) { u.boost = null; changed = true; }
+  if (changed) save();
+}
+function addBoost(u, mult, hours) {
+  syncBoost(u); const now = Date.now(), ms = hours * 3600e3, cur = u.boost && u.boost.until > now ? u.boost : null;
+  if (!cur || mult > cur.mult) u.boost = { mult, until: now + ms }; else cur.until += ms;          // a weaker booster just adds time to the stronger one
+}
+const boostView = u => u.boost && u.boost.until > Date.now() ? { mult: u.boost.mult, until: u.boost.until } : null;
+/* coin shop */
+const SHOP = [{ id: 'spin1', name: '1 spin', desc: 'An instant extra spin of the wheel', cost: 250 }, { id: 'spin5', name: '5 spins', desc: 'Five extra spins, 250 coins cheaper', cost: 1000 },
+  { id: 'boost2', name: '2x XP booster', desc: 'Double XP from playing for 2 hours', cost: 600 }, { id: 'boost3', name: '3x XP booster', desc: 'Triple XP from playing for 2 hours', cost: 1500 }];
+/* daily wheel: 50 slots, odds = slots/50 */
+const SPIN_COINS = 50;                                                              // every spin also pays this automatically
+const WHEEL = [['xp100', 9], ['xp250', 5], ['xp500', 3], ['xp1000', 1], ['coin100', 5], ['coin250', 2], ['coin500', 1], ['boost2', 3], ['boost3', 1], ['levelup', 2], ['double', 1], ['common', 7], ['rare', 5], ['epic', 3], ['legendary', 2]];
+function wheelRoll(noDouble) { const pool = noDouble ? WHEEL.filter(w => w[0] !== 'double') : WHEEL; let r = Math.random() * pool.reduce((a, c) => a + c[1], 0); for (const c of pool) { if ((r -= c[1]) < 0) return c[0]; } return pool[0][0]; }
+function pickDef(list, taken) { const left = list.filter(c => !taken.includes(c.id)); const a = left.length ? left : list; return a[Math.floor(Math.random() * a.length)]; }
+function wheelGrant(u, type, mult) {       // returns a list of items; mult comes from Double tiles (each hit doubles again)
+  const real = realLv(u), taken = [];
+  if (type.startsWith('xp')) { const xp = +type.slice(2) * mult; u.xpBonus = (u.xpBonus || 0) + xp; return [{ type: 'xp', xp }]; }
+  if (type.startsWith('coin')) { const coins = +type.slice(4) * mult; u.coinBonus = (u.coinBonus || 0) + coins; return [{ type: 'coin', coins }]; }
+  if (type.startsWith('boost')) { const m = +type.slice(5), hours = Math.min(48, 2 * mult); addBoost(u, m, hours); return [{ type: 'boost', mult: m, hours }]; }
+  if (type === 'levelup') {
+    let gained = 0, extra = 0, L = 0;
+    for (let i = 0; i < mult; i++) { const xp = Lv.xpOf(u, gst, gxs); L = Lv.levelOf(xp); if (L >= Lv.MAXL) { extra += 1000; u.xpBonus = (u.xpBonus || 0) + 1000; } else { u.xpBonus = (u.xpBonus || 0) + (Lv.xpFor(L + 1) - xp); gained++; } }
+    const out = []; if (gained) out.push({ type: 'levelup', level: Lv.levelOf(Lv.xpOf(u, gst, gxs)), count: gained }); if (extra) out.push({ type: 'xp', xp: extra }); return out;
+  }
+  const out = [];
+  for (let i = 0; i < Math.min(mult, 12); i++) {                        // every Double hit doubles the number of cards too (up to 12)
+    if (type === 'common') { const d = pickDef(Lv.MINOR, taken), n = Lv.minorUses(Math.max(3, real)); taken.push(d.id); Lv.grantCard(u, d.id, n); out.push({ type, card: d.id, uses: n }); }
+    else if (type === 'rare' || type === 'epic') { const d = pickDef(Lv.CATALOG.filter(c => Lv.rarOf(c.id) === type), taken), n = Lv.usesAt(Math.max(5, real)); taken.push(d.id); Lv.grantCard(u, d.id, n); out.push({ type, card: d.id, uses: n }); }
+    else { const d = Math.random() < 0.1 ? Lv.SPECIAL.find(c => c.id === 'wild') : pickDef(Lv.BONUS, taken); taken.push(d.id); Lv.grantCard(u, d.id, 1); out.push({ type: d.id === 'wild' ? 'mythic' : 'legendary', card: d.id, uses: 1 }); }
+  }
+  return out;
+}
+function chestOpen(u) {
+  syncBoost(u);
+  const spins = []; let mult = 1, t;
+  for (;;) { t = wheelRoll(spins.length >= 8); spins.push(t); if (t !== 'double') break; mult *= 2; }   // Double can hit again and again
+  const items = wheelGrant(u, t, mult);
+  u.coinBonus = (u.coinBonus || 0) + SPIN_COINS;
+  return { spins, mult, items, bonus: SPIN_COINS };
+}
+function resetTestCards(u) {            // one-time clean slate: removes the test cards the creator was given earlier
+  if (!u || u.testCards !== 4) return; u.testCards = 5; u.cards = []; u.seenCards = []; u.minorG = []; u.bonusG = []; u.cardUp = {};
 }
 
 const PORT = +process.env.PORT || 3000;
@@ -136,13 +184,15 @@ function beerRank(u) {
 }
 const cosm = u => ({ creator: isCreator(u), badgePick: null, br: beerRank(u), tag: (!isCreator(u) && u.tag) ? String(u.tag) : null, ctext: isCreator(u) && u.creatorText ? String(u.creatorText) : null, pv: u.photo ? (u.photoV || 1) : 0, lv: shownLv(u) });
 const r9of = u => { const L = (u.glog || []).filter(e => e.kind === 'golf' && e.counted && e.gh === 9); return { n: L.length, low: L.length ? Math.min(...L.map(e => e.gs)) : null, avg: L.length ? L.reduce((a, e) => a + e.gs, 0) / L.length : null }; };
+const cardsPub = u => (u.cards || []).filter(c => c.left > 0).map(c => ({ id: c.id, left: c.left, uses: c.uses }));
 const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
-  : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u) }, cosm(u));
+  : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u), cards: cardsPub(u), seen: u.seenCards || [] }, cosm(u));
 function meView(u) {
+  syncSpins(u); syncBoost(u);
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
-  giftTestCards(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
-  return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: { ready: chestReady(u), next: (u.chestAt || 0) + CHEST_MS }, xpBonus: u.xpBonus || 0, username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
+  resetTestCards(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
+  return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boost: boostView(u), cardStat: Lv.STAT, cardUp: Object.fromEntries((u.seenCards || []).map(id => [id, Lv.upPeek(u, id)])), cardCost: Object.fromEntries((u.seenCards || []).map(id => { const st = Lv.upPeek(u, id); return [id, { power: Lv.upCost(id, 'power', st), targets: Lv.upCost(id, 'targets', st), plays: Lv.upCost(id, 'plays', st), uses: Lv.upCost(id, 'uses', st) }]; })), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -367,9 +417,27 @@ async function api(req, res, url) {
   if (!me) return fail(res, 401, 'Signed out');
 
   if (p === '/chest/open') {
-    if (!chestReady(me)) return fail(res, 400, 'Your gift isn’t ready yet.');
-    const out = chestOpen(me); save();
+    syncSpins(me); if (!spinView(me).ready) return fail(res, 400, 'No spins ready right now.');
+    const out = chestOpen(me); useSpin(me); save();
     return send(res, 200, { reward: out, me: meView(me) });
+  }
+  if (p === '/shop/buy') {
+    const it = SHOP.find(x => x.id === String(b.item || '')); if (!it) return fail(res, 400, 'Unknown item.');
+    if (coinsOf(me) < it.cost) return fail(res, 400, 'Not enough coins.');
+    me.coinSpent = (me.coinSpent || 0) + it.cost;
+    if (it.id === 'spin1') me.bonusSpins = (me.bonusSpins || 0) + 1; else if (it.id === 'spin5') me.bonusSpins = (me.bonusSpins || 0) + 5; else addBoost(me, it.id === 'boost3' ? 3 : 2, 2);
+    save(); return send(res, 200, { me: meView(me), bought: it.id });
+  }
+  if (p === '/card/upgrade') {
+    const id = String(b.id || ''), track = String(b.track || ''), def = Lv.ALL().find(c => c.id === id);
+    if (!def || !(me.seenCards || []).includes(id)) return fail(res, 400, 'Discover that card first.');
+    if (def.target === 'self') return fail(res, 400, 'Cursed cards can’t be upgraded.');
+    const st = Lv.upState(me, id), cost = Lv.upCost(id, track, st);
+    if (cost == null) return fail(res, 400, 'That upgrade is already maxed out.');
+    if (coinsOf(me) < cost) return fail(res, 400, 'Not enough coins.');
+    me.coinSpent = (me.coinSpent || 0) + cost;
+    if (track === 'power') st.p++; else if (track === 'targets') st.t++; else if (track === 'plays') st.g++; else if (track === 'uses') { st.ub = (st.ub || 0) + 1; Lv.grantCard(me, id, 1); }
+    save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/leaderboard') {              // top 10 by total XP, plus the asker's own row and true rank
     const all = Object.values(DB.users).map(x => ({ x, xp: Lv.xpOf(x, gst, gxs) })).sort((a, b) => (b.xp - a.xp) || ((a.x.created || 0) - (b.x.created || 0)));
@@ -384,7 +452,7 @@ async function api(req, res, url) {
     const t = user(String(b.u || '').trim());
     if (!t) return fail(res, 404, 'No such user.');
     if (p === '/admin/profile') {            // full profile + stats of any account, for the creator
-      return send(res, 200, { user: Object.assign({ username: t.username, avaColor: t.avaColor || null, private: false, stats: t.stats, golf: gst(t), gx: gxs(t), r9: r9of(t), xp: Lv.xpOf(t, gst, gxs) }, cosm(t)) });
+      return send(res, 200, { user: Object.assign({ username: t.username, avaColor: t.avaColor || null, private: false, stats: t.stats, golf: gst(t), gx: gxs(t), r9: r9of(t), xp: Lv.xpOf(t, gst, gxs), cards: cardsPub(t), seen: t.seenCards || [] }, cosm(t)) });
     }
     if (p === '/admin/reset') {
       if (isCreator(t)) return fail(res, 400, 'That’s your own account.');
@@ -428,7 +496,7 @@ async function api(req, res, url) {
     // Only the creator account may hand-pick which badge is shown (null = automatic, -1 = none, 0..14 = a specific tier).
     if (isCreator(me) && 'lvPick' in b) me.lvPick = (b.lvPick === null) ? null : (Number.isInteger(b.lvPick) && b.lvPick >= 1 && b.lvPick <= Lv.MAXL ? b.lvPick : me.lvPick);
     me.badgePick = null;
-    if (isCreator(me) && b.chestReset === true) me.chestAt = 0;
+    if (isCreator(me) && b.chestReset === true) { me.welcomeLeft = 10; me.chestAt = 0; }
     if ('photo' in b) {
       if (b.photo === null) { me.photo = null; me.photoV = 0; }
       else if (typeof b.photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(b.photo) && b.photo.length <= 24000) { me.photo = b.photo; me.photoV = (me.photoV || 0) + 1; }
@@ -480,16 +548,21 @@ async function api(req, res, url) {
     const r = me.room && DB.rooms[me.room], g = r && r.game;
     if (!g || g.over) return fail(res, 400, 'Cards can only be played during a game.');
     if (r.opts && r.opts.noDrink) return fail(res, 400, 'Cards are for games with drinking on.');
-    giftTestCards(me); const L = realLv(me); Lv.syncCards(me, L);
+    resetTestCards(me); const L = realLv(me); Lv.syncCards(me, L);
     const card = (me.cards || []).find(c => c.id === String(b.id)), def = Lv.ALL().find(c => c.id === String(b.id));
     if (!card || !def || card.left < 1) return fail(res, 400, 'You don’t have that card.');
     g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
     r.cardUse = r.cardUse || {}; const used = (r.cardUse[g.gid] = r.cardUse[g.gid] || {}), mine = (used[me.username] = used[me.username] || []);
-    if (mine.includes(def.id)) return fail(res, 400, 'Each card can only be played once per game.');
+    const up = Lv.upState(me, def.id), timesUsed = mine.filter(x => x === def.id).length;
+    if (timesUsed >= up.g) return fail(res, 400, up.g > 1 ? 'You’ve used that card ' + timesUsed + ' times this game already.' : 'Each card can only be played once per game.');
     if (r.players.length < 2) return fail(res, 400, 'Cards only work in multiplayer games.');
-    const target = def.target === 'self' ? me.username : String(b.target || ''); if (!r.players.some(p => p.name === target) || (def.target !== 'self' && target === me.username)) return fail(res, 400, 'Pick another player.');
+    let targets;
+    if (def.target === 'self') targets = [me.username];
+    else { targets = [...new Set((Array.isArray(b.targets) ? b.targets : [b.target]).map(x => String(x || '')).filter(Boolean))];
+      if (!targets.length || targets.length > up.t || targets.some(n => n === me.username || !r.players.some(p => p.name === n))) return fail(res, 400, up.t > 1 ? 'Pick up to ' + up.t + ' other players.' : 'Pick another player.'); }
     mine.push(def.id); card.left--; if (card.left <= 0) me.cards = me.cards.filter(c => c !== card);
-    r.cardSeq = (r.cardSeq || 0) + 1; r.cardEv = { seq: r.cardSeq, by: me.username, id: def.id, target };
+    const av = Lv.amtOf(def.id, up.p), st = Lv.STAT[def.id];
+    r.cardSeq = (r.cardSeq || 0) + 1; r.cardEv = { seq: r.cardSeq, by: me.username, id: def.id, target: targets[0], targets, amt: st ? { v: av, l: st.l, u: st.u } : null };
     touch(r); save(); return send(res, 200, { me: meView(me), room: roomView(r, me.username) });
   }
   if (p === '/game/manual') {               // edit the manual beers of one logged game (the only thing a log entry lets you change)
