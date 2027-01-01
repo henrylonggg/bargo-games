@@ -1,6 +1,6 @@
 'use strict';
 /* Levels, XP and specialty cards. XP is worked out from the player's stats, so it is always consistent with them. */
-const MAXL = 100;
+const MAXL = 75;
 const xpFor = L => L <= 1 ? 0 : Math.round(50 * Math.pow(L - 1, 1.5));          // total XP needed to reach level L  (L5 = 400, L15 = 2,930, L30 = 7,560, L50 = 17,200, L100 = 49,300)
 const levelOf = xp => { let L = 1; while (L < MAXL && xp >= xpFor(L + 1)) L++; return L; };
 function xpOf(u, gst, gxs) {
@@ -15,7 +15,7 @@ function xpOf(u, gst, gxs) {
   xp += r(P.solo.h) + r(P.multi.h) + 8 * (r(P.solo.w) + r(P.multi.w));             // poker hands, poker wins
   xp += 25 * r(x.bus.won) + r(x.tower.pulls);               // rides finished, tower pulls
   xp += r(u.xpBonus);                                       // daily-chest XP and level-ups
-  return Math.floor(xp);
+  return Math.max(0, Math.floor(xp - (+u.xpBase || 0)));
 }
 /* one card every 5 levels. Every penalty is counted in REAL SECONDS of drinking (games are customizable, so sips would mean different things).
    {s} in a text is replaced by the card's seconds at the holder's upgrade level. */
@@ -31,15 +31,19 @@ const CATALOG = [
   { id: 'ghost',   name: 'Ghost',          target: 'other', sec: 6,  text: 'Pick a player to sit out the next two turns and drink for {s} seconds.' },
   { id: 'takeover', name: 'Takeover',      target: 'other', sec: 6,  text: 'Pick a player to drink your next two penalties, plus {s} seconds now.' }
 ];
-/* one-time bonus cards, one between each pair of badge tiers (bronze 5 · silver 15 · gold 30 · platinum 50 · diamond 75 · legend 100) */
+/* one-time bonus cards, one between each pair of badge tiers (bronze 5 · silver 15 · gold 30 · platinum 45 · diamond 60 · legend 75 = MAX) */
 const BONUS = [
   { id: 'snipe',   lvl: 12, name: 'Snipe',         target: 'other', sec: 12, text: 'Pick a player to drink for {s} seconds.' },
   { id: 'spotlight', lvl: 22, name: 'Spotlight',   target: 'other', sec: 10, text: 'Pick a player to take their next penalty twice, plus {s} seconds now.' },
   { id: 'mate',    lvl: 32, name: 'Mate',          target: 'other', sec: 0,  text: 'Pick a player to be your mate for the whole game: when one of you drinks, the other drinks too.' },
   { id: 'bounty',  lvl: 42, name: 'Bounty',        target: 'other', sec: 15, text: 'Pick a player to drink for {s} seconds.' },
   { id: 'nuke',    lvl: 62, name: 'Nuke',          target: 'other', sec: 55, text: 'Pick a player to finish their beer and keep going, about {s} seconds in all.' },
-  { id: 'decree',  lvl: 87, name: 'Royal Decree',  target: 'other', sec: 15, text: 'Pick a player to chug with no breaks for {s} seconds.' }
+  { id: 'decree',  lvl: 72, name: 'Royal Decree',  target: 'other', sec: 15, text: 'Pick a player to chug with no breaks for {s} seconds.' },
+  /* Season 2 additions (only from Feb 1, 2027) */
+  { id: 'blackout', lvl: 17, s: 2, name: 'Blackout', target: 'other', sec: 18, text: 'Pick a player to drink for {s} seconds with their eyes closed.' },
+  { id: 'encore',  lvl: 52, s: 2, name: 'Encore',  target: 'other', sec: 14, text: 'Pick a player to repeat their last penalty, plus {s} seconds.' }
 ];
+const bonusFor = season => BONUS.filter(b => !b.s || b.s <= (season || 1));
 /* cards start with uses by rarity: common 1 · rare 2 · epic 3 · legendary 4 · mythic 4 · cursed 3. Every upgrade adds one more use. */
 const START_USES = { common: 1, rare: 2, epic: 3, legendary: 4, mythic: 4, cursed: 3 };
 const startUses = id => START_USES[rarOf(id)] || 3;
@@ -73,9 +77,9 @@ function syncCards(u, level) {
   const done = u.cardsG || 0;
   for (let M = done + 5; M <= level; M += 5) { give(cardAt(M).id, M); u.cardsG = M; }
   if (!Array.isArray(u.seenCards)) u.seenCards = [];
-  for (let L = (Number.isInteger(u.minorG) ? u.minorG : -2) + 5; L <= Math.min(level, 98); L += 5) { give(minorAt(L).id, L, { minor: true }); u.minorG = L; }
+  for (let L = (Number.isInteger(u.minorG) ? u.minorG : -2) + 5; L <= Math.min(level, 73); L += 5) { give(minorAt(L).id, L, { minor: true }); u.minorG = L; }
   if (!Array.isArray(u.bonusG)) u.bonusG = [];
-  BONUS.forEach(b => { if (level >= b.lvl && !u.bonusG.includes(b.id)) { u.bonusG.push(b.id); if (!u.cards.some(c => c.id === b.id) && !(u.seenCards || []).includes(b.id)) give(b.id, b.lvl); } });
+  bonusFor(u.season || 1).forEach(b => { if (level >= b.lvl && !u.bonusG.includes(b.id)) { u.bonusG.push(b.id); if (!u.cards.some(c => c.id === b.id) && !(u.seenCards || []).includes(b.id)) give(b.id, b.lvl); } });
   u.cards.forEach(c => { if (!u.seenCards.includes(c.id)) u.seenCards.push(c.id); });
   return u.cards;
 }
@@ -112,8 +116,9 @@ function lineOf(id, by, ts, lvl) {
     nibble: `${t} drinks for ${s} seconds.`, dabs: `${t} drinks for ${s} seconds.`, cheers: `${b} and ${t} both drink for ${s} seconds!`, lefty: `${t} drinks ${s} seconds with their off hand!`,
     toast: `${t} gives a toast, then drinks for ${s} seconds!`, hush: `${t} can’t talk until their next turn, or drinks for ${s} seconds!`, point: `${t} drinks for ${s} seconds, then picks someone for a shorter one!`,
     spin: `${t} spins three times, then drinks for ${s} seconds!`, wild: `JACKPOT! ${t} finishes their beer and keeps going, about ${s} seconds!`,
+    blackout: `${t} drinks for ${s} seconds with their eyes closed!`, encore: `${t} repeats their last penalty, plus ${s} seconds!`,
     asshole: `ASSHOLE! ${b} made everyone finish a full beer!`, curse: `Cursed! ${t} drinks for ${s} seconds!`
   };
   return L[id] || `${t} drinks for ${s} seconds!`;
 }
-module.exports = { MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, RARITY, rarOf, cardAt, syncCards, grantCard, startUses, usesAt, minorUses, LV_MAX, UP_UNITS, canUp, lvOfCard, upCost, buyCost, secOf, targetsOf, textOf, lineOf, defOf };
+module.exports = { bonusFor, MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, RARITY, rarOf, cardAt, syncCards, grantCard, startUses, usesAt, minorUses, LV_MAX, UP_UNITS, canUp, lvOfCard, upCost, buyCost, secOf, targetsOf, textOf, lineOf, defOf };
