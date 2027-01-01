@@ -1058,6 +1058,7 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .bstcd{margin:14px auto 0;padding:12px;border-radius:16px;border:2px solid var(--bc);background:color-mix(in srgb,var(--bc) 14%,#10041a);max-width:240px}.bstcd em{display:block;font-style:normal;font-size:10px;letter-spacing:.24em;font-weight:800;color:var(--bc)}.bstcd b{font-family:var(--disp);font-size:34px}
 #boostdot{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 104px);z-index:70;width:50px;height:50px;border-radius:50%;border:3px solid var(--bc);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--bc) 55%,#fff),var(--bc) 55%,color-mix(in srgb,var(--bc) 50%,#000));color:#fff;font-family:var(--disp);font-size:15px;box-shadow:0 0 18px var(--bc),0 4px 10px rgba(0,0,0,.5);animation:bdp 1.6s ease-in-out infinite alternate;text-shadow:0 1px 0 rgba(0,0,0,.5)}@keyframes bdp{from{box-shadow:0 0 8px var(--bc),0 4px 10px rgba(0,0,0,.5)}to{box-shadow:0 0 24px var(--bc),0 0 40px color-mix(in srgb,var(--bc) 40%,transparent),0 4px 10px rgba(0,0,0,.5)}}
 .ctabs{display:flex;gap:6px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:12px}.ctabs button{flex:1;padding:10px;border-radius:11px;border:0;background:transparent;color:var(--mute);font-weight:800;letter-spacing:.06em;font-size:13px}.ctabs button.on{background:linear-gradient(180deg,#ff5a52,#c8232f);color:#fff;box-shadow:0 4px 12px rgba(200,35,47,.4)}.mrow.lock{opacity:.45}
+.cgsec{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 4px;font-family:var(--disp);font-size:18px}.cgsec em{font-style:normal;font-size:12px;color:var(--mute);font-family:inherit}
 </style>
 </head>
 <body>
@@ -1776,9 +1777,11 @@ function colTile(c,all,own,seen,tap){
 }
 function rarKey(){ return `<div class="rarkey">${['common','rare','epic','legendary','mythic','cursed'].map(k=>`<span style="--cc:${RAR[k].c}"><i></i>${RAR[k].n}</span>`).join('')}</div>`; }
 function colGroups(own,seen,tap){
-  const all=profile.cardAll||[], by=r=>all.filter(c=>(c.rar||rarOfId(c.id))===r);
-  const grp=(title,sub,list,col)=>list.length?`<div class="cgh" style="--cc:${col}"><b>${title}</b><span>${sub}</span></div><div class="cgrid">${list.map(c=>colTile(c,all,own,seen,tap)).join('')}</div>`:'';
-  return grp('Common','Between every pair of big cards',by('common'),RAR.common.c)+grp('Rare','Levels 5 to 25',by('rare'),RAR.rare.c)+grp('Epic','Levels 30 to 50, then repeating',by('epic'),RAR.epic.c)+grp('Legendary','One time only · between badge tiers',by('legendary'),RAR.legendary.c)+grp('Mythic and cursed','Only from chests',by('mythic').concat(by('cursed')),RAR.mythic.c);
+  const all=profile.cardAll||[], ORD=['common','rare','epic','legendary','mythic','cursed'], rk=c=>c.rar||rarOfId(c.id);
+  const sort=l=>l.slice().sort((a,b)=>ORD.indexOf(rk(a))-ORD.indexOf(rk(b)));
+  const has=c=>own[c.id]&&own[c.id].left>0;
+  const sec=(title,list)=>{ if(!list.length) return ''; let out=`<div class="cgsec">${title}<em>${list.length}</em></div>`; ORD.forEach(r=>{ const l=list.filter(c=>rk(c)===r); if(l.length) out+=`<div class="cgh" style="--cc:${RAR[r].c}"><b>${RAR[r].n}</b></div><div class="cgrid">${l.map(c=>colTile(c,all,own,seen,tap)).join('')}</div>`; }); return out; };
+  return sec('Your cards',sort(all.filter(has)))+sec('Still hidden',sort(all.filter(c=>!has(c))));
 }
 function multView(){
   const ms=profile.mults||[], b=profile.boost&&profile.boost.until>Date.now()?profile.boost:null;
