@@ -2069,7 +2069,7 @@ const ACTIONS = {
     const st=profile.stats, col=profile.avaColor||'#ff2e4d';
     modal(`<h2 class="d">Your profile</h2>
       <div class="row" style="gap:14px;align-items:center"><div id="pavprev" class="ava" style="width:64px;height:64px;font-size:28px;${avaStyle(profile.username)}">${(dbUser(profile.username)||{}).pv?'':esc(profile.username[0]||'?')}</div><div class="nmcol"><b style="font-size:18px">@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div>${lvChip(profile.username)}</div>
-      ${beerCard(Object.assign({beers:0},profile.stats),true,null,true)}
+      <div class="glass p">${(()=>{const t=ovTotals({stats:profile.stats,golf:profile.golf,gx:profile.gx});return ovBeers(t.est,t.act);})()}</div>
       <div class="eyebrow" style="margin-top:6px">Profile photo</div>
       <div class="row" style="gap:8px"><label class="btn sm grow" style="text-align:center;cursor:pointer">Upload photo<input id="pavfile" type="file" accept="image/*" hidden></label>${(dbUser(profile.username)||{}).pv?'<button class="btn ghost sm" data-act="rmphoto">Remove</button>':''}</div>
       <div class="eyebrow" style="margin-top:6px">Picture color</div>
@@ -2151,7 +2151,7 @@ const ACTIONS = {
   async rmphoto(){ const r=await api('POST','/profile',{photo:null}); if(r.me){ applyMe(r.me); toast('Photo removed'); render(); ACTIONS.profile(); } },
   async savectext(){ const el=$('#ctxt'), v=el?el.value:''; const r=await api('POST','/profile',{creatorText:v}); if(r.me){ applyMe(r.me); toast(v.trim()?'Badge text saved':'Badge reset to Creator'); render(); ACTIONS.profile(); } else toast(r.error||'Couldn’t save'); },
   friend(d){ const u=dbUser(d.n); if(!u||!u.stats){ toast('@'+d.n+' keeps their stats private'); return; }
-    modal(`<div class="row" style="gap:12px;align-items:center;margin-bottom:10px">${avatar(u.username,'lg')}<div class="nmcol"><b style="font-size:18px">@${esc(u.username)}</b>${tierPill(u.stats,u.username)}</div>${lvChip(u.username)}</div>${u.stats?beerCard(Object.assign({beers:0},u.stats),true,null,true):''}${ovBody({stats:u.stats,golf:u.golf,gx:u.gx,r9:u.r9},true)}<button class="btn ghost" data-act="unfriend" data-n="${esc(u.username)}" style="margin-top:12px">Remove friend</button><button class="btn" data-act="closemodal">Close</button>`); }
+    modal(`<div class="row" style="gap:12px;align-items:center;margin-bottom:10px">${avatar(u.username,'lg')}<div class="nmcol"><b style="font-size:18px">@${esc(u.username)}</b>${tierPill(u.stats,u.username)}</div>${lvChip(u.username)}</div>${u.stats?`<div class="glass p">${(()=>{const t=ovTotals({stats:u.stats,golf:u.golf,gx:u.gx});return ovBeers(t.est,t.act);})()}</div>`:''}${ovBody({stats:u.stats,golf:u.golf,gx:u.gx,r9:u.r9},true)}<button class="btn ghost" data-act="unfriend" data-n="${esc(u.username)}" style="margin-top:12px">Remove friend</button><button class="btn" data-act="closemodal">Close</button>`); }
 };
 function dispatch(e){
   const t=e.target.closest('[data-act]'); if(!t) return;
@@ -2954,6 +2954,11 @@ function lgModal(e){
     <div class="err" id="lg_err"></div><button class="btn cta" data-act="logsave" data-id="${esc(e.id)}">Save</button>`}
     <button class="btn ghost" data-act="closemodal">${k==='tower'?'Close':'Cancel'}</button>
     <button class="btn ghost" data-act="logdelask" data-id="${esc(e.id)}" style="color:#ff4d68;border-color:#ff4d6866;margin-top:8px">Delete this record</button>`);
+}
+function ovTotals(d){
+  const st=d.stats, G=d.golf||{}, X=d.gx||{}, T=X.tower||{}, B=X.bus||{}, P=X.poker||{}, K=X.cross||{}, C=COUNTS_PER_BEER;
+  const est=Math.max(0,((st.count||0)-(G.count||0))/C)+((G.count||0)+(T.count||0)+(B.count||0)+(P.count||0)+(K.count||0))/C;
+  return {est,act:st.beers||0};
 }
 function ovBody(d,compact){
   const st=d.stats, G=d.golf||{holes:0,sum:0,count:0,beers:0}, X=d.gx||{}, T=X.tower||{}, B=X.bus||{}, P=X.poker||{solo:{},multi:{}}, K=X.cross||{}, C=COUNTS_PER_BEER, R9=d.r9||{n:0,low:null,avg:null};
