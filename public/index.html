@@ -2723,8 +2723,9 @@ async function poll(){
         if(r.status===404){ if(session){ session=null; ui.selected=null; ui.busy=false; ui.counting=false; clearOv(); modal(); toast(r.error&&r.error!=='gone'?r.error:'That room was closed'); } profile.room=null; softRender(); }
         else if(r.room) onRoomUpdate(r.room);
       }
+      if(typeof r.on==='number'){ if(ui.objN!==undefined&&r.on>ui.objN){ ui.objN=r.on; api('GET','/me').then(m=>{ if(m.me&&applyMe(m.me)) softRender(); }); } else if(ui.objN===undefined||r.on<ui.objN) ui.objN=r.on; }
     }
-    if(meTick%((session&&session.game)?2:3)===0){ const m=await api('GET','/me'); if(ui.mut===0&&m.me&&applyMe(m.me)) softRender(); }
+    if(meTick%3===0){ const m=await api('GET','/me'); if(ui.mut===0&&m.me&&applyMe(m.me)) softRender(); }
   } finally{ pollBusy=false; }
 }
 const evq=[]; let evRun=false;

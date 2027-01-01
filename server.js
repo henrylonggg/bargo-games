@@ -1173,8 +1173,9 @@ async function api(req, res, url) {
   if (!r) { if (p.startsWith('/room')) { const note = me.notice; me.notice = null; if (note) save(); return fail(res, 404, note || 'gone'); } return fail(res, 404, 'Not found'); }
   if (p === '/room') {
     pruneCard(r); if (r.game && r.tokenOn && r.tokenOn[me.username]) syncBoost(me);
-    if (+q.get('v') === r.v) return send(res, 200, { same: true });
-    return send(res, 200, { room: roomView(r, me.username) });
+    const on = objView(me).weeks.reduce((a, w) => a + (w.items || []).filter(i => i.cur >= i.target).length, 0);
+    if (+q.get('v') === r.v) return send(res, 200, { same: true, on });
+    return send(res, 200, { room: roomView(r, me.username), on });
   }
   const host = () => r.host === me.username;
   pruneCard(r); if (r.cardPending && ['/room/guess', '/room/keep', '/room/countdone', '/room/cross', '/room/poker', '/room/bus', '/room/tower', '/room/golf', '/room/start', '/room/again'].includes(p)) return fail(res, 423, 'Waiting for a card penalty to finish.');
