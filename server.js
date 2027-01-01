@@ -650,9 +650,13 @@ async function api(req, res, url) {
     tot.boost = tot.boosts[0] || null; save(); return send(res, 200, { reward: tot, me: meView(me) });
   }
   if (p === '/premium/buy') {
-    if (hasPremium(me)) return fail(res, 400, 'You already have premium.');
-    if (coinsOf(me) < 15000) return fail(res, 400, 'You need 15,000 gems.');
-    me.coinSpent = (me.coinSpent || 0) + 15000; me.premium = true; me.premG2 = 0; passSync(me); save(); return send(res, 200, { me: meView(me) });
+    const skip = !!b.skip, cost = skip ? 25000 : 15000, have = hasPremium(me);
+    if (have && !skip) return fail(res, 400, 'You already have premium.');
+    if (skip && realLv(me) >= 75) return fail(res, 400, 'You are already at the top level.');
+    if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' gems.');
+    me.coinSpent = (me.coinSpent || 0) + cost; if (!have) { me.premium = true; me.premG2 = 0; }
+    if (skip) { const to = Math.min(75, realLv(me) + 15); me.xpBonus = (me.xpBonus || 0) + Math.max(0, Lv.xpFor(to) - Lv.xpOf(me, gst, gxs)); }
+    passSync(me); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/pchest/open') {
     const tier = String(b.tier || ''), T = CHEST_TIERS.find(t => t.id === tier); passSync(me); const have = (me.pq || {})[tier] || 0; if (!T || have < 1) return fail(res, 400, 'No chests of that kind.');
