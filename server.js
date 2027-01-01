@@ -76,6 +76,13 @@ function redoCreatorChests(u) {          // one-time, creator only: take back ev
   u.cards = []; u.seenCards = []; u.cardsG = 0; u.minorG = undefined; u.bonusG = []; u.cardLv = {}; u.cardLast = {};           // level cards come back on their own
   u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = 0; u.chestTier = undefined;
 }
+function redoCreatorChests2(u) {         // one-time, creator only: take back everything again and recompute level gems with the new schedule
+  if (!isCreator(u) || u.chestRedo2) return; u.chestRedo2 = 1;
+  u.xpBonus = 0; u.xpSeen = undefined; u.boost = null; u.boostInv = []; u.multUp = {};
+  u.coinBonus = 0; u.coinSpent = 0; u.lvCoinPeak = 0; u.coinOffset = -(u.coinPeak || 0);
+  u.cards = []; u.seenCards = []; u.cardsG = 0; u.minorG = undefined; u.bonusG = []; u.cardLv = {}; u.cardLast = {};
+  u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = 0; u.chestTier = undefined;
+}
 function welcomeToThree(u) {              // one-time: welcome chests are 3 for everyone; the 24h clock starts when the 3rd is opened
   if (u.welcome3) return; u.welcome3 = 1; if ((u.welcomeLeft || 0) > 3) u.welcomeLeft = 3;
 }
@@ -98,14 +105,15 @@ function useSpin(u) {
 /* ---- coins + XP boosters ---- */
 const baseXp = u => Lv.xpOf(u, gst, gxs) - (u.xpBonus || 0);
 const playCoins = u => Math.floor(Math.max(0, baseXp(u)) / 10);                  // playing earns coins automatically: 1 per 10 XP of play
-function levelCoins(u) { let t = 0; const L = realLv(u); for (let i = 2; i <= L; i++) t += i % 5 === 0 ? 100 : 25; return t; }          // every level pays 25 gems, every 5th pays 100
+const levelGem = i => { const f = i % 5 === 0; return i <= 15 ? (f ? 75 : 25) : i <= 30 ? (f ? 150 : 50) : i <= 50 ? (f ? 300 : 75) : (f ? 500 : 125); };      // gems paid for reaching level i (from level 2)
+function levelCoins(u) { let t = 0; const L = realLv(u); for (let i = 2; i <= L; i++) t += levelGem(i); return t; }          // every level pays 25 gems, every 5th pays 100
 function coinsOf(u) { u.coinPeak = Math.max(u.coinPeak || 0, playCoins(u)); u.lvCoinPeak = Math.max(u.lvCoinPeak || 0, levelCoins(u)); return Math.max(0, u.coinPeak + u.lvCoinPeak + (u.coinBonus || 0) - (u.coinSpent || 0) + (u.coinOffset || 0)); }
-const lvMult = L => L < 4 ? 1 : Math.round((1.15 + Math.min(19, Math.floor((L + 1) / 5) - 1) * (5 - 1.15) / 19) * 100) / 100;     // levels 4, 9, 14 ... 99: 1.15x rising evenly to 5x
+const tokenAts = Array.from({ length: 20 }, (_, k) => 4 + 5 * k), lvMult = L => L < 4 ? 1 : Math.round((1.15 + Math.min(19, Math.floor((L + 1) / 5) - 1) * (5 - 1.15) / 19) * 100) / 100;     // levels 4, 9, 14 ... 99: 1.15x rising evenly to 5x
 function syncBoost(u) {                  // while a booster is active, XP earned from playing is multiplied (the extra goes into xpBonus)
   const b = baseXp(u), now = Date.now(); let changed = false;
   if (u.xpSeen === undefined) { u.xpSeen = b; u.xpSeenAt = now; return; }
   const d = b - u.xpSeen;
-  const pm = lvMult(realLv(u)) * (u.boost && u.xpSeenAt < u.boost.until ? u.boost.mult : 1);
+  const rm = u.room && DB.rooms[u.room], tk = rm && rm.game && rm.tokenOn && rm.tokenOn[u.username] || 1, pm = tk * (u.boost && u.xpSeenAt < u.boost.until ? u.boost.mult : 1);
   if (d > 0 && pm > 1) { u.xpBonus = (u.xpBonus || 0) + Math.round(d * (pm - 1)); changed = true; }
   u.xpSeen = b; u.xpSeenAt = now; if (u.boost && now >= u.boost.until) { u.boost = null; changed = true; }
   if (changed) save();
@@ -298,10 +306,10 @@ const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u), cards: cardsPub(u), seen: u.seenCards || [] }, cosm(u));
 function meView(u) {
-  resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } freshStart(u); syncSpins(u); freshStart3(u); lvPay(u); redoCreatorChests(u); syncBoost(u);
+  resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } freshStart(u); syncSpins(u); freshStart3(u); lvPay(u); redoCreatorChests(u); redoCreatorChests2(u); syncBoost(u);
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   resetTestCards(u); cardsV2(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
-  return { xpMult: lvMult(real), xpMultNext: (() => { let l = real + 1; while (l <= 99 && lvMult(l) === lvMult(real)) l++; return l <= 99 ? { at: l, m: lvMult(l) } : null; })(), level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), multSell: Object.fromEntries(MULT_TIERS.map(m => [m, Math.round(usePrice(m) * .25)])), bulkTiers: [[15, 6.5], [30, 8], [50, 10]], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardLv: u.cardLv || {}, cardLast: u.cardLast || {}, cardInfo: Object.fromEntries((u.seenCards || []).map(id => [id, cardInfoOf(u, id)])), cardStats: cardStatsView(u), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
+  return { tokens: tokenAts.map(at => ({ at, m: lvMult(at), own: real >= at })), level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), multSell: Object.fromEntries(MULT_TIERS.map(m => [m, Math.round(usePrice(m) * .25)])), bulkTiers: [[15, 6.5], [30, 8], [50, 10]], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardLv: u.cardLv || {}, cardLast: u.cardLast || {}, cardInfo: Object.fromEntries((u.seenCards || []).map(id => [id, cardInfoOf(u, id)])), cardStats: cardStatsView(u), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -377,7 +385,7 @@ function roomView(r, who) {
     game.deck = deck.map(c => ({ r: c.r })).sort((a, b) => a.r - b.r);      // composition only (for hints) — never the order
     }
   }
-  return { code: r.code, v: r.v, kind: r.kind || 'deathbox', host: r.host, opts: r.opts, game, notice: r.notice || null, cardEv: r.cardEv || null, loadout: (who && r.loadout && r.loadout[who]) || [], cardPending: r.cardPending ? { seq: r.cardPending.seq, by: r.cardPending.by, id: r.cardPending.id, sec: r.cardPending.sec, targets: r.cardPending.targets, closed: r.cardPending.closed } : null, cardUsed: r.cardUse && r.game && r.cardUse[r.game.gid] || null,
+  return { code: r.code, v: r.v, kind: r.kind || 'deathbox', host: r.host, opts: r.opts, game, notice: r.notice || null, cardEv: r.cardEv || null, loadout: (who && r.loadout && r.loadout[who]) || [], token: (who && r.tokenOn && r.tokenOn[who]) || 0, cardPending: r.cardPending ? { seq: r.cardPending.seq, by: r.cardPending.by, id: r.cardPending.id, sec: r.cardPending.sec, targets: r.cardPending.targets, closed: r.cardPending.closed } : null, cardUsed: r.cardUse && r.game && r.cardUse[r.game.gid] || null,
     players: r.players.map(p => { const u = p.test ? null : user(p.name);
       return { id: p.id, name: p.name, test: !!p.test, bot: !!p.bot, avaColor: u ? (u.avaColor || null) : null,
         private: !!(u && u.private), stats: (u && !u.private) ? u.stats : null, ...(u ? cosm(u) : { creator: false, badgePick: null }) }; }) };
@@ -845,7 +853,7 @@ async function api(req, res, url) {
   const r = me.room && DB.rooms[me.room];
   if (!r) { if (p.startsWith('/room')) { const note = me.notice; me.notice = null; if (note) save(); return fail(res, 404, note || 'gone'); } return fail(res, 404, 'Not found'); }
   if (p === '/room') {
-    pruneCard(r);
+    pruneCard(r); if (r.game && r.tokenOn && r.tokenOn[me.username]) syncBoost(me);
     if (+q.get('v') === r.v) return send(res, 200, { same: true });
     return send(res, 200, { room: roomView(r, me.username) });
   }
@@ -855,7 +863,9 @@ async function api(req, res, url) {
     if (r.game && !r.game.over) return fail(res, 400, 'Pick your cards before the game starts.');
     const ids = [...new Set((Array.isArray(b.cards) ? b.cards : []).map(x => String(x || '')))].slice(0, 3);
     Lv.syncCards(me, realLv(me)); if (ids.some(id => !(me.cards || []).some(c => c.id === id && c.left > 0))) return fail(res, 400, 'You don’t have one of those cards.');
-    r.loadout = r.loadout || {}; r.loadout[me.username] = ids; touch(r); save(); return send(res, 200, { room: roomView(r, me.username) });
+    r.loadout = r.loadout || {}; r.loadout[me.username] = ids;
+    const tk = +b.token || 0; r.tokenOn = r.tokenOn || {};
+    if (tk) { if (!tokenAts.some(at => lvMult(at) === tk && realLv(me) >= at)) return fail(res, 400, 'You haven’t earned that token.'); r.tokenOn[me.username] = tk; } else delete r.tokenOn[me.username]; touch(r); save(); return send(res, 200, { room: roomView(r, me.username) });
   }
   if (p === '/room/opts') {
     if (!host() || r.game) return fail(res, 403, 'Only the host can change rules before the game starts.');
@@ -885,10 +895,11 @@ async function api(req, res, url) {
   }
   if (p === '/room/start') {
     if (!host() || r.game) return fail(res, 403, 'Only the host can start the game.');
+    r.players.forEach(pl => { const x = !pl.bot && user(pl.name); if (x) syncBoost(x); });
     r.game = (r.kind === 'cross' ? Cross : r.kind === 'poker' ? Poker : r.kind === 'bus' ? Bus : r.kind === 'tower' ? Tower : r.kind === 'golf' ? Golf : Engine).create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
     r.game.solo = r.kind === 'tower' || r.kind === 'bus' || r.kind === 'poker' || r.kind === 'cross' || r.players.length < 2; /* Tower and Bus never touch stats */   /* Tipsy Tower never touches anyone's stats */ r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r, me.username) });
   }
-  if (p === '/room/again') { if (!host()) return fail(res, 403, 'Only the host can do that.'); r.game = null; touch(r); return send(res, 200, { room: roomView(r, me.username) }); }
+  if (p === '/room/again') { if (!host()) return fail(res, 403, 'Only the host can do that.'); r.players.forEach(pl => { const x = !pl.bot && user(pl.name); if (x) syncBoost(x); }); r.game = null; touch(r); return send(res, 200, { room: roomView(r, me.username) }); }
 
   const g = r.game;
   if (p === '/room/cross') {
