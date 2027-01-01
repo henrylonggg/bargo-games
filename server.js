@@ -125,7 +125,7 @@ function readBody(req) {
 }
 
 /* ---------- rooms ---------- */
-function genCode() { for (;;) { let c = ''; for (let i = 0; i < 4; i++) c += CODE_CHARS[crypto.randomInt(CODE_CHARS.length)]; if (!DB.rooms[c]) return c; } }
+function genCode() { for (;;) { const c = String(crypto.randomInt(10000)).padStart(4, '0'); if (!DB.rooms[c]) return c; } }       // room codes are 4 digits, so a number pad is all you need
 function autoDrink(r) {              // "drinking off": nobody counts, so every penalty resolves itself and the game just keeps moving
   const g = r.game; if (!g || g.over) return; const a = g.players && g.players[g.turn];
   try {
@@ -306,14 +306,14 @@ async function api(req, res, url) {
     const buf = Buffer.from(u.photo.split(',')[1], 'base64');
     res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=31536000, immutable' }); return res.end(buf);
   }
-  if (p === '/check') { const v = (q.get('u') || '').trim().toLowerCase(); const cu = user(v); return send(res, 200, { state: !NAME_RE.test(v) ? 'invalid' : (cu || Bots.isBotName(v)) ? 'taken' : 'ok', plen: cu ? (cu.pl || 6) : 4 }); }
+  if (p === '/check') { const v = (q.get('u') || '').trim().toLowerCase(); const cu = user(v); return send(res, 200, { state: !NAME_RE.test(v) ? 'invalid' : (cu || Bots.isBotName(v)) ? 'taken' : 'ok', plen: cu ? (cu.pl || 6) : 6 }); }
   if (p === '/signup') {
     const name = String(b.username || '').trim().toLowerCase(), pass = String(b.passcode || '');
     if (!NAME_RE.test(name)) return fail(res, 400, '3–16 lowercase letters, numbers or underscores.');
-    if (!/^\d{4}$/.test(pass)) return fail(res, 400, 'Passcode must be 4 digits.');
+    if (!/^\d{6}$/.test(pass)) return fail(res, 400, 'Passcode must be 6 digits.');
     if (user(name) || Bots.isBotName(name)) return fail(res, 409, '@' + name + ' is already taken.');
     const salt = crypto.randomBytes(16).toString('hex');
-    const u = { username: name, salt, hash: hashPass(pass, salt), pl: 4, avaColor: null, stats: blankStats(), friends: [], room: null, created: Date.now() };
+    const u = { username: name, salt, hash: hashPass(pass, salt), pl: 6, avaColor: null, stats: blankStats(), friends: [], room: null, created: Date.now() };
     DB.users[key(name)] = u; const token = newToken(u); save();
     return send(res, 200, { token, me: meView(u) });
   }

@@ -1238,7 +1238,7 @@ const gf = st => (st.gamesFrac!=null ? st.gamesFrac : st.games);          // tot
 const avgBeers = st => gf(st)>0 ? (st.count/COUNTS_PER_BEER)/gf(st) : null;
 const accuracy = st => (st.correct+st.wrong) ? (st.correct/(st.correct+st.wrong)*100).toFixed(1)+'%' : '—';
 const accNum = st => (st&&(st.correct+st.wrong)) ? st.correct/(st.correct+st.wrong) : -1;
-const genCode = () => { const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c=''; for(let i=0;i<4;i++) c+=A[Math.floor(Math.random()*A.length)]; return c; };
+const genCode = () => String(Math.floor(Math.random()*10000)).padStart(4,'0');
 function toast(t){ const e=$('#toast'); e.innerHTML=`<div>${esc(t)}</div>`; e.className='on'; clearTimeout(toast._t); toast._t=setTimeout(()=>e.className='',1750); }
 function banner(a,b){ const e=$('#banner'); e.innerHTML=`<div class="sl"><b>${esc(a)}</b><span>${esc(b)}</span></div>`; e.className='on'; clearTimeout(banner._t); banner._t=setTimeout(()=>e.className='',2350); }
 function flash(k){ const e=$('#flash'); e.className=''; void e.offsetWidth; e.className='f '+k; }
@@ -1308,18 +1308,18 @@ function vAuth(){
   if(a.step==='name') return `<div class="scr enter">${brand}
     <div class="seg2"><button class="${a.mode==='new'?'on':''}" data-act="authmode" data-m="new">Create account</button><button class="${a.mode==='login'?'on':''}" data-act="authmode" data-m="login">Log in</button></div>
     <div class="glass p"><div class="eyebrow" style="margin-bottom:6px">${a.mode==='new'?'Step 1 of 2 · Pick a username':'Welcome back'}</div>
-      <p class="muted" style="margin:0 0 14px">${a.mode==='new'?'This is how friends find you. Every username is one of a kind — no email needed.':'Enter your username, then your 4-digit passcode.'}</p>
+      <p class="muted" style="margin:0 0 14px">${a.mode==='new'?'This is how friends find you. Every username is one of a kind — no email needed.':'Enter your username, then your 6-digit passcode.'}</p>
       <input id="uname" class="field" maxlength="16" value="${esc(a.name)}" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="username" aria-label="Username">
       <div id="avail" style="margin-top:8px;min-height:20px;font-size:13px;font-weight:600">${availHtml(a)}</div></div>
     <div class="err" id="err">${esc(a.err)}</div>
     <button class="btn" data-act="authnext">Continue</button>
     <p class="muted" style="margin:0;text-align:center">Every username is unique across all of Bargo, and it frees up the moment an account is deleted. Apple &amp; Google sign-in comes later.</p></div>`;
-  const title = a.mode==='login'?'Enter your passcode':a.step==='pass'?'Create a 4-digit passcode':'Confirm your passcode';
+  const title = a.mode==='login'?'Enter your passcode':a.step==='pass'?'Create a 6-digit passcode':'Confirm your passcode';
   const sub = a.mode==='login'?'@'+esc(a.name):a.step==='pass'?'You’ll use this to get into @'+esc(a.name):'Type it once more';
   const key=k=>`<button class="key" data-act="key" data-k="${k}" aria-label="${k}">${k}</button>`;
   return `<div class="scr enter"><div class="top"><button class="btn ghost sm" data-act="authback">← Back</button></div>
     <div class="glass p" style="text-align:center;padding:26px 18px"><div class="eyebrow">${title}</div><div class="muted" style="margin-top:4px">${sub}</div>
-      <div class="dots" id="dots">${Array.from({length:a.mode==='login'?(a.plen||4):4},(_,i)=>`<i class="${i<a.code.length?'f':''}"></i>`).join('')}</div>
+      <div class="dots" id="dots">${Array.from({length:a.mode==='login'?(a.plen||6):6},(_,i)=>`<i class="${i<a.code.length?'f':''}"></i>`).join('')}</div>
       <div class="err" id="err" style="min-height:20px">${esc(a.err)}</div></div>
     <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(key).join('')}<span></span>${key(0)}<button class="key del" data-act="keydel" aria-label="Delete">⌫</button></div></div>`;
 }
@@ -1443,7 +1443,7 @@ function vHome(){
   if(ui.tab==='play'){
     body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Welcome back</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
     <div class="glass joincard"><div class="eyebrow" style="margin-bottom:10px">Join any game with a code</div>
-      <div class="row"><div class="codeboxes" id="join">${[0,1,2,3].map(i=>`<input class="cb" maxlength="1" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="·" data-i="${i}" aria-label="Room code character ${i+1}">`).join('')}</div><button class="btn light" data-act="join" style="min-height:56px">Join</button></div>
+      <div class="row"><div class="codeboxes" id="join">${[0,1,2,3].map(i=>`<input class="cb" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" maxlength="1" autocomplete="off" spellcheck="false" placeholder="·" data-i="${i}" aria-label="Room code digit ${i+1}">`).join('')}</div><button class="btn light" data-act="join" style="min-height:56px">Join</button></div>
       <div class="err" id="err" style="margin-top:8px">${esc(ui.err)}</div>
     </div>
     <div class="glass hero">
@@ -1500,7 +1500,7 @@ function vHome(){
     <div><div class="eyebrow" style="margin:0 2px 10px">Leaderboard · accuracy</div>${all.map((f,i)=>{
       const open=ui.friendOpen===f.name&&f.stats;
       return `<div class="lb ${f.me?'me':''}" ${f.stats?`data-act="friend" data-n="${esc(f.name)}"`:''}><div class="rk">${f.stats?i+1:'–'}</div>${avatar(f.name)}<div class="grow"><div class="nm">@${esc(f.name)}${f.me?' · you':''}</div>${f.stats?tierPill(f.stats,f.name)+`<div class="muted">≈ ${fmtBeers(f.stats.count)} beers total</div>`:'<div class="muted">🔒 Private profile — stats hidden</div>'}</div>${f.stats?`<div class="lbr"><div class="d" style="font-size:15px">${accuracy(f.stats)}</div><div class="muted">${avgBeers(f.stats)===null?'—':avgBeers(f.stats).toFixed(2)} beers / game</div><div class="muted">${gf(f.stats).toFixed(2)} games</div></div>`:`<button class="btn ghost sm mini2" data-act="unfriend" data-n="${esc(f.name)}">Remove</button>`}${open?`<div style="width:100%;margin-top:6px">${statGrid(f.stats)}${f.me?'':`<button class="btn ghost sm" style="width:100%;margin-top:8px" data-act="unfriend" data-n="${esc(f.name)}">Remove friend</button>`}</div>`:''}</div>`;}).join('')}</div>
-    <p class="muted">Friends you add show up here with their live stats. To play together, everyone joins with the room’s 4-character access code.</p>`;
+    <p class="muted">Friends you add show up here with their live stats. To play together, everyone joins with the room’s 4-digit access code.</p>`;
   }
   return `<div class="scr ${ui.enter?'enter':''}">${body}</div>${tabbar()}`;
 }
@@ -1735,7 +1735,7 @@ function resetClient(){ setToken(null); profile=stubProfile(); session=null; ui.
 function signOut(){ const t=token; resetClient(); render(); if(t) fetch(API_BASE+'/api/logout',{method:'POST',headers:{Authorization:'Bearer '+t}}).catch(()=>{}); }
 function forceSignOut(){ if(!token) return; resetClient(); toast('You were signed out'); render(); }
 async function passDone(){
-  const a=ui.auth; if(!a||a.code.length<(a.mode==='login'?(a.plen||4):4)||a.busy) return; a.busy=true;
+  const a=ui.auth; if(!a||a.code.length<(a.mode==='login'?(a.plen||6):6)||a.busy) return; a.busy=true;
   try{
     if(a.mode==='login'){
       const r=await api('POST','/login',{username:a.name,passcode:a.code});
@@ -1869,13 +1869,13 @@ const ACTIONS = {
     if(r.status===0) return setAuthErr(r.error);
     if(a.mode==='new'){ if(r.state==='taken') return setAuthErr('@'+v+' is already taken. Try another.'); }
     else if(r.state!=='taken') return setAuthErr('No account with that username.');
-    a.plen=r.plen||4; a.step='pass'; a.code=''; a.first=''; render();
+    a.plen=r.plen||6; a.step='pass'; a.code=''; a.first=''; render();
   },
   authback(){ const a=ui.auth; a.step='name'; a.code=''; a.first=''; a.err=''; render(); },
   key(d){
-    const a=ui.auth; if(!a||a.step==='name'||a.busy||a.code.length>=(a.mode==='login'?(a.plen||4):4)) return;
+    const a=ui.auth; if(!a||a.step==='name'||a.busy||a.code.length>=(a.mode==='login'?(a.plen||6):6)) return;
     a.code+=d.k; a.err=''; setAuthErr(''); updDots(); buzz(6);
-    if(a.code.length===(a.mode==='login'?(a.plen||4):4)) setTimeout(passDone,140);
+    if(a.code.length===(a.mode==='login'?(a.plen||6):6)) setTimeout(passDone,140);
   },
   keydel(){ const a=ui.auth; if(!a||a.busy) return; a.code=a.code.slice(0,-1); updDots(); },
   logopen(d){ const e=(profile.glog||[]).find(x=>x.id===d.id); if(!e) return; ui.lgE={id:e.id,mb:e.mb||0}; lgModal(e); },
@@ -1906,7 +1906,7 @@ const ACTIONS = {
   },
   async join(){
     const c=[...document.querySelectorAll('.cb')].map(i=>i.value).join('').toUpperCase();
-    if(c.length!==4) return setErr('Enter the 4-character room code.');
+    if(!/^\d{4}$/.test(c)) return setErr('Enter the 4-digit room code.');
     const r=await mutate(()=>api('POST','/room/join',{code:c})); if(!r.ok) return setErr(r.error||'Couldn’t join that room.');
     applyRoom(r.room); profile.room=c; const g=r.room.game; ui.seenEv=g?(g.evSeq||0):0; ui.overDone=!!(g&&g.over); ui.err=''; SFX.join(); buzz(14); render();
   },
@@ -2113,8 +2113,8 @@ document.addEventListener('keydown',e=>{
 /* room-code boxes: auto-advance, backspace, paste */
 document.addEventListener('input',e=>{
   const el=e.target; if(!el.classList||!el.classList.contains('cb')) return;
-  el.value=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(-1);
-  if(el.value){ const nx=document.querySelector('.cb[data-i="'+(+el.dataset.i+1)+'"]'); if(nx) nx.focus(); SFX.tap(); }
+  el.value=el.value.replace(/\D/g,'').slice(-1);
+  if(el.value){ const nx=document.querySelector('.cb[data-i="'+(+el.dataset.i+1)+'"]'); if(nx) nx.focus(); SFX.tap(); if(!nx&&[...document.querySelectorAll('.cb')].every(b=>b.value)) setTimeout(()=>ACTIONS.join(),120); }
 });
 document.addEventListener('keydown',e=>{
   const el=e.target; if(!el.classList||!el.classList.contains('cb')) return;
@@ -2123,7 +2123,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('paste',e=>{
   const el=e.target; if(!el.classList||!el.classList.contains('cb')) return;
-  const t=((e.clipboardData&&e.clipboardData.getData('text'))||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+  const t=((e.clipboardData&&e.clipboardData.getData('text'))||'').replace(/\D/g,'').slice(0,4);
   if(!t) return; e.preventDefault();
   document.querySelectorAll('.cb').forEach((b,i)=>b.value=t[i]||'');
 });
