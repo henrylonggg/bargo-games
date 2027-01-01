@@ -15,7 +15,7 @@ const { Cross } = require('./cross.js');
 const Bots = require('./bots.js');
 const Lv = require('./cards.js');
 const CHEST_MS = 24 * 3600 * 1000;
-const WHEEL_START = +process.env.WHEEL_START_MS || Date.UTC(2027, 0, 1, 0, 0, 0);            // wheel is open to everyone (was Jan 2 2027 10:00am ET)
+const WHEEL_START = +process.env.WHEEL_START_MS || Date.UTC(2027, 0, 2, 15, 0, 0);            // first official spin: Jan 2 2027, 10:00am US Eastern
 /* ---- free spins: welcome spins (5, or 10 for henry), tier spins (bronze 1 … legend 6), then one daily spin on a 24h ticker ---- */
 const TIER_AT = [5, 15, 30, 50, 75, 100];
 const spinGate = u => isCreator(u) || Date.now() >= WHEEL_START;          // everyone else waits for the official launch
