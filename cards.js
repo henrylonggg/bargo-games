@@ -100,12 +100,15 @@ const LV_MAX = 6, UP_UNITS = [2, 3, 5, 7, 12, 15];                      // price
 const UP_SCALE = { common: 10, rare: 15, epic: 25, legendary: 40 };      // mythic and cursed cards can't be upgraded
 const BUY_BASE = { common: 25, rare: 60, epic: 140, legendary: 300, mythic: 700, cursed: 40 };
 const canUp = id => !!UP_SCALE[rarOf(id)];
-const lvOfCard = (u, id) => Math.max(0, Math.min(LV_MAX, (u.cardLv && u.cardLv[id]) || 0));
-const upCost = (id, lvl) => (!canUp(id) || lvl >= LV_MAX) ? null : Math.round(2 * UP_UNITS[lvl] * UP_SCALE[rarOf(id)] * (id === 'finish' ? 1.5 : 1) * ((defOf(id) || {}).def ? 2 : 1));
+const maxLv = id => (rarOf(id) === 'epic' || rarOf(id) === 'legendary') && canUp(id) ? 7 : LV_MAX;       // epic and better can go to level 7: diamond, unlimited uses
+const lvOfCard = (u, id) => Math.max(0, Math.min(maxLv(id), (u.cardLv && u.cardLv[id]) || 0));
+const upBase = (id, lvl) => Math.round(2 * UP_UNITS[lvl] * UP_SCALE[rarOf(id)] * (id === 'finish' ? 1.5 : 1) * ((defOf(id) || {}).def ? 2 : 1));
+const upCost = (id, lvl) => { if (!canUp(id)) return null; if (lvl < LV_MAX) return upBase(id, lvl); if (lvl === LV_MAX && maxLv(id) === 7) { let t = 0; for (let l = 0; l < LV_MAX; l++) t += upBase(id, l); return 2 * t; } return null; };   // level 7 (unlimited) costs twice everything it took to reach level 6
+const usesGrant = (id, newLvl) => { if (newLvl >= 7) return 0; const big = rarOf(id) === 'epic' || rarOf(id) === 'legendary' || rarOf(id) === 'mythic'; return (newLvl === 3 || newLvl === 6) ? 3 : (big ? 2 : 1); };
 const buyCost = (id, lvl) => Math.round(BUY_BASE[rarOf(id)] * (1 + 0.5 * lvl) * (id === 'finish' ? 1.5 : 1));   // getting a used-up card back; the higher its level, the more it costs
 const isWhole = id => !!(defOf(id) || {}).whole, isDef = id => !!(defOf(id) || {}).def;
 const defOf = id => ALL().find(c => c.id === id);
-const secOf = (id, lvl) => { const d = defOf(id); return d && d.sec ? d.sec : 0; };          // upgrades never change the count
+const secOf = (id, lvl) => { const d = defOf(id); return d && d.sec ? d.sec * (lvl >= 6 ? 4 : lvl >= 2 ? 2 : 1) : 0; };          // the count doubles at level 2 and doubles again at level 6
 const targetsOf = (id, lvl) => { const d = defOf(id); return !d || d.target !== 'other' ? 1 : 1 + (lvl >= 3 ? 1 : 0) + (lvl >= 6 ? 1 : 0); };
 const forN = (t, n) => n > 1 ? t.replace(/\ba player\b/g, 'up to ' + n + ' players') : t;
 const textOf = (id, lvl) => { const d = defOf(id); return d ? forN(d.text.replace('{s}', secOf(id, lvl)), targetsOf(id, lvl)) : ''; };
@@ -130,4 +133,4 @@ function lineOf(id, by, ts, lvl) {
     out = out.split(t).join(t2).replace(t2 + ' ', t2 + '\u0001').replace(/\u0001(\w+)/, (m, v) => ' ' + (V[v] || v)).replace(' and drinks ', ' and drink '); }
   return out;
 }
-module.exports = { isWhole, isDef, bonusFor, MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, RARITY, rarOf, cardAt, syncCards, grantCard, startUses, usesAt, minorUses, LV_MAX, UP_UNITS, canUp, lvOfCard, upCost, buyCost, secOf, targetsOf, textOf, lineOf, defOf };
+module.exports = { maxLv, usesGrant, isWhole, isDef, bonusFor, MAXL, xpFor, levelOf, xpOf, CATALOG, BONUS, MINOR, SPECIAL, ALL, RARITY, rarOf, cardAt, syncCards, grantCard, startUses, usesAt, minorUses, LV_MAX, UP_UNITS, canUp, lvOfCard, upCost, buyCost, secOf, targetsOf, textOf, lineOf, defOf };
