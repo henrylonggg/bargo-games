@@ -1082,6 +1082,10 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .lvgem.got{opacity:1;background:linear-gradient(135deg,rgba(43,240,154,.16),rgba(43,240,154,.04));border-color:rgba(43,240,154,.5)}.lvgem.got em{color:#2bf09a}.lvgem.tok.got{background:linear-gradient(135deg,rgba(255,200,97,.2),rgba(255,200,97,.05));border-color:rgba(255,200,97,.6)}.lvgem.tok.got em{color:#ffc861}
 .tokrow{flex:none;min-height:44px;display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.tk{flex:none;min-height:38px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font-weight:800;font-size:13px}.tk.on{background:linear-gradient(145deg,#ff4d68,#c41e3a);border-color:#fff}
 .xlr{width:auto;min-width:64px;display:flex;align-items:center;gap:5px;color:#9aa0ad;font-size:13px;font-weight:800}.xlr svg{flex:none}.xlb .avlv .lvbub{display:none}
+.rc,.rc.me,.rc.act,.rc.act.me,body.golftheme .rc.act,body.golftheme .rc.act.me,body.towertheme .rc.act,body.towertheme .rc.act.me{background:none!important;border:0!important;box-shadow:none!important;padding:0;border-radius:0;max-width:none;overflow:visible;text-overflow:clip;display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;animation:none}
+.rc i{font-style:normal;font-size:8.5px;font-weight:800;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px #000}
+.rc .avlv{transition:transform .25s,filter .25s}.rc.me .ava{outline:2px solid rgba(33,226,154,.85);outline-offset:1px;border-radius:50%}
+.rc.act{z-index:2}.rc.act .avlv{transform:scale(1.22);filter:drop-shadow(0 0 9px rgba(255,46,77,.95))}.rc.act.me .avlv{filter:drop-shadow(0 0 10px rgba(33,226,154,.95))}.rc.act i{color:#fff}
 </style>
 </head>
 <body>
@@ -2171,7 +2175,7 @@ function ringRow(g,custom){
   if(g.turn!==rg.turn){ rg.rot += ((g.turn-rg.turn+n)%n)*step; rg.turn=g.turn; }       // always rotates clockwise
   const from=rg.shown, R=46;
   const chips=g.players.map((p,i)=>{ const a=-i*step, me=p.name===profile.username;
-    return `<div class="rp" style="transform:rotate(${a}deg) translateY(-${R}px)"><div class="rpi" data-a="${a}" style="transform:rotate(${-(a+from)}deg)"><div class="rc ${i===g.turn?'act':''} ${me?'me':''} ${p.left?'left':''}" data-act="ringp" data-n="${esc(p.name)}" role="button" aria-label="${esc(p.name)}${i===g.turn?' (up now)':''}">${esc(p.name)}</div></div></div>`; }).join('');
+    return `<div class="rp" style="transform:rotate(${a}deg) translateY(-${R}px)"><div class="rpi" data-a="${a}" style="transform:rotate(${-(a+from)}deg)"><div class="rc ${i===g.turn?'act':''} ${me?'me':''} ${p.left?'left':''}" data-act="ringp" data-n="${esc(p.name)}" role="button" aria-label="${esc(p.name)}${i===g.turn?' (up now)':''}">${avatar(p.name,'sm')}<i>${esc(p.name)}</i></div></div></div>`; }).join('');
   const m=g.players.find(p=>p.name===profile.username);
   const panel=custom!==undefined?custom:m?`<div class="mepanel" data-act="beersheet" role="button" aria-label="Your stats — tap to log beers"><div class="mt"><span>YOU · THIS GAME</span>${dry()?'':`<span class="mb">${glass(m.count,13)}${fmtBeers(m.count)}</span>`}</div>
     <div class="mg" ${dry()?'style="grid-template-columns:repeat(4,1fr)"':''}><div><b>${m.correct}</b><span class="sym ok">✓</span></div><div><b>${m.wrong}</b><span class="sym no">✗</span></div><div><b>${accuracy(m).replace('.0%','%')}</b><span>Accuracy</span></div>
