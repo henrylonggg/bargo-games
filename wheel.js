@@ -27,13 +27,16 @@ function pickIdx(board, allowDouble, rng) {
 function boardOdds(board) {             // exact chance (%) that the winning slot is each prize on this wheel
   const tot = board.reduce((a, id) => a + WEIGHT[id], 0), o = {}; board.forEach(id => { o[id] = Math.round((o[id] || 0) * 10 + WEIGHT[id] / tot * 1000) / 10; }); return o;
 }
-/* paid lucky wheels: a fixed 12-slot board; 35% of spins land on X (no prize) */
-const G_BOARD = ['x', 'm1.5', 'x', 'm2', 'm3', 'x', 'm1.5', 'double', 'm5', 'x', 'm2', 'm10'];
-const G_W = { x: 8.75, 'm1.5': 12.5, m2: 8.5, m3: 11, m5: 6, m10: 1.5, double: 4.5 };
-function gPick(board, allowDouble, rng) {
-  rng = rng || Math.random; const cand = board.map((id, i) => i).filter(i => allowDouble || board[i] !== 'double');
-  let r = rng() * cand.reduce((a, i) => a + G_W[board[i]], 0);
-  for (const i of cand) { if ((r -= G_W[board[i]]) < 0) return i; } return cand[cand.length - 1];
+/* paid wheels: each has its own fixed 12-slot board. weights are per slot. 25% of spins land on X (nothing) */
+const G = {
+  xp:   { board: ['x', 'gx25', 'gx45', 'x', 'gx75', 'double', 'gx115', 'x', 'gx25', 'gx150', 'gx45', 'gx75'], w: { x: 25 / 3, gx25: 12, gx45: 8, gx75: 8, gx115: 8, gx150: 4, double: 6 } },
+  caps: { board: ['x', 'gc40', 'gc80', 'x', 'gc140', 'double', 'gc240', 'x', 'gc40', 'gc400', 'gc80', 'gc140'], w: { x: 25 / 3, gc40: 12, gc80: 8, gc140: 8, gc240: 8, gc400: 4, double: 6 } },
+  card: { board: ['x', 'common', 'rare', 'x', 'common', 'double', 'epic', 'x', 'rare', 'legendary', 'common', 'epic'], w: { x: 25 / 3, common: 11, rare: 11, epic: 5, legendary: 4, double: 6 } }
+};
+G.card.w.common = 11; const _cw = G.card.board.filter(i => i === 'common').length; G.card.w.common = 33 / _cw; G.card.w.rare = 22 / 2; G.card.w.epic = 10 / 2; G.card.w.legendary = 4;
+function gPick(kind, allowDouble, rng) {
+  rng = rng || Math.random; const g = G[kind], b = g.board, cand = b.map((id, i) => i).filter(i => allowDouble || b[i] !== 'double');
+  let r = rng() * cand.reduce((a, i) => a + g.w[b[i]], 0);
+  for (const i of cand) { if ((r -= g.w[b[i]]) < 0) return i; } return cand[cand.length - 1];
 }
-function gOdds(board) { const tot = board.reduce((a, id) => a + G_W[id], 0), o = {}; board.forEach(id => { o[id] = Math.round(((o[id] || 0) * 10 + G_W[id] / tot * 1000)) / 10; }); return o; }
-module.exports = { WEIGHT, BOARD_N, genBoard, pickIdx, boardOdds, G_BOARD, gPick, gOdds };
+module.exports = { WEIGHT, BOARD_N, genBoard, pickIdx, boardOdds, G, gPick };
