@@ -69,6 +69,13 @@ function lvPay(u) {                      // one-time: credit the gems for every 
   if (u.lvPay) return; u.lvPay = 1; const before = coinsOf(u), L = levelCoins(u);
   u.lvCoinPeak = L; u.coinOffset = 0; const raw0 = coinsOf(u); u.coinOffset = before - raw0 + L;
 }
+function redoCreatorChests(u) {          // one-time, creator only: take back everything the chests gave (XP, gems, boosters, cards) and hand out the 3 welcome chests again
+  if (!isCreator(u) || u.chestRedo1) return; u.chestRedo1 = 1;
+  u.xpBonus = 0; u.xpSeen = undefined; u.boost = null; u.boostInv = []; u.multUp = {};
+  u.coinBonus = 0; u.coinSpent = 0; u.coinOffset = -(u.coinPeak || 0);                 // keeps the gems from levels, drops the rest
+  u.cards = []; u.seenCards = []; u.cardsG = 0; u.minorG = undefined; u.bonusG = []; u.cardLv = {}; u.cardLast = {};           // level cards come back on their own
+  u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = 0; u.chestTier = undefined;
+}
 function welcomeToThree(u) {              // one-time: welcome chests are 3 for everyone; the 24h clock starts when the 3rd is opened
   if (u.welcome3) return; u.welcome3 = 1; if ((u.welcomeLeft || 0) > 3) u.welcomeLeft = 3;
 }
@@ -289,7 +296,7 @@ const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u), cards: cardsPub(u), seen: u.seenCards || [] }, cosm(u));
 function meView(u) {
-  resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } freshStart(u); syncSpins(u); freshStart3(u); lvPay(u); syncBoost(u);
+  resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } freshStart(u); syncSpins(u); freshStart3(u); lvPay(u); redoCreatorChests(u); syncBoost(u);
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   resetTestCards(u); cardsV2(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
   return { level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, cardBonus: Lv.BONUS, cardAll: Lv.ALL().map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.CATALOG.includes(c) ? 'major' : Lv.BONUS.includes(c) ? 'bonus' : Lv.MINOR.includes(c) ? 'minor' : 'special' })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), multSell: Object.fromEntries(MULT_TIERS.map(m => [m, Math.round(usePrice(m) * .25)])), bulkTiers: [[15, 6.5], [30, 8], [50, 10]], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardLv: u.cardLv || {}, cardLast: u.cardLast || {}, cardInfo: Object.fromEntries((u.seenCards || []).map(id => [id, cardInfoOf(u, id)])), cardStats: cardStatsView(u), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
