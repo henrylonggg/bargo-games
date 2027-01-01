@@ -1747,7 +1747,7 @@ function profView(name,tab,view){
 const WHEEL_DEF=[
  {id:'xp100',lab:'100',v:100,p:'',x:' XP',c:'#4fa32a',tc:'#f2ffe6',nm:'100 XP'},{id:'xp250',lab:'250',v:250,p:'',x:' XP',c:'#e8562a',tc:'#fff1ea',nm:'250 XP'},
  {id:'xp500',lab:'500',v:500,p:'',x:' XP',c:'#0f766e',tc:'#eafffb',nm:'500 XP'},{id:'xp1000',lab:'1000 XP',v:1000,p:'',x:' XP',c:'#ffffff',tc:'#1a1020',nm:'1000 XP'},
- {id:'coin100',lab:'100 BOTTLE CAPS',v:100,p:'',x:' BOTTLE CAPS',c:'#8a6414',tc:'#fff0b0',nm:'100 bottle caps'},{id:'coin250',lab:'250 BOTTLE CAPS',v:250,p:'',x:' BOTTLE CAPS',c:'#8a6414',tc:'#fff0b0',nm:'250 bottle caps'},{id:'coin500',lab:'500 BOTTLE CAPS',v:500,p:'',x:' BOTTLE CAPS',c:'#8a6414',tc:'#fff0b0',nm:'500 bottle caps'},
+ {id:'coin100',lab:'100 CAPS',v:100,p:'',x:' CAPS',c:'#8a6414',tc:'#fff0b0',nm:'100 bottle caps'},{id:'coin250',lab:'250 CAPS',v:250,p:'',x:' CAPS',c:'#8a6414',tc:'#fff0b0',nm:'250 bottle caps'},{id:'coin500',lab:'500 CAPS',v:500,p:'',x:' CAPS',c:'#8a6414',tc:'#fff0b0',nm:'500 bottle caps'},
  {id:'boost2',lab:'2X XP',c:'#c6ff3d',tc:'#122000',nm:'2x XP · 2 hrs'},{id:'boost3',lab:'3X XP',c:'#00e5ff',tc:'#00222a',nm:'3x XP · 2 hrs'},
  {id:'levelup',lab:'LEVEL UP',c:'#ff2fa0',tc:'#fff',nm:'Level up'},{id:'double',lab:'DOUBLE',c:'#121216',tc:'#ffe14a',nm:'Double everything'},
  {id:'common',lab:'COMMON',c:RAR.common.c,tc:'#10131a',nm:'Common card'},{id:'rare',lab:'RARE',c:RAR.rare.c,tc:'#04101c',nm:'Rare card'},
@@ -1842,7 +1842,7 @@ async function whGo(){
     else whReveal(); }); };
   step();
 }
-function whRelabel(m){ document.querySelectorAll('#whrot text[data-v]').forEach(t=>{ const v=+t.dataset.v; if(!v) return; const str=t.dataset.p+(v*m).toLocaleString('en-US').replace(/,/g,'')+t.dataset.x; t.textContent=str; t.setAttribute('font-size',(+t.dataset.fs*(str.length>9?.8:str.length>7?.9:1)).toFixed(1)); }); const h=document.getElementById('whhub'); if(h){ h.textContent='x'+m; h.setAttribute('font-size','24'); } }
+function whRelabel(m){ const from=W.shown||1; W.shown=m; const ts=[...document.querySelectorAll('#whrot text[data-v]')].filter(t=>+t.dataset.v); ts.forEach(t=>{ if(!t.dataset.tc) t.dataset.tc=t.getAttribute('fill'); }); const t0=performance.now(), D=900; (function f(now){ const k=Math.min(1,(now-t0)/D), e=1-Math.pow(1-k,3), cur=from+(m-from)*e; ts.forEach(t=>{ const v=+t.dataset.v; const str=t.dataset.p+Math.round(v*cur)+t.dataset.x; t.textContent=str; t.setAttribute('font-size',(+t.dataset.fs*(str.length>9?.8:str.length>7?.9:1)*(1+.45*Math.sin(Math.PI*k))).toFixed(1)); t.setAttribute('fill',k<1?'#ffe14a':t.dataset.tc||''); }); if(k<1&&W&&!W.dead) requestAnimationFrame(f); })(t0); const h=document.getElementById('whhub'); if(h){ h.textContent='x'+m; h.setAttribute('font-size','24'); } }
 function whSpinTo(j,dur,cb){
   const sg=W.seg[j], jit=(Math.random()-.5)*sg.w*.55;
   const R0=W.R, R0b=R0-10, base=W.A-sg.mid-jit, mod=((base-R0b)%360+360)%360, R1=R0b+360*(dur>4?4:3)+mod;
