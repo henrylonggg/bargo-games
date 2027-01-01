@@ -20,7 +20,7 @@ const WHEEL_START = +process.env.WHEEL_START_MS || Date.UTC(2027, 0, 2, 15, 0, 0
 const TIER_AT = [5, 15, 30, 50, 75, 100];
 const spinGate = u => isCreator(u) || Date.now() >= WHEEL_START;          // everyone else waits for the official launch
 function resetCreatorRewards(u) {         // one-time clean slate for the creator: spins back to 10, earlier wheel winnings removed
-  if (!isCreator(u) || u.rewardsReset) return; u.rewardsReset = 1;
+  if (!isCreator(u) || u.rewardsReset === 2) return; u.rewardsReset = 2;
   u.xpBonus = 0; u.coinBonus = 0; u.coinSpent = 0; u.coinPeak = 0; u.lvCoinPeak = 0; u.boost = null; u.xpSeen = undefined; u.board = null;
   u.cards = []; u.seenCards = []; u.minorG = []; u.bonusG = []; u.cardUp = {};
   u.welcomeG = 1; u.welcomeLeft = 10; u.chestAt = 0; u.bonusSpins = 0; u.tierSpinG = TIER_AT.filter(l => realLv(u) >= l).length;

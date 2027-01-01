@@ -59,8 +59,8 @@ const SPECIAL = [
 ];
 /* rarity: every card has one, with a matching color used on the tiles, the battle pass and the daily wheel */
 const RARITY = { common: { name: 'Common', col: '#aab4c8' }, rare: { name: 'Rare', col: '#3fa7ff' }, epic: { name: 'Epic', col: '#b45cff' }, legendary: { name: 'Legendary', col: '#ffb627' }, mythic: { name: 'Mythic', col: '#ff3d81' }, cursed: { name: 'Cursed', col: '#7fd94f' } };
-const RARE_IDS = ['pass', 'sip', 'dodge', 'reverse', 'finish'];
-const rarOf = id => id === 'wild' ? 'mythic' : id === 'curse' ? 'cursed' : BONUS.some(c => c.id === id) ? 'legendary' : MINOR.some(c => c.id === id) ? 'common' : RARE_IDS.includes(id) ? 'rare' : 'epic';
+const RARE_IDS = ['pass', 'sip', 'dodge', 'reverse'];
+const rarOf = id => id === 'wild' ? 'mythic' : id === 'curse' ? 'cursed' : (id === 'finish' || BONUS.some(c => c.id === id)) ? 'legendary' : MINOR.some(c => c.id === id) ? 'common' : RARE_IDS.includes(id) ? 'rare' : 'epic';
 const ALL = () => CATALOG.concat(BONUS, MINOR, SPECIAL);
 const cardAt = M => CATALOG[(M / 5 - 1) % CATALOG.length];
 function syncCards(u, level) {
@@ -104,7 +104,7 @@ const upPeek = (u, id) => (u.cardUp && u.cardUp[id]) || { p: 0, t: 1, g: 1, ub: 
 const amtOf = (id, p) => { const s = STAT[id]; return s ? s.b + s.s * p : null; };
 function upCost(id, track, st) { const r = upCost0(id, track, st); return r == null ? null : Math.round(r * 1.5); }
 function upCost0(id, track, st) {
-  const m = RMULT[rarOf(id)] || 1, d = ALL().find(x => x.id === id); if (!d || d.target === 'self') return null;
+  const m = (RMULT[rarOf(id)] || 1) * (id === 'finish' ? 3 : 1), d = ALL().find(x => x.id === id); if (!d || d.target === 'self') return null;
   if (track === 'power') return STAT[id] && st.p < POWER_MAX ? Math.round(60 * m * (st.p + 1)) : null;
   if (track === 'targets') return st.t < TARGET_MAX ? Math.round((st.t === 1 ? 250 : 600) * m) : null;
   if (track === 'plays') return st.g < PLAYS_MAX ? Math.round((st.g === 1 ? 300 : 700) * m) : null;
