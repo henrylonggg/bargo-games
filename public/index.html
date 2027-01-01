@@ -4189,13 +4189,14 @@ function ovGame(cls,name,logo,est,act,inner){
   return `<section class="og ${cls}"><div class="ogh">${logo}<h3 class="d">${name}</h3></div>${ovBeers(est,act)}<div class="ogl"></div><div class="ogs">${inner}</div></section>`; }
 const ovBig=(v,label,sub)=>`<div class="ogbig"><b>${v}</b><span>${label}</span>${sub?`<em>${sub}</em>`:''}</div>`;
 const pctB=(n,d)=>d?nb(n/d*100,1,'%'):'<b>—</b>';
-const LG_NM={deathbox:'Deathbox',golf:'Golf',tower:'Tipsy Tower',bus:'Ride the Bus',bump:'Speed Bump',poker:'Poker',cross:'Death Cross'};
+const LG_NM={deathbox:'Deathbox',golf:'Golf',tower:'Tipsy Tower',bus:'Ride the Bus',bump:'Speed Bump',kings:'King\u2019s Cup',poker:'Poker',cross:'Death Cross'};
 const lgAgo=t=>{ const d=Math.floor((Date.now()-t)/864e5), hm=new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); return (d<=0?'Today':d===1?'Yesterday':new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'}))+' · '+hm; };
-function lgNums(e){ const k=e.kind||'deathbox', C=COUNTS_PER_BEER; if(k==='tower') return null; const est=((k==='deathbox'||k==='golf')?e.count:(e.gxc||0))/C, act=e.beers||0; return {est,act,dif:act-est}; }
+function lgNums(e){ const k=e.kind||'deathbox', C=COUNTS_PER_BEER; if(k==='tower'||k==='kings') return null; const est=((k==='deathbox'||k==='golf')?e.count:(e.gxc||0))/C, act=e.beers||0; return {est,act,dif:act-est}; }
 function lgInfo(e){ const k=e.kind||'deathbox';
   if(k==='golf') return `${e.gh} hole${e.gh===1?'':'s'} · avg ${e.gh?(e.gs/e.gh).toFixed(1):'—'}`;
   if(k==='tower') return `${e.tp} pull${e.tp===1?'':'s'} · ${e.tf} collapse${e.tf===1?'':'s'}`;
   if(k==='bus') return `${e.bw} win${e.bw===1?'':'s'}`;
+  if(k==='kings') return `${e.kd||0} card${e.kd===1?'':'s'} pulled · ${e.kk||0} King${e.kk===1?'':'s'}`;
   if(k==='bump') return `${e.ph?Math.round(e.bc/e.ph*100)+'%':'—'} accuracy · ${e.bw?'crossed in '+e.pcards+' cards':e.pl?'deck ran out':'unfinished'}`;
   if(k==='cross'){ const q=e.cx||{h:0,c:0}; return `${q.h?Math.round(q.c/q.h*100)+'%':'—'} accuracy · ${q.h} guesses`; }
   if(k==='poker'){ const q=e.pk||{sh:0,sw:0,mh:0,mw:0}; return `${q.sh+q.mh} hands · ${q.sw+q.mw} won`; }

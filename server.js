@@ -207,7 +207,7 @@ function refundJoe(u) {                  // one-time: gives joe back what he pai
   if (Array.isArray(u.cards)) u.cards = u.cards.filter(c => c.id !== 'asshole');
 }
 /* ---- objectives: 10 progression stages, 3 daily tasks, and Season 1 (6 games x 4). None of them involve drinking ---- */
-const OBJ_XP = [30, 60, 90, 120, 150, 180, 220, 260, 300, 350], OBJ_YEAR = 2027, OBJ_MONTH = 0;
+const OBJ_XP = [40, 70, 100, 130, 160, 200, 240, 280, 320, 370], OBJ_YEAR = 2027, OBJ_MONTH = 0;
 const OBJ_WEEKS = Array.from({ length: 10 }, () => [1, 32]).map(([a, b]) => [Date.UTC(OBJ_YEAR, OBJ_MONTH, a, 5), Date.UTC(OBJ_YEAR, OBJ_MONTH, b, 5)]);      // US Eastern (EST) midnight
 const OBJ_GAMES = [
   { g: 'deathbox', name: 'Deathbox', t: [20, 40, 70, 110, 160, 220, 300, 400, 520, 700], text: n => 'Get ' + n + ' guesses right', f: e => e.correct || 0 },
@@ -274,6 +274,9 @@ const SEASON = [
   { g: 'bus', name: 'Ride the Bus', o: [
     { text: 'Get 60 guesses right', t: 60, m: 'sum', f: e => e.bc || 0 }, { text: 'Get off the bus 3 times', t: 3, m: 'sum', f: e => e.bw || 0 },
     { text: 'Get 15 guesses right in one game', t: 15, m: 'max', f: e => e.bc || 0 }, { text: 'Get 200 guesses right', t: 200, m: 'sum', f: e => e.bc || 0 }] },
+  { g: 'kings', name: 'King\u2019s Cup', o: [
+    { text: 'Pull 60 cards', t: 60, m: 'sum', f: e => e.kd || 0 }, { text: 'Finish 5 games', t: 5, m: 'sum', f: e => e.counted ? 1 : 0 },
+    { text: 'Pull 3 Kings', t: 3, m: 'sum', f: e => e.kk || 0 }, { text: 'Pull 20 cards in one game', t: 20, m: 'max', f: e => e.kd || 0 }] },
   { g: 'bump', name: 'Speed Bump', o: [
     { text: 'Get 50 guesses right', t: 50, m: 'sum', f: e => e.bc || 0 }, { text: 'Cross the road 3 times', t: 3, m: 'sum', f: e => e.bw || 0 },
     { text: 'Get 8 guesses right in one game', t: 8, m: 'max', f: e => e.bc || 0 }, { text: 'Get 150 guesses right', t: 150, m: 'sum', f: e => e.bc || 0 }] },
@@ -571,7 +574,7 @@ function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   resetTestCards(u); cardsV2(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
   return { deal: (() => { const d = dealOf(); return { ...d, bought: u.dealKey === d.key }; })(), deck: Array.isArray(u.deck) ? u.deck : [], tok: (tokSync(u), { auto: (u.tok || {}).auto || 0, wild: (u.tok || {}).wild || 0 }), p7pick: hasPremium(u) && !u.p7 && !u.ass7, obj: objView(u), mythPick: u.mythPick ? MYTH_PICKS : null, orders: isCreator(u) ? (DB.orders || []).filter(o => o.status === 'pending').length : 0, packs: PACKS, games: gamesOwned(u), gameLock: GAME_LOCK, gamePrice: GAME_PRICE, gameAll: GAME_ALL, prices: { prem: PREM_PRICE, plus: PLUS_PRICE }, plus: !!u.plusCard, skipCost: realLv(u) < 75 ? skipCost(realLv(u) + 1) : 0, pq: u.pq || {}, passMajor: Lv.PASS.major, passMinor: Lv.PASS.minor, premChests: Object.fromEntries(Array.from({ length: 15 }, (_, i) => [5 * (i + 1), premChestAt(5 * (i + 1))])), prem: hasPremium(u), cosOwn: cosOwned(u), cosB: cosShown(u, 'b'), cosL: cosShown(u, 'l'), premCos: PREM_COS, streak: streakView(u), wheel: wheelView(u), god: isCreator(u) && !!u.god, tokens: tokenAts.map(at => ({ at, m: lvMult(at), own: real >= at && hasPremium(u) })), level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, season: { n: seasonNow(), endsAt: seasonNow() === 1 ? SEASON2_AT : 0 }, cardBonus: Lv.bonusFor(seasonNow()), cardAll: Lv.ALL().filter(c => !c.s || c.s <= seasonNow()).map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.PASS.major.includes(c.id) ? 'major' : Lv.PASS.minor.includes(c.id) ? 'minor' : 'special', at: Lv.PASS.major.includes(c.id) ? 5 * (Lv.PASS.major.indexOf(c.id) + 1) : Lv.PASS.minor.includes(c.id) ? 3 + 5 * Lv.PASS.minor.indexOf(c.id) : 0 })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), multSell: Object.fromEntries(MULT_TIERS.map(m => [m, Math.round(usePrice(m) * .25)])), bulkTiers: [[15, 6.5], [30, 8], [50, 10]], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardLv: u.cardLv || {}, cardLast: u.cardLast || {}, cardInfo: Object.fromEntries((u.seenCards || []).map(id => [id, cardInfoOf(u, id)])), cardStats: cardStatsView(u), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
-    ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, bc: e.bc || 0, ph: e.ph || 0, pl: e.pl || 0, pcards: e.pcards || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
+    ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, bc: e.bc || 0, kd: e.kd || 0, kk: e.kk || 0, ph: e.ph || 0, pl: e.pl || 0, pcards: e.pcards || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
 function newToken(u) { const t = crypto.randomBytes(24).toString('hex'); DB.tokens[t] = u.username; return t; }
@@ -753,7 +756,7 @@ function entry(u, r) {                 // this player's log row for the game in 
   const g = r.game; g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
   if (!Array.isArray(u.glog)) u.glog = [];
   let e = u.glog.find(x => x.id === g.gid);
-  if (!e) { e = { id: g.gid, kind: g.kind || 'deathbox', gh: 0, gs: 0, gl: null, gx: null, ts: Date.now(), players: g.players.map(p => p.name), correct: 0, wrong: 0, count: 0, longest: 0, hints: 0, frac: 0, counted: false, beers: 0, mb: 0, tp: 0, tf: 0, bw: 0, bc: 0, ph: 0, pl: 0, gxc: 0, pk: { sh: 0, sw: 0, mh: 0, mw: 0 }, cx: { h: 0, c: 0 } }; u.glog.unshift(e); if (u.glog.length > 150) u.glog.length = 150; }
+  if (!e) { e = { id: g.gid, kind: g.kind || 'deathbox', gh: 0, gs: 0, gl: null, gx: null, ts: Date.now(), players: g.players.map(p => p.name), correct: 0, wrong: 0, count: 0, longest: 0, hints: 0, frac: 0, counted: false, beers: 0, mb: 0, tp: 0, tf: 0, bw: 0, bc: 0, ph: 0, pl: 0, kd: 0, kk: 0, gxc: 0, pk: { sh: 0, sw: 0, mh: 0, mw: 0 }, cx: { h: 0, c: 0 } }; u.glog.unshift(e); if (u.glog.length > 150) u.glog.length = 150; }
   return e;
 }
 function creditProgress(r) {            // fractional-game credit + finished-game count, for every real player
@@ -1344,6 +1347,8 @@ async function api(req, res, url) {
     else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); ev = Kings.countDone(g, nm); }
     else if (op === 'finished') { if (!g.over || !g.cracked || g.finished || !may(g.cracked.name)) return fail(res, 403, 'Only the loser can confirm that.'); g.finished = true; ev = { kind: 'finished' }; }
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
+    if (op === 'draw' && g.cur) { const u0 = realUser(r, actorK.name); if (u0) { const e0 = entry(u0, r); e0.kd++; if (g.cur.r === 12) e0.kk++; } }          // objectives only; King's Cup never touches beer estimates
+    if (g.over && !g.kcounted) { g.kcounted = true; r.players.forEach(pl => { const u0 = !pl.test && user(pl.name); if (u0) entry(u0, r).counted = true; }); }
     g.evSeq = (g.evSeq || 0) + 1; touch(r); return send(res, 200, { room: roomView(r, me.username), ev: { kind: ev.kind } });
   }
   if (p === '/room/cross') {
