@@ -48,11 +48,11 @@ function restoreCreatorLevelCards(u) {    // one-time: give the creator back the
 function wipeCreatorCards(u) {            // one-time: take away the creator's cards (level-card grants are kept marked as given, so they do not come back)
   if (!isCreator(u) || u.cardsWipe) return; u.cardsWipe = 1; u.cards = []; u.seenCards = []; u.cardUp = {};
 }
-const SELL = { common: 6, rare: 15, epic: 35, legendary: 80, mythic: 150, cursed: 3 };      // bottle caps per card use; always well under what a card costs to get
+const SELL = { common: 6, rare: 15, epic: 35, legendary: 80, mythic: 150, cursed: 3 };      // gems per card use; always well under what a card costs to get
 function wipeCreatorXp(u) {               // one-time: the creator starts from scratch on XP with the chests
   if (!isCreator(u) || u.xpWipe) return; u.xpWipe = 1; u.xpBonus = 0; u.boost = null; u.boostInv = []; u.xpSeen = undefined;
 }
-function resetCreatorXpCaps(u) {          // one-time: remove the creator's earlier wheel XP and bottle caps
+function resetCreatorXpCaps(u) {          // one-time: remove the creator's earlier wheel XP and gems
   if (!isCreator(u) || u.xpCapsReset) return; u.xpCapsReset = 1;
   u.xpBonus = 0; u.coinBonus = 0; u.coinSpent = 0; u.boost = null; u.xpSeen = undefined;
 }
@@ -80,7 +80,7 @@ function useSpin(u) {
 /* ---- coins + XP boosters ---- */
 const baseXp = u => Lv.xpOf(u, gst, gxs) - (u.xpBonus || 0);
 const playCoins = u => Math.floor(Math.max(0, baseXp(u)) / 10);                  // playing earns coins automatically: 1 per 10 XP of play
-function levelCoins(u) { let t = 0; const L = realLv(u); for (let i = 1; i <= L; i++) t += i % 5 === 0 ? 250 : 100; return t; }          // every level pays 100 bottle caps, every 5th pays 250
+function levelCoins(u) { let t = 0; const L = realLv(u); for (let i = 1; i <= L; i++) t += i % 5 === 0 ? 250 : 100; return t; }          // every level pays 100 gems, every 5th pays 250
 function coinsOf(u) { u.coinPeak = Math.max(u.coinPeak || 0, playCoins(u)); u.lvCoinPeak = Math.max(u.lvCoinPeak || 0, levelCoins(u)); return Math.max(0, u.coinPeak + u.lvCoinPeak + (u.coinBonus || 0) - (u.coinSpent || 0) + (u.coinOffset || 0)); }
 function syncBoost(u) {                  // while a booster is active, XP earned from playing is multiplied (the extra goes into xpBonus)
   const b = baseXp(u), now = Date.now(); let changed = false;
@@ -491,7 +491,7 @@ async function api(req, res, url) {
     const m = +b.m, tr = String(b.track || ''); if (!MULT_TIERS.includes(m)) return fail(res, 400, 'Unknown multiplier.'); multsView(me);
     if (!me.seenMult.includes(m)) return fail(res, 400, 'Get that multiplier first.');
     const st = mState(me, m), cost = multCost(m, tr, st); if (cost == null) return fail(res, 400, 'That upgrade is already maxed out.');
-    if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottle caps.');
+    if (coinsOf(me) < cost) return fail(res, 400, 'Not enough gems.');
     me.coinSpent = (me.coinSpent || 0) + cost; if (tr === 'd') st.d++; else if (tr === 'p') st.p++; else { st.ub++; addMult(me, m); }
     save(); return send(res, 200, { me: meView(me) });
   }
@@ -506,7 +506,7 @@ async function api(req, res, url) {
   }
   if (p === '/schest/open') {
     const k = String(b.kind || ''), G = SCHEST[k]; if (!G) return fail(res, 400, 'Unknown chest.'); const n = Math.floor(+b.n || 1); if (!(n >= 1 && n <= 50)) return fail(res, 400, 'Pick 1 to 50 chests.');
-    const cost = Math.round(G.cost * n * (1 - bulkDisc(n))); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottle caps.');
+    const cost = Math.round(G.cost * n * (1 - bulkDisc(n))); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough gems.');
     me.coinSpent = (me.coinSpent || 0) + cost;
     const out = { tier: k, caps: 0, xp: 0, boost: null, boosts: [], cards: [], cost, n };
     for (let i = 0; i < n; i++) { const r = shopChestOpen(me, k); out.xp += r.xp; if (r.boost) out.boosts.push(r.boost);
@@ -521,7 +521,7 @@ async function api(req, res, url) {
   }
   if (p === '/shop/bulk') {
     const n = Math.floor(+b.n); if (!(n >= 1 && n <= 50)) return fail(res, 400, 'Pick 1 to 50 chests.');
-    const cost = bulkCost(n); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottle caps.');
+    const cost = bulkCost(n); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough gems.');
     me.coinSpent = (me.coinSpent || 0) + cost; me.bonusSpins = (me.bonusSpins || 0) + n; save(); return send(res, 200, { me: meView(me), bought: n, cost });
   }
   if (p === '/card/sell') {
@@ -532,7 +532,7 @@ async function api(req, res, url) {
   }
   if (p === '/shop/buy') {
     const it = SHOP.find(x => x.id === String(b.item || '')); if (!it) return fail(res, 400, 'Unknown item.');
-    if (coinsOf(me) < it.cost) return fail(res, 400, 'Not enough bottle caps.');
+    if (coinsOf(me) < it.cost) return fail(res, 400, 'Not enough gems.');
     me.coinSpent = (me.coinSpent || 0) + it.cost;
     addMult(me, +it.id.slice(5));
     save(); return send(res, 200, { me: meView(me), bought: it.id });
@@ -543,7 +543,7 @@ async function api(req, res, url) {
     if (def.target === 'self') return fail(res, 400, 'Cursed cards can’t be upgraded.');
     const st = Lv.upState(me, id), cost = Lv.upCost(id, track, st);
     if (cost == null) return fail(res, 400, 'That upgrade is already maxed out.');
-    if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottle caps.');
+    if (coinsOf(me) < cost) return fail(res, 400, 'Not enough gems.');
     me.coinSpent = (me.coinSpent || 0) + cost;
     if (track === 'power') st.p++; else if (track === 'targets') st.t++; else if (track === 'plays') st.g++; else if (track === 'uses') { st.ub = (st.ub || 0) + 1; Lv.grantCard(me, id, 1); }
     save(); return send(res, 200, { me: meView(me) });
