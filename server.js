@@ -1331,7 +1331,7 @@ async function api(req, res, url) {
     r.game = (r.kind === 'kings' ? Kings : r.kind === 'cross' ? Cross : r.kind === 'poker' ? Poker : r.kind === 'bus' ? Bus : r.kind === 'bump' ? Bump : r.kind === 'tower' ? Tower : r.kind === 'golf' ? Golf : Engine).create(r.players.map(s => ({ id: s.id, name: s.name })), r.opts);
     r.game.solo = r.kind === 'kings' || r.kind === 'tower' || r.kind === 'bus' || r.kind === 'bump' || r.kind === 'poker' || r.kind === 'cross' || r.players.length < 2; /* Tower and Bus never touch stats */   /* Tipsy Tower never touches anyone's stats */ r.game.credited = 0; r.game.evSeq = 0; touch(r); return send(res, 200, { room: roomView(r, me.username) });
   }
-  if (p === '/room/again') { if (!host()) return fail(res, 403, 'Only the host can do that.'); r.players.forEach(pl => { const x = !pl.bot && user(pl.name); if (x) syncBoost(x); }); r.game = null; r.effects = []; r.debt = {}; r.cardPending = null; touch(r); return send(res, 200, { room: roomView(r, me.username) }); }
+  if (p === '/room/again') { if (!host()) return fail(res, 403, 'Only the host can do that.'); if (g && g.kind === 'kings' && g.over && g.cracked && !g.finished && !(r.opts && r.opts.noDrink)) return fail(res, 400, 'The loser has to finish their beer first.'); r.players.forEach(pl => { const x = !pl.bot && user(pl.name); if (x) syncBoost(x); }); r.game = null; r.effects = []; r.debt = {}; r.cardPending = null; touch(r); return send(res, 200, { room: roomView(r, me.username) }); }
 
   const g = r.game;
   if (p === '/room/kings') {
@@ -1342,6 +1342,7 @@ async function api(req, res, url) {
     if (['draw', 'ok', 'pick'].includes(op)) { if (!actorK || !may(actorK.name)) return fail(res, 403, 'Not your turn.');
       ev = op === 'draw' ? Kings.draw(g, actorK.name, b.i) : op === 'ok' ? Kings.ok(g, actorK.name, b.rule) : Kings.pick(g, actorK.name, b.names); }
     else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); ev = Kings.countDone(g, nm); }
+    else if (op === 'finished') { if (!g.over || !g.cracked || g.finished || !may(g.cracked.name)) return fail(res, 403, 'Only the loser can confirm that.'); g.finished = true; ev = { kind: 'finished' }; }
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
     g.evSeq = (g.evSeq || 0) + 1; touch(r); return send(res, 200, { room: roomView(r, me.username), ev: { kind: ev.kind } });
   }

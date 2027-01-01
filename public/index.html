@@ -4414,7 +4414,7 @@ function vKings(){
   let dock;
   if(g.over){
     const w=g.cracked&&g.cracked.name;
-    dock=`<div class="kd"><div class="eyebrow">THE CAN CRACKED</div><h3 class="d" style="margin:4px 0 6px">@${esc(w||'')} finishes their beer</h3><div class="muted" style="margin-bottom:10px">${g.cracked&&g.cracked.why==='king'?'The 4th King':'Too much pressure'}</div>${session.host===me?'<button class="btn cta" data-act="again">Play Again</button>':'<div class="muted">Waiting for the host…</div>'}</div>`;
+    dock=`<div class="kd"><div class="eyebrow">THE CAN CRACKED</div><h3 class="d" style="margin:4px 0 6px">@${esc(w||'')} finishes their beer</h3><div class="muted" style="margin-bottom:10px">${g.cracked&&g.cracked.why==='king'?'The 4th King':'Too much pressure'}</div>${!g.finished&&!dry()?(w&&twMay(w)?'<div class="twrule" style="margin-bottom:10px">Finish your whole beer</div><button class="btn cta" data-act="kfinish">I finished my beer</button>':'<div class="muted">Waiting for @'+esc(w||'')+' to finish their beer…</div>'):(session.host===me?'<button class="btn cta" data-act="again">Play Again</button>':'<div class="muted">Waiting for the host…</div>')}</div>`;
   } else if(g.phase==='play'){
     dock=`<div class="kd"><div class="muted" style="font-size:11px;margin-bottom:8px">${g.left} cards left · ${g.kings}/4 Kings</div>${mine?`<button class="btn cta" data-act="kdraw" ${ui.busy?'disabled':''}>DRAW</button><div class="muted" id="khint" style="margin-top:6px;font-size:12px">Tap a card, or just press DRAW</div>`:`<div class="muted">Waiting for @${esc(act.name)} to draw…</div>`}</div>`;
   } else {
@@ -4450,6 +4450,7 @@ Object.assign(ACTIONS,{
     applyRoom(r.room); profile.room=r.room.code; ui.seenEv=0; ui.overDone=false; ui.sent={}; ui.kpick=[]; SFX.join(); render();
   },
   async kdraw(){ if(ui.busy) return; ui.busy=true; const i=(window.K3&&K3.ready())?K3.selected():-1; if(window.K3&&K3.ready()) K3.clearSel(); await kpost({op:'draw',i}); ui.busy=false; render(); const g=session&&session.game; if(g&&g.phase==='count') ACTIONS.kcount(); },
+  async kfinish(){ if(ui.busy) return; ui.busy=true; await kpost({op:'finished'}); ui.busy=false; render(); },
   async kok(){ if(ui.busy) return; ui.busy=true; const ri=document.getElementById('krule'); const rule=ri?ri.value.trim():''; if(ri&&!rule){ ui.busy=false; return toast('Type a rule first'); } await kpost({op:'ok',rule}); ui.busy=false; render(); },
   kpicksel(d){ const g=session.game; let s=(ui.kpick||[]).slice(); if(g.pick&&g.pick.mode==='one') s=s.includes(d.n)?[]:[d.n]; else s=s.includes(d.n)?s.filter(x=>x!==d.n):s.concat(d.n); ui.kpick=s; render(); },
   async kpickgo(){ if(ui.busy) return; ui.busy=true; const names=ui.kpick||[]; ui.kpick=[]; await kpost({op:'pick',names}); ui.busy=false; render(); const g=session&&session.game; if(g&&g.phase==='count') ACTIONS.kcount(); },
