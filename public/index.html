@@ -2794,7 +2794,7 @@ function pkOdds(hole,board,opp,house){   // odds from your cards + the visible b
   }
   return {w:Math.round(w/N*100), d:Math.round(d/N*100), l:Math.round(l/N*100)};
 }
-const PKPEN=0.57;
+const PKPEN=0.48;
 const pkN=(d,g)=>Math.max(1,Math.round(d*2/countSecOf(g))), fmtCt=(d,g)=>{ const n=pkN(d,g); return n+(n===1?' count':' counts'); };
 const fmtDr=x=>{ const v=Math.round(x*100)/100; return (v===1?'1 drink':v+' drinks'); };
 function betCtl(s,isHost){

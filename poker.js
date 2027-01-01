@@ -8,7 +8,7 @@ const makeDeck = () => { const d = []; for (const s of 'SHDC') for (let r = 2; r
 const counts = (drinks, countSec) => Math.max(1, Math.round(drinks * SEC_PER_DRINK / countSec));
 const HAND_NAMES = ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush', 'Royal straight flush'];
 const MULT = [0.75, 1, 1.5, 2.5, 3.25, 4.5, 5.25, 6, 9, 12];      // full house isn't on the sketch — slotted between flush and quads
-const PEN = 0.57;                                   // every penalty (fold or loss) is scaled by this
+const PEN = 0.48;                                   // every penalty (fold or loss) is scaled by this
 const FOLD = { pre: 0.75, flop: 1, turn: MULT[1], river: 1.3 };     // folding after the 4th card costs exactly what losing to a pair does   // folding later costs a little more each street
 const RAISE = { flop: 1.5, turn: 2, river: 1.3 };   // flop: 1.5x · turn: up to 2x total · river: 1.3x only if you haven't raised yet
 const PHASES = ['pre', 'flop', 'turn', 'river'], SHOWN = { pre: 0, flop: 3, turn: 4, river: 5 };
