@@ -133,7 +133,7 @@ function godSet(u, on) {                  // creator only: swap in every card, f
   if (on && !u.god) {
     u.godStash = {}; GOD_KEYS.forEach(k => { u.godStash[k] = u[k] === undefined ? null : JSON.parse(JSON.stringify(u[k])); });
     const ids = Lv.ALL().filter(c => !c.s || c.s <= seasonNow()).map(c => c.id);
-    u.cards = ids.map(id => ({ id, lvl: 0, uses: GOD_USES, left: GOD_USES })); u.cardLv = {}; ids.forEach(id => { u.cardLv[id] = Lv.maxLv(id); });
+    u.cards = ids.map(id => { const n = Lv.maxLv(id) >= 7 ? 99999 : 8; return { id, lvl: 0, uses: n, left: n }; }); u.cardLv = {}; ids.forEach(id => { u.cardLv[id] = Lv.maxLv(id); });
     u.seenCards = ids.slice(); u.cardLast = {}; u.cardsG = Lv.MAXL; u.minorG = 73; u.bonusG = Lv.ALL().map(c => c.id); u.god = 1;
   } else if (!on && u.god) {
     GOD_KEYS.forEach(k => { const v = u.godStash && u.godStash[k]; if (v === null || v === undefined) delete u[k]; else u[k] = v; });

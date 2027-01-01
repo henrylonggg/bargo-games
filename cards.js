@@ -100,7 +100,7 @@ const LV_MAX = 6, UP_UNITS = [2, 3, 5, 7, 12, 15];                      // price
 const UP_SCALE = { common: 10, rare: 15, epic: 25, legendary: 40 };      // mythic and cursed cards can't be upgraded
 const BUY_BASE = { common: 25, rare: 60, epic: 140, legendary: 300, mythic: 700, cursed: 40 };
 const canUp = id => !!UP_SCALE[rarOf(id)];
-const maxLv = id => (rarOf(id) === 'epic' || rarOf(id) === 'legendary') && canUp(id) ? 7 : LV_MAX;       // epic and better can go to level 7: diamond, unlimited uses
+const maxLv = id => (rarOf(id) === 'epic' || rarOf(id) === 'legendary' || rarOf(id) === 'mythic') ? 7 : LV_MAX;       // epic and better can go to level 7: diamond, unlimited uses
 const lvOfCard = (u, id) => Math.max(0, Math.min(maxLv(id), (u.cardLv && u.cardLv[id]) || 0));
 const upBase = (id, lvl) => Math.round(2 * UP_UNITS[lvl] * UP_SCALE[rarOf(id)] * (id === 'finish' ? 1.5 : 1) * ((defOf(id) || {}).def ? 2 : 1));
 const upCost = (id, lvl) => { if (!canUp(id)) return null; if (lvl < LV_MAX) return upBase(id, lvl); if (lvl === LV_MAX && maxLv(id) === 7) { let t = 0; for (let l = 0; l < LV_MAX; l++) t += upBase(id, l); return 2 * t; } return null; };   // level 7 (unlimited) costs twice everything it took to reach level 6
