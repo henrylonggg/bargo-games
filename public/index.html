@@ -1658,6 +1658,7 @@ body.bumptheme #bg::before{background:radial-gradient(circle,rgba(255,59,78,.22)
 .cfgem{display:none!important}
 .cfw .cf.r-epic,.cfw .cf.r-legendary,.cfw .cf.r-champion{padding-top:2.4em!important}
 .cf.r-epic .cfcl,.cf.r-legendary .cfcl,.cf.r-champion .cfcl{top:1em!important;font-size:.55em!important}
+.ember{display:none!important}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gSil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#b7c4d6"/><stop offset=".6" stop-color="#f4f8ff"/><stop offset="1" stop-color="#7b8aa0"/></linearGradient><linearGradient id="gBlu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#1c5fd6"/></linearGradient><linearGradient id="gGrn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6ffe9"/><stop offset=".5" stop-color="#5fd67a"/><stop offset="1" stop-color="#1e7a36"/></linearGradient><linearGradient id="gPur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3ddff"/><stop offset=".4" stop-color="#b56bff"/><stop offset=".7" stop-color="#e7c8ff"/><stop offset="1" stop-color="#5a1fa0"/></linearGradient><linearGradient id="gGld" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7c4"/><stop offset=".3" stop-color="#ffc83a"/><stop offset=".55" stop-color="#fff0a0"/><stop offset=".8" stop-color="#d98a00"/><stop offset="1" stop-color="#8a5400"/></linearGradient><linearGradient id="gPrism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a5a"/><stop offset=".2" stop-color="#ffd24a"/><stop offset=".4" stop-color="#4dff88"/><stop offset=".6" stop-color="#4dd2ff"/><stop offset=".8" stop-color="#a04dff"/><stop offset="1" stop-color="#ff4dd2"/></linearGradient></defs></svg>
@@ -2114,7 +2115,7 @@ function shake(){ const a=$('#app'); a.classList.remove('shake'); void a.offsetW
 function modal(html){ const m=$('#modal'); if(!html){ m.className=''; m.innerHTML=''; return; } m.innerHTML=`<div class="box"><div class="grab"></div>${html}</div>`; m.className='on'; }
 
 /* embers (ambient) */
-(function(){ const bg=$('#bg'); for(let i=0;i<5;i++){ const e=document.createElement('i'); e.className='ember'; e.style.left=(Math.random()*100)+'%'; e.style.animationDuration=(9+Math.random()*10)+'s'; e.style.animationDelay=(-Math.random()*14)+'s'; e.style.setProperty('--dx',((Math.random()-.5)*80)+'px'); e.style.width=e.style.height=(2+Math.random()*2.5)+'px'; bg.appendChild(e); } })();
+/* ambient embers removed */
 
 /* ============================ VIEWS ============================ */
 function screen(){
@@ -4263,7 +4264,7 @@ function vBump(){
       :`<div class="twfx"><div class="eyebrow">OUT OF CARDS</div><h3 class="d twrule">The deck ran out</h3><div class="muted">${p.left&&!p.done?'You left the game.':'You made it to pile '+(pos+1)+' of 8.'}</div><button class="btn cta" data-act="again">Try Again</button><button class="btn ghost" data-act="leave">Back to Home</button></div>`;
   } else if(g.pending){
     const can=twMay(act.name), why=g.pending.why;
-    body=`<div class="twfx"><div class="twrule" style="color:#ff8a7a">${why==='start'?'Speed bump! The first card is flipped':why==='bump'?'Wrong + back on a speed bump':'Wrong guess'} — @${esc(act.name)} drinks ${bpDr(g.pending.drinks)}</div><div class="muted">${can?'Starting the count…':'Waiting for @'+esc(act.name)+'…'}</div></div>`;
+    body=`<div class="twfx"><div class="twrule" style="color:#ff8a7a">${why==='start'?'Speed bump! The first card is flipped':why==='bump'?'Wrong + back on a speed bump':'Wrong guess'} — @${esc(act.name)} drinks ${bpDr(g.pending.drinks)}</div><div class="muted">${can?'Starting the count…':'Waiting for @'+esc(act.name)+'…'}</div>${can?`<button class="btn cta" data-act="bpcount" data-force="1">START COUNT</button>`:''}</div>`;
   } else {
     body=`<div class="twfx"><div class="eyebrow">PILE ${pos+1} OF 8 · ${g.left} CARDS LEFT</div><div class="bpcur">${cur?`<div class="bpc">${cardSvg(cur)}</div>`:''}<h3 class="d twrule" style="margin:0">${hilo?'Next pile higher or lower?':'Next pile red or black?'}</h3></div>${mine?`<div class="twgrid rbbtn">${B.map(([v,l,c])=>`<button class="btn ${c}" data-act="bpguess" data-g="${v}">${l}</button>`).join('')}</div>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}</div>`;
   }
@@ -4324,7 +4325,8 @@ Object.assign(ACTIONS,{
     render();
     if(e&&!e.ok){ await revealDone; if(g.pending&&ctl(g)&&!ui.counting&&!ui.busy) ACTIONS.bpcount(); }
   },
-  async bpcount(){
+  async bpcount(d){
+    if(d&&d.force&&!document.querySelector('#ov.on')){ ui.counting=false; ui.busy=false; }
     if(ui.counting||ui.busy) return; const g=session.game, pl=g.players[g.turn]; if(!g.pending||!pl) return;
     const n=g.pending.n, dr=g.pending.drinks; ui.counting=true; ui.busy=true; ui.cntMsg='Back on the road'; clearOv();
     if(g.pending.why==='start') await countGate(pl,{n,label:'SPEED BUMP',btn:'START DRINKING',sub:`First speed bump · ${bpDr(dr)} · ${countSecOf(g)} s a count`});
