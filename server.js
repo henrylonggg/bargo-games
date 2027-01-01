@@ -929,7 +929,7 @@ async function api(req, res, url) {
       if (!targets.length || targets.length > maxT || targets.some(n => !others.some(p => p.name === n))) return fail(res, 400, maxT > 1 ? 'Pick up to ' + maxT + ' other real players.' : 'Pick another real player.'); }
     mine.push(id); if (!unl) { card.left--; if (card.left <= 0) me.cards = me.cards.filter(c => c !== card); }
     me.cardLast = me.cardLast || {}; me.cardLast[id] = now; cardStatsOf(me).played++;
-    const sec = def.target === 'other' ? Lv.secOf(id, lvl) : Lv.secOf(id, lvl), hit = id === 'cheers' ? targets.concat([me.username]) : targets;
+    const sec = def.target === 'other' ? Lv.secEach(id, lvl, targets.length) : Lv.secOf(id, lvl), hit = id === 'cheers' ? targets.concat([me.username]) : targets;
     r.cardSeq = (r.cardSeq || 0) + 1; r.cardEv = { seq: r.cardSeq, by: me.username, id, lvl, sec, target: targets[0], targets, line: Lv.lineOf(id, me.username, targets, lvl, sec) };
     r.cardPending = { seq: r.cardSeq, by: me.username, id, sec, targets: hit, closed: [], t: now, whole: !!def.whole };
     if (def.whole) { r.effects = r.effects || []; r.effects.push({ seq: r.cardSeq, by: me.username, id, targets, line: r.cardEv.line }); }

@@ -20,32 +20,32 @@ function xpOf(u, gst, gxs) {
 /* one card every 5 levels. Every penalty is counted in REAL SECONDS of drinking (games are customizable, so sips would mean different things).
    {s} in a text is replaced by the card's seconds at the holder's upgrade level. */
 const CATALOG = [
-  { id: 'pass',    name: 'Sit Out',        target: 'other', sec: 3,  text: 'Pick a player to sit out their next turn and drink for {s} seconds.' },
-  { id: 'sip',     name: 'Pick a Sip',     target: 'other', sec: 5,  text: 'Pick a player to drink for {s} seconds.' },
-  { id: 'dodge',   name: 'Big Sip',        target: 'other', sec: 8,  text: 'Pick a player to drink for {s} seconds.' },
+  { id: 'pass',    name: 'Sit Out',        target: 'other', sec: 5,  text: 'Pick a player to sit out their next turn and drink for {s} seconds.' },
+  { id: 'sip',     name: 'Pick a Sip',     target: 'other', sec: 8,  text: 'Pick a player to drink for {s} seconds.' },
+  { id: 'dodge',   name: 'Big Sip',        target: 'other', sec: 10,  text: 'Pick a player to drink for {s} seconds.' },
   { id: 'reverse', name: 'Hot Potato',     target: 'other', sec: 0, whole: 1, text: 'For the whole game: every penalty you would take goes to a player you pick first. They can hand it back once.' },
   { id: 'finish',  name: 'Finish It',      target: 'other', sec: 0, text: 'Pick a player to drink half a beer.' },
-  { id: 'all',     name: 'Big Gulp',       target: 'other', sec: 8, text: 'Pick a player to take a huge {s}-second gulp.' },
-  { id: 'double',  name: 'Double Trouble', target: 'other', sec: 5,  text: 'Pick a player to owe a double penalty next turn, plus {s} seconds now.' },
+  { id: 'all',     name: 'Big Gulp',       target: 'other', sec: 18, text: 'Pick a player to take a huge {s}-second gulp.' },
+  { id: 'double',  name: 'Double Trouble', target: 'other', sec: 10,  text: 'Pick a player to owe a double penalty next turn, plus {s} seconds now.' },
   { id: 'waterfall', name: 'Waterfall',    target: 'other', sec: 0, whole: 1, text: 'For the whole game: whenever the player you pick drinks, everyone drinks with them until they stop.' },
-  { id: 'ghost',   name: 'Ghost',          target: 'other', sec: 5,  text: 'Pick a player to sit out the next two turns and drink for {s} seconds.' },
+  { id: 'ghost',   name: 'Ghost',          target: 'other', sec: 10,  text: 'Pick a player to sit out the next two turns and drink for {s} seconds.' },
   { id: 'takeover', name: 'Takeover',      target: 'other', sec: 0, whole: 1, text: 'For the whole game: a player you pick drinks all of your penalties.' }
 ];
 /* one-time bonus cards, one between each pair of badge tiers (bronze 5 · silver 15 · gold 30 · platinum 45 · diamond 60 · legend 75 = MAX) */
 const BONUS = [
-  { id: 'snipe',   lvl: 12, name: 'Snipe',         target: 'other', sec: 8, text: 'Pick a player to drink for {s} seconds.' },
-  { id: 'spotlight', lvl: 22, name: 'Spotlight',   target: 'other', sec: 8, text: 'Pick a player to take their next penalty twice, plus {s} seconds now.' },
+  { id: 'snipe',   lvl: 12, name: 'Snipe',         target: 'other', sec: 19, text: 'Pick a player to drink for {s} seconds.' },
+  { id: 'spotlight', lvl: 22, name: 'Spotlight',   target: 'other', sec: 19, text: 'Pick a player to take their next penalty twice, plus {s} seconds now.' },
   { id: 'mate',    lvl: 32, name: 'Mate',          target: 'other', sec: 0, whole: 1, text: 'Pick a player to be your mate for the whole game: when one of you drinks, the other drinks too.' },
-  { id: 'bounty',  lvl: 42, name: 'Bounty',        target: 'other', sec: 11, text: 'Pick a player to drink for {s} seconds.' },
-  { id: 'nuke',    lvl: 62, name: 'Nuke',          target: 'other', sec: 28, text: 'Pick a player to finish their beer and keep going, about {s} seconds in all.' },
-  { id: 'decree',  lvl: 72, name: 'Royal Decree',  target: 'other', sec: 11, text: 'Pick a player to chug with no breaks for {s} seconds.' },
+  { id: 'bounty',  lvl: 42, name: 'Bounty',        target: 'other', sec: 28, text: 'Pick a player to drink for {s} seconds.' },
+  { id: 'nuke',    lvl: 62, name: 'Nuke',          target: 'other', sec: 37, text: 'Pick a player to finish their beer and keep going, about {s} seconds in all.' },
+  { id: 'decree',  lvl: 72, name: 'Royal Decree',  target: 'other', sec: 28, text: 'Pick a player to chug with no breaks for {s} seconds.' },
   /* defensive cards: played when a card hits you, 8 uses, upgrades only add uses */
   { id: 'rev',     lvl: 27, def: 1, name: 'Reverse',   target: 'self', sec: 0, text: 'When a card hits you, send it straight back to the player who played it.' },
   { id: 'shield',  lvl: 47, def: 1, name: 'Block',     target: 'self', sec: 0, text: 'When a card hits you, cancel it completely.' },
   { id: 'skipt',   lvl: 57, def: 1, name: 'Skip Turn', target: 'self', sec: 0, text: 'When a card hits you, cancel it, then sit out your next turn.' },
   /* Season 2 additions (only from Feb 1, 2027) */
-  { id: 'blackout', lvl: 17, s: 2, name: 'Blackout', target: 'other', sec: 12, text: 'Pick a player to drink for {s} seconds with their eyes closed.' },
-  { id: 'encore',  lvl: 52, s: 2, name: 'Encore',  target: 'other', sec: 10, text: 'Pick a player to repeat their last penalty, plus {s} seconds.' }
+  { id: 'blackout', lvl: 17, s: 2, name: 'Blackout', target: 'other', sec: 34, text: 'Pick a player to drink for {s} seconds with their eyes closed.' },
+  { id: 'encore',  lvl: 52, s: 2, name: 'Encore',  target: 'other', sec: 26, text: 'Pick a player to repeat their last penalty, plus {s} seconds.' }
 ];
 const bonusFor = () => [];      // the level path no longer hands out bonus cards: it gives commons, then rares. Everything else comes from chests.
 /* cards start with uses by rarity: common 1 · rare 2 · epic 3 · legendary 4 · mythic 4 · cursed 3. Every upgrade adds one more use. */
@@ -54,19 +54,19 @@ const startUses = id => { const d = defOf(id); return d && d.def ? 8 : (START_US
 const usesAt = () => 2, minorUses = () => 1;        // kept for old callers; real counts come from startUses
 /* minor cards: one between every pair of majors (levels 3, 8, 13 …). lighter punishments. */
 const MINOR = [
-  { id: 'nibble',  name: 'Nibble',   target: 'other', sec: 2, text: 'Pick a player to drink for {s} seconds.' },
-  { id: 'dabs',    name: 'Two Sips', target: 'other', sec: 3, text: 'Pick a player to drink for {s} seconds.' },
-  { id: 'cheers',  name: 'Cheers',   target: 'other', sec: 2, text: 'You and a player both drink for {s} seconds.' },
-  { id: 'lefty',   name: 'Lefty',    target: 'other', sec: 3, text: 'Pick a player to drink {s} seconds with their off hand.' },
-  { id: 'toast',   name: 'Toast',    target: 'other', sec: 3, text: 'Pick a player to give a toast, then drink for {s} seconds.' },
-  { id: 'hush',    name: 'Hush',     target: 'other', sec: 4, text: 'Pick a player who can’t talk until their next turn, or they drink for {s} seconds.' },
-  { id: 'point',   name: 'Point',    target: 'other', sec: 3, text: 'Pick a player to drink for {s} seconds, then they pick someone for a shorter one.' },
-  { id: 'spin',    name: 'Spin',     target: 'other', sec: 3, text: 'Pick a player to spin three times, then drink for {s} seconds.' }
+  { id: 'nibble',  name: 'Nibble',   target: 'other', sec: 3, text: 'Pick a player to drink for {s} seconds.' },
+  { id: 'dabs',    name: 'Two Sips', target: 'other', sec: 4, text: 'Pick a player to drink for {s} seconds.' },
+  { id: 'cheers',  name: 'Cheers',   target: 'other', sec: 3, text: 'You and a player both drink for {s} seconds.' },
+  { id: 'lefty',   name: 'Lefty',    target: 'other', sec: 4, text: 'Pick a player to drink {s} seconds with their off hand.' },
+  { id: 'toast',   name: 'Toast',    target: 'other', sec: 4, text: 'Pick a player to give a toast, then drink for {s} seconds.' },
+  { id: 'hush',    name: 'Hush',     target: 'other', sec: 5, text: 'Pick a player who can’t talk until their next turn, or they drink for {s} seconds.' },
+  { id: 'point',   name: 'Point',    target: 'other', sec: 4, text: 'Pick a player to drink for {s} seconds, then they pick someone for a shorter one.' },
+  { id: 'spin',    name: 'Spin',     target: 'other', sec: 4, text: 'Pick a player to spin three times, then drink for {s} seconds.' }
 ];
 const minorAt = L => MINOR[Math.floor((L - 3) / 5) % MINOR.length];
 /* specials that only come out of chests */
 const SPECIAL = [
-  { id: 'wild',  name: 'Wild Card', target: 'other', sec: 28, text: 'Jackpot: pick a player to finish their beer and keep going, about {s} seconds in all.' },
+  { id: 'wild',  name: 'Wild Card', target: 'other', sec: 37, text: 'Jackpot: pick a player to finish their beer and keep going, about {s} seconds in all.' },
   { id: 'asshole', name: 'Asshole', target: 'all', sec: 0, whole: 1, text: 'Everyone else finishes a full beer. The app can’t time it, so it is on the honor system.' },
   { id: 'curse', name: 'Cursed Card', target: 'self', sec: 5, text: 'Bad luck. Play it on yourself: drink for {s} seconds.' }
 ];
@@ -110,9 +110,9 @@ const buyCost = (id, lvl) => Math.round(BUY_BASE[rarOf(id)] * (1 + 0.5 * lvl) * 
 const isWhole = id => !!(defOf(id) || {}).whole, isDef = id => !!(defOf(id) || {}).def;
 const defOf = id => ALL().find(c => c.id === id);
 const secOf = (id, lvl) => { const d = defOf(id); return d && d.sec ? Math.round(d.sec * Math.pow(1.1, Math.max(0, Math.min(lvl, 6) - 1))) : 0; };          // the count grows about 10% per level, and it is per player
-const secEach = (id, lvl) => secOf(id, lvl);      // every player hit gets the full count for that level
+const secEach = (id, lvl, n) => { const s = secOf(id, lvl); return n > 1 && s ? Math.max(1, Math.round(s / n)) : s; };      // the total count for the level, shared out evenly: the average per player hit
 const targetsOf = (id, lvl) => { if (id === 'wild' && lvl >= 7) return 4; const d = defOf(id); return !d || d.target !== 'other' ? 1 : 1 + (lvl >= 3 ? 1 : 0) + (lvl >= 6 ? 1 : 0); };
-const forN = (t, n) => n > 1 ? t.replace(/\ba player\b/g, 'up to ' + n + ' players') : t;
+const forN = (t, n) => n > 1 ? t.replace(/\ba player\b/g, 'up to ' + n + ' players') + (/\d/.test(t) ? ' That count is the total, shared evenly between the players hit.' : '') : t;
 const textOf = (id, lvl) => { if (id === 'finish') return lvl >= 6 ? 'Pick 3 players: 2 drink half a beer and the last one finishes a whole one. Honor system.' : lvl >= 3 ? 'Pick up to 2 players to drink half a beer each. Honor system.' : 'Pick a player to drink half a beer. Honor system.'; if (id === 'wild' && lvl >= 7) return 'Jackpot: pick 4 players. 3 of them drink half their beer and the last one finishes a whole one. Honor system.'; const d = defOf(id); return d ? forN(d.text.replace('{s}', secOf(id, lvl)), targetsOf(id, lvl)) : ''; };
 /* the one line everyone sees when a card is played */
 function lineOf(id, by, ts, lvl, sOv) {
