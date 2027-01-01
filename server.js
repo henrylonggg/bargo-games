@@ -15,7 +15,7 @@ const { Kings } = require('./kings.js');
 const { Cross } = require('./cross.js');
 const Bots = require('./bots.js');
 const Lv = require('./cards.js');
-const CHEST_MS = 24 * 3600 * 1000;
+const CHEST_MS = 2 * 3600 * 1000;      // the timed free chest comes every 2 hours
 const WHEEL_START = +process.env.WHEEL_START_MS || 0;            // first official spin: Jan 2 2027, 10:00am US Eastern
 /* ---- free spins: welcome spins (5, or 10 for henry), tier spins (bronze 1 … legend 6), then one daily spin on a 24h ticker ---- */
 const TIER_AT = [5, 15, 30, 50, 75, 100];
@@ -406,7 +406,13 @@ function chestCard0(u, type) {
   if (type === 'cursed') { const n = Lv.startUses('curse'); Lv.grantCard(u, 'curse', n); return [{ type: 'cursed', card: 'curse', uses: n }]; }
   return grantItems(u, type, 1);
 }
-function chestOpen(u) { syncBoost(u); const r = chestRoll(u, CHEST_TIERS.find(t => t.id === chestTierOf(u)), 0); u.chestTier = null; return r; }
+function timedChestOpen(u) {            // 75% common box (a little of everything), 15% pure gem bag, 10% pure XP box; never a mix of the pure ones
+  syncBoost(u); const k = wpick({ box: 75, gems: 15, xp: 10 });
+  if (k === 'gems') { const caps = rint(200, 600, 5); u.coinBonus = (u.coinBonus || 0) + caps; return { tier: 'legendary', pure: 'gems', caps, xp: 0, boost: null, cards: [] }; }
+  if (k === 'xp') { const xp = rint(120, 360, 5); u.xpBonus = (u.xpBonus || 0) + xp; return { tier: 'epic', pure: 'xp', caps: 0, xp, boost: null, cards: [] }; }
+  const r = chestRoll(u, CHEST_TIERS.find(t => t.id === 'common'), 0); return r;
+}
+function chestOpen(u, timed) { if (timed) return timedChestOpen(u); syncBoost(u); const r = chestRoll(u, CHEST_TIERS.find(t => t.id === chestTierOf(u)), 0); u.chestTier = null; return r; }
 function chestRoll(u, T, minCards) {
   const caps = rint(T.caps[0], T.caps[1], 5), xp = rint(T.xp[0], T.xp[1], 5); let boost = null, cards = [];
   if (Math.random() < T.boostP) boost = +(T.boost[0] + .25 * Math.floor(Math.random() * ((T.boost[1] - T.boost[0]) / .25 + 1))).toFixed(2);
@@ -813,10 +819,10 @@ async function api(req, res, url) {
   if (p === '/chest/open') {
     syncSpins(me); const sv0 = spinView(me); if (!sv0.ready) return fail(res, 400, 'No chests ready right now.');
     const kind = ['welcome', 'bonus', 'daily'].includes(b.kind) ? b.kind : null;
-    if (!kind) { const out = chestOpen(me); useSpin(me); save(); return send(res, 200, { reward: out, me: meView(me) }); }
+    if (!kind) { const timed = !((me.welcomeLeft || 0) > 0) && !((me.bonusSpins || 0) > 0); const out = chestOpen(me, timed); useSpin(me); save(); return send(res, 200, { reward: out, me: meView(me) }); }
     const have = sv0[kind] || 0, n = Math.min(have, Math.max(1, Math.floor(+b.n) || 1)); if (n < 1) return fail(res, 400, 'No chests of that kind.');
     const tot = { tier: null, caps: 0, xp: 0, boost: null, boosts: [], cards: [], n };
-    for (let i = 0; i < n; i++) { const r = chestOpen(me); if (!tot.tier) tot.tier = r.tier; tot.caps += r.caps; tot.xp += r.xp; if (r.boost) tot.boosts.push(r.boost);
+    for (let i = 0; i < n; i++) { const r = chestOpen(me, kind === 'daily'); if (!tot.tier) tot.tier = r.tier; tot.caps += r.caps; tot.xp += r.xp; if (r.boost) tot.boosts.push(r.boost);
       r.cards.forEach(c => { const e = tot.cards.find(x => x.card === c.card); if (e) e.uses += c.uses; else tot.cards.push({ ...c }); });
       if (kind === 'welcome') { me.welcomeLeft = Math.max(0, (me.welcomeLeft || 0) - 1); if (me.welcomeLeft === 0) me.chestAt = Date.now(); } else if (kind === 'bonus') me.bonusSpins = Math.max(0, (me.bonusSpins || 0) - 1); else me.chestAt = Date.now(); }
     tot.boost = tot.boosts[0] || null; save(); return send(res, 200, { reward: tot, me: meView(me) });

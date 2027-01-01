@@ -2384,7 +2384,7 @@ function cvAll(soft){
 }
 const CHEST_ICO={toString(){ return chestSvg('daily'); }};
 function fmtCd(ms){ ms=Math.max(0,ms); const t=Math.floor(ms/1000), p=n=>String(n).padStart(2,'0'); return p(Math.floor(t/3600))+':'+p(Math.floor(t%3600/60))+':'+p(t%60); }
-function giftCard(){   // always on the Play tab: live when you have a chest, blurred with a live 24h clock when you don't
+function giftCard(){   // always on the Play tab: live when you have a chest, blurred with a live 2h clock when you don't
   const c=profile.chest; if(!c) return '';
   if(c.ready){ const parts=[]; if(c.welcome) parts.push(c.welcome+' welcome chest'+(c.welcome===1?'':'s')); if(c.bonus) parts.push(c.bonus+' bonus chest'+(c.bonus===1?'':'es')); if(c.daily) parts.push('daily chest'); else if(c.next>Date.now()) parts.push(`next daily in <b data-until="${c.next}">${fmtCd(c.next-Date.now())}</b>`);
     return `<button class="gift" data-act="chestopen"><div class="giftglow"></div><div class="gifti">${CHEST_ICO}</div><div class="giftm"><em>${c.test?'TEST CHESTS':'FREE CHESTS'}</em><b>${c.total} chest${c.total===1?'':'s'} ready</b><span>${parts.join(' · ')}</span></div><div class="giftgo">OPEN</div></button>`; }
