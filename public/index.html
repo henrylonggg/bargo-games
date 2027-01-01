@@ -1306,7 +1306,7 @@ let deferredInstall=null;
 window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredInstall=e; });
 window.addEventListener('appinstalled', ()=>{ device.a2hs=true; saveDevice(); });
 const avatar = (n,c) => { const u=dbUser(n), L=lvOf(n), k=L>0?lvCol(n):{c:['#000','#000','#000'],g:'rgba(0,0,0,0)'};
-  return `<div class="avlv z-${c||'md'}" style="--bc:${L>0?k.c[1]:'#000'};--bg:${k.g}"><div class="ava ${c||''}" style="${avaStyle(n)}">${u&&u.pv?'':esc((n[0]||'?'))}</div>${L>0?`<span class="lvbub" style="background:linear-gradient(145deg,${k.c[0]},${k.c[1]} 55%,${k.c[2]});pointer-events:none">${L}</span>`:''}</div>`; };
+  return `<div class="avlv z-${c||'md'}" style="--bc:${L>0?k.c[1]:'#000'};--bg:${k.g}"><div class="ava ${c||''}" style="${avaStyle(n)}">${u&&u.pv?'':esc((n[0]||'?'))}</div>${L>0?`<span class="lvbub" style="${bubSt(k)};pointer-events:none">${L}</span>`:''}</div>`; };
 function glass(count,size){
   const per=count%COUNTS_PER_BEER, f=(count>0&&per===0)?1:per/COUNTS_PER_BEER, id='g'+Math.random().toString(36).slice(2,7), top=26-23*f;
   return `<svg width="${size}" height="${Math.round(size*1.17)}" viewBox="0 0 24 28"><defs><clipPath id="${id}"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z"/></clipPath></defs><g clip-path="url(#${id})"><rect x="0" y="${top}" width="24" height="28" fill="#ffb21f"/><rect x="0" y="${top}" width="24" height="3.200" fill="#fff6d8" opacity=".9"/></g><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.600"/></svg>`;
@@ -1552,10 +1552,11 @@ function cardsModal(){
     return `<div class="cdrow ${u?'used':''}"><div class="cdi"><b>${esc(def.name)}</b><span>${esc(def.text)}</span><em>${c.left} of ${c.uses} use${c.uses===1?'':'s'} left${u?' · played this game':''}</em></div><button class="btn ${can?'cta':'ghost'} sm" ${can?`data-act="cardpick" data-id="${esc(c.id)}"`:'disabled'}>${u?'Used':'Play'}</button></div>`; }).join('');
   modal(`<h2 class="d">Your cards</h2><div class="muted" style="margin-bottom:8px">One play of each card per game. You earn a new card every 5 levels — the higher the level, the more uses it has (up to 5).</div>${rows||`<div class="glass gl2"><div class="muted">No cards yet. You get your first one at level 5 — you’re level ${L}.</div></div>`}${inGame?'':'<div class="muted" style="margin-top:8px">Cards can only be played in a running multiplayer game.</div>'}<button class="btn ghost" data-act="closemodal" style="margin-top:10px">Close</button>`);
 }
-function lvCol(name){ const t=(effTier(null,name)||{}).cur; return t?{c:t.t.c,g:t.t.g}:{c:['#e6e6ec','#9a9aa8','#55555f'],g:'rgba(255,255,255,.15)'}; }
+function lvCol(name){ const t=(effTier(null,name)||{}).cur; return t?{c:t.t.c,g:t.t.g}:{c:['#000','#000','#000'],g:'rgba(0,0,0,0)',dark:true}; }
+const bubSt=k=>k.dark?'background:#000;color:#c9c9d1;border-color:#3a3a44':`background:linear-gradient(145deg,${k.c[0]},${k.c[1]} 55%,${k.c[2]})`;
 function lvAva(name,inner){   // avatar with a tier-colored ring and a round level bubble at its top right
   const L=lvOf(name), k=L>0?lvCol(name):{c:['#000','#000','#000'],g:'rgba(0,0,0,0)'}, c=k.c, big=String(L).length>2;
-  return `<div class="avlv" style="--bc:${L>0?c[1]:'#000'};--bg:${k.g}">${inner}${L>0?`<span class="lvbub${big?' s':''}" data-act="badge" data-n="${esc(name)}" style="background:linear-gradient(145deg,${c[0]},${c[1]} 55%,${c[2]})" aria-label="Level ${L}">${L}</span>`:''}</div>`;
+  return `<div class="avlv" style="--bc:${L>0?c[1]:'#000'};--bg:${k.g}">${inner}${L>0?`<span class="lvbub${big?' s':''}" data-act="badge" data-n="${esc(name)}" style="${bubSt(k)}" aria-label="Level ${L}">${L}</span>`:''}</div>`;
 }
 function lvpOpen(){
   const X=profile.level||{xp:0,L:1,real:1,cur:0,next:50}, real=X.real||X.L, xp=X.xpReal!==undefined?X.xpReal:X.xp, cats=profile.cardCat||[];
