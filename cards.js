@@ -95,7 +95,7 @@ function grantCard(u, id, uses) {              // add uses of a card to a player
   if (!u.seenCards.includes(id)) u.seenCards.push(id);
 }
 
-/* ---- upgrades: one overall level per card (0 to 6). Each level adds +35% to the drinking seconds, a use, and at levels 3 and 6 one more player it can hit. ---- */
+/* ---- upgrades: one overall level per card (0 to 6). Each level adds one use; level 3 lets it hit 2 players and level 6 hits 3. The count never changes. ---- */
 const LV_MAX = 6, UP_UNITS = [2, 3, 5, 7, 12, 15];                      // price steps for a basic card; multiplied by the card's rarity below
 const UP_SCALE = { common: 10, rare: 15, epic: 25, legendary: 40 };      // mythic and cursed cards can't be upgraded
 const BUY_BASE = { common: 25, rare: 60, epic: 140, legendary: 300, mythic: 700, cursed: 40 };
@@ -105,7 +105,7 @@ const upCost = (id, lvl) => (!canUp(id) || lvl >= LV_MAX) ? null : Math.round(2 
 const buyCost = (id, lvl) => Math.round(BUY_BASE[rarOf(id)] * (1 + 0.5 * lvl) * (id === 'finish' ? 1.5 : 1));   // getting a used-up card back; the higher its level, the more it costs
 const isWhole = id => !!(defOf(id) || {}).whole, isDef = id => !!(defOf(id) || {}).def;
 const defOf = id => ALL().find(c => c.id === id);
-const secOf = (id, lvl) => { const d = defOf(id); return d && d.sec ? Math.round(d.sec * (1 + 0.35 * lvl)) : 0; };
+const secOf = (id, lvl) => { const d = defOf(id); return d && d.sec ? d.sec : 0; };          // upgrades never change the count
 const targetsOf = (id, lvl) => { const d = defOf(id); return !d || d.target !== 'other' ? 1 : 1 + (lvl >= 3 ? 1 : 0) + (lvl >= 6 ? 1 : 0); };
 const forN = (t, n) => n > 1 ? t.replace(/\ba player\b/g, 'up to ' + n + ' players') : t;
 const textOf = (id, lvl) => { const d = defOf(id); return d ? forN(d.text.replace('{s}', secOf(id, lvl)), targetsOf(id, lvl)) : ''; };
