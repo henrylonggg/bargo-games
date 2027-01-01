@@ -50,7 +50,7 @@ function restoreCreatorLevelCards(u) {    // one-time: give the creator back the
 function wipeCreatorCards(u) {            // one-time: take away the creator's cards (level-card grants are kept marked as given, so they do not come back)
   if (!isCreator(u) || u.cardsWipe) return; u.cardsWipe = 1; u.cards = []; u.seenCards = []; u.cardUp = {};
 }
-const SELL = { common: 3, rare: 8, epic: 20, legendary: 50, mythic: 100, cursed: 2 };      // gems per card use; always well under what a card costs to get
+const SELL = { common: 12, rare: 32, epic: 80, legendary: 200, mythic: 400, cursed: 8 };      // gems per card use; always well under what a card costs to get
 function wipeCreatorXp(u) {               // one-time: the creator starts from scratch on XP with the chests
   if (!isCreator(u) || u.xpWipe) return; u.xpWipe = 1; u.xpBonus = 0; u.boost = null; u.boostInv = []; u.xpSeen = undefined;
 }
