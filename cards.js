@@ -1,0 +1,45 @@
+'use strict';
+/* Levels, XP and specialty cards. XP is worked out from the player's stats, so it is always consistent with them. */
+const MAXL = 100;
+const xpFor = L => L <= 1 ? 0 : Math.round(50 * Math.pow(L - 1, 1.5));          // total XP needed to reach level L  (L5 = 400, L15 = 2,930, L30 = 7,560, L50 = 17,200, L100 = 49,300)
+const levelOf = xp => { let L = 1; while (L < MAXL && xp >= xpFor(L + 1)) L++; return L; };
+function xpOf(u, gst, gxs) {
+  const st = u.stats || {}, g = gst(u), x = gxs(u), P = x.poker, r = v => +v || 0;
+  const guesses = r(st.correct) + r(st.wrong), acc = guesses ? r(st.correct) / guesses : 0;
+  let xp = 0;
+  xp += 12 * r(st.beers);                                   // every beer you log yourself (the big one)
+  xp += 30 * r(st.games);                                   // finished multiplayer games
+  xp += 1.5 * r(st.correct) + 1.5 * r(x.cross.c);           // right guesses (Deathbox, Death Cross)
+  xp += guesses >= 30 ? Math.min(150, Math.max(0, acc - 0.5) * 300) : 0;          // accuracy bonus once you have 30+ guesses
+  xp += 2 * Math.min(20, r(st.longest));                    // best streak
+  xp += 4 * r(g.holes);                                     // golf holes played
+  xp += r(P.solo.h) + r(P.multi.h) + 8 * (r(P.solo.w) + r(P.multi.w));             // poker hands, poker wins
+  xp += 25 * r(x.bus.won) + r(x.tower.pulls);               // rides finished, tower pulls
+  return Math.floor(xp);
+}
+/* one card every 5 levels — later ones hit harder; the list repeats (with more uses) after level 50 */
+const CATALOG = [
+  { id: 'pass',    name: 'Free Pass',      target: 'self',   text: 'Sits out this turn — no play, no penalty.' },
+  { id: 'sip',     name: 'Pick a Sip',     target: 'other',  text: 'Picks someone to take 3 sips.' },
+  { id: 'dodge',   name: 'Dodge',          target: 'self',   text: 'The next penalty they owe is wiped out.' },
+  { id: 'reverse', name: 'Reverse',        target: 'other',  text: 'Hands their next penalty to someone else.' },
+  { id: 'finish',  name: 'Finish It',      target: 'other',  text: 'Picks someone to finish their beer.' },
+  { id: 'all',     name: 'Everybody Drinks', target: 'all',  text: 'Everyone at the table takes a big sip.' },
+  { id: 'double',  name: 'Double Trouble', target: 'other',  text: 'Picks someone to owe a double penalty on their next turn.' },
+  { id: 'waterfall', name: 'Waterfall',    target: 'all',    text: 'Everyone drinks until they stop.' },
+  { id: 'ghost',   name: 'Ghost',          target: 'self',   text: 'Sits out this turn and the next one.' },
+  { id: 'takeover', name: 'Takeover',      target: 'other',  text: 'Picks someone to drink their next two penalties.' }
+];
+const usesAt = L => Math.min(5, 2 + Math.floor(L / 15));            // L5–14: 2 uses, L15–29: 3, L30–44: 4, L45+: 5
+const cardAt = M => CATALOG[(M / 5 - 1) % CATALOG.length];
+function syncCards(u, level) {
+  if (!Array.isArray(u.cards)) u.cards = [];
+  const done = u.cardsG || 0;
+  for (let M = done + 5; M <= level; M += 5) {
+    const c = cardAt(M), n = usesAt(M), have = u.cards.find(x => x.id === c.id);
+    if (have) { have.left += n; have.uses = Math.max(have.uses, n); have.lvl = M; } else u.cards.push({ id: c.id, lvl: M, uses: n, left: n });
+    u.cardsG = M;
+  }
+  return u.cards;
+}
+module.exports = { MAXL, xpFor, levelOf, xpOf, CATALOG, usesAt, cardAt, syncCards };

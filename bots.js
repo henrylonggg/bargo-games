@@ -49,7 +49,9 @@ function pokerChoice(g, p) {
     for (let o = 0; o < opps; o++) { const k = 5 - shown.length + o * 2, c = Poker.cmp(me, Poker.best7(pool.slice(k, k + 2).concat(board))); if (c < 0) { res = 0; break; } if (c === 0) res = Math.min(res, 0.5); }
     win += res;
   }
-  const eq = win / N, fold = { pre: 0.75, flop: 1, turn: 1.15, river: 1.3 }[g.phase] || 1;
-  return (1 - eq) * 1.15 < fold + 0.05 ? 'stay' : 'fold';
+  const eq = win / N, fold = { pre: 0.75, flop: 1, turn: 1, river: 1.3 }[g.phase] || 1;
+  if ((1 - eq) * 1.15 >= fold + 0.05) return 'fold';
+  const rm = Poker.raiseOf(g, p); if (rm && eq > (g.phase === 'river' ? 0.78 : 0.7) && Math.random() < 0.6) return 'raise';
+  return 'stay';
 }
 module.exports = { NAMES, isBotName, golfMove, golfRule, pokerChoice };

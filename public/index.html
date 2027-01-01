@@ -453,6 +453,16 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
 .game.golf .btn.gdis.on{background-image:linear-gradient(180deg,#2ff0a8,#0c9a63)!important;border-color:#9bffd6;color:#04210f;box-shadow:0 0 18px rgba(33,226,154,.7)}
 .btn.gdis[disabled]{opacity:1;filter:none}
 .ghud .gh b{white-space:nowrap}
+.lvbar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:18px;padding:10px 14px;margin:0 0 12px;color:inherit;font:inherit;cursor:pointer}
+.lvbar .lvb{flex:none;width:46px}.lvbar .lvb.lock{filter:grayscale(1);opacity:.55}.lvbar .lvm{flex:1;min-width:0}.lvt{display:flex;justify-content:space-between;align-items:baseline}.lvt b{font-family:var(--disp);font-size:17px}.lvt span{font-size:12px;color:var(--mute);font-weight:800;letter-spacing:.06em}
+.lvx{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin:6px 0 4px}.lvx i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff2e4d,#ffc861)}.lvx.big{height:10px;margin:10px 0 6px}.lvs{font-size:11px;color:var(--mute)}
+.lvrow{display:flex;align-items:baseline;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.lvrow b{min-width:52px}.lvrow span{flex:1;color:var(--mute)}.lvrow em{font-style:normal;color:#ffd7a0;text-align:right;flex:2}
+.cdrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.cdrow .cdi{flex:1;display:flex;flex-direction:column;gap:2px}.cdrow .cdi span{font-size:12px;color:var(--mute)}.cdrow .cdi em{font-style:normal;font-size:11px;color:#ffd7a0}.cdrow.used{opacity:.55}
+.cdx{position:fixed;inset:0;z-index:9500;pointer-events:none;display:flex;align-items:center;justify-content:center;animation:rvin .25s ease-out both}.cdx.out{opacity:0;transition:opacity .4s}
+.cdx .cdbg{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,200,97,.25),rgba(6,3,10,.82) 70%)}
+.cdx .cdcard{position:relative;width:min(300px,80vw);padding:26px 20px;text-align:center;border-radius:22px;background:linear-gradient(160deg,#fff1b0,#ffc861 45%,#a8700a);color:#2a1700;box-shadow:0 0 60px rgba(255,200,97,.7),0 20px 50px rgba(0,0,0,.6);border:3px solid #fff3c4;animation:cdpop .6s cubic-bezier(.2,1.4,.4,1) both}
+.cdx .cdeyebrow{font-size:10px;letter-spacing:.2em;font-weight:800;opacity:.7}.cdx .cdname{font-family:var(--disp);font-weight:800;font-size:32px;line-height:1.05;margin:8px 0}.cdx .cdtxt{font-size:16px;font-weight:800}.cdx .cdby{margin-top:10px;font-size:12px;opacity:.7;font-weight:800}
+@keyframes cdpop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
 .lgc{display:block;width:100%;text-align:left;background:var(--s1,rgba(255,255,255,.05));border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;color:inherit;font:inherit;cursor:pointer}
 .lgc .lgh{display:flex;justify-content:space-between;align-items:baseline}.lgc .lgh b{font-family:var(--disp);font-size:17px}.lgc .lgh span,.lgc .lgw{font-size:12px;color:var(--mute)}
 .lgc .lgi{font-size:13px;margin:4px 0 8px}.lgc .lgm{font-size:12px;color:var(--mute);margin-top:6px}
@@ -978,7 +988,8 @@ const MIN_PLAYERS = 1;            // solo allowed; solo games never touch stats 
 const COUNT_MS = 750;             // exact tick length of the penalty count
 const countSecOf = g => (g&&g.opts&&+g.opts.countSec)||0.75;
 const dry=()=>!!(session&&session.opts&&session.opts.noDrink);
-const beerBtn=()=>dry()?'':`<button class="ico" data-act="beersheet" aria-label="Log a beer"><svg viewBox="0 0 24 28" width="20" height="23"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="#ffc233" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 3h14v4H5z" fill="#fff" opacity=".85"/></svg></button>`;
+const cardsBtn=()=>`<button class="ico" data-act="cards" aria-label="Your cards"><svg viewBox="0 0 24 24" width="21" height="21"><rect x="3" y="6" width="12" height="15" rx="2.5" fill="#1a1016" stroke="#fff" stroke-width="1.6" transform="rotate(-10 9 13)"/><rect x="9" y="3" width="12" height="15" rx="2.5" fill="#ff2e4d" stroke="#fff" stroke-width="1.6" transform="rotate(8 15 10)"/><path d="M15 7.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#fff"/></svg>${(profile.cards||[]).length?`<span class="nbdg">${(profile.cards||[]).reduce((a,c)=>a+c.left,0)}</span>`:''}</button>`;
+const beerBtn=()=>dry()?'':cardsBtn()+`<button class="ico" data-act="beersheet" aria-label="Log a beer"><svg viewBox="0 0 24 28" width="20" height="23"><path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="#ffc233" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 3h14v4H5z" fill="#fff" opacity=".85"/></svg></button>`;
 const SEC_PER_BEER = 40;          // 1 beer = 40 seconds of counting, whatever the speed
 const COUNTS_PER_BEER = SEC_PER_BEER/0.75;   // = 53.33 counts at the standard 0.75 s pace (stored counts are normalised to that pace)
 
@@ -1014,10 +1025,10 @@ const saveProfile = () => store.set(LS_PREFS, JSON.stringify({sound:profile.soun
 const saveSession = () => {};
 const NAME_RE = /^[a-z0-9_]{3,16}$/;
 function applyMe(m){
-  const sig=JSON.stringify([m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.dryDefault,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv,m.towerSets]);
-  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.dryDefault=!!m.dryDefault; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.ctext=m.ctext||null; profile.friends=m.friends.map(f=>f.username); profile.towerSets=m.towerSets||[];
+  const sig=JSON.stringify([m.level,m.cards,m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag]),m.room,m.avaColor,m.private,m.dryDefault,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv,m.towerSets]);
+  profile.username=m.username; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.dryDefault=!!m.dryDefault; profile.level=m.level||null; profile.cards=m.cards||[]; profile.cardCat=m.cardCatalog||[]; profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.ctext=m.ctext||null; profile.friends=m.friends.map(f=>f.username); profile.towerSets=m.towerSets||[];
   profile.incoming=[]; profile.outgoing=[]; profile.invites=[]; profile.room=m.room;
-  remember({username:m.username,avaColor:m.avaColor,pv:m.pv||0,stats:m.stats,private:!!m.private,creator:!!m.creator,ctext:m.ctext||null,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
+  remember({username:m.username,lv:m.lv||1,avaColor:m.avaColor,pv:m.pv||0,stats:m.stats,private:!!m.private,creator:!!m.creator,ctext:m.ctext||null,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
   const changed = sig!==ui.meSig; ui.meSig=sig; return changed;
 }
 async function api(method,path,body){
@@ -1150,28 +1161,27 @@ const ICON = {
   lock:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 9V7a5 5 0 00-10 0v2H5v13h14V9zm-8-2a3 3 0 016 0v2H9z"/></svg>'
 };
 
-/* ---------- badge tiers (by total games played, partial games included) ---------- */
+/* ---------- badge tiers (by overall level; bronze 5, silver 15, gold 30 …) ---------- */
 const TIERS = [
-  {id:'bronze',   name:'Bronze',   lv:[1,2,3],     c:['#f5b987','#cd7f32','#6b3a12'], n:['#ffe2c2','#e39a55'], g:'rgba(205,127,50,.55)'},
-  {id:'silver',   name:'Silver',   lv:[5,7,9],     c:['#ffffff','#c3ccd8','#66707e'], n:['#ffffff','#b9c4d2'], g:'rgba(205,216,230,.5)'},
-  {id:'gold',     name:'Gold',     lv:[10,15,20],  c:['#fff1b0','#ffc861','#a8700a'], n:['#fff7d1','#ffc861'], g:'rgba(255,200,97,.6)'},
-  {id:'legendary',name:'Legendary',lv:[25,32,40],  c:['#f4d3ff','#b45cf0','#4a1a8f'], n:['#fbe9ff','#d28bff'], g:'rgba(180,92,240,.7)'},
-  {id:'champion', name:'Champion', lv:[50,75,100], c:['#ff8a9a','#ff2e4d','#6d0719'], n:['#fff3c4','#ffc861'], g:'rgba(255,46,77,.75)'}
+  {id:'bronze',  name:'Bronze',  lv:5,   c:['#f5b987','#cd7f32','#6b3a12'], n:['#ffe2c2','#e39a55'], g:'rgba(205,127,50,.55)'},
+  {id:'silver',  name:'Silver',  lv:15,  c:['#ffffff','#c3ccd8','#66707e'], n:['#ffffff','#b9c4d2'], g:'rgba(205,216,230,.5)'},
+  {id:'gold',    name:'Gold',    lv:30,  c:['#fff1b0','#ffc861','#a8700a'], n:['#fff7d1','#ffc861'], g:'rgba(255,200,97,.6)'},
+  {id:'platinum',name:'Platinum',lv:50,  c:['#f2fbff','#bfe3f5','#5d8ba6'], n:['#ffffff','#a9d8ee'], g:'rgba(170,225,250,.6)'},
+  {id:'diamond', name:'Diamond', lv:75,  c:['#d6fbff','#4fd8ff','#0b5f7a'], n:['#ffffff','#7fe6ff'], g:'rgba(79,216,255,.7)'},
+  {id:'legend',  name:'Legend',  lv:100, c:['#ff8a9a','#ff2e4d','#6d0719'], n:['#fff3c4','#ffc861'], g:'rgba(255,46,77,.75)'}
 ];
-const ROMAN = ['I','II','III'];
-const LADDER = TIERS.flatMap(t=>t.lv.map((min,i)=>({t,roman:ROMAN[i],min,label:t.name+' '+ROMAN[i]})));
-function tierOf(st){
-  /* only finished games count toward badges (Deathbox, Golf, Tipsy Tower) */
-  const g = Math.floor(((st&&st.games)||0)+1e-9); let cur=null, nxt=LADDER[0];
-  for(let i=0;i<LADDER.length;i++){ if(g>=LADDER[i].min){ cur=LADDER[i]; nxt=LADDER[i+1]||null; } }
-  return {g, cur, nxt};
-}
-function badgeSvg(e,size,cls){
-  const t=e.t, id='b'+uid(), [a,b,c]=t.c, wings=t.id==='legendary'||t.id==='champion', crown=t.id==='champion';
+const LADDER = TIERS.map(t=>({t,min:t.lv,label:t.name}));
+function tierOfLv(L){ let cur=null, nxt=LADDER[0]; for(let i=0;i<LADDER.length;i++){ if(L>=LADDER[i].min){ cur=LADDER[i]; nxt=LADDER[i+1]||null; } } return {L,cur,nxt}; }
+const xpForLv = L => L<=1?0:Math.round(50*Math.pow(L-1,1.5));
+const usesAtLv = L => Math.min(5,2+Math.floor(L/15));
+const cardAtLv = M => { const C=(profile.cardCat&&profile.cardCat.length)?profile.cardCat:[{id:'?',name:'Card'}]; return C[(M/5-1)%C.length]; };
+const lvOf = n => n===profile.username ? ((profile.level&&profile.level.L)||1) : ((dbUser(n)||{}).lv||1);
+function badgeSvg(e,size,cls,lvl){
+  const t=e.t, id='b'+uid(), [a,b,c]=t.c, wings=t.id==='diamond'||t.id==='legend', crown=t.id==='legend';
   const star='<path d="M50 23l3.4 7 7.7 1.1-5.6 5.4 1.3 7.7L50 40.6l-6.8 3.6 1.3-7.7-5.6-5.4 7.7-1.1z" fill="url(#'+id+'n)"/>';
   const wing='<g fill="url(#'+id+'r)" stroke="#12060a" stroke-opacity=".55" stroke-width="1"><path d="M13 36C-4 24-17 42-11 62c6-6 11-8 19-6C1 50 3 44 14 46z"/><path d="M13 50C-1 44-9 56-5 70c5-4 9-5 15-3-5-4-4-9 4-10z" opacity=".85"/></g>';
   const crn='<path d="M30 8L33 -8 42 1 50 -14 58 1 67 -8 70 8Z" fill="url(#'+id+'n)" stroke="#7a4a00" stroke-width="1.2" stroke-linejoin="round"/><circle cx="50" cy="-9" r="2.4" fill="#ff2e4d"/><circle cx="34" cy="-4" r="1.8" fill="#ff2e4d"/><circle cx="66" cy="-4" r="1.8" fill="#ff2e4d"/>';
-  const num = e.roman, fs = num.length>2?25:num.length>1?30:34;
+  const num = String(lvl!=null?lvl:e.min), fs = num.length>2?25:num.length>1?30:34;
   const w=size, hgt=Math.round(size*146/136);
   return `<svg class="bdg ${cls||''}" style="--tg:${t.g}" width="${w}" height="${hgt}" viewBox="-18 -22 136 146" role="img" aria-label="${e.label} badge"><defs>
     <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>
@@ -1189,10 +1199,10 @@ function badgeSvg(e,size,cls){
 function effTier(st,name){
   const u=dbUser(name);
   if(u&&u.creator&&Number.isInteger(u.badgePick)){
-    if(u.badgePick<0) return {none:true,forced:true,cur:null,nxt:null,g:0};
-    const cur=LADDER[u.badgePick]; return {forced:true,cur,nxt:LADDER[u.badgePick+1]||null,g:cur.min};
+    if(u.badgePick<0) return {none:true,forced:true,cur:null,nxt:null};
+    const cur=LADDER[u.badgePick]; if(cur) return {forced:true,cur,nxt:LADDER[u.badgePick+1]||null};
   }
-  return tierOf(st);
+  return tierOfLv(lvOf(name));
 }
 const isCreatorName = n => { const u=dbUser(n); return !!(u&&u.creator) || ukey(n)===CREATOR; };
 const tagBadge = t => `<div class="cbadge bz" title="Tag from the creator"><b>${esc(t)}</b></div>`;
@@ -1205,8 +1215,9 @@ function badgesFor(name){
 function tierPill(st,name){
   const T=effTier(st,name), cur=T.cur, u0=dbUser(name), cb=(isCreatorName(name)?creatorBadge(name):'')+((u0&&u0.tag&&!isCreatorName(name))?tagBadge(u0.tag):'');
   let pill='';
-  if(!cur) pill = T.none ? '' : `<div class="tier none" data-act="badge" data-n="${esc(name)}">Unranked</div>`;
-  else { const t=cur.t; pill=`<div class="tier" data-act="badge" data-n="${esc(name)}" style="--tc:${t.c[0]};--tb:${t.c[1]}26;--tl:${t.c[1]}88">${badgeSvg(cur,13)}${cur.label}</div>`; }
+  const L=lvOf(name);
+  if(!cur) pill = T.none ? '' : `<div class="tier none" data-act="badge" data-n="${esc(name)}">Lv ${L}</div>`;
+  else { const t=cur.t; pill=`<div class="tier" data-act="badge" data-n="${esc(name)}" style="--tc:${t.c[0]};--tb:${t.c[1]}26;--tl:${t.c[1]}88">${badgeSvg(cur,13,'',L)}${cur.label} · ${L}</div>`; }
   return `<div class="trow">${cb}${pill}</div>`;
 }
 function shade(hex,amt){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=(n>>8)&255,b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(amt<0?v*(1+amt):v+(255-v)*amt))); return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join(''); }
@@ -1437,11 +1448,46 @@ const golfFan = () => `<div class="fan gfan">
   <div class="mc" style="--r:-24deg;--y:6px"><div class="gbk">${GOLFBACK}</div></div>
   <div class="mc" style="--r:-4deg">${cardSvg({r:13,s:'H'})}</div>
   <div class="mc" style="--r:17deg;--y:4px">${cardSvg({r:12,s:'D'})}</div></div>`;
+function cardWatch(r){
+  const c=r.cardEv; if(!ui.cardSeen||ui.cardSeen.code!==r.code){ ui.cardSeen={code:r.code,seq:c?c.seq:0}; return; }
+  if(c&&c.seq>ui.cardSeen.seq){ ui.cardSeen.seq=c.seq; cardFx(c); }
+}
+const CARD_TXT={
+  pass:(b)=>`@${b} sits out this turn — no play, no penalty.`,
+  sip:(b,t)=>`@${b} picks @${t} to take 3 sips.`,
+  dodge:(b)=>`@${b}’s next penalty is wiped out.`,
+  reverse:(b,t)=>`@${b} hands their next penalty to @${t}.`,
+  finish:(b,t)=>`@${b} picks @${t} to finish their beer!`,
+  all:(b)=>`Everybody drinks — @${b} says so.`,
+  double:(b,t)=>`@${t} owes a double penalty on their next turn.`,
+  waterfall:(b)=>`Waterfall! Everyone drinks until @${b} stops.`,
+  ghost:(b)=>`@${b} sits out this turn and the next one.`,
+  takeover:(b,t)=>`@${t} drinks @${b}’s next two penalties.`
+};
+function cardDef(id){ return (profile.cardCat||[]).find(c=>c.id===id)||{id,name:id.toUpperCase(),target:'self',text:''}; }
+function cardFx(ev){
+  const def=cardDef(ev.id), old=document.getElementById('cdx'); if(old) old.remove();
+  const d=document.createElement('div'); d.id='cdx'; d.className='cdx';
+  d.innerHTML=`<div class="cdbg"></div><div class="cdcard"><div class="cdeyebrow">SPECIALTY CARD</div><div class="cdname">${esc(def.name)}</div><div class="cdtxt">${esc((CARD_TXT[ev.id]||(()=>def.text))(ev.by,ev.target))}</div><div class="cdby">played by @${esc(ev.by)}</div></div>`;
+  document.body.appendChild(d); try{ SFX.start&&SFX.start(); buzz([30,30,90]); }catch(_){}
+  setTimeout(()=>{ d.classList.add('out'); },3000); setTimeout(()=>d.remove(),3400);
+}
+function cardsModal(){
+  const L=(profile.level&&profile.level.L)||1, used=((session&&session.cardUsed)||{})[profile.username]||[], inGame=!!(session&&session.game&&!session.game.over);
+  const rows=(profile.cards||[]).map(c=>{ const def=cardDef(c.id), u=used.includes(c.id), can=inGame&&!u;
+    return `<div class="cdrow ${u?'used':''}"><div class="cdi"><b>${esc(def.name)}</b><span>${esc(def.text)}</span><em>${c.left} of ${c.uses} use${c.uses===1?'':'s'} left${u?' · played this game':''}</em></div><button class="btn ${can?'cta':'ghost'} sm" ${can?`data-act="${def.target==='other'?'cardpick':'carduse'}" data-id="${esc(c.id)}"`:'disabled'}>${u?'Used':'Play'}</button></div>`; }).join('');
+  modal(`<h2 class="d">Your cards</h2><div class="muted" style="margin-bottom:8px">One play of each card per game. You earn a new card every 5 levels — the higher the level, the more uses it has (up to 5).</div>${rows||`<div class="glass gl2"><div class="muted">No cards yet. You get your first one at level 5 — you’re level ${L}.</div></div>`}${inGame?'':'<div class="muted" style="margin-top:8px">Cards can be played once a game is running.</div>'}<button class="btn ghost" data-act="closemodal" style="margin-top:10px">Close</button>`);
+}
+function lvBar(){
+  const X=profile.level; if(!X) return ''; const cur=tierOfLv(X.L).cur, pct=X.next?Math.max(0,Math.min(1,(X.xp-X.cur)/(X.next-X.cur))):1;
+  return `<button class="lvbar" data-act="lvpath"><div class="lvb ${cur?'':'lock'}">${badgeSvg(cur||LADDER[0],46,'',X.L)}</div><div class="lvm"><div class="lvt"><b>Level ${X.L}</b><span>${cur?cur.label:'Rookie'}</span></div><div class="lvx"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="lvs">${X.xp.toLocaleString()} XP${X.next?' · '+(X.next-X.xp).toLocaleString()+' to level '+(X.L+1):' · max level'}</div></div></button>`;
+}
 function vHome(){
   let body='';
   const st=profile.stats;
   if(ui.tab==='play'){
     body = `<div class="top"><div class="hello" data-act="profile">${avatar(profile.username,'lg')}<div><div class="t">Welcome back</div><b>@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div><button class="ico" data-act="settings" aria-label="Settings">${ICON.gear}</button></div>
+    ${lvBar()}
     <div class="glass joincard"><div class="eyebrow" style="margin-bottom:10px">Join any game with a code</div>
       <div class="row"><div class="codeboxes" id="join">${[0,1,2,3].map(i=>`<input class="cb" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" maxlength="1" autocomplete="off" spellcheck="false" placeholder="·" data-i="${i}" aria-label="Room code digit ${i+1}">`).join('')}</div><button class="btn light" data-act="join" style="min-height:56px">Join</button></div>
       <div class="err" id="err" style="margin-top:8px">${esc(ui.err)}</div>
@@ -1760,10 +1806,10 @@ function ctl(g){                                    // can this device act for t
 function applyRoom(r){
   if(!r){ session=null; return; }
   if(session&&session.code===r.code&&r.v<session.v) return;
-  r.players.forEach(p=>{ p.me=p.name===profile.username; if(!p.test){ const o={username:p.name,avaColor:p.avaColor,pv:p.pv||0,creator:!!p.creator,ctext:p.ctext||null,tag:p.tag||null,badgePick:Number.isInteger(p.badgePick)?p.badgePick:null,private:!!p.private}; if(p.name!==profile.username&&p.stats) o.stats=p.stats; remember(o); } });
+  r.players.forEach(p=>{ p.me=p.name===profile.username; if(!p.test){ const o={username:p.name,lv:p.lv||1,avaColor:p.avaColor,pv:p.pv||0,creator:!!p.creator,ctext:p.ctext||null,tag:p.tag||null,badgePick:Number.isInteger(p.badgePick)?p.badgePick:null,private:!!p.private}; if(p.name!==profile.username&&p.stats) o.stats=p.stats; remember(o); } });
   if(r.game) r.game.players.forEach(p=>{ p.me=p.name===profile.username; });
   if(r.game && r.game.piles && ui.selected!==null && !r.game.piles.some(x=>x.id===ui.selected)) ui.selected=null;
-  session=r;
+  session=r; cardWatch(r);
 }
 function refreshOwnBeerCard(){ const c=document.querySelector('.beercard[data-own]'); if(c&&!ui.holding) c.outerHTML=beerCard(profile.stats,false,gpOf(profile.username)); }
 function softRender(){
@@ -1879,8 +1925,18 @@ const ACTIONS = {
   },
   keydel(){ const a=ui.auth; if(!a||a.busy) return; a.code=a.code.slice(0,-1); updDots(); },
   logopen(d){ const e=(profile.glog||[]).find(x=>x.id===d.id); if(!e) return; ui.lgE={id:e.id,mb:e.mb||0}; lgModal(e); },
+  logdelask(d){ modal(`<h3 style="margin:0">Delete this record?</h3><div class="muted" style="margin:8px 0 14px">It’s removed completely, and its counts, beers and results come out of your stats. This can’t be undone.</div><button class="btn cta" data-act="logdel" data-id="${esc(d.id)}" style="background:linear-gradient(145deg,#ff4d68,#a8142e)">Delete for good</button><button class="btn ghost" data-act="logopen" data-id="${esc(d.id)}">Keep it</button>`); },
+  async logdel(d){ const r=await api('POST','/game/remove',{id:d.id}); if(r&&r.me){ applyMe(r.me); ui.lgE=null; modal(); toast('Record deleted'); render(); } else toast((r&&r.error)||'Couldn’t delete that record'); },
   logstep(d){ if(!ui.lgE) return; ui.lgE.mb=Math.max(0,Math.round((ui.lgE.mb+(+d.d))*100)/100); const e=(profile.glog||[]).find(x=>x.id===ui.lgE.id); if(e) lgModal(e); },
   async logsave(d){ if(!ui.lgE) return; const r=await api('POST','/game/manual',{id:d.id,mb:ui.lgE.mb}); if(r&&r.me){ applyMe(r.me); ui.lgE=null; modal(); toast('Log updated'); render(); } else { const x=$('#lg_err'); if(x) x.textContent=(r&&r.error)||'Couldn’t save that.'; } },
+  cards(){ cardsModal(); },
+  pkchart(){ const g=session.game; if(!g||g.kind!=='poker') return; const bet=g.opts.bet, f=m=>dry()?'—':fmtCt(bet*PKPEN*m,g), me=(g.players.find(p=>p.name===profile.username)||{}).mult||1;
+    const hs=g.handNames.map((n,i)=>`<div class="lvrow"><b style="min-width:120px">${esc(n)}</b><span>if an opponent has it</span><b>${f(g.mults[i])}</b></div>`).join('');
+    const fo=[['Fold before flop',PKFOLD.pre],['Fold after flop',PKFOLD.flop],['Fold after 4th card',PKFOLD.turn],['Fold after river',PKFOLD.river]].map(([a,m])=>`<div class="lvrow"><span>${a}</span><b>${f(m)}</b></div>`).join('');
+    modal(`<h2 class="d">Count chart</h2><div class="muted" style="margin-bottom:6px">What you owe when someone beats you, at your table’s bet. Raise after the flop = 1.5x, after the 4th card up to 2x total, or 1.3x on the river if you haven’t raised.${me>1?` You’re currently at <b style="color:#fff">${me}x</b>.`:''}</div><div class="eyebrow">Losing to…</div>${hs}<div class="eyebrow" style="margin-top:10px">Folding</div>${fo}<div class="eyebrow" style="margin-top:10px">With a raise</div><div class="lvrow"><span>Flop raise</span><b>×1.5</b></div><div class="lvrow"><span>4th card raise (total)</span><b>×2</b></div><div class="lvrow"><span>River raise (no earlier raise)</span><b>×1.3</b></div><button class="btn ghost" data-act="closemodal" style="margin-top:10px">Close</button>`); },
+  cardpick(d){ const def=cardDef(d.id), others=(session&&session.players||[]).filter(p=>p.name!==profile.username);
+    modal(`<h2 class="d">${esc(def.name)}</h2><div class="muted" style="margin-bottom:10px">${esc(def.text)} Pick a player:</div>${others.map(p=>`<button class="btn ghost" data-act="carduse" data-id="${esc(d.id)}" data-t="${esc(p.name)}" style="margin-bottom:8px">@${esc(p.name)}</button>`).join('')||'<div class="muted">There’s nobody else here.</div>'}<button class="btn ghost" data-act="cards">Back</button>`); },
+  async carduse(d){ const r=await api('POST','/card/use',{id:d.id,target:d.t||null}); if(r&&r.me){ applyMe(r.me); if(r.room) applyRoom(r.room); modal(); render(); } else toast((r&&r.error)||'Couldn’t play that card'); },
   tab(d){ ui.tab=d.k; ui.err=''; if(d.k==='users') admLoad(); render(); },
   admopen(d){ const u=(ui.adm&&ui.adm.users||[]).find(x=>x.username===d.n); if(!u) return; modal(`<h3 style="margin:0 0 4px">@${esc(u.username)}</h3>
       <div class="muted" style="margin-bottom:10px">${u.games} games · ${u.online?'in a game now':'offline'}</div>
@@ -1994,7 +2050,7 @@ const ACTIONS = {
   sgame(d){ ui.sg=d.k==='golf'?'golf':'dbx'; SFX.select&&SFX.select(); render(); },
   gcat(d){ if(ui.sg==='golf') ui.gcatg=d.k; else ui.gcat=d.k; SFX.select&&SFX.select(); const el=document.querySelector('.gl'); if(el){ el.outerHTML=globalHtml(); } else render(); },
   profile(){
-    const st=profile.stats, {cur,nxt,g}=tierOf(st), col=profile.avaColor||'#ff2e4d';
+    const st=profile.stats, col=profile.avaColor||'#ff2e4d';
     modal(`<h2 class="d">Your profile</h2>
       <div class="row" style="gap:14px;align-items:center"><div id="pavprev" class="ava" style="width:64px;height:64px;font-size:28px;${avaStyle(profile.username)}">${(dbUser(profile.username)||{}).pv?'':esc(profile.username[0]||'?')}</div><div class="nmcol"><b style="font-size:18px">@${esc(profile.username)}</b>${tierPill(st,profile.username)}</div></div>
       <div class="eyebrow" style="margin-top:6px">Profile photo</div>
@@ -2038,19 +2094,22 @@ const ACTIONS = {
     const r=await api('POST','/profile',{avaColor:d.c}); if(r.me) applyMe(r.me);
   },
   badge(d){
-    const me=d.n===profile.username, uu=dbUser(d.n), st=uu&&uu.stats;
-    if(!st) return toast('That profile is private');
-    const T=effTier(st,d.n), {cur,nxt,g}=T, gt=gf(st);
-    const head = cur ? `<div class="bdgwrap" style="--t1:${cur.t.n[0]};--t2:${cur.t.n[1]}">${badgeSvg(cur,150,'big')}</div><div class="tname" style="--t1:${cur.t.n[0]};--t2:${cur.t.n[1]}">${cur.label}</div>`
-                      : `<div class="bdgwrap" style="opacity:.45;filter:grayscale(1)">${badgeSvg(LADDER[0],130)}</div><div class="tname" style="--t1:#bbb;--t2:#777">Unranked</div>`;
-    const pct = nxt ? Math.max(0,Math.min(1,(gt-(cur?cur.min:0))/(nxt.min-(cur?cur.min:0)))) : 1;
-    const prog = T.forced ? `<div class="muted" style="text-align:center">Badge chosen by the creator of Bargo</div>` : nxt ? `<div class="muted" style="text-align:center"><b style="color:#fff">${gt.toFixed(2)}</b> games played · <b style="color:#fff">${Math.max(0,nxt.min-gt).toFixed(2)}</b> more to <b style="color:#fff">${nxt.label}</b></div><div class="bar" style="height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden"><i style="display:block;height:100%;width:${(pct*100).toFixed(1)}%;border-radius:9px;background:linear-gradient(90deg,${(nxt.t.c[1])},${nxt.t.n[0]})"></i></div>`
-                     : `<div class="muted" style="text-align:center"><b style="color:#fff">${gt.toFixed(2)}</b> games played · highest tier reached</div>`;
-    const ladder = TIERS.map(t=>`<div class="lrow" style="--tg:${t.g}"><div class="ln" style="color:${t.c[1]}">${t.name}</div><div class="lb3">${t.lv.map((min,i)=>{ const e={t,roman:ROMAN[i],min,label:t.name+' '+ROMAN[i]}; const un=g>=min, isCur=cur&&cur.t===t&&cur.min===min; return `<div class="${un?'':'lock'} ${isCur?'cur':''}">${badgeSvg(e,34)}${min}+</div>`; }).join('')}</div></div>`).join('');
-    modal(`<h2 class="d" style="text-align:center">${me?'Your badge':'@'+esc(d.n)+"'s badge"}</h2>${isCreatorName(d.n)?'<div style="display:flex;justify-content:center;margin-bottom:6px">'+creatorBadge()+'</div>':''}${head}${prog}
-      <div class="eyebrow" style="margin-top:6px">All tiers · games played</div><div class="ladder">${ladder}</div>
-      <button class="btn" data-act="closemodal">Close</button>`);
+    const me=d.n===profile.username, L=lvOf(d.n), T=effTier(null,d.n), cur=T.cur;
+    const head = cur ? `<div class="bdgwrap" style="--t1:${cur.t.n[0]};--t2:${cur.t.n[1]}">${badgeSvg(cur,150,'big',L)}</div><div class="tname" style="--t1:${cur.t.n[0]};--t2:${cur.t.n[1]}">${cur.label} · Level ${L}</div>`
+                      : `<div class="bdgwrap" style="opacity:.45;filter:grayscale(1)">${badgeSvg(LADDER[0],130,'',L)}</div><div class="tname" style="--t1:#bbb;--t2:#777">Level ${L}</div>`;
+    if(!me) return modal(`<h2 class="d" style="text-align:center">@${esc(d.n)}</h2>${isCreatorName(d.n)?'<div style="display:flex;justify-content:center;margin-bottom:6px">'+creatorBadge(d.n)+'</div>':''}${head}<button class="btn" data-act="closemodal">Close</button>`);
+    const X=profile.level||{xp:0,L:1,cur:0,next:50}, pct=X.next?Math.max(0,Math.min(1,(X.xp-X.cur)/(X.next-X.cur))):1;
+    const bar=`<div class="lvx big"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="muted" style="text-align:center;margin-bottom:10px"><b style="color:#fff">${X.xp.toLocaleString()}</b> XP${X.next?` · <b style="color:#fff">${(X.next-X.xp).toLocaleString()}</b> to level ${X.L+1}`:' · max level'}</div>`;
+    const rows=[]; for(let M=Math.floor(X.L/5)*5+5,n=0;M<=100&&n<6;M+=5,n++){ const c=cardAtLv(M), t=LADDER.find(e=>e.min===M); rows.push(`<div class="lvrow"><b>Lv ${M}</b><span>${xpForLv(M).toLocaleString()} XP</span><em>${t?t.label+' badge + ':''}${c.name} card · ${usesAtLv(M)} uses</em></div>`); }
+    const earn=[['Each beer you log','12 XP'],['Finished multiplayer game','30 XP'],['Right guess (Deathbox / Death Cross)','1.5 XP'],['Golf hole played','4 XP'],['Poker win','8 XP'],['Ride the Bus finished','25 XP'],['Accuracy (30+ guesses)','up to 150 XP'],['Best streak','2 XP each, up to 20']].map(([a,b])=>`<div class="lvrow"><span>${a}</span><b>${b}</b></div>`).join('');
+    const tiers=TIERS.map(t=>`<div class="${L>=t.lv?'':'lock'}" style="display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px">${badgeSvg({t,min:t.lv},40,'',t.lv)}<b style="color:${t.c[1]}">${t.name}</b></div>`).join('');
+    modal(`<h2 class="d" style="text-align:center">Your level</h2>${head}${bar}
+      <div class="eyebrow">Badges</div><div style="display:flex;justify-content:space-around;margin:6px 0 12px">${tiers}</div>
+      <div class="eyebrow">Next rewards · a card every 5 levels</div>${rows.join('')}
+      <div class="eyebrow" style="margin-top:12px">How you earn XP</div>${earn}
+      <button class="btn" data-act="closemodal" style="margin-top:12px">Close</button>`);
   },
+  lvpath(){ ACTIONS.badge({n:profile.username}); },
   delacct(){
     modal(`<h2 class="d">Delete account?</h2>
       <div class="muted">This permanently erases <b style="color:#fff">@${esc(profile.username)}</b>: your profile, stats, badge, friends and any game in progress. It can't be undone.</div>
@@ -2719,7 +2778,7 @@ function vPokerLobby(){
     <p class="muted" style="text-align:center;margin:0">Drink responsibly. Skipping a drink is always allowed.</p></div>`;
 }
 const POKER_BACK=`<svg class="bk" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="plat" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H12M0 0V12" stroke="#b48cff" stroke-opacity=".38" stroke-width="1"/></pattern><radialGradient id="pbg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#4a2a96"/><stop offset="1" stop-color="#1c0f45"/></radialGradient></defs><rect width="100" height="140" rx="8" fill="url(#pbg)"/><rect width="100" height="140" rx="8" fill="url(#plat)"/><rect x="5" y="5" width="90" height="130" rx="5" fill="none" stroke="#d9c4ff" stroke-opacity=".75" stroke-width="1.4"/><g transform="translate(50 70)"><circle r="27" fill="#6c3fd1" stroke="#efe4ff" stroke-width="2.5"/>${Array.from({length:8},(_,i)=>`<rect x="-4.5" y="-29" width="9" height="9" rx="1.5" fill="#efe4ff" transform="rotate(${i*45})"/>`).join('')}<circle r="17" fill="#2a1569" stroke="#efe4ff" stroke-width="1.6"/><circle r="12" fill="none" stroke="#b48cff" stroke-width="1" stroke-dasharray="2.5 2.5"/><path d="M0-8 5 0 0 8-5 0Z" fill="#efe4ff"/></g></svg>`;
-const PKFOLD={pre:.75,flop:1,turn:1.15,river:1.3}, PKPH=['pre','flop','turn','river'], PKLBL={pre:'BEFORE THE FLOP',flop:'AFTER THE FLOP',turn:'AFTER THE TURN',river:'AFTER THE RIVER'};
+const PKFOLD={pre:.75,flop:1,turn:1,river:1.3}, PKPH=['pre','flop','turn','river'], PKLBL={pre:'BEFORE THE FLOP',flop:'AFTER THE FLOP',turn:'AFTER THE TURN',river:'AFTER THE RIVER'};
 function pkSlot(key,c,delay,big,cls,deal){
   const P=ui.pk, now=performance.now(); let t=P.t[key];
   if(c&&t===undefined){ t=P.t[key]=P.first?-99999:now; }
@@ -2778,11 +2837,11 @@ function vPoker(){
     body=`<div class="twfx pkd" style="min-height:150px;justify-content:center"><div class="eyebrow">DEALING…</div><div class="muted">Hand ${g.hand}</div></div>`;
   } else if(deciding){
     body=`<div class="twfx pkd"><div class="eyebrow">${PKLBL[g.phase]} · ${act.name===me?'YOUR CALL':'@'+esc(act.name)+'’S CALL'}</div>
-      ${hline}${odds}${may?`<div class="twgrid"><button class="btn ghost" data-act="pkdec" data-c="fold">FOLD${dry()?'':' · '+fmtCt(fc(g.phase),g)}</button><button class="btn" data-act="pkdec" data-c="stay">STAY</button></div>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}</div>`;
+      ${hline}${odds}${may?`<div class="twgrid"><button class="btn ghost" data-act="pkdec" data-c="fold">FOLD${dry()?'':' · '+fmtCt(fc(g.phase)*(act.mult||1),g)}</button><button class="btn" data-act="pkdec" data-c="stay">STAY</button></div>${act.canRaise?`<button class="btn cta pkraise" data-act="pkdec" data-c="raise">RAISE · ${act.canRaise}x${act.mult>1&&g.phase!=='river'?' (total)':''} penalty</button>`:''}${act.mult>1?`<div class="muted" style="text-align:center">Raised ${act.mult}x — all penalties are multiplied</div>`:''}<button class="btn ghost sm" data-act="pkchart">Count chart</button>`:`<div class="muted">Waiting for @${esc(act.name)}…</div>`}</div>`;
   } else {
     const R=g.res||{rows:[]}, pend=g.pending||[], myP=pend.find(x=>twMay(x.name));
     body=`<div class="twfx pkd"><div class="eyebrow">${R.show?(g.house?'HOUSE '+esc((R.dealerHand||'').toUpperCase())+' · ':'')+'BEST '+esc((R.topHand||'').toUpperCase()):'EVERYONE FOLDED'}</div>
-      ${hline}<div class="twitems">${R.rows.map(r=>`<div class="twi"><b>${esc(r.name)}</b><span>${r.kind==='fold'?'folded':r.kind==='draw'?'draw':r.kind==='win'?'<em class="sym ok">✓</em> won':r.kind==='lose'?'<em class="sym no">✗</em> lost to '+esc(r.by):'push'} · ${dry()?'':`· <b>${r.drinks?fmtCt(r.drinks,g):'no penalty'}</b>`}${pend.find(x=>x.name===r.name)?' ⏳':''}</span></div>`).join('')}</div>
+      ${hline}<div class="twitems">${R.rows.map(r=>`<div class="twi"><b>${esc(r.name)}</b><span>${r.kind==='fold'?'folded':r.kind==='draw'?'draw':r.kind==='win'?'<em class="sym ok">✓</em> won':r.kind==='lose'?'<em class="sym no">✗</em> lost to '+esc(r.by):'push'} · ${dry()?'':`· <b>${r.drinks?fmtCt(r.drinks,g):'no penalty'}</b>${r.rx>1?' <em style="color:#ffc861;font-style:normal">×'+r.rx+'</em>':''}`}${pend.find(x=>x.name===r.name)?' ⏳':''}</span></div>`).join('')}</div>
       ${myP?`<button class="btn cta" data-act="pkcount" data-n="${esc(myP.name)}">START COUNT · ${esc(myP.name===me?'YOU':myP.name)} · ${myP.n}</button>`:''}
       ${g.phase==='settle'&&!myP?`<div class="muted">Waiting for ${pend.map(x=>'@'+esc(x.name)).join(', ')} to finish drinking…</div>`:''}
       ${g.phase==='done'?(session.host===me?`<div class="row"><button class="btn cta grow" data-act="pknext">DEAL NEXT HAND</button><button class="btn ghost grow" data-act="pkend">END GAME</button></div>`:`<div class="muted">Waiting for @${esc(session.host)} to deal…</div>`):''}</div>`;
@@ -2874,7 +2933,8 @@ function lgModal(e){
     <div class="lged"><button class="btn ghost" data-act="logstep" data-d="-1">−1</button><button class="btn ghost" data-act="logstep" data-d="-0.5">−½</button><b id="lgmb">${cur.toFixed(2)}</b><button class="btn ghost" data-act="logstep" data-d="0.5">+½</button><button class="btn ghost" data-act="logstep" data-d="1">+1</button></div>
     <div class="muted" style="font-size:12px;margin:4px 0 10px">Only beers you logged yourself can change here. Counts and results stay as played.</div>
     <div class="err" id="lg_err"></div><button class="btn cta" data-act="logsave" data-id="${esc(e.id)}">Save</button>`}
-    <button class="btn ghost" data-act="closemodal">${k==='tower'?'Close':'Cancel'}</button>`);
+    <button class="btn ghost" data-act="closemodal">${k==='tower'?'Close':'Cancel'}</button>
+    <button class="btn ghost" data-act="logdelask" data-id="${esc(e.id)}" style="color:#ff4d68;border-color:#ff4d6866;margin-top:8px">Delete this record</button>`);
 }
 function ovBody(d,compact){
   const st=d.stats, G=d.golf||{holes:0,sum:0,count:0,beers:0}, X=d.gx||{}, T=X.tower||{}, B=X.bus||{}, P=X.poker||{solo:{},multi:{}}, K=X.cross||{}, C=COUNTS_PER_BEER, R9=d.r9||{n:0,low:null,avg:null};

@@ -13,6 +13,7 @@ const { Bus } = require('./bus.js');
 const { Poker } = require('./poker.js');
 const { Cross } = require('./cross.js');
 const Bots = require('./bots.js');
+const Lv = require('./cards.js');
 
 const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -99,14 +100,15 @@ const gxCount = (r, name, kind, n, countSec) => { if (r.opts && r.opts.noDrink) 
 const blankStats = () => ({ games: 0, gamesFrac: 0, correct: 0, wrong: 0, count: 0, longest: 0, hintGuesses: 0, beers: 0 });   // beers = beers the player says they actually drank
 // What other people may see of an account. Private accounts never show stats (and never appear in search).
 const isCreator = u => key(u.username) === 'henry';
-const cosm = u => ({ creator: isCreator(u), badgePick: isCreator(u) && Number.isInteger(u.badgePick) ? u.badgePick : null, tag: (!isCreator(u) && u.tag) ? String(u.tag) : null, ctext: isCreator(u) && u.creatorText ? String(u.creatorText) : null, pv: u.photo ? (u.photoV || 1) : 0 });
+const cosm = u => ({ creator: isCreator(u), badgePick: isCreator(u) && Number.isInteger(u.badgePick) ? u.badgePick : null, tag: (!isCreator(u) && u.tag) ? String(u.tag) : null, ctext: isCreator(u) && u.creatorText ? String(u.creatorText) : null, pv: u.photo ? (u.photoV || 1) : 0, lv: Lv.levelOf(Lv.xpOf(u, gst, gxs)) });
 const r9of = u => { const L = (u.glog || []).filter(e => e.kind === 'golf' && e.counted && e.gh === 9); return { n: L.length, low: L.length ? Math.min(...L.map(e => e.gs)) : null, avg: L.length ? L.reduce((a, e) => a + e.gs, 0) / L.length : null }; };
 const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u) }, cosm(u));
 function meView(u) {
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
-  return { username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
+  const xp = Lv.xpOf(u, gst, gxs), L = Lv.levelOf(xp), cards = Lv.syncCards(u, L);
+  return { level: { xp, L, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
     ...(isCreator(u) ? { tagged: Object.values(DB.users).filter(x => x.tag).map(x => ({ username: x.username, tag: x.tag })) } : {}), glog: (u.glog || []).map(e => ({ mb: e.mb || 0, kind: e.kind || 'deathbox', gh: e.gh || 0, gs: e.gs || 0, gl: e.gl === undefined ? null : e.gl, gx: e.gx === undefined ? null : e.gx, id: e.id, ts: e.ts, players: e.players, correct: e.correct, wrong: e.wrong, count: e.count, beers: e.beers, longest: e.longest, frac: e.frac, counted: e.counted, tp: e.tp || 0, tf: e.tf || 0, bw: e.bw || 0, gxc: e.gxc || 0, pk: e.pk || null, cx: e.cx || null })), friends: list(u.friends), room: u.room && DB.rooms[u.room] ? u.room : null };
 }
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 32).toString('hex'); }
@@ -182,7 +184,7 @@ function roomView(r, who) {
     game.deck = deck.map(c => ({ r: c.r })).sort((a, b) => a.r - b.r);      // composition only (for hints) — never the order
     }
   }
-  return { code: r.code, v: r.v, kind: r.kind || 'deathbox', host: r.host, opts: r.opts, game, notice: r.notice || null,
+  return { code: r.code, v: r.v, kind: r.kind || 'deathbox', host: r.host, opts: r.opts, game, notice: r.notice || null, cardEv: r.cardEv || null, cardUsed: r.cardUse && r.game && r.cardUse[r.game.gid] || null,
     players: r.players.map(p => { const u = p.test ? null : user(p.name);
       return { id: p.id, name: p.name, test: !!p.test, bot: !!p.bot, avaColor: u ? (u.avaColor || null) : null,
         private: !!(u && u.private), stats: (u && !u.private) ? u.stats : null, ...(u ? cosm(u) : { creator: false, badgePick: null }) }; }) };
@@ -412,6 +414,22 @@ async function api(req, res, url) {
     } else return fail(res, 400, 'Bad request');
     const rr = me.room && DB.rooms[me.room]; if (rr) touch(rr);
     save(); return send(res, 200, { me: meView(me) });
+  }
+  if (p === '/card/use') {
+    const r = me.room && DB.rooms[me.room], g = r && r.game;
+    if (!g || g.over) return fail(res, 400, 'Cards can only be played during a game.');
+    if (r.opts && r.opts.noDrink) return fail(res, 400, 'Cards are for games with drinking on.');
+    const L = Lv.levelOf(Lv.xpOf(me, gst, gxs)); Lv.syncCards(me, L);
+    const card = (me.cards || []).find(c => c.id === String(b.id)), def = Lv.CATALOG.find(c => c.id === String(b.id));
+    if (!card || !def || card.left < 1) return fail(res, 400, 'You don’t have that card.');
+    g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
+    r.cardUse = r.cardUse || {}; const used = (r.cardUse[g.gid] = r.cardUse[g.gid] || {}), mine = (used[me.username] = used[me.username] || []);
+    if (mine.includes(def.id)) return fail(res, 400, 'Each card can only be played once per game.');
+    let target = null;
+    if (def.target === 'other') { target = String(b.target || ''); if (!r.players.some(p => p.name === target) || target === me.username) return fail(res, 400, 'Pick another player.'); }
+    mine.push(def.id); card.left--; if (card.left <= 0) me.cards = me.cards.filter(c => c !== card);
+    r.cardSeq = (r.cardSeq || 0) + 1; r.cardEv = { seq: r.cardSeq, by: me.username, id: def.id, target };
+    touch(r); save(); return send(res, 200, { me: meView(me), room: roomView(r, me.username) });
   }
   if (p === '/game/manual') {               // edit the manual beers of one logged game (the only thing a log entry lets you change)
     const e = (me.glog || []).find(x => x.id === String(b.id)); if (!e) return fail(res, 404, 'Game not found.');

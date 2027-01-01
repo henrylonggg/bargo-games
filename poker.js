@@ -10,6 +10,7 @@ const HAND_NAMES = ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straigh
 const MULT = [0.75, 1, 1.5, 2.5, 3.25, 4.5, 5.25, 6, 9, 12];      // full house isn't on the sketch — slotted between flush and quads
 const PEN = 0.7;                                   // every penalty (fold or loss) is scaled by this
 const FOLD = { pre: 0.75, flop: 1, turn: MULT[1], river: 1.3 };     // folding after the 4th card costs exactly what losing to a pair does   // folding later costs a little more each street
+const RAISE = { flop: 1.5, turn: 2, river: 1.3 };   // flop: 1.5x · turn: up to 2x total · river: 1.3x only if you haven't raised yet
 const PHASES = ['pre', 'flop', 'turn', 'river'], SHOWN = { pre: 0, flop: 3, turn: 4, river: 5 };
 const WIN_DRINKS = 0, DRAW_COUNTS = 3;   // winning costs nothing; a solo draw is a flat 3 count
 
@@ -46,19 +47,21 @@ const Poker = {
   clampBet(v) { v = Math.round(+v); return isFinite(v) ? Math.max(1, Math.min(10, v)) : 3; },
   create(players, opts) {
     const g = { kind: 'poker', solo: true, house: players.length === 1, opts: { bet: Poker.clampBet(opts && opts.bet), countSec: Poker.clampSec(opts && opts.countSec) },
-      players: players.map(p => ({ id: p.id, name: p.name, left: false, hole: [], in: false, dec: null, foldAt: null, hands: 0, wins: 0, folds: 0, total: 0 })),
+      players: players.map(p => ({ id: p.id, name: p.name, left: false, hole: [], in: false, dec: null, foldAt: null, hands: 0, wins: 0, folds: 0, total: 0, mult: 1 })),
       turn: 0, phase: 'pre', board: [], dealer: [], deck: [], hand: 0, pending: [], res: null, over: false, evSeq: 0 };
     Poker.deal(g); return g;
   },
   deal(g) {
     g.deck = makeDeck(); g.hand++; g.phase = 'pre'; g.shown = 0; g.res = null; g.pending = [];
     g.board = g.deck.splice(0, 5); g.dealer = g.deck.splice(0, 2);
-    g.players.forEach(p => { p.dec = null; p.foldAt = null; if (p.left) { p.in = false; p.hole = []; return; } p.hole = g.deck.splice(0, 2); p.in = true; p.hands++; });
+    g.players.forEach(p => { p.dec = null; p.foldAt = null; p.mult = 1; if (p.left) { p.in = false; p.hole = []; return; } p.hole = g.deck.splice(0, 2); p.in = true; p.hands++; });
     const i = g.players.findIndex(p => p.in);
     if (i < 0) { g.over = true; g.phase = 'over'; return; }
     g.turn = i;
   },
   actor(g) { return g.players[g.turn]; },
+  /* the multiplier a raise would set right now (0 = not allowed) */
+  raiseOf(g, p) { const m = RAISE[g.phase]; if (!m || !p || !p.in) return 0; if (g.phase === 'river') return p.mult === 1 ? m : 0; return p.mult < m ? m : 0; },
   _advance(g) {
     const act = g.players.filter(p => p.in), und = act.filter(p => p.dec === null);
     if (und.length) { g.turn = g.players.indexOf(und[0]); return; }
@@ -68,7 +71,8 @@ const Poker = {
   },
   decide(g, name, choice) {
     const p = Poker.actor(g);
-    if (g.over || !p || p.name !== name || !p.in || !PHASES.includes(g.phase) || !['stay', 'fold'].includes(choice)) return { kind: 'error' };
+    if (g.over || !p || p.name !== name || !p.in || !PHASES.includes(g.phase) || !['stay', 'fold', 'raise'].includes(choice)) return { kind: 'error' };
+    if (choice === 'raise') { const m = Poker.raiseOf(g, p); if (!m) return { kind: 'error' }; p.mult = m; choice = 'stay'; }
     p.dec = choice;
     if (choice === 'fold') { p.in = false; p.foldAt = g.phase; p.folds++; }
     const ev = { kind: 'decide', name, choice, phase: g.phase }; Poker._advance(g); return ev;
@@ -81,7 +85,7 @@ const Poker = {
     stayers.forEach(p => { const c = top ? cmp(hands[p.name], top) : 1; if (c > 0) { top = hands[p.name]; tied = 1; topBy = '@' + p.name; } else if (c === 0) { tied++; topBy += ' & @' + p.name; } });
     g.players.forEach(p => {
       if (p.hole.length === 0 || (p.left && !p.foldAt && !p.in)) return;
-      if (p.foldAt) { const d = g.opts.bet * PEN * FOLD[p.foldAt]; rows.push({ name: p.name, kind: 'fold', foldAt: p.foldAt, drinks: d }); return; }
+      if (p.foldAt) { const d = g.opts.bet * PEN * FOLD[p.foldAt] * p.mult; rows.push({ name: p.name, kind: 'fold', foldAt: p.foldAt, drinks: d, rx: p.mult }); return; }
       if (!p.in) return;
       const h = hands[p.name], c = cmp(h, top);
       if (g.house && dealerHand[0] === 0) { const cd = cmp(h, dealerHand);          // the house needs at least a pair to win: with only a high card it can't beat you, it can only draw
@@ -91,7 +95,7 @@ const Poker = {
         return;
       }
       if (c === 0) { if (tied === 1) { p.wins++; rows.push({ name: p.name, kind: 'win', hand: HAND_NAMES[h[0]], drinks: WIN_DRINKS }); } else rows.push({ name: p.name, kind: 'push', hand: HAND_NAMES[h[0]], drinks: 0 }); }
-      else rows.push({ name: p.name, kind: 'lose', hand: HAND_NAMES[h[0]], by: topBy, mult: MULT[top[0]], drinks: g.opts.bet * PEN * MULT[top[0]] });
+      else rows.push({ name: p.name, kind: 'lose', hand: HAND_NAMES[h[0]], by: topBy, mult: MULT[top[0]], rx: p.mult, drinks: g.opts.bet * PEN * MULT[top[0]] * p.mult });
     });
     rows.forEach(r => { r.drinks = Math.round(r.drinks * 1000) / 1000; const p = g.players.find(x => x.name === r.name); p.total = Math.round((p.total + r.drinks) * 100) / 100; });
     g.res = { show, dealerHand: dealerHand ? HAND_NAMES[dealerHand[0]] : null, topHand: show ? HAND_NAMES[top[0]] : null, topBy: show ? topBy : null, rows };
@@ -115,8 +119,8 @@ const Poker = {
     vis = vis || [];
     const showdown = !!(g.res && g.res.show);
     const out = { kind: 'poker', solo: true, opts: g.opts, turn: g.turn, phase: g.phase, hand: g.hand, over: g.over, evSeq: g.evSeq, res: g.res, pending: g.pending,
-      house: !!g.house, board: g.board.slice(0, showdown ? 5 : g.shown), fold: FOLD, dealer: (showdown && g.house) ? g.dealer : [], showdown,
-      players: g.players.map(p => ({ id: p.id, name: p.name, left: p.left, in: p.in, dec: p.dec, foldAt: p.foldAt, hands: p.hands, wins: p.wins, folds: p.folds, total: p.total,
+      house: !!g.house, board: g.board.slice(0, showdown ? 5 : g.shown), fold: FOLD, raise: RAISE, mults: MULT, handNames: HAND_NAMES, dealer: (showdown && g.house) ? g.dealer : [], showdown,
+      players: g.players.map(p => ({ id: p.id, name: p.name, left: p.left, in: p.in, dec: p.dec, foldAt: p.foldAt, mult: p.mult, canRaise: Poker.raiseOf(g, p), hands: p.hands, wins: p.wins, folds: p.folds, total: p.total,
         dealt: p.hole.length > 0, hole: (vis.includes(p.name) || (showdown && p.in)) ? p.hole : [] })) };
     return JSON.parse(JSON.stringify(out));
   }
