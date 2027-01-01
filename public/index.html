@@ -1377,6 +1377,16 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
 .obr.cl{opacity:.5}.obr.cl .obrm span{text-decoration:line-through}.obr .objx{font-size:11px;font-weight:800;color:#ffc861;flex:none;text-align:right;max-width:72px;line-height:1.2}
 .obs .obs{margin:0 0 6px;background:rgba(255,255,255,.04)}.obs .obs .obsh{padding:10px 12px}.obs .obsh .obm b{font-size:15px}.obs .obs .obsh .obm b{font-size:14px}
 .obprize{padding:8px 10px!important}.obprize .obpi{width:40px!important}
+
+#k3d{position:fixed;inset:0;z-index:0;background:radial-gradient(90% 60% at 50% 35%,#12306e,#060d22 75%)}
+body.kingstheme #bg{display:none}body.kingstheme #app{background:transparent}body.kingstheme #ov{z-index:5}
+.kgame{display:flex;flex-direction:column;height:100%;pointer-events:none;padding:0 10px}.kgame button,.kgame .kd,.kgame .rrow,.kgame .hud{pointer-events:auto}
+.krules{flex:1;min-width:0;background:rgba(8,20,48,.66);border:1px solid rgba(120,180,255,.4);border-radius:12px;padding:6px 8px;font-size:9.5px;line-height:1.35;backdrop-filter:blur(6px);align-self:flex-start}
+.krules b{display:inline-block;width:17px;color:#ffd24a;font-family:var(--disp)}.krules div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d6e8ff}.krules .on{background:rgba(255,210,74,.2);border-radius:4px;color:#fff}
+.kfill{flex:1}.kd{margin:0 0 12px;padding:12px;border-radius:16px;background:rgba(6,14,34,.78);border:1px solid rgba(120,180,255,.45);backdrop-filter:blur(8px);text-align:center}
+.kd .kr{font-family:var(--disp);font-size:40px;color:#ffd24a;line-height:1}.kd .kt{margin:4px 0 10px;color:#e6f1ff;font-size:14px}
+.kgauge{height:7px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin:6px 0 2px}.kgauge i{display:block;height:100%;background:linear-gradient(90deg,#2bf09a,#ffd24a,#ff4d68);transition:width .5s}
+.kpk{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}.kpk button{padding:7px 12px;border-radius:999px;border:1px solid rgba(120,180,255,.5);background:rgba(20,50,110,.6);color:#fff;font-weight:700}.kpk button.on{background:#ffd24a;color:#1a1200}
 </style>
 </head>
 <body>
@@ -1393,6 +1403,7 @@ body.cdshake .scr,body.cdshake #modal{animation:cdshk .11s linear infinite}
   exact same code can run on the server (Node/Socket.io/Clerk-
   authenticated rooms) and be the single source of truth later.
   ============================================================ -->
+<script src="/kings3d.js" defer></script>
 <script id="engine">
 'use strict';
 const RL = {2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9',10:'10',11:'J',12:'Q',13:'K',14:'A'};
@@ -1836,7 +1847,7 @@ function screen(){
   if(!device.ageOk) return 'age';
   if(ui.forceA2hs || (!device.a2hs && (IS_IOS||IS_ANDROID) && !isStandalone())) return 'a2hs';
   if(!profile.username) return 'auth';
-  if(session){ const g=session.game; if(g&&g.kind==='golf') return g.over?'golfover':'golf'; if(g&&g.kind==='tower') return 'tower'; if(g&&g.kind==='bus') return 'bus'; if(g&&g.kind==='poker') return 'poker'; if(g&&g.kind==='cross') return 'cross'; if(g && g.over) return 'over'; if(g) return 'game'; return 'lobby'; }
+  if(session){ const g=session.game; if(g&&g.kind==='golf') return g.over?'golfover':'golf'; if(g&&g.kind==='tower') return 'tower'; if(g&&g.kind==='bus') return 'bus'; if(g&&g.kind==='poker') return 'poker'; if(g&&g.kind==='cross') return 'cross'; if(g&&g.kind==='kings') return 'kings'; if(g && g.over) return 'over'; if(g) return 'game'; return 'lobby'; }
   return 'home';
 }
 const fanCards = (r) => `<div class="fan">
@@ -1935,7 +1946,7 @@ const GLASS_SVG=`<svg viewBox="0 0 24 28" width="84" height="98"><defs><clipPath
     <path d="M4 3h16l-2 21a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
 function beerCard(st,ro,gp,all){
   if(gp&&gp.count===undefined) gp=null;
-  const gk=(!all&&session&&session.game&&['tower','bus','poker','cross'].includes(session.game.kind))?session.game.kind:null, GX=gk&&profile.gx&&profile.gx[gk];
+  const gk=(!all&&session&&session.game&&['tower','bus','poker','cross','kings'].includes(session.game.kind))?session.game.kind:null, GX=gk&&profile.gx&&profile.gx[gk];
   const est=gk?((GX&&GX.count)||0)/COUNTS_PER_BEER:(gp?gp.count:st.count)/COUNTS_PER_BEER, act=gk?((GX&&GX.beers)||0):gp?(gp.beers||0):(st.beers||0), d=act-est, c=d>0.005?'up':d<-0.005?'dn':'';
   const glassSvg=GLASS_SVG;
   return `<div class="glass p beercard" ${ro?'':'data-own="1"'}><div class="eyebrow" style="margin-bottom:10px">${gk?({tower:'Tipsy Tower',bus:'Ride the Bus',poker:'Poker'})[gk]+' · all time':gp?'This game':'Beers'} · estimate vs actually drank</div>
@@ -2433,7 +2444,7 @@ function vHome(){
       <button class="glass hero towerhero gt" data-act="${gOwn('tower')?'createtower':'gamelock'}" data-id="tower" aria-label="Play Tipsy Tower">${gOwn('tower')?'':LOCKCH}${towerFan()}<b class="gtn">Tipsy Tower</b></button>
       <button class="glass hero bushero gt" data-act="${gOwn('bus')?'createbus':'gamelock'}" data-id="bus" aria-label="Play Ride the Bus">${gOwn('bus')?'':LOCKCH}${busLogo()}<b class="gtn">Ride the Bus</b></button>
       <button class="glass hero pokerhero gt" data-act="createpoker" aria-label="Play Poker">${pokerLogo()}<b class="gtn">Poker</b></button>
-      <a class="glass hero gt" href="/kings.html" aria-label="Play Kings Cup" style="text-decoration:none;color:inherit;display:block"><svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><defs><linearGradient id="kcg" x1="0" x2="1"><stop offset="0" stop-color="#8d95a6"/><stop offset=".45" stop-color="#f2f5fa"/><stop offset="1" stop-color="#7c8496"/></linearGradient></defs><g transform="translate(100 62)"><ellipse cx="0" cy="44" rx="30" ry="6" fill="#000" opacity=".35"/><path d="M-22 -40 L22 -40 L26 -30 L26 38 Q26 44 20 44 L-20 44 Q-26 44 -26 38 L-26 -30 Z" fill="url(#kcg)"/><path d="M-26 6 L-14 -8 L-6 2 L6 -18 L16 -2 L26 4 L26 38 Q26 44 20 44 L-20 44 Q-26 44 -26 38 Z" fill="#1c63c9"/><text x="0" y="-14" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="13" fill="#0f3f8f">BARGO</text><ellipse cx="0" cy="-41" rx="20" ry="4.5" fill="#cfd5e0"/><ellipse cx="4" cy="-41" rx="6" ry="2.4" fill="#5c6372"/></g><g fill="#fff" stroke="#999" stroke-width="1"><rect x="14" y="44" width="26" height="36" rx="3" transform="rotate(-24 27 62)"/><rect x="160" y="44" width="26" height="36" rx="3" transform="rotate(22 173 62)"/></g></svg><b class="gtn">Kings Cup</b></a>
+      <button class="glass hero gt" data-act="createkings" aria-label="Play Kings Cup" style="text-align:center">${kingsLogo()}<div class="gtn">KINGS CUP</div><div class="muted">Crack the can. Lose the beer.</div></button>
     </div>
     <div class="soon"><div class="lock">${ICON.lock}</div><div><b style="color:var(--ink)">More games coming</b><div class="muted">New card games drop here. Every one feeds your stats.</div></div></div>
     <p class="muted" style="text-align:center;margin:0">Solo games are just for fun — stats and XP count when you play with 2+ players.</p>`;
@@ -2485,6 +2496,7 @@ function vLobby(){
   if(session.kind==='bus') return vBusLobby();
   if(session.kind==='poker') return vPokerLobby();
   if(session.kind==='cross') return vCrossLobby();
+  if(session.kind==='kings') return vKingsLobby();
   const s=session, n=s.players.length, can=n>=MIN_PLAYERS, isHost=s.host===profile.username;
   return `<div class="scr enter">
     <div class="top"><button class="btn ghost sm" data-act="leave">← Leave</button><span class="pill">☠ DEATHBOX</span></div>
@@ -2601,13 +2613,14 @@ function vOver(){
 function render(){
   const s=screen(); ui.enter = (ui.last!==s+(s==='home'?ui.tab:'')); ui.last=s+(s==='home'?ui.tab:'');
   const oldScr=$('#app .scr'), keepTop=(oldScr&&!ui.enter)?oldScr.scrollTop:0;
-  $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver,golf:vGolf,golfover:vGolfOver,tower:vTower,bus:vBus,poker:vPoker,cross:vCross})[s]();
+  $('#app').innerHTML = ({a2hs:vA2hs,age:vAge,auth:vAuth,home:vHome,lobby:vLobby,game:vGame,over:vOver,golf:vGolf,golfover:vGolfOver,tower:vTower,bus:vBus,poker:vPoker,cross:vCross,kings:vKings})[s]();
   if(keepTop){ const ns=$('#app .scr'); if(ns) ns.scrollTop=keepTop; }
   if(s==='game'){ layoutBox(); spinRing(); }
   document.body.classList.toggle('golftheme',!!((session&&session.kind==='golf')));
   document.body.classList.toggle('towertheme',!!(session&&session.kind==='tower'));
   document.body.classList.toggle('bustheme',!!((session&&session.kind==='bus')));
   document.body.classList.toggle('crosstheme',!!(session&&session.kind==='cross'));
+  kingsLayer(s==='kings');
   if(s==='cross'){ spinRing(); layoutX(); }
   document.body.classList.toggle('pokertheme',!!((session&&session.kind==='poker')));
   if(s==='bus'){ spinRing(); busHook(); }
@@ -2755,6 +2768,7 @@ function onRoomUpdate(r){
   if(r.kind==='bus'||(r.game&&r.game.kind==='bus')) return busUpdate(r);
   if(r.kind==='poker'||(r.game&&r.game.kind==='poker')) return pokerUpdate(r);
   if(r.kind==='cross'||(r.game&&r.game.kind==='cross')) return crossUpdate(r);
+  if(r.kind==='kings'||(r.game&&r.game.kind==='kings')) return kingsUpdate(r);
   const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
   const same=!!prev&&prev.code===r.code, g=r.game;
   applyRoom(r);
@@ -2916,7 +2930,7 @@ const ACTIONS = {
   },
   async copy(){ toast(await copyText(session.code)?'Code copied':'Code: '+session.code); },
   async share(){
-    const text=`Join my ${session.kind==='golf'?'Golf':session.kind==='tower'?'Tipsy Tower':session.kind==='bus'?'Ride the Bus':session.kind==='poker'?'Poker':session.kind==='cross'?'Death Cross':'Deathbox'} game on Bargo — room code ${session.code}`;
+    const text=`Join my ${session.kind==='golf'?'Golf':session.kind==='tower'?'Tipsy Tower':session.kind==='bus'?'Ride the Bus':session.kind==='poker'?'Poker':session.kind==='cross'?'Death Cross':session.kind==='kings'?'Kings Cup':'Deathbox'} game on Bargo — room code ${session.code}`;
     try{ if(navigator.share){ await navigator.share({text}); return; } }catch(e){}
     toast(await copyText(text)?'Code message copied':'Code: '+session.code);
   },
@@ -2969,7 +2983,7 @@ const ACTIONS = {
       ${st?beerCard(Object.assign({beers:0},st),true,gpOf(typeof n!=='undefined'?n:name)):`<div class="glass p"><div class="muted">${u&&u.private?'This player’s profile is private, so their beers are hidden.':'No beer data for this seat.'}</div></div>`}
       <button class="btn" data-act="closemodal">Close</button>`);
   },
-  ringp(d){ if(session.game&&(session.game.kind==='tower'||session.game.kind==='bus'||session.game.kind==='poker'||session.game.kind==='cross')){ if(d.n===profile.username) ACTIONS.beersheet(); return; } if(d.n===profile.username) return ACTIONS.beersheet(); if(session.game&&session.game.kind==='golf') return gPlayerSheet(d.n); playerSheet(d.n); },
+  ringp(d){ if(session.game&&(session.game.kind==='tower'||session.game.kind==='bus'||session.game.kind==='poker'||session.game.kind==='cross'||session.game.kind==='kings')){ if(d.n===profile.username) ACTIONS.beersheet(); return; } if(d.n===profile.username) return ACTIONS.beersheet(); if(session.game&&session.game.kind==='golf') return gPlayerSheet(d.n); playerSheet(d.n); },
   beersheet(){ if(dry()) return toast('Drinking is off in this game');
   
     modal(`<h2 class="d">Log your beers</h2>
@@ -4204,6 +4218,92 @@ Object.assign(ACTIONS,{
   }
 });
 
+
+/* ============================ KINGS CUP (BARGO Lite) ============================ */
+const KRULES=[['A','Waterfall · all drink'],['2','You · pick who drinks'],['3','Me · you drink'],['4','Floor · last drinks'],['5','Guys drink'],['6','Girls drink'],['7','Heaven · last drinks'],['8','Mate · social'],['9','Rhyme · loser drinks'],['10','Categories · loser drinks'],['J','Make a rule'],['Q','Question master'],['K','4th King cracks it']];
+const kingsLogo=()=>`<svg class="twlogo" viewBox="0 0 200 124" aria-hidden="true"><defs><linearGradient id="klb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fc4ff"/><stop offset=".5" stop-color="#1f6fd6"/><stop offset="1" stop-color="#071a4a"/></linearGradient><linearGradient id="klg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset="1" stop-color="#d9a21b"/></linearGradient><linearGradient id="kls" x1="0" x2="1"><stop offset="0" stop-color="#8d95a6"/><stop offset=".4" stop-color="#f3f6fb"/><stop offset="1" stop-color="#7a8294"/></linearGradient></defs>
+<g opacity=".9"><rect x="14" y="44" width="30" height="42" rx="4" fill="#fff" transform="rotate(-24 29 65)"/><rect x="156" y="44" width="30" height="42" rx="4" fill="#fff" transform="rotate(24 171 65)"/><rect x="40" y="26" width="30" height="42" rx="4" fill="#ffd24a" transform="rotate(-10 55 47)"/><rect x="130" y="26" width="30" height="42" rx="4" fill="#ffd24a" transform="rotate(10 145 47)"/></g>
+<rect x="72" y="10" width="56" height="104" rx="9" fill="url(#klb)" stroke="url(#kls)" stroke-width="3"/><rect x="72" y="10" width="56" height="9" rx="4" fill="url(#kls)"/><rect x="72" y="104" width="56" height="10" rx="4" fill="url(#kls)"/><path d="M104 28 88 62h10l-4 22 18-38h-11z" fill="url(#klg)"/><rect x="72" y="60" width="56" height="3" fill="url(#klg)" opacity=".9"/><text x="100" y="98" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="12" fill="#fff" letter-spacing="1">BARGO</text><path d="M94 6h12l4 5H90z" fill="url(#kls)"/></svg>`;
+function kingsLayer(on){
+  document.body.classList.toggle('kingstheme',!!on);
+  if(!window.K3) return;
+  if(on){ if(!K3.ready()){ if(!ui.k3l){ ui.k3l=true; K3.load(()=>{ try{ K3.mount(); K3.show(true); K3.onSelect=()=>{ const h=document.getElementById('khint'); if(h) h.textContent=K3.selected()>=0?'Card selected · press DRAW':'Tap a card, or just press DRAW'; }; kingsSync(true); }catch(e){ console.error(e); } }); } } else { K3.show(true); } }
+  else if(K3.ready()){ K3.show(false); K3.reset(); }
+}
+function kingsSync(snap){ const g=session&&session.game; if(g&&g.kind==='kings'&&window.K3&&K3.ready()) K3.sync(g,{canPick:ctl(g)&&g.phase==='play'&&!g.over,snap:!!snap}); }
+function vKingsLobby(){
+  const s=session, n=s.players.length, isHost=s.host===profile.username;
+  return `<div class="scr enter">
+    <div class="top"><button class="btn ghost sm" data-act="leave">← Leave</button><span class="pill">KINGS CUP</span></div>
+    <div class="glass p" style="text-align:center"><div class="eyebrow">Room code</div>
+      <div class="codetiles" aria-label="Room code ${esc(s.code)}">${s.code.split('').map(c=>`<div class="ct">${esc(c)}</div>`).join('')}</div>
+      <div class="row"><button class="btn ghost sm grow" data-act="copy">Copy code</button><button class="btn ghost sm grow" data-act="share">Share code</button></div></div>
+    <div class="glass p"><div class="eyebrow" style="margin-bottom:12px">Players · turn order · 2 to 8</div><div class="plist">${s.players.map((p,i)=>`<div class="pl ${p.name===profile.username?'me-pl':''}">${avatar(p.name)}<div class="n">${i+1}. ${esc(p.name)}${crown(p.name)}</div>${p.name===s.host?'<span class="pill">HOST</span>':''}${p.test?`<span class="pill" style="background:var(--s2);color:var(--mute);border-color:var(--line)">TEST</span>${isHost?`<button class="ico" data-act="rmseat" data-id="${p.id}" style="width:32px;height:32px;margin-left:auto" aria-label="Remove seat">✕</button>`:''}`:'<span class="live" aria-label="online"></span>'}</div>`).join('')}</div>
+      ${n<8&&isHost?'<button class="btn ghost sm" style="margin-top:12px;width:100%" data-act="addseat">+ Add test seat (prototype only)</button>':''}</div>
+    <div class="glass p"><div class="muted">Pull cards from the ring around the can. Every pull tugs it like a Jenga block, and whoever cracks it finishes their beer. Every drink is a 4 count.</div></div>
+    ${isHost?`<button class="btn cta" data-act="start" ${n<2?'disabled':''}>${n<2?'Need 2+ players':'Start game'}</button>`:'<div class="muted" style="text-align:center">Waiting for the host to start…</div>'}
+  </div>`;
+}
+function vKings(){
+  const g=session.game, me=profile.username, act=g.players[g.turn], mine=ctl(g)&&!g.over, c=g.cur;
+  const RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'], SU=['♠','♥','♦','♣'];
+  const rules=`<div class="krules">${KRULES.map((r,i)=>`<div class="${c&&c.r===i?'on':''}"><b>${r[0]}</b>${r[1]}</div>`).join('')}</div>`;
+  let dock;
+  if(g.over){
+    const w=g.cracked&&g.cracked.name;
+    dock=`<div class="kd"><div class="eyebrow">THE CAN CRACKED</div><h3 class="d" style="margin:4px 0 6px">@${esc(w||'')} finishes their beer</h3><div class="muted" style="margin-bottom:10px">${g.cracked&&g.cracked.why==='king'?'The 4th King':'Too much pressure'}</div>${session.host===me?'<button class="btn cta" data-act="again">Play Again</button>':'<div class="muted">Waiting for the host…</div>'}</div>`;
+  } else if(g.phase==='play'){
+    dock=`<div class="kd"><div class="kgauge" title="Pressure"><i style="width:${Math.round(Math.min(1,(g.hz||0)*1.6)*100)}%"></i></div><div class="muted" style="font-size:11px;margin-bottom:8px">Can pressure · ${g.left} cards left · ${g.kings}/4 Kings</div>${mine?`<button class="btn cta" data-act="kdraw" ${ui.busy?'disabled':''}>DRAW</button><div class="muted" id="khint" style="margin-top:6px;font-size:12px">Tap a card, or just press DRAW</div>`:`<div class="muted">Waiting for @${esc(act.name)} to draw…</div>`}</div>`;
+  } else {
+    const rule=c?KRULES[c.r][1]:'';
+    let body='';
+    if(g.phase==='pick'){ const sel=ui.kpick||[]; body=mine?`<div class="kt">${esc(g.pick.text)}</div><div class="kpk">${g.players.filter(p=>!p.left&&!(g.pick.noSelf&&p.name===act.name)).map(p=>`<button class="${sel.includes(p.name)?'on':''}" data-act="kpicksel" data-n="${esc(p.name)}">@${esc(p.name)}</button>`).join('')}</div><button class="btn cta" data-act="kpickgo" ${(g.pick.mode==='one'?sel.length===1:true)?'':'disabled'}>Confirm</button>`:`<div class="muted">@${esc(act.name)} is choosing…</div>`; }
+    else if(g.phase==='count'){ body=`<div class="kt">${(g.pending||[]).map(x=>`@${esc(x.name)}${x.done?' ✓':''}`).join(' · ')} drink${(g.pending||[]).length===1?'s':''} 4</div><div class="muted">${(g.pending||[]).some(x=>!x.done&&twMay(x.name))?'Starting the count…':'Waiting for the drinkers…'}</div>`; }
+    else { body=`<div class="kt">${esc(rule)}</div>${mine?'<button class="btn cta" data-act="kok">OK · tuck it under the tab</button>':`<div class="muted">Waiting for @${esc(act.name)}…</div>`}`; }
+    dock=`<div class="kd"><div class="kr">${RK[c.r]}<span style="font-size:26px;color:${c.s===1||c.s===2?'#ff6b7f':'#fff'}"> ${SU[c.s]}</span></div>${body}</div>`;
+  }
+  return `<div class="kgame"><div class="hud"><button class="ico" data-act="menu" aria-label="Menu">${ICON.dots}</button><div class="room"><span>ROOM</span><b>${esc(session.code)}</b></div><div style="flex:1"></div>${beerBtn()}<button class="ico" data-act="sound" aria-label="Toggle sound">${profile.sound?ICON.on:ICON.off}</button></div>
+    ${ringRow(g,rules)}<div class="kfill"></div>${dock}</div>`;
+}
+function kingsUpdate(r){
+  const prev=session; if(prev&&prev.code===r.code&&r.v<=prev.v) return;
+  const same=!!prev&&prev.code===r.code, g=r.game, pg=prev&&prev.game;
+  applyRoom(r);
+  if(!same){ softRender(); return; }
+  if(r.notice&&r.notice.seq>((prev.notice&&prev.notice.seq)||0)) toast(r.notice.text);
+  if(pg&&!g){ ui.counting=false; clearOv(); }
+  if(g&&(!pg||pg.gid!==g.gid)) ui.kpick=[];
+  softRender(); kingsSync(false);
+  if(g&&g.phase==='count'&&!ui.counting&&!ui.busy) ACTIONS.kcount();
+}
+async function kpost(body){
+  const r=await mutate(()=>api('POST','/room/kings',body));
+  if(!r.ok||!r.room){ toast(r.error||'That didn’t go through'); return null; }
+  applyRoom(r.room); render(); kingsSync(false); return r;
+}
+Object.assign(ACTIONS,{
+  async createkings(){
+    const r=await mutate(()=>api('POST','/room/create',{kind:'kings'})); if(!r.ok) return toast(r.error||'Couldn’t create a room');
+    applyRoom(r.room); profile.room=r.room.code; ui.seenEv=0; ui.overDone=false; ui.sent={}; ui.kpick=[]; SFX.join(); render();
+  },
+  async kdraw(){ if(ui.busy) return; ui.busy=true; const i=(window.K3&&K3.ready())?K3.selected():-1; if(window.K3&&K3.ready()) K3.clearSel(); await kpost({op:'draw',i}); ui.busy=false; render(); const g=session&&session.game; if(g&&g.phase==='count') ACTIONS.kcount(); },
+  async kok(){ if(ui.busy) return; ui.busy=true; await kpost({op:'ok'}); ui.busy=false; render(); },
+  kpicksel(d){ const g=session.game; let s=(ui.kpick||[]).slice(); if(g.pick&&g.pick.mode==='one') s=s.includes(d.n)?[]:[d.n]; else s=s.includes(d.n)?s.filter(x=>x!==d.n):s.concat(d.n); ui.kpick=s; render(); },
+  async kpickgo(){ if(ui.busy) return; ui.busy=true; const names=ui.kpick||[]; ui.kpick=[]; await kpost({op:'pick',names}); ui.busy=false; render(); const g=session&&session.game; if(g&&g.phase==='count') ACTIONS.kcount(); },
+  async kcount(){
+    if(ui.counting||ui.busy) return; const g=session&&session.game; if(!g||g.kind!=='kings'||g.phase!=='count'||!g.pending) return;
+    ui.counting=true; ui.busy=true;
+    try{
+      for(const it of g.pending.slice()){
+        if(it.done||!twMay(it.name)) continue; const pl=g.players.find(p=>p.name===it.name); if(!pl) continue;
+        ui.cntMsg='Back to the can'; clearOv();
+        await countGate(pl,{n:it.n,label:'KINGS CUP',sub:`${it.n} counts · ${countSecOf(g)} s a count`}); await runCount(pl,it.n,0);
+        let r=null; for(let i=0;i<4&&!(r&&r.ok);i++){ r=await mutate(()=>api('POST','/room/kings',{op:'countdone',name:it.name})); if(!r.ok){ if([400,403,404].includes(r.status)) break; await sleep(1200); } }
+        if(r&&r.ok) applyRoom(r.room);
+      }
+    } finally { ui.cntMsg=null; ui.counting=false; ui.busy=false; render(); kingsSync(false); }
+  }
+});
 /* ============================ GAME FLOW ============================ */
 const sleepUntil = t => sleep(Math.max(0,t-performance.now()));
 // ring colors: yellow for most numbers, 3rd- and 2nd-to-last red, the final number blue
@@ -4301,6 +4401,7 @@ async function runPendingCount(){
   if(g.kind==='bus') return g.pending&&ctl(g)&&ACTIONS.rbcount();
   if(g.phase!=='count'||!ctl(g)) return;
   if(g.kind==='cross') return ACTIONS.xcount();
+  if(g.kind==='kings') return ACTIONS.kcount();
   ui.counting=true; ui.busy=true; clearOv(); render();
   const actor=g.players[g.turn], p=g.pending;
   await countGate(actor,p);                       // waits for the START COUNT button

@@ -153,7 +153,7 @@ function buildRing(){
 function setFace(c,r,s){ const m=c.mesh.material[4]; if(m.map) m.map.dispose(); m.map=faceTex(r,s); m.color.setHex(0xffffff); m.needsUpdate=true; c.faced=true; }
 
 /* ----------------------------------------------------------- state sync */
-function showTarget(){ const T=THREE_, f=new T.Vector3(); camera.getWorldDirection(f); const up=new T.Vector3(0,1,0).applyQuaternion(camera.quaternion); return {pos:camera.position.clone().add(f.multiplyScalar(3.6)).add(up.multiplyScalar(.2)),q:camera.quaternion.clone()}; }
+function showTarget(){ const T=THREE_, f=new T.Vector3(); camera.getWorldDirection(f); const up=new T.Vector3(0,1,0).applyQuaternion(camera.quaternion); return {pos:camera.position.clone().add(f.multiplyScalar(5.6)).add(up.multiplyScalar(.7)),q:camera.quaternion.clone()}; }
 function toScene(c){ const T=THREE_, wp=new T.Vector3(), wq=new T.Quaternion(); c.mesh.getWorldPosition(wp); c.mesh.getWorldQuaternion(wq); c.mesh.parent&&c.mesh.parent.remove(c.mesh); c.holder.parent&&c.holder.parent.remove(c.holder); scene.add(c.mesh); c.mesh.position.copy(wp); c.mesh.quaternion.copy(wq); c.mesh.rotation.setFromQuaternion(wq); }
 function tuckTarget(k){ return {y:.012+k*.0022}; }
 function addToFan(c,animate){
@@ -169,7 +169,7 @@ api.sync=function(g,o){
   /* cards that left the ring */
   g.gone.forEach(i=>{ const c=cards[i]; if(!c||c.gone) return; c.gone=true;
     const isCur=g.cur&&g.cur.i===i;
-    if(isCur){ setFace(c,g.cur.r,g.cur.s); cur=c; toScene(c); if(snap){ c.st='show'; const t=showTarget(); c.mesh.position.copy(t.pos); c.mesh.quaternion.copy(t.q); c.mesh.scale.setScalar(1.55); } else { c.st='fly'; c.anim={t:0,dur:.75,kind:'out',p0:c.mesh.position.clone(),q0:c.mesh.quaternion.clone()}; } phys.vx+=Math.sin(c.th)*.55; phys.vz+=Math.cos(c.th)*.55; if(!snap) sfx('slide'); }
+    if(isCur){ setFace(c,g.cur.r,g.cur.s); cur=c; toScene(c); if(snap){ c.st='show'; const t=showTarget(); c.mesh.position.copy(t.pos); c.mesh.quaternion.copy(t.q); c.mesh.scale.setScalar(.7); } else { c.st='fly'; c.anim={t:0,dur:.75,kind:'out',p0:c.mesh.position.clone(),q0:c.mesh.quaternion.clone()}; } phys.vx+=Math.sin(c.th)*.55; phys.vz+=Math.cos(c.th)*.55; if(!snap) sfx('slide'); }
     else { c.mesh.parent&&c.mesh.parent.remove(c.mesh); c.holder.parent&&c.holder.parent.remove(c.holder); c.st='hidden'; } });
   /* tucked cards: the server lists them in order, face up */
   const tabN=(g.tab||[]).length;

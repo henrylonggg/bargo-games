@@ -16,7 +16,7 @@ const Kings = {
   clampSec(v) { v = +v; if (!isFinite(v) || v <= 0) return 0.75; return Math.round(Math.max(0.3, Math.min(2, v)) * 20) / 20; },
   create(players, opts) {
     const ring = []; for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) ring.push({ r, s }); shuffle(ring);
-    return { kind: 'kings', solo: true, opts: { countSec: Kings.clampSec(opts && opts.countSec) }, players: players.map(p => ({ id: p.id, name: p.name, left: false })), turn: 0,
+    return { kind: 'kings', gid: Math.random().toString(36).slice(2, 10), solo: true, opts: { countSec: Kings.clampSec(opts && opts.countSec) }, players: players.map(p => ({ id: p.id, name: p.name, left: false })), turn: 0,
       ring, gone: [], tab: [], kings: 0, phase: 'play', cur: null, pick: null, pending: null, cracked: null, over: false, evSeq: 0 };
   },
   actor(g) { return g.players[g.turn]; },
