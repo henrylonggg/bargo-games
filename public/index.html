@@ -1327,7 +1327,7 @@ const saveProfile = () => store.set(LS_PREFS, JSON.stringify({sound:profile.soun
 const saveSession = () => {};
 const NAME_RE = /^[a-z0-9_]{3,16}$/;
 function applyMe(m){
-  const sig=JSON.stringify([m.mults,m.boostInv,m.level,m.tokens,m.coins,m.boost,m.cardInfo,m.cardStats,m.cards,m.chest,m.seen,m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag,f.br,(f.cards||[]).length,(f.seen||[]).length]),m.room,m.avaColor,m.private,m.dryDefault,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv,m.towerSets]);
+  const sig=JSON.stringify([m.god,m.mults,m.boostInv,m.level,m.tokens,m.coins,m.boost,m.cardInfo,m.cardStats,m.cards,m.chest,m.seen,m.stats,m.friends.map(f=>[f.username,f.stats,f.avaColor,f.private,f.creator,f.badgePick,f.tag,f.br,(f.cards||[]).length,(f.seen||[]).length]),m.room,m.avaColor,m.private,m.dryDefault,m.creator,m.badgePick,m.tag,m.tagged,m.glog,m.golf,m.gx,m.ctext,m.pv,m.towerSets]);
   profile.god=!!m.god; profile.isCr=!!m.creator; profile.tokens=m.tokens||[]; profile.username=m.username; profile.gamble=m.gamble||[]; profile.schest=m.schest||[]; profile.chestPrice=m.chestPrice||120; profile.sellPer=m.sellPer||{}; profile.boostInv=m.boostInv||[]; profile.mults=m.mults||[]; profile.multSell=m.multSell||{}; profile.avaColor=m.avaColor; profile.private=!!m.private; profile.dryDefault=!!m.dryDefault; profile.level=m.level||null; profile.br=m.br||null; profile.cards=m.cards||[]; profile.cardCat=m.cardCatalog||[]; profile.cardBonus=m.cardBonus||[]; profile.cardAll=m.cardAll||[]; profile.seen=m.seen||[]; profile.chest=m.chest||null; profile.coins=m.coins||0; profile.shop=m.shop||[]; profile.boost=m.boost||null; profile.cardLv=m.cardLv||{}; profile.cardLast=m.cardLast||{}; profile.cardInfo=m.cardInfo||{}; profile.cardStats=m.cardStats||null;   profile.creator=!!m.creator; profile.tagged=m.tagged||[]; profile.badgePick=Number.isInteger(m.badgePick)?m.badgePick:null; profile.stats=m.stats; profile.glog=m.glog||[]; profile.golf=m.golf||null; profile.gx=m.gx||null; profile.ctext=m.ctext||null; profile.friends=m.friends.map(f=>f.username); profile.towerSets=m.towerSets||[];
   profile.incoming=[]; profile.outgoing=[]; profile.invites=[]; profile.room=m.room;
   remember({username:m.username,br:m.br||null,lv:m.lv||1,avaColor:m.avaColor,pv:m.pv||0,stats:m.stats,private:!!m.private,creator:!!m.creator,ctext:m.ctext||null,tag:m.tag||null,badgePick:Number.isInteger(m.badgePick)?m.badgePick:null}); m.friends.forEach(remember);
@@ -2526,7 +2526,7 @@ function searchHtml(){
 async function roomOp(path,body){ const r=await mutate(()=>api('POST','/room/'+path,body||{})); if(r.room) applyRoom(r.room); else if(r.error) toast(r.error); return r; }
 async function friendOp(op,n){ const r=await mutate(()=>api('POST','/friend/'+op,{u:n})); if(r.me) applyMe(r.me); else if(r.error) toast(r.error); return r; }
 const ACTIONS = {
-  godtog:async()=>{ try{ const r=await api('/profile/god',{on:!profile.god}); if(r&&r.me){ applyMe(r.me); render(); } }catch(e){ toast(e.message||'Could not switch'); } },
+  godtog:async()=>{ try{ const r=await api('POST','/profile/god',{on:!profile.god}); if(r&&r.me){ applyMe(r.me); render(); } }catch(e){ toast(e.message||'Could not switch'); } },
   a2hsdone(){ device.a2hs=true; ui.forceA2hs=false; saveDevice(); SFX.join&&SFX.join(); render(); },
   async a2hsinstall(){ if(!deferredInstall) return; try{ deferredInstall.prompt(); await deferredInstall.userChoice; }catch(e){} deferredInstall=null; device.a2hs=true; saveDevice(); render(); },
   showa2hs(){ modal(); ui.forceA2hs=true; render(); },
@@ -3075,7 +3075,6 @@ async function gPeek(){
   clearOv(); ui.gpeeking=false; render();
 }
 const GOLF_ACTIONS={
-  godtog:async()=>{ try{ const r=await api('/profile/god',{on:!profile.god}); if(r&&r.me){ applyMe(r.me); render(); } }catch(e){ toast(e.message||'Could not switch'); } },
   async creategolf(){
     const r=await mutate(()=>api('POST','/room/create',{kind:'golf'})); if(!r.ok) return toast(r.error||'Couldn’t create a room');
     applyRoom(r.room); profile.room=r.room.code; ui.seenEv=0; ui.overDone=false; ui.sent={}; SFX.join(); render();
