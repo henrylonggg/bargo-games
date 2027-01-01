@@ -205,7 +205,7 @@ function refundJoe(u) {                  // one-time: gives joe back what he pai
   if (Array.isArray(u.cards)) u.cards = u.cards.filter(c => c.id !== 'asshole');
 }
 /* ---- weekly objectives: one per game, 125 gems each. Visible to the creator only for now ---- */
-const OBJ_GEMS = [100, 125, 200, 275], OBJ_YEAR = 2027, OBJ_MONTH = 0;      // January 2027
+const OBJ_XP = [25, 40, 65, 90], OBJ_YEAR = 2027, OBJ_MONTH = 0;      // January 2027
 const OBJ_WEEKS = [[1, 32], [1, 32], [1, 32], [1, 32]].map(([a, b]) => [Date.UTC(OBJ_YEAR, OBJ_MONTH, a, 5), Date.UTC(OBJ_YEAR, OBJ_MONTH, b, 5)]);      // US Eastern (EST) midnight
 const OBJ_GAMES = [
   { g: 'deathbox', name: 'Deathbox', t: [20, 40, 70, 110], text: n => 'Get ' + n + ' guesses right', f: e => e.correct || 0 },
@@ -222,7 +222,7 @@ function objView(u) {
   const weeks = OBJ_WEEKS.map(([a, b], w) => {
     const a0 = a;      // the creator can jump ahead: a week that has not opened counts games from Jan 1
     const items = OBJ_GAMES.map(G => { const id = 'w' + (w + 1) + G.g, target = G.t[w], cur = open ? Math.min(target, (u.glog || []).filter(e => (e.kind || 'deathbox') === G.g && e.ts >= a0 && e.ts < b).reduce((s, e) => s + G.f(e), 0)) : 0;
-      return { id, game: G.g, gname: G.name, text: G.text(target), target, cur, claimed: !!done[id], gems: OBJ_GEMS[w] }; });
+      return { id, game: G.g, gname: G.name, text: G.text(target), target, cur, claimed: !!done[id], xp: OBJ_XP[w] }; });
     return { n: w + 1, label: OBJ_LABEL[w], state: open && now < b ? 'live' : now < a ? 'soon' : now >= b ? 'past' : 'live', done: items.filter(i => i.cur >= i.target).length, total: 6, items: open ? items : null, bonus: open ? { ready: items.every(i => i.claimed), claimed: !!done['b' + (w + 1)], chest: OBJ_CHEST[w] } : null };
   });
   return { month: 'January', open, weeks };
@@ -782,7 +782,7 @@ async function api(req, res, url) {
   if (p === '/obj/claim') {
     const it = objView(me).weeks.flatMap(w => w.items || []).find(x => x.id === String(b.id || '')); if (!it) return fail(res, 404, 'Unknown objective.');
     if (it.claimed) return fail(res, 400, 'Already claimed.'); if (it.cur < it.target) return fail(res, 400, 'Not finished yet.');
-    me.objDone = me.objDone || {}; me.objDone[it.id] = 1; const og = it.gems; me.coinBonus = (me.coinBonus || 0) + og; save(); return send(res, 200, { gain: og, me: meView(me) });
+    me.objDone = me.objDone || {}; me.objDone[it.id] = 1; const og = it.xp; me.xpBonus = (me.xpBonus || 0) + og; save(); return send(res, 200, { xp: og, me: meView(me) });
   }
   if (p === '/shop/deal') {
     const d = dealOf(); if (me.dealKey === d.key) return fail(res, 400, 'You already bought today’s card.'); if (coinsOf(me) < d.price) return fail(res, 400, 'Not enough gems.');
