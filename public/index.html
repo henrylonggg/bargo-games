@@ -2349,6 +2349,7 @@ function playerChips(g){
 function vGame(){
   const g=session.game, act=g.players[g.turn], mine=ctl(g), min=Engine.minToPass(g);
   const can=Engine.canPass(g);
+  if(mine&&!g.over&&g.piles.length===1&&ui.selected!==g.piles[0].id) ui.selected=g.piles[0].id;      // only one pile left: no need to tap it
   const sel=g.piles.find(p=>p.id===ui.selected);
   const hintsOn=!!g.opts.hints;                       // room rule set by the host: same for everyone
   const hint=(hintsOn&&sel)?Engine.hint(g,sel.id):null;
@@ -3838,6 +3839,7 @@ function xSlot(g,k,i){
 }
 function vCross(){
   const g=session.game, me=profile.username, act=g.players[g.turn], mine=ctl(g)&&g.phase==='play'&&!g.over;
+  { const open=['N','W','E','S'].filter(k=>(g.piles[k]||[]).length); if(open.length===1&&!g.over&&ctl(g)&&g.phase==='play'&&ui.selected!==open[0]) ui.selected=open[0]; }      // one pile left: it is already chosen
   const forced=g.mode==='color'||g.chain||g.streak>=2, sel=ui.selected, mult=g.mult;
   const slots=XKEYS.map((k,i)=>{ if(g.mode==='color'&&k!=='C') return `<div class="slot xgap x${k}" style="visibility:hidden"></div>`; return xSlot(g,k,i); }).join('');
   const deck=`<div class="xdeck x0"><div class="xdk">${CROSS_BACK}</div><span>${g.deckN} left</span></div>`;
