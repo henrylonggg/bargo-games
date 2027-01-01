@@ -132,6 +132,15 @@ function freshCreator5(u) {              // one-time, creator only: a clean slat
   u.coinBonus = 0; u.coinSpent = 0; u.coinPeak = 0; u.lvCoinPeak = 0; u.coinOffset = 0; u.coinOffset = 175 - coinsOf(u);
   u.wheelBank = 0; u.wheelDay = undefined; u.welcomeG = 1; u.welcomeLeft = 0; u.chestAt = Date.now(); u.chestTier = undefined; u.bonusSpins = 0;
 }
+function freshCreator6(u) {              // one-time, creator only: a clean slate: XP 0, gems only from the pass, regular Premium, and the new-player start
+  if (!isCreator(u) || u.fresh6) return; u.fresh6 = 1;
+  if (u.god) godSet(u, false); u.god = 0;
+  u.stats = blankStats(); u.golf = blankGolf(); u.gx = undefined; u.glog = []; u.xpBonus = 0; u.xpSeen = undefined; u.boost = null; u.boostInv = []; u.multUp = {};
+  u.cards = []; u.seenCards = []; u.cardLv = {}; u.cardLast = {}; u.cardsG = 0; u.minorG = undefined; u.bonusG = []; u.cardUp = {};
+  u.premium = true; u.plusCard = 0; u.freeG2 = 0; u.premG2 = 0; u.pq = { rare: 1, epic: 1, legendary: 1 }; u.games = []; u.p7 = undefined; u.ass7 = undefined; u.tok = {}; u.tokA = u.tokW1 = u.tokW2 = undefined; u.objDone = {}; u.streak = undefined; u.orders = undefined;
+  u.coinBonus = 0; u.coinSpent = 0; u.coinPeak = 0; u.lvCoinPeak = 0; u.coinOffset = 0; u.launch1 = 1; u.grant25 = 1; u.wheelWelcome = undefined; u.wheelDay = undefined; u.wheelDayLeft = 0;
+  u.wheelBank = 0; u.welcomeG = 1; u.welcomeLeft = 0; u.chestAt = Date.now(); u.chestTier = undefined; u.bonusSpins = 0;
+}
 function resetCreatorNow(u) {            // one-time, creator only: chest XP removed, gems set to 175, 3 free chests back
   if (!isCreator(u) || u.nowReset1) return; u.nowReset1 = 1;
   u.xpBonus = 0; u.xpSeen = undefined; u.boost = null;
@@ -196,26 +205,31 @@ function refundJoe(u) {                  // one-time: gives joe back what he pai
   if (Array.isArray(u.cards)) u.cards = u.cards.filter(c => c.id !== 'asshole');
 }
 /* ---- weekly objectives: one per game, 125 gems each. Visible to the creator only for now ---- */
-const OBJ_GEMS = 125, OBJ_YEAR = 2027, OBJ_MONTH = 0;      // January 2027
-const OBJ_WEEKS = [[1, 10], [10, 17], [17, 24], [24, 32]].map(([a, b]) => [Date.UTC(OBJ_YEAR, OBJ_MONTH, a, 5), Date.UTC(OBJ_YEAR, OBJ_MONTH, b, 5)]);      // US Eastern (EST) midnight
+const OBJ_GEMS = [100, 125, 200, 275], OBJ_YEAR = 2027, OBJ_MONTH = 0;      // January 2027
+const OBJ_WEEKS = [[1, 32], [1, 32], [1, 32], [1, 32]].map(([a, b]) => [Date.UTC(OBJ_YEAR, OBJ_MONTH, a, 5), Date.UTC(OBJ_YEAR, OBJ_MONTH, b, 5)]);      // US Eastern (EST) midnight
 const OBJ_GAMES = [
-  { g: 'deathbox', name: 'Deathbox', t: [25, 50, 80, 120], text: n => 'Get ' + n + ' guesses right', f: e => e.correct || 0 },
-  { g: 'cross', name: 'Death Cross', t: [15, 30, 50, 80], text: n => 'Get ' + n + ' guesses right', f: e => (e.cx && e.cx.c) || 0 },
-  { g: 'golf', name: 'Golf', t: [9, 18, 36, 54], text: n => 'Play ' + n + ' holes', f: e => e.gh || 0 },
-  { g: 'tower', name: 'Tipsy Tower', t: [1, 2, 3, 5], text: n => 'Play ' + n + ' game' + (n > 1 ? 's' : ''), f: e => e.counted ? 1 : 0 },
-  { g: 'bus', name: 'Ride the Bus', t: [3, 4, 6, 8], text: n => 'Complete Ride the Bus ' + n + ' times', f: e => e.bw || 0 },
-  { g: 'poker', name: 'Poker', t: [3, 5, 8, 12], text: n => 'Win ' + n + ' hands', f: e => e.pk ? (e.pk.sw || 0) + (e.pk.mw || 0) : 0 }
+  { g: 'deathbox', name: 'Deathbox', t: [20, 40, 70, 110], text: n => 'Get ' + n + ' guesses right', f: e => e.correct || 0 },
+  { g: 'cross', name: 'Death Cross', t: [10, 20, 35, 55], text: n => 'Get ' + n + ' guesses right', f: e => (e.cx && e.cx.c) || 0 },
+  { g: 'golf', name: 'Golf', t: [6, 12, 24, 40], text: n => 'Play ' + n + ' holes', f: e => e.gh || 0 },
+  { g: 'tower', name: 'Tipsy Tower', t: [5, 10, 20, 35], text: n => 'Pull ' + n + ' blocks', f: e => e.tp || 0 },
+  { g: 'bus', name: 'Ride the Bus', t: [6, 14, 28, 45], text: n => 'Get ' + n + ' guesses right', f: e => e.bc || 0 },
+  { g: 'poker', name: 'Poker', t: [2, 4, 7, 11], text: n => 'Win ' + n + ' hands', f: e => e.pk ? (e.pk.sw || 0) + (e.pk.mw || 0) : 0 }
 ];
-const OBJ_LABEL = ['Jan 1 to 9', 'Jan 10 to 16', 'Jan 17 to 23', 'Jan 24 to 31'];
+const OBJ_LABEL = ['Warm up', 'Getting serious', 'Hard mode', 'Legend'];
 function objView(u) {
-  const now = Date.now(), open = isCreator(u), done = u.objDone || {};
+  const now = Date.now(), open = true, done = u.objDone || {};
   const weeks = OBJ_WEEKS.map(([a, b], w) => {
-    const a0 = open && now < a ? OBJ_WEEKS[0][0] : a;      // the creator can jump ahead: a week that has not opened counts games from Jan 1
+    const a0 = a;      // the creator can jump ahead: a week that has not opened counts games from Jan 1
     const items = OBJ_GAMES.map(G => { const id = 'w' + (w + 1) + G.g, target = G.t[w], cur = open ? Math.min(target, (u.glog || []).filter(e => (e.kind || 'deathbox') === G.g && e.ts >= a0 && e.ts < b).reduce((s, e) => s + G.f(e), 0)) : 0;
-      return { id, game: G.g, gname: G.name, text: G.text(target), target, cur, claimed: !!done[id], gems: OBJ_GEMS }; });
+      return { id, game: G.g, gname: G.name, text: G.text(target), target, cur, claimed: !!done[id], gems: OBJ_GEMS[w] }; });
     return { n: w + 1, label: OBJ_LABEL[w], state: open && now < b ? 'live' : now < a ? 'soon' : now >= b ? 'past' : 'live', done: items.filter(i => i.cur >= i.target).length, total: 6, items: open ? items : null, bonus: open ? { ready: items.every(i => i.claimed), claimed: !!done['b' + (w + 1)] } : null };
   });
   return { month: 'January', open, weeks };
+}
+function grant25(u) {                    // one-time, everyone who joined earlier: 2,500 gems, a rare + epic + legendary chest and one wheel spin (new accounts start with them)
+  if (u.grant25) return; u.grant25 = 1; if (isCreator(u)) return;
+  u.coinBonus = (u.coinBonus || 0) + 2500; if (!u.pq || typeof u.pq !== 'object') u.pq = {}; ['rare', 'epic', 'legendary'].forEach(t => { u.pq[t] = (u.pq[t] || 0) + 1; }); u.wheelBank = (u.wheelBank || 0) + 1;
+  if ((u.welcomeLeft || 0) <= 0) u.chestAt = Date.now();               // a fresh 24 hour timer for the next daily chest
 }
 function tokSync(u) {                    // pass tokens: a free card upgrade at level 74, and 5 wild uses at levels 23 and 52
   const L = realLv(u); u.tok = u.tok || {};
@@ -446,7 +460,7 @@ const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u), cards: cardsPub(u), seen: u.seenCards || [] }, cosm(u));
 function meView(u) {
-  seasonRoll(u); resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } freshStart(u); syncSpins(u); freshStart3(u); lvPay(u); launchGrant(u); redoCreatorChests(u); redoCreatorChests2(u); resetCreatorNow(u); creatorGems1000(u); trimCreatorCards(u); refundJoe(u); freshCreator5(u); passSync(u); syncBoost(u); tokSync(u);
+  seasonRoll(u); resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } freshStart(u); syncSpins(u); freshStart3(u); lvPay(u); launchGrant(u); redoCreatorChests(u); redoCreatorChests2(u); resetCreatorNow(u); creatorGems1000(u); trimCreatorCards(u); refundJoe(u); freshCreator5(u); freshCreator6(u); grant25(u); passSync(u); syncBoost(u); tokSync(u);
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   resetTestCards(u); cardsV2(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
   return { tok: (tokSync(u), { auto: (u.tok || {}).auto || 0, wild: (u.tok || {}).wild || 0 }), p7pick: hasPremium(u) && !u.p7 && !u.ass7, obj: objView(u), orders: isCreator(u) ? (DB.orders || []).filter(o => o.status === 'pending').length : 0, packs: PACKS, games: gamesOwned(u), gameLock: GAME_LOCK, gamePrice: GAME_PRICE, gameAll: GAME_ALL, prices: { prem: PREM_PRICE, plus: PLUS_PRICE }, plus: !!u.plusCard, skipCost: realLv(u) < 75 ? skipCost(realLv(u) + 1) : 0, pq: u.pq || {}, passMajor: Lv.PASS.major, passMinor: Lv.PASS.minor, premChests: Object.fromEntries(Array.from({ length: 15 }, (_, i) => [5 * (i + 1), premChestAt(5 * (i + 1))])), prem: hasPremium(u), cosOwn: cosOwned(u), cosB: cosShown(u, 'b'), cosL: cosShown(u, 'l'), premCos: PREM_COS, streak: streakView(u), wheel: wheelView(u), god: isCreator(u) && !!u.god, tokens: tokenAts.map(at => ({ at, m: lvMult(at), own: real >= at && hasPremium(u) })), level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, season: { n: seasonNow(), endsAt: seasonNow() === 1 ? SEASON2_AT : 0 }, cardBonus: Lv.bonusFor(seasonNow()), cardAll: Lv.ALL().filter(c => !c.s || c.s <= seasonNow()).map(c => ({ ...c, rar: Lv.rarOf(c.id), kind: Lv.PASS.major.includes(c.id) ? 'major' : Lv.PASS.minor.includes(c.id) ? 'minor' : 'special', at: Lv.PASS.major.includes(c.id) ? 5 * (Lv.PASS.major.indexOf(c.id) + 1) : Lv.PASS.minor.includes(c.id) ? 3 + 5 * Lv.PASS.minor.indexOf(c.id) : 0 })), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), multSell: Object.fromEntries(MULT_TIERS.map(m => [m, Math.round(usePrice(m) * .25)])), bulkTiers: [[15, 6.5], [30, 8], [50, 10]], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardLv: u.cardLv || {}, cardLast: u.cardLast || {}, cardInfo: Object.fromEntries((u.seenCards || []).map(id => [id, cardInfoOf(u, id)])), cardStats: cardStatsView(u), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
@@ -626,7 +640,7 @@ function entry(u, r) {                 // this player's log row for the game in 
   const g = r.game; g.gid = g.gid || (Date.now().toString(36) + crypto.randomBytes(3).toString('hex'));
   if (!Array.isArray(u.glog)) u.glog = [];
   let e = u.glog.find(x => x.id === g.gid);
-  if (!e) { e = { id: g.gid, kind: g.kind || 'deathbox', gh: 0, gs: 0, gl: null, gx: null, ts: Date.now(), players: g.players.map(p => p.name), correct: 0, wrong: 0, count: 0, longest: 0, hints: 0, frac: 0, counted: false, beers: 0, mb: 0, tp: 0, tf: 0, bw: 0, gxc: 0, pk: { sh: 0, sw: 0, mh: 0, mw: 0 }, cx: { h: 0, c: 0 } }; u.glog.unshift(e); if (u.glog.length > 40) u.glog.length = 40; }
+  if (!e) { e = { id: g.gid, kind: g.kind || 'deathbox', gh: 0, gs: 0, gl: null, gx: null, ts: Date.now(), players: g.players.map(p => p.name), correct: 0, wrong: 0, count: 0, longest: 0, hints: 0, frac: 0, counted: false, beers: 0, mb: 0, tp: 0, tf: 0, bw: 0, bc: 0, gxc: 0, pk: { sh: 0, sw: 0, mh: 0, mw: 0 }, cx: { h: 0, c: 0 } }; u.glog.unshift(e); if (u.glog.length > 150) u.glog.length = 150; }
   return e;
 }
 function creditProgress(r) {            // fractional-game credit + finished-game count, for every real player
@@ -663,7 +677,7 @@ async function api(req, res, url) {
     if (!/^\d{6}$/.test(pass)) return fail(res, 400, 'Passcode must be 6 digits.');
     if (user(name) || Bots.isBotName(name)) return fail(res, 409, '@' + name + ' is already taken.');
     const salt = crypto.randomBytes(16).toString('hex');
-    const u = { username: name, salt, hash: hashPass(pass, salt), pl: 6, avaColor: null, stats: blankStats(), friends: [], room: null, created: Date.now(), coinBonus: 2500, pq: { rare: 1, epic: 1, legendary: 1 }, launch1: 1, wheelWelcome: 1, wheelBank: 2, wheelDay: etParts().key, wheelDayLeft: 0, capsZero: 1, fresh2: 1, fresh3: 1, lvPay: 1, welcome3: 1, welcomeG: 1, welcomeLeft: 0, chestAt: Date.now() };
+    const u = { username: name, salt, hash: hashPass(pass, salt), pl: 6, avaColor: null, stats: blankStats(), friends: [], room: null, created: Date.now(), coinBonus: 2500, grant25: 1, pq: { rare: 1, epic: 1, legendary: 1 }, launch1: 1, wheelWelcome: 1, wheelBank: 2, wheelDay: etParts().key, wheelDayLeft: 0, capsZero: 1, fresh2: 1, fresh3: 1, lvPay: 1, welcome3: 1, welcomeG: 1, welcomeLeft: 0, chestAt: Date.now() };
     DB.users[key(name)] = u; const token = newToken(u); save();
     return send(res, 200, { token, me: meView(u) });
   }
@@ -741,10 +755,9 @@ async function api(req, res, url) {
     DB.orders.push({ id: crypto.randomBytes(4).toString('hex'), user: me.username, pack: pk.id, price: pk.price, gems: pk.gems, bonus: pk.bonus, snipe: !!pk.snipe, t: Date.now(), status: 'pending' }); save(); return send(res, 200, { ok: true });
   }
   if (p === '/obj/claim') {
-    if (!isCreator(me)) return fail(res, 403, 'Objectives are not open yet.');
     const it = objView(me).weeks.flatMap(w => w.items || []).find(x => x.id === String(b.id || '')); if (!it) return fail(res, 404, 'Unknown objective.');
     if (it.claimed) return fail(res, 400, 'Already claimed.'); if (it.cur < it.target) return fail(res, 400, 'Not finished yet.');
-    me.objDone = me.objDone || {}; me.objDone[it.id] = 1; me.coinBonus = (me.coinBonus || 0) + OBJ_GEMS; save(); return send(res, 200, { gain: OBJ_GEMS, me: meView(me) });
+    me.objDone = me.objDone || {}; me.objDone[it.id] = 1; const og = it.gems; me.coinBonus = (me.coinBonus || 0) + og; save(); return send(res, 200, { gain: og, me: meView(me) });
   }
   if (p === '/token/upgrade') {
     tokSync(me); if (!((me.tok || {}).auto > 0)) return fail(res, 400, 'You have no upgrade tokens.');
@@ -760,7 +773,6 @@ async function api(req, res, url) {
     me.tok.wild -= n; Lv.grantCard(me, id, n); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/obj/bonus') {
-    if (!isCreator(me)) return fail(res, 403, 'Objectives are not open yet.');
     const w = objView(me).weeks.find(x => x.n === Math.floor(+b.n)); if (!w || !w.bonus) return fail(res, 404, 'Unknown week.');
     if (w.bonus.claimed) return fail(res, 400, 'Already claimed.'); if (!w.bonus.ready) return fail(res, 400, 'Claim all 6 objectives first.');
     me.objDone = me.objDone || {}; me.objDone['b' + w.n] = 1; if (!me.pq || typeof me.pq !== 'object') me.pq = {}; me.pq.epic = (me.pq.epic || 0) + 1; save(); return send(res, 200, { me: meView(me) });
@@ -1207,7 +1219,7 @@ async function api(req, res, url) {
     const op = String(b.op || ''), seatB = n => r.players.find(s => s.name === n), actorB = g.players[g.turn];
     const may = n => { const st = seatB(n); return !!st && (n === me.username || (st.test && host())); };
     let ev = { kind: 'error' };
-    if (op === 'guess') { if (!actorB || !may(actorB.name)) return fail(res, 403, 'Not your turn.'); ev = Bus.guess(g, String(b.guess || '')); if (ev.finished) { const u = realUser(r, actorB.name); if (u) { gxs(u).bus.won++; entry(u, r).bw++; } } }
+    if (op === 'guess') { if (!actorB || !may(actorB.name)) return fail(res, 403, 'Not your turn.'); ev = Bus.guess(g, String(b.guess || '')); if (ev.ok) { const u0 = realUser(r, actorB.name); if (u0) entry(u0, r).bc++; } if (ev.finished) { const u = realUser(r, actorB.name); if (u) { gxs(u).bus.won++; entry(u, r).bw++; } } }
     else if (op === 'countdone') { const nm = String(b.name || me.username); if (!may(nm)) return fail(res, 403, 'Not yours to finish.'); const pn = g.pending && g.pending.n; ev = Bus.countDone(g, nm); if (ev.kind === 'counted') gxCount(r, nm, 'bus', pn, g.opts.countSec); }
     if (ev.kind === 'error') return fail(res, 400, 'That move isn\'t allowed right now.');
     const out = evOf(g, ev, actorB.name); for (const k of ['ok', 'card', 'stage', 'finished', 'ride', 'drinks']) if (ev[k] !== undefined) out[k] = ev[k];
