@@ -77,7 +77,7 @@ function upgradeXpBackfill(u) {          // one-time, everyone: XP for upgrades 
     ks.forEach(k => { const n = Math.min(6, cT[id] ? (t[k] || 0) : b); for (let i = 0; i < n; i++) spent += Lv.trkCost(id, k, i) || 0; });
     const top = t.top || 0; if (top >= 1) spent += Lv.topCost(id, 6) || 0; if (top >= 2) spent += Lv.topCost(id, 7) || 0;
   });
-  u.xpBonus = (u.xpBonus || 0) + Math.round(spent * UPGRADE_XP);
+  u.cardGems = (u.cardGems || 0) + spent; u.xpBonus = (u.xpBonus || 0) + Math.round(spent * UPGRADE_XP);
 }
 function freshStart(u) {                 // one-time, everyone: gems, chest XP and boosters back to zero, and 3 chests to open right now
   if (u.fresh2) return; u.fresh2 = 1; u.xpBonus = 0; u.boost = null; u.boostInv = []; u.xpSeen = undefined;
@@ -1020,7 +1020,7 @@ async function api(req, res, url) {
     if (k === 'top') { if (!ks.every(x => T[x] >= 6)) return fail(res, 400, 'Max all three tracks first.'); cost = Lv.topCost(id, lvl); if (cost == null) return fail(res, 400, 'That card is already at the top level.'); }
     else { if (!ks.includes(k)) return fail(res, 400, 'Unknown upgrade.'); if (T[k] >= 6) return fail(res, 400, 'That track is maxed.'); cost = Lv.trkCost(id, k, T[k]); }
     if (coinsOf(me) < cost) return fail(res, 400, 'Not enough gems.');
-    me.coinSpent = (me.coinSpent || 0) + cost; me.xpBonus = (me.xpBonus || 0) + Math.round(cost * UPGRADE_XP); const t = Lv.cardT(me, id);
+    me.coinSpent = (me.coinSpent || 0) + cost; me.xpBonus = (me.xpBonus || 0) + Math.round(cost * UPGRADE_XP); me.cardGems = (me.cardGems || 0) + cost; const t = Lv.cardT(me, id);
     if (k === 'top') { t.top = (t.top || 0) + 1; Lv.syncLv(me, id); if (lvl + 1 >= 7) { let c7 = (me.cards || []).find(x => x.id === id); if (!c7) { me.cards = me.cards || []; c7 = { id, lvl: 0, uses: 0, left: 0 }; me.cards.push(c7); } c7.left = c7.uses = 99999; } }
     else { t[k]++; if (k === 'U') Lv.grantCard(me, id, 1); Lv.syncLv(me, id); }
     save(); return send(res, 200, { me: meView(me) });
@@ -1030,7 +1030,7 @@ async function api(req, res, url) {
     const id = String(b.id || ''), def = Lv.defOf(id); if (!def || !(me.seenCards || []).includes(id)) return fail(res, 400, 'Discover that card first.');
     const own = (me.cards || []).find(c => c.id === id); if (own && own.left > 0) return fail(res, 400, 'You still have uses left.');
     const cost = Lv.buyCost(id, Lv.lvOfCard(me, id)); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough gems.');
-    me.coinSpent = (me.coinSpent || 0) + cost; Lv.grantCard(me, id, Lv.startUses(id)); save(); return send(res, 200, { me: meView(me) });
+    me.coinSpent = (me.coinSpent || 0) + cost; me.xpBonus = (me.xpBonus || 0) + Math.round(cost * UPGRADE_XP); me.cardGems = (me.cardGems || 0) + cost; Lv.grantCard(me, id, Lv.startUses(id)); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/card/scrap') {
     if (me.god) return fail(res, 400, 'Turn off unlimited cards to do that with your real cards.');                 // throw away the upgrades and start the card from level 0 (no refund)
