@@ -4391,7 +4391,7 @@ Object.assign(ACTIONS,{
 
 
 /* ============================ XP WHEEL (gem store) ============================ */
-const XPW_K=0.7/3, XPW=[3,'D',0.5,1.25,0.2,2,'D',0.8,1/3,4/3,0.75], XPN=XPW.length, XPA=360/XPW.length, XPW_COL=['#ff5a6e','#ffc83a','#3ab0ff','#2bf09a','#b48cff','#ff8a3c'];
+const XPW_K=0.35/3, XPW=[3,'D',0.5,1.25,0.2,2,'D',0.8,1/3,4/3,0.75], XPN=XPW.length, XPA=360/XPW.length, XPW_COL=['#ff5a6e','#ffc83a','#3ab0ff','#2bf09a','#b48cff','#ff8a3c'];
 const xpwFmt=v=>v>=10000?(v/1000).toFixed(v>=100000?0:1).replace('.0','')+'K':v>=1000?(Math.round(v/10)/100).toString().replace(/0+$/,'')+'K':String(v);
 const xpwVal=(bet,m,dbl)=>Math.max(1,Math.round(bet*XPW_K*m*Math.pow(2,dbl||0)));
 const xpwBet=(v,mx)=>{ v=+v; if(v>=1000||mx<=50) return mx; return Math.min(mx,Math.max(50,Math.round(50*Math.pow(mx/50,v/1000)/50)*50)); }, xpwPos=(b,mx)=>mx<=50?0:Math.round(1000*Math.log(Math.max(50,b)/50)/Math.log(mx/50));

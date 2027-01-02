@@ -226,7 +226,7 @@ function refundJoe(u) {                  // one-time: gives joe back what he pai
   if (Array.isArray(u.cards)) u.cards = u.cards.filter(c => c.id !== 'asshole');
 }
 /* ---- objectives: 10 progression stages, 3 daily tasks, and Season 1 (6 games x 4). None of them involve drinking ---- */
-const XPW_K = 0.7 / 3;   // top slice (3:1) pays 0.7 XP per gem; every other slice scales from it
+const XPW_K = 0.35 / 3;   // top slice (3:1) pays 0.35 XP per gem; every other slice scales from it
 const XPW_LAYOUT = [3, 'D', 0.5, 1.25, 0.2, 2, 'D', 0.8, 1/3, 4/3, 0.75], XPW_W = [3.75, 10, 42.5/3, 7.5, 42.5/3, 3.75, 10, 7.5, 42.5/3, 7.5, 7.5];   // payout = bet x ratio (3:1, 2:1, 1:2, 1:3, 1:5, 5:4, 4:5, 4:3, 3:4); doubles 20% total
 const OBJ_XP = [40, 70, 100, 130, 160, 200, 240, 280, 320, 370], OBJ_YEAR = 2027, OBJ_MONTH = 0;
 const OBJ_WEEKS = Array.from({ length: 10 }, () => [1, 32]).map(([a, b]) => [Date.UTC(OBJ_YEAR, OBJ_MONTH, a, 5), Date.UTC(OBJ_YEAR, OBJ_MONTH, b, 5)]);      // US Eastern (EST) midnight
