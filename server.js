@@ -217,7 +217,7 @@ const baseXp = u => Lv.xpOf(u, gst, gxs) - (u.xpBonus || 0);
 const playCoins = u => Math.floor(Math.max(0, baseXp(u)) / 10);                  // playing earns coins automatically: 1 per 10 XP of play
 
 /* ---- Items: avatar colors, app backgrounds, bottlecap colors. Unlocked three ways: free, a battle pass level (free or Premium track), or bought with bottlecaps ---- */
-const ITEMS = [
+const ITEMS0 = [
   { id: 'a_royal', k: 'ava', n: 'Royal', c: '#3d7bff', free: 1 }, { id: 'a_sky', k: 'ava', n: 'Sky', c: '#38bdf8', free: 1 }, { id: 'a_slate', k: 'ava', n: 'Slate', c: '#94a3b8', free: 1 }, { id: 'a_snow', k: 'ava', n: 'Snow', c: '#f5f5f4', free: 1 },
   { id: 'a_teal', k: 'ava', n: 'Teal', c: '#22d3ee', pass: [3, 'free'] }, { id: 'a_indigo', k: 'ava', n: 'Indigo', c: '#6366f1', pass: [6, 'free'] }, { id: 'a_violet', k: 'ava', n: 'Violet', c: '#a855f7', pass: [9, 'prem'] },
   { id: 'a_mint', k: 'ava', n: 'Mint', c: '#21e29a', pass: [13, 'free'] }, { id: 'a_gold', k: 'ava', n: 'Gold', c: '#ffb21f', pass: [20, 'prem'] }, { id: 'a_lime', k: 'ava', n: 'Lime', c: '#a3e635', price: 1500 },
@@ -251,18 +251,25 @@ const ITEMS = [
   { id: 'c_red', k: 'cap', n: 'Red cap', c: '#ff4d68', price: 1500 }, { id: 'c_green', k: 'cap', n: 'Green cap', c: '#2bf09a', price: 1500 }, { id: 'c_purple', k: 'cap', n: 'Purple cap', c: '#a855f7', pass: [40, 'prem'] },
   { id: 'c_rainbow', k: 'cap', n: 'Rainbow cap', c: '#ff8ad8', price: 8000 }
 ];
+const THEMES = [{"id": "th_midnight", "n": "Midnight", "r": "common", "c": "#02040f", "g": "#4a63ff", "a": "#7b8cff", "b": "#2f3fb8", "cap": ["#dfe4ff", "#7b8cff", "#2f3fb8"], "hue": 232, "fx": "stars", "pass_": null, "free": true}, {"id": "th_slate", "n": "Storm", "r": "common", "c": "#0a0f1a", "g": "#64748b", "a": "#9fb0c8", "b": "#52627a", "cap": ["#eef2f7", "#9fb0c8", "#52627a"], "hue": 212, "fx": "rain", "pass_": [15, "free"], "free": false}, {"id": "th_lagoon", "n": "Lagoon", "r": "common", "c": "#021a1a", "g": "#14b8a6", "a": "#2dd4bf", "b": "#0f766e", "cap": ["#d2fff6", "#2dd4bf", "#0f766e"], "hue": 174, "fx": "bubbles", "pass_": null, "free": false}, {"id": "th_clay", "n": "Clay", "r": "common", "c": "#140a06", "g": "#fb7d5b", "a": "#ff9a7a", "b": "#b5482a", "cap": ["#ffe0d4", "#ff9a7a", "#8e3216"], "hue": 14, "fx": "dust", "pass_": [25, "free"], "free": false}, {"id": "th_moss", "n": "Moss", "r": "common", "c": "#060e05", "g": "#84cc16", "a": "#a3e635", "b": "#4d7c0f", "cap": ["#efffc4", "#a3e635", "#3f6212"], "hue": 86, "fx": "curtain", "pass_": null, "free": false}, {"id": "th_ocean", "n": "Deep Ocean", "r": "rare", "c": "#03121f", "g": "#0fa3c9", "a": "#38c6ee", "b": "#0a6e94", "cap": ["#d6f6ff", "#38c6ee", "#0a6e94"], "hue": 195, "fx": "waves", "pass_": [45, "free"], "free": false}, {"id": "th_plum", "n": "Plum", "r": "rare", "c": "#14061a", "g": "#d946ef", "a": "#e879f9", "b": "#86198f", "cap": ["#fbd9ff", "#e879f9", "#86198f"], "hue": 292, "fx": "sparks", "pass_": null, "free": false}, {"id": "th_ember", "n": "Ember", "r": "rare", "c": "#140a04", "g": "#f97316", "a": "#fb923c", "b": "#b45309", "cap": ["#ffe4c7", "#fb923c", "#92400e"], "hue": 27, "fx": "embers", "pass_": null, "free": false}, {"id": "th_arctic", "n": "Arctic", "r": "rare", "c": "#04141f", "g": "#7dd3fc", "a": "#a5e4ff", "b": "#2f86b8", "cap": ["#effaff", "#a5e4ff", "#2f86b8"], "hue": 200, "fx": "snow", "pass_": null, "free": false}, {"id": "th_blood", "n": "Blood Moon", "r": "rare", "c": "#120206", "g": "#e11d48", "a": "#fb4d6d", "b": "#9f1239", "cap": ["#ffd0da", "#fb4d6d", "#7f0f2c"], "hue": 348, "fx": "lava", "pass_": null, "free": false}, {"id": "th_jade", "n": "Jade", "r": "epic", "c": "#031410", "g": "#34d399", "a": "#4ee8b0", "b": "#0f8a63", "cap": ["#d4fff0", "#4ee8b0", "#0b6a4c"], "hue": 160, "fx": "curtain", "pass_": [75, "prem"], "free": false}, {"id": "th_nebula", "n": "Nebula", "r": "epic", "c": "#0d0620", "g": "#a855f7", "a": "#c084fc", "b": "#6b21a8", "cap": ["#f0dcff", "#c084fc", "#581c87"], "hue": 272, "fx": "stars", "pass_": [120, "prem"], "free": false}, {"id": "th_goldrush", "n": "Gold Rush", "r": "epic", "c": "#120d02", "g": "#ffc861", "a": "#ffd987", "b": "#b47a14", "cap": ["#fff3c4", "#ffd987", "#8a5a08"], "hue": 44, "fx": "dust", "pass_": [150, "prem"], "free": false}, {"id": "th_toxic", "n": "Toxic", "r": "epic", "c": "#07100a", "g": "#b6ff2e", "a": "#c6ff5c", "b": "#5a9a00", "cap": ["#f2ffc9", "#c6ff5c", "#3f6b00"], "hue": 78, "fx": "bubbles", "pass_": null, "free": false}, {"id": "th_rose", "n": "Rosewood", "r": "epic", "c": "#160610", "g": "#ff5ca8", "a": "#ff86be", "b": "#a01d5a", "cap": ["#ffd9ec", "#ff86be", "#80123f"], "hue": 330, "fx": "sparks", "pass_": null, "free": false}, {"id": "th_inferno", "n": "Inferno", "r": "legendary", "c": "#0b0302", "g": "#ff4d1a", "a": "#ff7a33", "b": "#b3200c", "cap": ["#ffe2a8", "#ff7a1f", "#8a1a00"], "hue": 20, "fx": "embers", "pass_": [300, "prem"], "free": false}, {"id": "th_glacier", "n": "Glacier", "r": "legendary", "c": "#02101c", "g": "#58c8ff", "a": "#7fe0ff", "b": "#1f6fd0", "cap": ["#eafcff", "#7fe0ff", "#1f6fd0"], "hue": 200, "fx": "snow", "pass_": null, "free": false}, {"id": "th_emerald", "n": "Emerald Dynasty", "r": "legendary", "c": "#021209", "g": "#2bf09a", "a": "#39f0a0", "b": "#0a7a45", "cap": ["#d6ffe9", "#2bf09a", "#0a7a45"], "hue": 150, "fx": "curtain", "pass_": [500, "prem"], "free": false}, {"id": "th_royal", "n": "Royal Gold", "r": "legendary", "c": "#0c0802", "g": "#ffc861", "a": "#ffd987", "b": "#b87410", "cap": ["#fff3c4", "#ffc861", "#a8660f"], "hue": 42, "fx": "dust", "pass_": null, "free": false}, {"id": "th_neon", "n": "Neon Nights", "r": "legendary", "c": "#0a0220", "g": "#ff3df0", "a": "#ff5cf0", "b": "#6a1bd6", "cap": ["#ffd6fb", "#ff3df0", "#5b1aa8"], "hue": 300, "fx": "grid", "pass_": [700, "prem"], "free": false}, {"id": "th_space", "n": "Deep Space", "r": "legendary", "c": "#02030d", "g": "#6aa8ff", "a": "#9cc4ff", "b": "#3b5fd6", "cap": ["#e8f1ff", "#9cc4ff", "#2a45a8"], "hue": 222, "fx": "stars", "pass_": [600, "prem"], "free": false}].map(t => ({ ...t, pass: t.pass_ }));      // every background is a full-app theme; each one also comes as a bundle with a matching avatar color, name color and bottlecap
+const ITEMS = ITEMS0.filter(d => d.k !== 'bg' || d.id === 'b_navy').concat(...THEMES.map(t => [
+  { id: t.id, k: 'bg', n: t.n, c: t.c, g: t.g, fx: 1, th: { a: t.a, b: t.b, cap: t.cap, hue: t.hue, fx: t.fx }, rr: t.r, ...(t.free ? { free: 1 } : {}), ...(t.pass ? { pass: t.pass } : {}) },
+  { id: 'tha_' + t.id.slice(3), k: 'ava', n: t.n, c: t.a, rr: t.r, bundle: t.id },
+  { id: 'thn_' + t.id.slice(3), k: 'name', n: t.n, c: t.a, rr: t.r, bundle: t.id },
+  { id: 'thc_' + t.id.slice(3), k: 'cap', n: t.n + ' cap', c: t.cap[1], pal: t.cap, rr: t.r, bundle: t.id }
+]));
 const ITEM_R = { th_inferno: 'champion', th_glacier: 'champion', th_emerald: 'champion', th_royal: 'champion', th_neon: 'champion', a_coral: 'common', a_peach: 'common', a_lilac: 'rare', a_emerald: 'rare', a_cobalt: 'rare', a_magenta: 'epic', a_crimson: 'epic', a_cyan: 'epic', a_galaxy: 'legendary', a_lava: 'legendary', a_chrome: 'legendary', a_prism: 'legendary', a_glitch: 'legendary',
   b_teal: 'common', b_plum: 'rare', b_ember: 'rare', b_arctic: 'rare', b_jade: 'epic', b_bloodmoon: 'epic', b_prism: 'legendary', b_lavalamp: 'legendary', b_stars: 'legendary', b_synth: 'legendary',
   n_lime: 'common', n_peach: 'common', n_cyan: 'rare', n_coral: 'rare', n_lav: 'rare', n_emerald: 'epic', n_neon: 'epic', n_toxic: 'epic', n_glitch: 'legendary', n_plasma: 'legendary', n_liquid: 'legendary', n_void: 'legendary',
   c_teal: 'common', c_orange: 'common', c_bronze: 'rare', c_pink: 'rare', c_onyx: 'epic', c_holo: 'legendary', c_molten: 'legendary', n_mint: 'common', n_orange: 'common', n_gold: 'rare', n_pink: 'rare', n_red: 'rare', n_ice: 'rare', n_violet: 'epic', n_fire: 'epic', n_aurora: 'epic', n_rainbow: 'legendary', a_teal: 'common', a_indigo: 'common', a_lime: 'common', a_violet: 'rare', a_mint: 'rare', a_orange: 'rare', a_red: 'rare', a_gold: 'epic', a_pink: 'epic',
   b_ocean: 'common', b_slate: 'rare', b_royal: 'rare', b_forest: 'epic', b_crimson: 'epic', b_violet: 'epic', b_aurora: 'epic', b_sunset: 'legendary', b_gold: 'legendary', b_void: 'legendary',
   c_silver: 'common', c_red: 'common', c_green: 'common', c_gold: 'rare', c_purple: 'epic', c_rainbow: 'legendary' };
-const TIER_PRICE = { common: 900, rare: 2400, epic: 6000, legendary: 20000, champion: 60000 };
-ITEMS.forEach((d, i) => { d.r = d.free ? 'common' : (ITEM_R[d.id] || 'common'); if (!d.free) d.price = TIER_PRICE[d.r] + 15 * i; });      // every priced item has its own price
+const TIER_PRICE = { common: 900, rare: 2400, epic: 6000, legendary: 20000 };
+ITEMS.forEach((d, i) => { d.r = d.free ? 'common' : (d.rr || ITEM_R[d.id] || 'common'); if (!d.free) d.price = TIER_PRICE[d.r] + 15 * i; });      // every priced item has its own price
 const ITEM_DEF = Object.fromEntries(ITEMS.map(i => [i.id, i])), ITEM_DEFAULT = { ava: 'a_royal', bg: 'b_navy', cap: 'c_blue', name: 'n_white' };
 const itemOwned = (u, id) => { const d = ITEM_DEF[id]; if (!d) return false; if (d.free || isCreator(u) || (u.itemsBought || []).includes(id)) return true; return !!(d.pass && realLv(u) >= d.pass[0] && (d.pass[1] !== 'prem' || hasPremium(u))); };
 const itemSel = u => { const s = u.itemSel || {}, o = {}; for (const k in ITEM_DEFAULT) o[k] = s[k] && itemOwned(u, s[k]) ? s[k] : ITEM_DEFAULT[k]; return o; };
-const itemsView = u => ITEMS.map(d => ({ id: d.id, k: d.k, n: d.n, c: d.c, g: d.g || null, fx: !!d.fx, th: d.th || null, price: d.price || 0, r: d.r, pass: d.pass || null, free: !!d.free, own: itemOwned(u, d.id) }));
+const itemsView = u => ITEMS.map(d => ({ id: d.id, k: d.k, n: d.n, c: d.c, g: d.g || null, fx: !!d.fx, th: d.th || null, pal: d.pal || null, bundle: d.bundle || null, price: d.price || 0, r: d.r, pass: d.pass || null, free: !!d.free, own: itemOwned(u, d.id) }));
 
 /* ---- Emotes: funny face reactions sent mid-game; everyone in the room sees a side popup ---- */
 const EMOTES = [
@@ -285,16 +292,17 @@ const EMOTES = [
 ].map((e, i) => ({ id: e[0], n: e[1], r: e[2], free: e[3] === 'free', pass: Array.isArray(e[3]) ? e[3] : null, price: e[3] === 'free' ? 0 : ({ common: 700, rare: 2000, epic: 5000, legendary: 16000 }[e[2]] + 25 * i) }));
 const EMOTE_DEF = Object.fromEntries(EMOTES.map(e => [e.id, e]));
 const emoteOwned = (u, id) => { const d = EMOTE_DEF[id]; if (!d) return false; if (d.free || isCreator(u) || (u.emotesBought || []).includes(id)) return true; return !!(d.pass && realLv(u) >= d.pass[0] && (d.pass[1] !== 'prem' || hasPremium(u))); };
+const emoSelOf = u => { const own = EMOTES.filter(e => emoteOwned(u, e.id)).map(e => e.id); if (!Array.isArray(u.emoSel)) return own.slice(0, 5); return u.emoSel.filter(id => own.includes(id)).slice(0, 5); };
 const emotesView = u => EMOTES.map(e => ({ id: e.id, n: e.n, r: e.r, price: e.price, pass: e.pass, free: e.free, own: emoteOwned(u, e.id) }));
 function dayPick(salt, pool, n) {       // the same picks for everyone all day (US Eastern day)
   let h = 2166136261; for (const ch of etParts().key + salt) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
   const a = pool.slice(), out = []; while (out.length < n && a.length) { h = Math.imul(h ^ 0x9e3779b9, 16777619) >>> 0; h ^= h >>> 15; out.push(a.splice(h % a.length, 1)[0]); } return out;
 }
 const DAILY_OFF = 0.8;
-const dailyPicks = () => ({ emotes: dayPick('e', EMOTES.filter(e => !e.free), 2), items: dayPick('i', ITEMS.filter(i => !i.free), 6) });
-const shopDaily = u => { const P = dailyPicks(), pr = p => Math.round(p * DAILY_OFF); return {
-  emotes: P.emotes.map(e => ({ id: e.id, n: e.n, r: e.r, price: pr(e.price), was: e.price, own: emoteOwned(u, e.id) })),
-  items: P.items.map(d => ({ id: d.id, k: d.k, n: d.n, c: d.c, g: d.g || null, fx: !!d.fx, th: d.th || null, r: d.r, price: pr(d.price), was: d.price, own: itemOwned(u, d.id) })) }; };
+const BUNDLE_PRICE = 250;
+const bundleItems = tid => ITEMS.filter(d => d.id === tid || d.bundle === tid);
+const dailyPicks = () => ({ bundles: dayPick('bundle', THEMES, 3) });
+const shopDaily = u => ({ price: BUNDLE_PRICE, bundles: dailyPicks().bundles.map(t => { const L = bundleItems(t.id); return { id: t.id, n: t.n, r: t.r, price: BUNDLE_PRICE, items: L.map(d => d.id), own: L.every(d => itemOwned(u, d.id)) }; }) });
 /* ---- premium track + cosmetics (premium and cosmetics are given by the creator for now) ---- */
 const SETS = ['ember', 'glacier', 'volt', 'void', 'aurora', 'crown'];      // matching ring + level bubble sets, unlocked on the premium track
 const COS_B = SETS.concat(['wood', 'grass', 'snake', 'zebra', 'leopard', 'tiger', 'camo', 'carbon', 'marble', 'lava', 'ice', 'galaxy', 'neon', 'gold', 'brick', 'waves']);
@@ -704,7 +712,7 @@ const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u), cards: cardsPub(u), deck: (Array.isArray(u.deck) ? u.deck : []).filter(id => (u.cards || []).some(c => c.id === id)), seen: u.seenCards || [] }, cosm(u));
 function meView(u) {
-  const m = meView0(u); if (CARDS_OFF && m && m.cardAll) { Object.assign(m, { deals: [], deck: [], tok: { auto: 0, wild: 0 }, p7pick: false, mythPick: null, cards: [], cardCatalog: [], cardAll: [], seen: [], cardLv: {}, cardLast: {}, cardInfo: {}, cardStats: {}, cardBonus: [], shop: [], sellPer: {} }); m.items = itemsView(u); m.itemSel = itemSel(u); m.emotes = emotesView(u); m.xpwLeft = Math.max(0, XPW_DAILY - (u.xpwDay === etParts().key ? (u.xpwN || 0) : 0)); m.xpwMax = XPW_MAX; m.nc = itemSel(u).name; m.sdaily = shopDaily(u); m.avaColor = u.avaColor || null; }
+  const m = meView0(u); if (CARDS_OFF && m && m.cardAll) { Object.assign(m, { deals: [], deck: [], tok: { auto: 0, wild: 0 }, p7pick: false, mythPick: null, cards: [], cardCatalog: [], cardAll: [], seen: [], cardLv: {}, cardLast: {}, cardInfo: {}, cardStats: {}, cardBonus: [], shop: [], sellPer: {} }); m.items = itemsView(u); m.itemSel = itemSel(u); m.emotes = emotesView(u); m.emoSel = emoSelOf(u); m.xpwLeft = Math.max(0, XPW_DAILY - (u.xpwDay === etParts().key ? (u.xpwN || 0) : 0)); m.xpwMax = XPW_MAX; m.nc = itemSel(u).name; m.sdaily = shopDaily(u); m.avaColor = u.avaColor || null; }
   return m;
 }
 function meView0(u) {
@@ -950,12 +958,12 @@ async function api(req, res, url) {
 
   if (CARDS_OFF && (/^\/(card|token)\//.test(p) || p === '/shop/deal' || p === '/deck/save')) return fail(res, 410, 'Cards have been removed from Bargo.');
   if (p === '/mystery/open') {
-    const T = { basic: { price: 1500, w: { common: 50, rare: 33, epic: 14, legendary: 3 } }, rare: { price: 4500, w: { rare: 50, epic: 40, legendary: 10 } }, legend: { price: 14000, w: { epic: 32, legendary: 60, champion: 8 } } }[String(b.tier || '')];
+    const T = { basic: { price: 1500, w: { common: 50, rare: 33, epic: 14, legendary: 3 } }, rare: { price: 4500, w: { rare: 50, epic: 40, legendary: 10 } }, legend: { price: 14000, w: { epic: 35, legendary: 65 } } }[String(b.tier || '')];
     if (!T) return fail(res, 400, 'Unknown box.'); if (coinsOf(me) < T.price) return fail(res, 400, 'You need ' + T.price.toLocaleString('en-US') + ' bottlecaps.');
     const pool = ITEMS.filter(d => !d.free && !itemOwned(me, d.id)).map(d => ({ kind: 'item', id: d.id, r: d.r })).concat(EMOTES.filter(e => !e.free && !emoteOwned(me, e.id)).map(e => ({ kind: 'emote', id: e.id, r: e.r })));
     if (!pool.length) return fail(res, 400, 'You already own everything.');
-    const order = ['common', 'rare', 'epic', 'legendary', 'champion']; let r = wpick(T.w), pick = null;
-    for (let tries = 0; tries < 4 && !pick; tries++) { const L = pool.filter(x => x.r === r); if (L.length) pick = L[Math.floor(Math.random() * L.length)]; else r = order[Math.min(4, order.indexOf(r) + 1)] === r ? order[Math.max(0, order.indexOf(r) - 1)] : order[Math.min(4, order.indexOf(r) + 1)]; }
+    const order = ['common', 'rare', 'epic', 'legendary']; let r = wpick(T.w), pick = null;
+    for (let tries = 0; tries < 4 && !pick; tries++) { const L = pool.filter(x => x.r === r); if (L.length) pick = L[Math.floor(Math.random() * L.length)]; else r = order[Math.min(3, order.indexOf(r) + 1)] === r ? order[Math.max(0, order.indexOf(r) - 1)] : order[Math.min(3, order.indexOf(r) + 1)]; }
     if (!pick) pick = pool[Math.floor(Math.random() * pool.length)];
     me.coinSpent = (me.coinSpent || 0) + T.price;
     if (pick.kind === 'item') { me.itemsBought = me.itemsBought || []; me.itemsBought.push(pick.id); } else { me.emotesBought = me.emotesBought || []; me.emotesBought.push(pick.id); }
@@ -967,11 +975,17 @@ async function api(req, res, url) {
     if (coinsOf(me) < d.price) return fail(res, 400, 'Not enough bottlecaps.');
     me.coinSpent = (me.coinSpent || 0) + d.price; me.itemsBought = (me.itemsBought || []).concat([id]); save(); return send(res, 200, { me: meView(me), bought: id });
   }
-  if (p === '/daily/buy') {
-    const kind = b.kind === 'emote' ? 'emote' : 'item', id = String(b.id || ''), P = dailyPicks(), V = shopDaily(me);
-    const row = (kind === 'emote' ? V.emotes : V.items).find(x => x.id === id); if (!row || !(kind === 'emote' ? P.emotes : P.items).some(x => x.id === id)) return fail(res, 400, 'That isn’t in today’s shop.');
-    if (row.own) return fail(res, 400, 'You already have that.'); if (coinsOf(me) < row.price) return fail(res, 400, 'Not enough bottlecaps.');
-    me.coinSpent = (me.coinSpent || 0) + row.price; if (kind === 'emote') me.emotesBought = (me.emotesBought || []).concat([id]); else me.itemsBought = (me.itemsBought || []).concat([id]); save(); return send(res, 200, { me: meView(me), bought: id });
+  if (p === '/daily/buy') {            // today's three bundles: theme + avatar color + name color + bottlecap, 250 bottlecaps each
+    const id = String(b.id || ''), V = shopDaily(me), row = V.bundles.find(x => x.id === id); if (!row) return fail(res, 400, 'That isn’t in today’s shop.');
+    if (row.own) return fail(res, 400, 'You already have that bundle.'); if (coinsOf(me) < BUNDLE_PRICE) return fail(res, 400, 'You need ' + BUNDLE_PRICE + ' bottlecaps.');
+    me.coinSpent = (me.coinSpent || 0) + BUNDLE_PRICE; me.itemsBought = Array.isArray(me.itemsBought) ? me.itemsBought : [];
+    row.items.forEach(x => { if (!itemOwned(me, x) && !me.itemsBought.includes(x)) me.itemsBought.push(x); });
+    passSync(me); save(); return send(res, 200, { me: meView(me), bought: id, items: row.items });
+  }
+  if (p === '/emote/equip') {          // pick up to five emotes for the in-game emote button
+    const id = String(b.id || ''); if (!emoteOwned(me, id)) return fail(res, 400, 'You don’t have that emote yet.');
+    let L = emoSelOf(me); if (L.includes(id)) L = L.filter(x => x !== id); else { if (L.length >= 5) return fail(res, 400, 'Your emote button holds 5. Remove one first.'); L = L.concat([id]); }
+    me.emoSel = L; save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/emote/buy') {
     const id = String(b.id || ''), d = EMOTE_DEF[id]; if (!d) return fail(res, 400, 'Unknown emote.'); if (emoteOwned(me, id)) return fail(res, 400, 'You already have that.');
