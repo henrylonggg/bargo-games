@@ -332,7 +332,7 @@ const XPW_K = 0.133 / 3;   // top slice (3:1) pays 0.133 XP per gem (38% of the 
 const XPW_LAYOUT = [{ t: 'xp', m: .5, w: 18 }, { t: 'xp', m: 2, w: 6 }, { t: 'rare', w: 10 }, { t: 'xp', m: .75, w: 16 }, { t: 'xp', m: 4, w: 4 }, { t: 'pass', w: 2 }, { t: 'xp', m: 1, w: 14 }, { t: 'xp', m: 3, w: 5 }, { t: 'epic', w: 5 }, { t: 'xp', m: 1.25, w: 10 }, { t: 'xp', m: 6, w: 2 }, { t: 'xp', m: 1.5, w: 8 }];   // 12 equal slices; odds: Premium pass 2%, rare chest 10%, epic chest 5%, XP slices share the other 83%
 const XPW_PASS_DUP_XP = 250;                                   // someone who already owns the pass gets this instead
 const xpwT = bet => Math.max(0, Math.min(1, Math.log(bet / 50) / Math.log(XPW_MAX / 50)));      // 0 = smallest bet, 1 = biggest
-const xpwChest = (kind, bet) => { const t = xpwT(bet); return kind === 'rare' ? { xp: Math.round(15 + 60 * t), caps: 5 * Math.round((30 + 210 * t) / 5) } : { xp: Math.round(30 + 70 * t), caps: 5 * Math.round((60 + 260 * t) / 5) }; };   // low bets pay like a common chest, big bets like a Champion chest
+const xpwChest = (kind, bet) => { const t = xpwT(bet); return kind === 'rare' ? { xp: Math.round(15 + 70 * t), caps: 5 * Math.round((30 + 210 * t) / 5) } : { xp: Math.round(30 + 105 * t), caps: 5 * Math.round((60 + 260 * t) / 5) }; };   // low bets pay like a common chest, big bets like a Champion chest
 const OBJ_XP = [40, 70, 100, 130, 160, 200, 240, 280, 320, 370], OBJ_YEAR = 2027, OBJ_MONTH = 0;
 const OBJ_WEEKS = Array.from({ length: 10 }, () => [1, 32]).map(([a, b]) => [Date.UTC(OBJ_YEAR, OBJ_MONTH, a, 5), Date.UTC(OBJ_YEAR, OBJ_MONTH, b, 5)]);      // US Eastern (EST) midnight
 const OBJ_GAMES = [
@@ -529,11 +529,11 @@ function grantItems(u, type, mult) {       // returns a list of items; mult come
 /* ---- daily chests (replace the wheel): every chest always has caps + XP, and may have a booster and a card ---- */
 const CHEST_TIERS = [       // every part is rolled on its own, so a chest can be just caps, just XP, any mix, and hold several cards
   { id: 'common',    p: 50, caps: [25, 50],   xp: [10, 20],  boostP: 0, boost: [1.25, 1.5],       cards: { common: 70, uncommon: 16, rare: 13.5, epic: .5 } },
-  { id: 'rare',      p: 30, caps: [45, 80],  xp: [18, 30], boostP: 0, boost: [1.25, 1.75], cards: { common: 46, uncommon: 24, rare: 22, epic: 7, legendary: 1 } },
-  { id: 'epic',      p: 15, caps: [70, 115],  xp: [28, 43], boostP: 0, boost: [1.5, 2],      cards: { common: 24, uncommon: 24, rare: 32, epic: 16, legendary: 3.7, champion: .3 } },
-  { id: 'legendary', p: 5,  caps: [110, 150],  xp: [40, 50],   boostP: 0, boost: [1.75, 2.5],       cards: { common: 10, uncommon: 16, rare: 32, epic: 30, legendary: 11, champion: 1 } },
-  { id: 'champion',  p: 0,  caps: [220, 320],  xp: [70, 100],  boostP: 0, boost: [2, 3],             cards: { rare: 14, epic: 38, legendary: 40, champion: 8 } },   // shop only, never rolled for free chests
-  { id: 'mega',      p: 0,  caps: [2500, 4000], xp: [1500, 2500], boostP: .3, boost: [2, 2.5],  cards: { epic: 26, legendary: 52, champion: 22 } }   // shop only: 5x the Champion Chest
+  { id: 'rare',      p: 30, caps: [45, 80],  xp: [40, 85], boostP: 0, boost: [1.25, 1.75], cards: { common: 46, uncommon: 24, rare: 22, epic: 7, legendary: 1 } },
+  { id: 'epic',      p: 15, caps: [70, 115],  xp: [65, 135], boostP: 0, boost: [1.5, 2],      cards: { common: 24, uncommon: 24, rare: 32, epic: 16, legendary: 3.7, champion: .3 } },
+  { id: 'legendary', p: 5,  caps: [110, 150],  xp: [100, 200],   boostP: 0, boost: [1.75, 2.5],       cards: { common: 10, uncommon: 16, rare: 32, epic: 30, legendary: 11, champion: 1 } },
+  { id: 'champion',  p: 0,  caps: [220, 320],  xp: [150, 275],  boostP: 0, boost: [2, 3],             cards: { rare: 14, epic: 38, legendary: 40, champion: 8 } },   // shop only, never rolled for free chests
+  { id: 'mega',      p: 0,  caps: [2500, 4000], xp: [230, 350], boostP: .3, boost: [2, 2.5],  cards: { epic: 26, legendary: 52, champion: 22 } }   // shop only: 5x the Champion Chest
 ];
 const rint = (a, b, step) => a + step * Math.floor(Math.random() * ((b - a) / step + 1));
 function wpick(o) { const t = Object.values(o).reduce((a, b) => a + b, 0); let r = Math.random() * t; for (const k in o) { if ((r -= o[k]) < 0) return k; } return Object.keys(o)[0]; }
