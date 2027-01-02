@@ -291,7 +291,10 @@ function refundJoe(u) {                  // one-time: gives joe back what he pai
 /* ---- objectives: 10 progression stages, 3 daily tasks, and Season 1 (6 games x 4). None of them involve drinking ---- */
 const XPW_MAX = 1500, XPW_DAILY = 3;         // one spin costs at most 1,500 bottlecaps, three spins a day
 const XPW_K = 0.133 / 3;   // top slice (3:1) pays 0.133 XP per gem (38% of the old 0.35); every other slice scales from it
-const XPW_LAYOUT = [3, 'D', 0.5, 1.25, 0.2, 2, 'D', 0.8, 1/3, 4/3, 0.75], XPW_W = [3.75, 10, 42.5/3, 7.5, 42.5/3, 3.75, 10, 7.5, 42.5/3, 7.5, 7.5];   // payout = bet x ratio (3:1, 2:1, 1:2, 1:3, 1:5, 5:4, 4:5, 4:3, 3:4); doubles 20% total
+const XPW_LAYOUT = [{ t: 'xp', m: .5, w: 18 }, { t: 'xp', m: 2, w: 6 }, { t: 'rare', w: 10 }, { t: 'xp', m: .75, w: 16 }, { t: 'xp', m: 4, w: 4 }, { t: 'pass', w: 2 }, { t: 'xp', m: 1, w: 14 }, { t: 'xp', m: 3, w: 5 }, { t: 'epic', w: 5 }, { t: 'xp', m: 1.25, w: 10 }, { t: 'xp', m: 6, w: 2 }, { t: 'xp', m: 1.5, w: 8 }];   // 12 equal slices; odds: Premium pass 2%, rare chest 10%, epic chest 5%, XP slices share the other 83%
+const XPW_PASS_DUP_XP = 250;                                   // someone who already owns the pass gets this instead
+const xpwT = bet => Math.max(0, Math.min(1, Math.log(bet / 50) / Math.log(XPW_MAX / 50)));      // 0 = smallest bet, 1 = biggest
+const xpwChest = (kind, bet) => { const t = xpwT(bet); return kind === 'rare' ? { xp: Math.round(15 + 60 * t), caps: 5 * Math.round((30 + 210 * t) / 5) } : { xp: Math.round(30 + 70 * t), caps: 5 * Math.round((60 + 260 * t) / 5) }; };   // low bets pay like a common chest, big bets like a Champion chest
 const OBJ_XP = [40, 70, 100, 130, 160, 200, 240, 280, 320, 370], OBJ_YEAR = 2027, OBJ_MONTH = 0;
 const OBJ_WEEKS = Array.from({ length: 10 }, () => [1, 32]).map(([a, b]) => [Date.UTC(OBJ_YEAR, OBJ_MONTH, a, 5), Date.UTC(OBJ_YEAR, OBJ_MONTH, b, 5)]);      // US Eastern (EST) midnight
 const OBJ_GAMES = [
@@ -1094,16 +1097,13 @@ async function api(req, res, url) {
     { const dk = etParts().key; if (me.xpwDay !== dk) { me.xpwDay = dk; me.xpwN = 0; } if ((me.xpwN || 0) >= XPW_DAILY) return fail(res, 400, 'You’ve used your ' + XPW_DAILY + ' XP wheel spins for today. Come back tomorrow.'); }
     if (coinsOf(me) < bet) return fail(res, 400, 'You need ' + bet.toLocaleString('en-US') + ' bottlecaps.');
     const unit = bet * XPW_K; me.coinSpent = (me.coinSpent || 0) + bet; me.xpwN = (me.xpwN || 0) + 1;
-    const W = XPW_W.slice(), spins = []; let dbl = 0, xp = 0;
-    for (let g = 0; g < 8; g++) {
-      const tw = W.reduce((a, w, i) => a + (XPW_LAYOUT[i] === 'D' && dbl >= 3 ? 0 : w), 0); let r = Math.random() * tw, idx = 0;
-      for (let i = 0; i < W.length; i++) { const w = XPW_LAYOUT[i] === 'D' && dbl >= 3 ? 0 : W[i]; if ((r -= w) < 0) { idx = i; break; } }
-      spins.push({ idx, dbl }); if (XPW_LAYOUT[idx] === 'D') { dbl++; continue; }
-      xp = Math.max(1, Math.round(unit * XPW_LAYOUT[idx] * Math.pow(2, dbl))); break;
-    }
-    if (!xp) { const i = XPW_LAYOUT.findIndex(m => m === 0.5); spins.push({ idx: i, dbl }); xp = Math.round(unit * 0.5 * Math.pow(2, dbl)); }
-    me.xpBonus = (me.xpBonus || 0) + xp; passSync(me); save();
-    return send(res, 200, { bet, unit, layout: XPW_LAYOUT, spins, xp, me: meView(me) });
+    let x = Math.random() * 100, idx = 0; for (let i = 0; i < XPW_LAYOUT.length; i++) { if ((x -= XPW_LAYOUT[i].w) < 0) { idx = i; break; } }
+    const S = XPW_LAYOUT[idx]; let xp = 0, caps = 0, kind = S.t;
+    if (S.t === 'xp') xp = Math.max(1, Math.round(unit * S.m));
+    else if (S.t === 'pass') { if (!me.premium) { me.premium = true; me.premG2 = 0; } else { xp = XPW_PASS_DUP_XP; kind = 'passdup'; } }
+    else { const c = xpwChest(S.t, bet); xp = c.xp; caps = c.caps; }
+    me.xpBonus = (me.xpBonus || 0) + xp; if (caps) me.coinBonus = (me.coinBonus || 0) + caps; passSync(me); save();
+    return send(res, 200, { bet, unit, idx, kind, xp, caps, me: meView(me) });
   }
   if (p === '/shop/buy') {
     const it = SHOP.find(x => x.id === String(b.item || '')); if (!it) return fail(res, 400, 'Unknown item.');
@@ -1189,7 +1189,7 @@ async function api(req, res, url) {
   if (p === '/wheel/spin') {
     wheelSync(me); if (!((me.wheelDayLeft || 0) + (me.wheelBank || 0))) return fail(res, 400, 'No spins right now.');
     if (me.wheelDayLeft) me.wheelDayLeft--; else me.wheelBank--;
-    if (!me.premium && Math.random() < 0.10) { me.premium = true; me.premG2 = 0; save(); return send(res, 200, { win: 'P', me: meView(me) }); }   // 10% of gem spins: the Premium battle pass (not Premium+)
+    if (!me.premium && Math.random() < 0.02) { me.premium = true; me.premG2 = 0; save(); return send(res, 200, { win: 'P', me: meView(me) }); }   // 2% of gem spins: the Premium battle pass (not Premium+)
     let x = Math.random() * 100, pick = WHEEL[0]; for (const w of WHEEL) { if (x < w.w) { pick = w; break; } x -= w.w; }
     if (pick.v) me.coinBonus = (me.coinBonus || 0) + pick.v; save(); return send(res, 200, { win: pick.v, me: meView(me) });
   }

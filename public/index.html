@@ -1708,6 +1708,16 @@ body.caprb{animation:caprb 5s linear infinite}@keyframes caprb{0%{--cap1:#ffb3bf
 .nm-n_aurora{background:linear-gradient(90deg,#22d3ee,#7dffcb,#b36bff,#22d3ee);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:nmshift 4s linear infinite}
 .nm-n_rainbow{background:linear-gradient(90deg,#ff4d68,#ffc861,#7dffcb,#3d8bff,#b36bff,#ff4d68);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:nmshift 3s linear infinite}@keyframes nmshift{to{background-position:200% 0}}
 .nmprev{font-family:var(--disp);font-weight:800;font-size:14px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;padding:14px 0 8px}.nmprev.sm{font-size:13px;padding:0;max-width:none}
+
+.xpwbox{filter:drop-shadow(0 0 16px rgba(255,200,60,.5)) drop-shadow(0 10px 18px rgba(0,0,0,.55))!important;animation:xpwglow 2.4s ease-in-out infinite}@keyframes xpwglow{50%{filter:drop-shadow(0 0 30px rgba(255,210,74,.85)) drop-shadow(0 10px 18px rgba(0,0,0,.55))}}
+.xpwbox.spinning{animation:xpwglow .6s ease-in-out infinite}
+.xpwbulb{fill:#fff3b0;stroke:#7a4a00;stroke-width:1}.xpwbulb.b0{animation:xpwbl 1s steps(1) infinite}.xpwbulb.b1{animation:xpwbl 1s steps(1) infinite .5s}@keyframes xpwbl{0%{fill:#fff3b0;filter:drop-shadow(0 0 3px #ffd24a)}50%{fill:#6b4a10;filter:none}}
+.xpwbox.spinning .xpwbulb.b0,.xpwbox.spinning .xpwbulb.b1{animation-duration:.25s}
+.xpwt.p{fill:#3a1f00;stroke:none}
+.xpwin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;background:radial-gradient(circle,rgba(5,10,30,.82),rgba(5,10,30,.6));border-radius:50%;animation:xpwin .4s cubic-bezier(.2,1.4,.4,1);transition:opacity .5s}.xpwin.out{opacity:0}@keyframes xpwin{from{transform:scale(.4);opacity:0}}
+.xpwcard{text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}.xpwcard em{font-style:normal;font-family:var(--disp);font-size:15px;letter-spacing:.08em;color:#ffd24a;text-shadow:0 0 14px rgba(255,210,74,.8)}.xpwcard b{font-family:var(--disp);font-size:38px;color:#fff;text-shadow:0 0 22px rgba(255,210,74,.9),0 3px 0 #7a4a00;animation:xpwpulse .9s ease-in-out infinite}.xpwcard span{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;color:var(--cap1)}@keyframes xpwpulse{50%{transform:scale(1.1)}}
+.xpwin.rare .xpwcard em{color:#8cc8ff}.xpwin.epic .xpwcard em{color:#cfa8ff}.xpwin.pass .xpwcard em{font-size:19px;background:linear-gradient(90deg,#ffd24a,#fff,#ffd24a);-webkit-background-clip:text;background-clip:text;color:transparent;animation:nmshift 1.2s linear infinite;background-size:200% 100%}
+.xpwcf{position:absolute;inset:0;pointer-events:none;overflow:visible}.xpwcf i{position:absolute;left:50%;top:50%;width:7px;height:11px;border-radius:2px;opacity:0;animation:xpwcf 1.5s ease-out forwards}@keyframes xpwcf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 60px)) rotate(var(--r))}}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gSil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#b7c4d6"/><stop offset=".6" stop-color="#f4f8ff"/><stop offset="1" stop-color="#7b8aa0"/></linearGradient><linearGradient id="gBlu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#1c5fd6"/></linearGradient><linearGradient id="gGrn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6ffe9"/><stop offset=".5" stop-color="#5fd67a"/><stop offset="1" stop-color="#1e7a36"/></linearGradient><linearGradient id="gPur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3ddff"/><stop offset=".4" stop-color="#b56bff"/><stop offset=".7" stop-color="#e7c8ff"/><stop offset="1" stop-color="#5a1fa0"/></linearGradient><linearGradient id="gGld" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7c4"/><stop offset=".3" stop-color="#ffc83a"/><stop offset=".55" stop-color="#fff0a0"/><stop offset=".8" stop-color="#d98a00"/><stop offset="1" stop-color="#8a5400"/></linearGradient><linearGradient id="gPrism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a5a"/><stop offset=".2" stop-color="#ffd24a"/><stop offset=".4" stop-color="#4dff88"/><stop offset=".6" stop-color="#4dd2ff"/><stop offset=".8" stop-color="#a04dff"/><stop offset="1" stop-color="#ff4dd2"/></linearGradient></defs></svg>
@@ -4452,42 +4462,73 @@ Object.assign(ACTIONS,{
 
 
 /* ============================ XP WHEEL (bottlecap store) ============================ */
-const XPW_K=0.133/3, XPW=[3,'D',0.5,1.25,0.2,2,'D',0.8,1/3,4/3,0.75], XPN=XPW.length, XPA=360/XPW.length, XPW_COL=['#ff5a6e','#ffc83a','#3ab0ff','#2bf09a','#b48cff','#ff8a3c'];
+const XPW_K=0.133/3, XPW=[{t:'xp',m:.5},{t:'xp',m:2},{t:'rare'},{t:'xp',m:.75},{t:'xp',m:4},{t:'pass'},{t:'xp',m:1},{t:'xp',m:3},{t:'epic'},{t:'xp',m:1.25},{t:'xp',m:6},{t:'xp',m:1.5}], XPN=XPW.length, XPA=360/XPN, XPW_COL=[['#ff7a8c','#c4203b'],['#ffd96a','#d08a0c'],['#63c4ff','#1c6fc4'],['#5cf5b0','#0f9a63'],['#c7a6ff','#7a45d6'],['#ffae6a','#d4581a']];
 const xpwFmt=v=>v>=10000?(v/1000).toFixed(v>=100000?0:1).replace('.0','')+'K':v>=1000?(Math.round(v/10)/100).toString().replace(/0+$/,'')+'K':String(v);
-const xpwVal=(bet,m,dbl)=>Math.max(1,Math.round(bet*XPW_K*m*Math.pow(2,dbl||0)));
+const xpwVal=(bet,m)=>Math.max(1,Math.round(bet*XPW_K*m));
+const xpwT=bet=>Math.max(0,Math.min(1,Math.log(bet/50)/Math.log((profile.xpwMax||1500)/50)));
+const xpwChestXp=(k,bet)=>{ const t=xpwT(bet); return k==='rare'?Math.round(15+60*t):Math.round(30+100*0+70*t); };
+const xpwSliceXp=(S,bet)=>S.t==='xp'?xpwVal(bet,S.m):S.t==='pass'?null:xpwChestXp(S.t,bet);
 const xpwBet=(v,mx)=>{ v=+v; if(v>=1000||mx<=50) return mx; return Math.min(mx,Math.max(50,Math.round(50*Math.pow(mx/50,v/1000)/50)*50)); }, xpwPos=(b,mx)=>mx<=50?0:Math.round(1000*Math.log(Math.max(50,b)/50)/Math.log(mx/50));
 function xpwBetMax(){ return Math.max(50,Math.min(profile.xpwMax||1500,Math.floor((profile.coins||0)/50)*50)); }
+const CHEST_ICON=(x,y,sz,c1,c2)=>`<g transform="translate(${x} ${y}) scale(${sz/20})"><path d="M-10 -1h20v9a2 2 0 0 1-2 2h-16a2 2 0 0 1-2-2z" fill="${c2}" stroke="#fff" stroke-width="1.4"/><path d="M-10 -1v-3a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v3z" fill="${c1}" stroke="#fff" stroke-width="1.4"/><rect x="-2.4" y="-3" width="4.8" height="6.5" rx="1.2" fill="#ffe27a" stroke="#7a4a00" stroke-width=".9"/></g>`;
+const CROWN_ICON=(x,y,sz)=>`<g transform="translate(${x} ${y}) scale(${sz/20})"><path d="M-10 7l-2-13 6 5 6-9 6 9 6-5-2 13z" fill="#fff6c4" stroke="#7a4a00" stroke-width="1.3" stroke-linejoin="round"/><circle cx="-12" cy="-6" r="1.8" fill="#fff"/><circle cx="0" cy="-10" r="1.8" fill="#fff"/><circle cx="12" cy="-6" r="1.8" fill="#fff"/></g>`;
 function xpwWheel(bet){
-  const R=138, cx=150, cy=150; let s='';
-  XPW.forEach((m,i)=>{ const a0=(i*XPA-90)*Math.PI/180, a1=((i+1)*XPA-90)*Math.PI/180, x0=cx+R*Math.cos(a0), y0=cy+R*Math.sin(a0), x1=cx+R*Math.cos(a1), y1=cy+R*Math.sin(a1), d=m==='D', fill=d?'url(#xpwg)':XPW_COL[i%XPW_COL.length];
-    s+=`<path d="M${cx} ${cy}L${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${fill}" stroke="#0a0a12" stroke-width="3"/>`;
-    s+=`<g transform="rotate(${i*XPA+XPA/2} ${cx} ${cy})"><text x="${cx}" y="${cy-R*.66}" text-anchor="middle" dominant-baseline="middle" class="xpwt${d?' d':''}" id="xpwl${i}" font-size="${d?26:17}">${d?'×2':xpwFmt(xpwVal(bet,m,0))}</text>${d?'':`<text x="${cx}" y="${cy-R*.66+14}" text-anchor="middle" class="xpwu" font-size="8">XP</text>`}</g>`; });
-  return `<svg viewBox="0 0 300 300" class="xpwsvg"><defs><linearGradient id="xpwg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffc83a"/><stop offset="1" stop-color="#b8740a"/></linearGradient></defs><g id="xpwrot" style="transform-origin:150px 150px;transform:rotate(${ui.xpRot||0}deg)">${s}<circle cx="150" cy="150" r="142" fill="none" stroke="#ffd24a" stroke-width="5"/></g><circle cx="150" cy="150" r="24" fill="#0a0a12" stroke="#ffd24a" stroke-width="4"/><text x="150" y="154" text-anchor="middle" font-size="11" font-weight="900" fill="#ffd24a" font-family="Arial Black,Arial">XP</text></svg>`;
+  const R=138, cx=150, cy=150; let s='', defs='';
+  XPW_COL.forEach((c,i)=>{ defs+=`<radialGradient id="xg${i}" cx="150" cy="150" r="138" gradientUnits="userSpaceOnUse"><stop offset=".12" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></radialGradient>`; });
+  let ci=0;
+  XPW.forEach((S,i)=>{ const a0=(i*XPA-90)*Math.PI/180, a1=((i+1)*XPA-90)*Math.PI/180, x0=cx+R*Math.cos(a0), y0=cy+R*Math.sin(a0), x1=cx+R*Math.cos(a1), y1=cy+R*Math.sin(a1);
+    const fill=S.t==='rare'?'url(#xgR)':S.t==='epic'?'url(#xgE)':S.t==='pass'?'url(#xgP)':`url(#xg${(ci++)%XPW_COL.length})`, path=`M${cx} ${cy}L${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z`;
+    s+=`<path d="${path}" fill="${fill}" stroke="#0a0a12" stroke-width="2.5"/>`;
+    if(S.t==='pass') s+=`<path d="${path}" fill="url(#xgS)" stroke="none"/>`;
+    const v=xpwSliceXp(S,bet); let g='';
+    if(S.t==='xp') g=`<text x="${cx}" y="${cy-R*.68}" text-anchor="middle" dominant-baseline="middle" class="xpwt" id="xpwl${i}" font-size="17">${xpwFmt(v)}</text><text x="${cx}" y="${cy-R*.68+13}" text-anchor="middle" class="xpwu" font-size="8">XP</text>`;
+    else if(S.t==='pass') g=`<text x="${cx}" y="${cy-R*.86}" text-anchor="middle" class="xpwu" font-size="7.5" style="fill:#3a1f00;opacity:1;stroke:none">PREMIUM</text>${CROWN_ICON(cx,cy-R*.66,19)}<text x="${cx}" y="${cy-R*.44}" text-anchor="middle" class="xpwt p" font-size="12.5">PASS</text>`;
+    else g=`<text x="${cx}" y="${cy-R*.87}" text-anchor="middle" class="xpwu" font-size="7.5">${S.t==='rare'?'RARE':'EPIC'} CHEST</text>${CHEST_ICON(cx,cy-R*.68,17,S.t==='rare'?'#4aa6ff':'#b67bff',S.t==='rare'?'#1d56b8':'#6a2fc2')}<text x="${cx}" y="${cy-R*.47}" text-anchor="middle" class="xpwt" id="xpwl${i}" font-size="10.5">${xpwFmt(v)} XP</text>`;
+    s+=`<g transform="rotate(${i*XPA+XPA/2} ${cx} ${cy})">${g}</g>`; });
+  let bulbs=''; for(let i=0;i<24;i++){ const a=i*15*Math.PI/180; bulbs+=`<circle cx="${(cx+147*Math.sin(a)).toFixed(1)}" cy="${(cy-147*Math.cos(a)).toFixed(1)}" r="3.6" class="xpwbulb b${i%2}"/>`; }
+  let ticks=''; for(let i=0;i<XPN;i++){ const a=i*XPA*Math.PI/180; ticks+=`<circle cx="${(cx+R*Math.sin(a)).toFixed(1)}" cy="${(cy-R*Math.cos(a)).toFixed(1)}" r="3" fill="#ffe9a0" stroke="#7a4a00" stroke-width="1"/>`; }
+  return `<svg viewBox="-12 -12 324 324" class="xpwsvg"><defs>${defs}
+    <radialGradient id="xgR" cx="150" cy="150" r="138" gradientUnits="userSpaceOnUse"><stop offset=".12" stop-color="#143f96"/><stop offset="1" stop-color="#58b4ff"/></radialGradient>
+    <radialGradient id="xgE" cx="150" cy="150" r="138" gradientUnits="userSpaceOnUse"><stop offset=".12" stop-color="#4b1a9a"/><stop offset="1" stop-color="#c48bff"/></radialGradient>
+    <radialGradient id="xgP" cx="150" cy="150" r="138" gradientUnits="userSpaceOnUse"><stop offset=".1" stop-color="#b8740a"/><stop offset=".55" stop-color="#ffd24a"/><stop offset="1" stop-color="#fff3b0"/></radialGradient>
+    <linearGradient id="xgS" gradientUnits="userSpaceOnUse" x1="-60" y1="0" x2="0" y2="60"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="360 360" dur="1.7s" repeatCount="indefinite"/></linearGradient>
+    <linearGradient id="xrim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffc83a"/><stop offset=".7" stop-color="#8a5200"/><stop offset="1" stop-color="#ffe27a"/></linearGradient>
+    <radialGradient id="xgloss" cx=".35" cy=".25" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="150" cy="150" r="153" fill="#1a1024" stroke="url(#xrim)" stroke-width="9"/>
+    <g id="xpwrot" style="transform-origin:150px 150px;transform:rotate(${ui.xpRot||0}deg)">${s}${ticks}</g>
+    <circle cx="150" cy="150" r="139" fill="url(#xgloss)" pointer-events="none"/>${bulbs}
+    <circle cx="150" cy="150" r="27" fill="url(#xrim)" stroke="#3a2200" stroke-width="3"/><circle cx="150" cy="150" r="20" fill="#120c1e" stroke="#ffe27a" stroke-width="2"/><text x="150" y="155" text-anchor="middle" font-size="14" font-weight="900" fill="#ffd24a" font-family="Arial Black,Arial">XP</text></svg>`;
 }
 function xpwHtml(){
   const mx=xpwBetMax(), coins=profile.coins||0; if(!ui.xpBet||ui.xpBet>mx) ui.xpBet=Math.min(500,mx); const bet=ui.xpBet, left=profile.xpwLeft===undefined?3:profile.xpwLeft, can=coins>=50&&left>0;
-  return `<div class="xpw"><div class="xpwh"><b class="d">XP Wheel</b><span>Every slice is XP. Land a ×2 and the whole wheel doubles.</span></div>
+  return `<div class="xpw"><div class="xpwh"><b class="d">XP Wheel</b><span>Every slice is XP. Hit a chest or the Premium Pass. Bigger bets make the chests stronger.</span></div>
     <div class="xpwbox"><div class="xpwptr"></div>${xpwWheel(bet)}</div>
-    <div class="xpwtop" style="text-align:center">${left>0?left+' of 3 spins left today':'No spins left today. Back tomorrow.'}</div><div class="xpwtop" id="xpwtop">Top prize <b>${xpwFmt(xpwVal(bet,3,0))} XP</b></div>
+    <div class="xpwtop" style="text-align:center">${left>0?left+' of 3 spins left today':'No spins left today. Back tomorrow.'}</div><div class="xpwtop" id="xpwtop">Top XP slice <b>${xpwFmt(xpwVal(bet,6))} XP</b></div>
     <input id="xpws" class="xpws" type="range" min="0" max="1000" step="1" value="${xpwPos(bet,mx)}" ${can?'':'disabled'} aria-label="Gems to spend">
     <div class="xpwrow"><span>50</span><b id="xpwb">${COIN_SVG} ${bet.toLocaleString()}</b><span>${mx.toLocaleString()}</span></div>
     <button class="btn xpgo" id="xpgo" data-act="xpwspin" ${can?'':'disabled'}>${COIN_SVG} SPIN FOR ${bet.toLocaleString()}</button></div>`;
 }
 document.addEventListener('input',e=>{ const t=e.target; if(!t||t.id!=='xpws'||ui.xpSpin) return; const bet=ui.xpBet=xpwBet(t.value,xpwBetMax());
-  XPW.forEach((m,i)=>{ if(m!=='D'){ const el=document.getElementById('xpwl'+i); if(el) el.textContent=xpwFmt(xpwVal(bet,m,0)); } });
-  const b=document.getElementById('xpwb'); if(b) b.innerHTML=COIN_SVG+' '+bet.toLocaleString(); const g=document.getElementById('xpgo'); if(g) g.innerHTML=COIN_SVG+' SPIN FOR '+bet.toLocaleString(); const tp=document.getElementById('xpwtop'); if(tp) tp.innerHTML='Top prize <b>'+xpwFmt(xpwVal(bet,3,0))+' XP</b>'; });
+  XPW.forEach((S,i)=>{ const v=xpwSliceXp(S,bet); if(v==null) return; const el=document.getElementById('xpwl'+i); if(el) el.textContent=xpwFmt(v)+(S.t==='xp'?'':' XP'); });
+  const b=document.getElementById('xpwb'); if(b) b.innerHTML=COIN_SVG+' '+bet.toLocaleString(); const g=document.getElementById('xpgo'); if(g) g.innerHTML=COIN_SVG+' SPIN FOR '+bet.toLocaleString(); const tp=document.getElementById('xpwtop'); if(tp) tp.innerHTML='Top XP slice <b>'+xpwFmt(xpwVal(bet,6))+' XP</b>'; });
 function xpwTurn(idx){ const cur=ui.xpRot||0, off=(Math.random()*XPA*.5)-XPA*.25, base=-(idx*XPA+XPA/2)+off; const t=cur+1800+((((base-cur)%360)+360)%360); ui.xpRot=t;
   const el=document.getElementById('xpwrot'); if(el){ el.style.transition='transform 4.2s cubic-bezier(.08,.6,.12,1)'; el.style.transform='rotate('+t+'deg)'; } }
-function xpwDouble(bet,dbl){ return new Promise(res=>{ const from=dbl-1; const t0=performance.now(); XPW.forEach((m,i)=>{ const el=document.getElementById('xpwl'+i); if(el&&m==='D'){ el.style.animation='xpwpop .9s'; } });
-  (function f(){ const p=Math.min(1,(performance.now()-t0)/900), e=1-Math.pow(1-p,3); XPW.forEach((m,i)=>{ if(m==='D') return; const el=document.getElementById('xpwl'+i); if(el){ const a=xpwVal(bet,m,from), b=xpwVal(bet,m,dbl); el.textContent=xpwFmt(Math.round(a+(b-a)*e)); el.style.fill=p<1?'#fff':''; } }); if(p<1) requestAnimationFrame(f); else res(); })(); }); }
+
+function xpwWin(r){ const bx=document.querySelector('.xpwbox'); if(!bx) return; const big=r.kind==='pass'?'PREMIUM PASS!':r.kind==='rare'?'RARE CHEST':r.kind==='epic'?'EPIC CHEST':'';
+  const sub=r.kind==='pass'?'Unlocked for free':r.kind==='passdup'?'You already own the pass':'';
+  let cf=''; const n=r.kind==='xp'?26:r.kind==='pass'?70:46; for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, d=70+Math.random()*120, c=['#ffd24a','#ff5a6e','#63c4ff','#5cf5b0','#c7a6ff','#fff'][i%6]; cf+=`<i style="--dx:${Math.cos(a)*d|0}px;--dy:${Math.sin(a)*d|0}px;--r:${(Math.random()*720-360)|0}deg;background:${c};animation-delay:${(Math.random()*.15).toFixed(2)}s"></i>`; }
+  const o=document.createElement('div'); o.className='xpwin '+r.kind; o.innerHTML=`<div class="xpwcf">${cf}</div><div class="xpwcard">${big?`<em>${big}</em>`:''}${r.xp?`<b>+${r.xp.toLocaleString()} XP</b>`:''}${r.caps?`<span>+${r.caps.toLocaleString()} ${COIN_SVG}</span>`:''}${sub?`<span>${sub}</span>`:''}</div>`;
+  bx.appendChild(o); o.onclick=()=>o.remove(); setTimeout(()=>{ o.classList.add('out'); setTimeout(()=>o.remove(),500); },3800); }
 Object.assign(ACTIONS,{
   async xpwspin(){
     if(ui.xpSpin) return; const bet=ui.xpBet; ui.xpSpin=true; const btn=document.getElementById('xpgo'), sl=document.getElementById('xpws'); if(btn) btn.disabled=true; if(sl) sl.disabled=true;
     const r=await api('POST','/wheel/xp',{bet});
-    if(!r||!r.spins){ ui.xpSpin=false; if(btn) btn.disabled=false; if(sl) sl.disabled=false; return toast((r&&r.error)||'Couldn’t spin'); }
+    if(!r||r.idx===undefined){ ui.xpSpin=false; if(btn) btn.disabled=false; if(sl) sl.disabled=false; return toast((r&&r.error)||'Couldn’t spin'); }
     try{ SFX.select&&SFX.select(); }catch(_){} const c=document.querySelector('.updc b'); if(c) c.textContent=Math.max(0,(profile.coins||0)-r.bet).toLocaleString();
-    for(const sp of r.spins){ xpwTurn(sp.idx); await sleep(4400); if(r.layout[sp.idx]==='D'){ try{ SFX.done&&SFX.done(); buzz([30,30,60]); }catch(_){} toast('DOUBLE! The whole wheel doubles'); await xpwDouble(bet,sp.dbl+1); await sleep(350); } }
-    try{ SFX.done&&SFX.done(); buzz([40,30,90]); }catch(_){} toast('+'+r.xp.toLocaleString()+' XP'); applyMe(r.me); render();
+    const bx=document.querySelector('.xpwbox'); if(bx) bx.classList.add('spinning');
+    xpwTurn(r.idx); await sleep(4400); if(bx) bx.classList.remove('spinning');
+    try{ SFX.done&&SFX.done(); buzz([40,30,90,40,120]); }catch(_){}
+    applyMe(r.me); render(); const lt=document.querySelector('.xpw .xpwtop'); if(lt){ const L=profile.xpwLeft; lt.textContent=L>0?L+' of 3 spins left today':'No spins left today. Back tomorrow.'; } xpwWin(r);
     const c2=document.querySelector('.updc b'); if(c2) c2.textContent=(profile.coins||0).toLocaleString(); ui.xpBet=Math.min(ui.xpBet,xpwBetMax());
     ui.xpSpin=false; const b2=document.getElementById('xpgo'), s2=document.getElementById('xpws'); if(b2) b2.disabled=(profile.coins||0)<50; if(s2){ s2.disabled=(profile.coins||0)<50; s2.max=1000; s2.value=xpwPos(ui.xpBet,xpwBetMax()); s2.dispatchEvent(new Event('input')); }
   }
