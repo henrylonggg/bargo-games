@@ -1,6 +1,6 @@
 'use strict';
 /* Levels, XP and specialty cards. XP is worked out from the player's stats, so it is always consistent with them. */
-const MAXL = 125;              // 75 levels, then 50 prestige levels
+const MAXL = 750;              // 10 prestiges of 75 levels
 const xpFor = L => L <= 1 ? 0 : Math.round(50 * Math.pow(L - 1, 1.5));          // total XP needed to reach level L  (L5 = 400, L15 = 2,930, L30 = 7,560, L50 = 17,200, L100 = 49,300)
 const levelOf = xp => { let L = 1; while (L < MAXL && xp >= xpFor(L + 1)) L++; return L; };
 function xpOf(u, gst, gxs) {
