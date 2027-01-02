@@ -69,15 +69,21 @@ function rankGemReset(u) {               // one-time, everyone: ranks (XP) and g
   u.coinOffset = 0; u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = 0; u.chestTier = undefined; u.bonusSpins = 0;
   u.wheelWelcome = 1; u.wheelBank = 3;
 }
-const UPGRADE_XP = 0.1;                  // every gem spent on a card upgrade earns this much XP
-function upgradeXpBackfill(u) {          // one-time, everyone: XP for upgrades already bought = 10% of what they cost in gems (worked out from each card's current levels)
-  if (u.upXp1) return; u.upXp1 = 1; const src = u.god && u.godStash ? u.godStash : u, cT = src.cardT || {}, cL = src.cardLv || {}; let spent = 0;
+const UPGRADE_XP = 0.045;                  // every gem spent on a card upgrade earns this much XP
+function cardSpendEst(u) {               // gems the account's current card levels cost (the game never recorded real spending before)
+  const src = u.god && u.godStash ? u.godStash : u, cT = src.cardT || {}, cL = src.cardLv || {}; let spent = 0;
   new Set([...Object.keys(cT), ...Object.keys(cL)]).forEach(id => {
     if (!Lv.defOf(id) || !Lv.canUp(id)) return; const ks = Lv.tracksOfId(id), l = cL[id] || 0, b = Math.min(6, l), t = cT[id] || { top: Math.max(0, l - 6) };
     ks.forEach(k => { const n = Math.min(6, cT[id] ? (t[k] || 0) : b); for (let i = 0; i < n; i++) spent += Lv.trkCost(id, k, i) || 0; });
     const top = t.top || 0; if (top >= 1) spent += Lv.topCost(id, 6) || 0; if (top >= 2) spent += Lv.topCost(id, 7) || 0;
   });
-  u.cardGems = (u.cardGems || 0) + spent; u.xpBonus = (u.xpBonus || 0) + Math.round(spent * UPGRADE_XP);
+  return spent;
+}
+function upgradeXpBackfill(u) {          // one-time, everyone: XP for card spending already done = UPGRADE_XP of the gems (worked out from each card's current levels)
+  if (u.upXp2) return; const spent = cardSpendEst(u);
+  if (!u.upXp1) { u.cardGems = (u.cardGems || 0) + spent; u.xpBonus = (u.xpBonus || 0) + Math.round(spent * UPGRADE_XP); }
+  else u.xpBonus = Math.max(0, (u.xpBonus || 0) - Math.round(spent * (0.10 - UPGRADE_XP)));         // the first version paid 10%: take the extra back
+  u.upXp1 = 1; u.upXp2 = 1;
 }
 function freshStart(u) {                 // one-time, everyone: gems, chest XP and boosters back to zero, and 3 chests to open right now
   if (u.fresh2) return; u.fresh2 = 1; u.xpBonus = 0; u.boost = null; u.boostInv = []; u.xpSeen = undefined;
@@ -829,7 +835,7 @@ async function api(req, res, url) {
     if (!/^\d{6}$/.test(pass)) return fail(res, 400, 'Passcode must be 6 digits.');
     if (user(name) || Bots.isBotName(name)) return fail(res, 409, '@' + name + ' is already taken.');
     const salt = crypto.randomBytes(16).toString('hex');
-    const u = { username: name, salt, hash: hashPass(pass, salt), pl: 6, avaColor: null, stats: blankStats(), friends: [], room: null, created: Date.now(), coinBonus: 2500, rr1: 1, upXp1: 1, grant25: 1, reset7: 1, pq: { rare: 1, epic: 1, legendary: 1 }, launch1: 1, wheelWelcome: 1, wheelBank: 3, wheelDay: etParts().key, wheelDayLeft: 0, capsZero: 1, fresh2: 1, fresh3: 1, lvPay: 1, welcome3: 1, welcomeG: 1, welcomeLeft: 3, chestAt: 0 };
+    const u = { username: name, salt, hash: hashPass(pass, salt), pl: 6, avaColor: null, stats: blankStats(), friends: [], room: null, created: Date.now(), coinBonus: 2500, rr1: 1, upXp1: 1, upXp2: 1, grant25: 1, reset7: 1, pq: { rare: 1, epic: 1, legendary: 1 }, launch1: 1, wheelWelcome: 1, wheelBank: 3, wheelDay: etParts().key, wheelDayLeft: 0, capsZero: 1, fresh2: 1, fresh3: 1, lvPay: 1, welcome3: 1, welcomeG: 1, welcomeLeft: 3, chestAt: 0 };
     DB.users[key(name)] = u; const token = newToken(u); save();
     return send(res, 200, { token, me: meView(u) });
   }
@@ -928,7 +934,7 @@ async function api(req, res, url) {
   if (p === '/token/upgrade') {
     tokSync(me); if (!((me.tok || {}).auto > 0)) return fail(res, 400, 'You have no upgrade tokens.');
     const id = String(b.id || ''), def = Lv.defOf(id); if (!def || !(me.seenCards || []).includes(id)) return fail(res, 400, 'Discover that card first.'); if (!Lv.canUp(id)) return fail(res, 400, 'That card can’t be upgraded.');
-    const T = Lv.levelsOf(me, id), low = Lv.tracksOfId(id).filter(k => T[k] < 6).sort((x, y) => T[x] - T[y])[0]; if (!low) return fail(res, 400, 'All three tracks are maxed. Use the top-level upgrade with gems.');
+    const T = Lv.levelsOf(me, id), pickK = String(b.track || ''), low = pickK ? (Lv.tracksOfId(id).includes(pickK) && T[pickK] < 6 ? pickK : null) : Lv.tracksOfId(id).filter(k => T[k] < 6).sort((x, y) => T[x] - T[y])[0]; if (!low) return fail(res, 400, 'All three tracks are maxed. Use the top-level upgrade with gems.');
     me.tok.auto--; Lv.cardT(me, id)[low]++; if (low === 'U') Lv.grantCard(me, id, 1); Lv.syncLv(me, id);
     save(); return send(res, 200, { me: meView(me) });
   }
