@@ -344,8 +344,8 @@ function passSync(u) {                    // pays the chests and unlocks for eve
   if (!hasPremium(u)) return; if (!Array.isArray(u.cosOwn)) u.cosOwn = []; /* premium: the player picks one level 7 card (/premium/pick); older accounts keep the Asshole they already got */
   for (let i = (u.premG2 || 0) + 1; i <= L; i++) { const t = premChestAt(i); if (t) add(t); Object.keys(GAME_LOCK).forEach(g => { if (GAME_LOCK[g] === i) { if (!Array.isArray(u.games)) u.games = []; if (!u.games.includes(g)) u.games.push(g); } }); u.premG2 = i; }
 }
-const levelGem = i => { const f = i % 5 === 0; return i > 75 ? 500 : i <= 15 ? (f ? 75 : 25) : i <= 30 ? (f ? 150 : 50) : i <= 50 ? (f ? 300 : 75) : (f ? 500 : 125); };      // gems paid for reaching level i (from level 2)
-function levelCoins(u) { let t = 0; const L = realLv(u); const m = hasPremium(u) ? 2 : 1; for (let i = 2; i <= L; i++) t += levelGem(i) * (i > 75 ? 1 : m); if (hasPremium(u) && L >= 75) t += 2000; if (hasPremium(u)) t += 500; return t; }          // every level pays 25 gems, every 5th pays 100
+const levelGem = i => { const f = i % 5 === 0; return i > 750 ? 0 : i > 75 ? 500 : i <= 15 ? (f ? 75 : 25) : i <= 30 ? (f ? 150 : 50) : i <= 50 ? (f ? 300 : 75) : (f ? 500 : 125); };      // gems paid for reaching level i (from level 2)
+function levelCoins(u) { let t = 0; const L = realLv(u); const m = hasPremium(u) ? 2 : 1; for (let i = 2; i <= Math.min(L, 750); i++) t += levelGem(i) * (i > 75 ? 1 : m); if (hasPremium(u) && L >= 75) t += 2000; if (hasPremium(u)) t += 500; return t; }          // every level pays 25 gems, every 5th pays 100
 function coinsOf(u) { u.coinPeak = Math.max(u.coinPeak || 0, playCoins(u)); u.lvCoinPeak = Math.max(u.lvCoinPeak || 0, levelCoins(u)); return Math.max(0, u.coinPeak + u.lvCoinPeak + (u.coinBonus || 0) - (u.coinSpent || 0) + (u.coinOffset || 0)); }
 const tokenAts = Array.from({ length: 15 }, (_, k) => 4 + 5 * k), lvMult = L => L < 4 ? 1 : Math.round((1.15 + Math.min(14, Math.floor((L + 1) / 5) - 1) * (5 - 1.15) / 14) * 100) / 100;     // levels 4, 9, 14 ... 99: 1.15x rising evenly to 5x
 const BOOST_FAR = Date.UTC(2099, 0, 1);

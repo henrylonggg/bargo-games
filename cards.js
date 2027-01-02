@@ -1,8 +1,8 @@
 'use strict';
 /* Levels, XP and specialty cards. XP is worked out from the player's stats, so it is always consistent with them. */
-const MAXL = 750;              // 10 prestiges of 75 levels
+const MAXL = 10000;              // 10 prestiges of 75 levels (750), then levels keep counting to 10,000 with no rewards
 const xpFor = L => L <= 1 ? 0 : Math.round(50 * Math.pow(L - 1, 1.5));          // total XP needed to reach level L  (L5 = 400, L15 = 2,930, L30 = 7,560, L50 = 17,200, L100 = 49,300)
-const levelOf = xp => { let L = 1; while (L < MAXL && xp >= xpFor(L + 1)) L++; return L; };
+const levelOf = xp => { if (!(xp > 0)) return 1; let L = Math.min(MAXL, Math.floor(Math.pow(xp / 50, 2 / 3)) + 1); while (L < MAXL && xp >= xpFor(L + 1)) L++; while (L > 1 && xp < xpFor(L)) L--; return L; };
 function xpOf(u, gst, gxs) {
   const st = u.stats || {}, g = gst(u), x = gxs(u), P = x.poker, r = v => +v || 0;
   const guesses = r(st.correct) + r(st.wrong), acc = guesses ? r(st.correct) / guesses : 0;
