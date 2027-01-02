@@ -85,6 +85,13 @@ function upgradeXpBackfill(u) {          // one-time, everyone: XP for card spen
   else u.xpBonus = Math.max(0, (u.xpBonus || 0) - Math.round(spent * (0.10 - UPGRADE_XP)));         // the first version paid 10%: take the extra back
   u.upXp1 = 1; u.upXp2 = 1;
 }
+const CARDS_OFF = true;                  // cards are gone from the game; cards.js stays only for levels, XP and multipliers
+function bottleReset1(u) {               // one-time: everybody back to 0 XP except the creator, who starts at level 15; every card thing removed
+  if (u.bc1) return; u.bc1 = 1;
+  const raw = Lv.xpOf({ ...u, xpBase: 0, xpBonus: 0 }, gst, gxs);
+  u.xpBase = Math.max(0, raw); u.xpBonus = isCreator(u) ? Lv.xpFor(15) : 0; u.xpSeen = undefined; u.boost = null; u.god = 0;
+  ['cards', 'seenCards', 'cardLv', 'cardT', 'cardLast', 'cardStats', 'deck', 'tok', 'dealGot', 'dealDay', 'godStash', 'cardsG', 'bonusG', 'cardGems'].forEach(k => { delete u[k]; });
+}
 function freshStart(u) {                 // one-time, everyone: gems, chest XP and boosters back to zero, and 3 chests to open right now
   if (u.fresh2) return; u.fresh2 = 1; u.xpBonus = 0; u.boost = null; u.boostInv = []; u.xpSeen = undefined;
   u.coinOffset = 0; u.coinOffset = -coinsOf(u); u.capsZero = 1; u.welcomeG = 1; u.welcomeLeft = 3; u.chestAt = Date.now(); u.clock2 = 1; u.welcome3 = 1;
@@ -208,6 +215,56 @@ function useSpin(u) {
 /* ---- coins + XP boosters ---- */
 const baseXp = u => Lv.xpOf(u, gst, gxs) - (u.xpBonus || 0);
 const playCoins = u => Math.floor(Math.max(0, baseXp(u)) / 10);                  // playing earns coins automatically: 1 per 10 XP of play
+
+/* ---- Items: avatar colors, app backgrounds, bottlecap colors. Unlocked three ways: free, a battle pass level (free or Premium track), or bought with bottlecaps ---- */
+const ITEMS = [
+  { id: 'a_royal', k: 'ava', n: 'Royal', c: '#3d7bff', free: 1 }, { id: 'a_sky', k: 'ava', n: 'Sky', c: '#38bdf8', free: 1 }, { id: 'a_slate', k: 'ava', n: 'Slate', c: '#94a3b8', free: 1 }, { id: 'a_snow', k: 'ava', n: 'Snow', c: '#f5f5f4', free: 1 },
+  { id: 'a_teal', k: 'ava', n: 'Teal', c: '#22d3ee', pass: [3, 'free'] }, { id: 'a_indigo', k: 'ava', n: 'Indigo', c: '#6366f1', pass: [6, 'free'] }, { id: 'a_violet', k: 'ava', n: 'Violet', c: '#a855f7', pass: [9, 'prem'] },
+  { id: 'a_mint', k: 'ava', n: 'Mint', c: '#21e29a', pass: [13, 'free'] }, { id: 'a_gold', k: 'ava', n: 'Gold', c: '#ffb21f', pass: [20, 'prem'] }, { id: 'a_lime', k: 'ava', n: 'Lime', c: '#a3e635', price: 1500 },
+  { id: 'a_orange', k: 'ava', n: 'Orange', c: '#ff6a3d', price: 2000 }, { id: 'a_red', k: 'ava', n: 'Red', c: '#ff2e4d', price: 2000 }, { id: 'a_pink', k: 'ava', n: 'Pink', c: '#ec4899', price: 2500 },
+  { id: 'b_navy', k: 'bg', n: 'Navy', c: '#050a1e', g: '#2b5cff', free: 1 }, { id: 'b_midnight', k: 'bg', n: 'Midnight', c: '#02040f', g: '#1a2a80', free: 1 },
+  { id: 'b_ocean', k: 'bg', n: 'Ocean', c: '#03121f', g: '#0fa3c9', pass: [5, 'free'] }, { id: 'b_slate', k: 'bg', n: 'Storm', c: '#0a0f1a', g: '#64748b', pass: [15, 'free'] },
+  { id: 'b_forest', k: 'bg', n: 'Forest', c: '#04130c', g: '#21e29a', pass: [25, 'prem'] }, { id: 'b_violet', k: 'bg', n: 'Nebula', c: '#0d0620', g: '#a855f7', pass: [35, 'prem'] },
+  { id: 'b_gold', k: 'bg', n: 'Gold Rush', c: '#120d02', g: '#ffc861', pass: [50, 'prem'] }, { id: 'b_aurora', k: 'bg', n: 'Aurora', c: '#03121a', g: '#22d3ee', pass: [60, 'free'] },
+  { id: 'b_royal', k: 'bg', n: 'Royal', c: '#060b2e', g: '#5a4bff', price: 3000 }, { id: 'b_crimson', k: 'bg', n: 'Crimson', c: '#14040a', g: '#ff2e4d', price: 4000 },
+  { id: 'b_sunset', k: 'bg', n: 'Sunset', c: '#160808', g: '#ff8a3d', price: 6000 }, { id: 'b_void', k: 'bg', n: 'Void', c: '#000000', g: '#334155', price: 10000 },
+  { id: 'n_white', k: 'name', n: 'White', c: '#ffffff', free: 1 }, { id: 'n_sky', k: 'name', n: 'Sky', c: '#7fc4ff', free: 1 }, { id: 'n_mint', k: 'name', n: 'Mint', c: '#7dffcb', pass: [7, 'free'] },
+  { id: 'n_gold', k: 'name', n: 'Gold', c: '#ffc861', pass: [17, 'free'] }, { id: 'n_pink', k: 'name', n: 'Pink', c: '#ff8ad8', pass: [27, 'prem'] }, { id: 'n_orange', k: 'name', n: 'Blaze', c: '#ff8a3d' }, { id: 'n_red', k: 'name', n: 'Ruby', c: '#ff4d68' },
+  { id: 'n_violet', k: 'name', n: 'Royal Purple', c: '#b36bff', pass: [37, 'prem'] }, { id: 'n_ice', k: 'name', n: 'Frost', c: '#c8f1ff' }, { id: 'n_fire', k: 'name', n: 'Inferno', c: '#ff6a3d', pass: [55, 'prem'] }, { id: 'n_rainbow', k: 'name', n: 'Rainbow', c: '#ff8ad8' }, { id: 'n_aurora', k: 'name', n: 'Aurora', c: '#22d3ee', pass: [65, 'prem'] },
+  { id: 'c_blue', k: 'cap', n: 'Navy cap', c: '#3d7bff', free: 1 }, { id: 'c_silver', k: 'cap', n: 'Silver cap', c: '#cbd5e1', pass: [8, 'free'] }, { id: 'c_gold', k: 'cap', n: 'Gold cap', c: '#ffc861', pass: [18, 'prem'] },
+  { id: 'c_red', k: 'cap', n: 'Red cap', c: '#ff4d68', price: 1500 }, { id: 'c_green', k: 'cap', n: 'Green cap', c: '#2bf09a', price: 1500 }, { id: 'c_purple', k: 'cap', n: 'Purple cap', c: '#a855f7', pass: [40, 'prem'] },
+  { id: 'c_rainbow', k: 'cap', n: 'Rainbow cap', c: '#ff8ad8', price: 8000 }
+];
+const ITEM_R = { n_mint: 'common', n_orange: 'common', n_gold: 'rare', n_pink: 'rare', n_red: 'rare', n_ice: 'rare', n_violet: 'epic', n_fire: 'epic', n_aurora: 'epic', n_rainbow: 'legendary', a_teal: 'common', a_indigo: 'common', a_lime: 'common', a_violet: 'rare', a_mint: 'rare', a_orange: 'rare', a_red: 'rare', a_gold: 'epic', a_pink: 'epic',
+  b_ocean: 'common', b_slate: 'rare', b_royal: 'rare', b_forest: 'epic', b_crimson: 'epic', b_violet: 'epic', b_aurora: 'epic', b_sunset: 'legendary', b_gold: 'legendary', b_void: 'legendary',
+  c_silver: 'common', c_red: 'common', c_green: 'common', c_gold: 'rare', c_purple: 'epic', c_rainbow: 'legendary' };
+const TIER_PRICE = { common: 900, rare: 2400, epic: 6000, legendary: 15000 };
+ITEMS.forEach((d, i) => { d.r = d.free ? 'common' : (ITEM_R[d.id] || 'common'); if (!d.free) d.price = TIER_PRICE[d.r] + 15 * i; });      // every priced item has its own price
+const ITEM_DEF = Object.fromEntries(ITEMS.map(i => [i.id, i])), ITEM_DEFAULT = { ava: 'a_royal', bg: 'b_navy', cap: 'c_blue', name: 'n_white' };
+const itemOwned = (u, id) => { const d = ITEM_DEF[id]; if (!d) return false; if (d.free || isCreator(u) || (u.itemsBought || []).includes(id)) return true; return !!(d.pass && realLv(u) >= d.pass[0] && (d.pass[1] !== 'prem' || hasPremium(u))); };
+const itemSel = u => { const s = u.itemSel || {}, o = {}; for (const k in ITEM_DEFAULT) o[k] = s[k] && itemOwned(u, s[k]) ? s[k] : ITEM_DEFAULT[k]; return o; };
+const itemsView = u => ITEMS.map(d => ({ id: d.id, k: d.k, n: d.n, c: d.c, g: d.g || null, price: d.price || 0, r: d.r, pass: d.pass || null, free: !!d.free, own: itemOwned(u, d.id) }));
+
+/* ---- Emotes: funny face reactions sent mid-game; everyone in the room sees a side popup ---- */
+const EMOTES = [
+  ['e_smile', 'Cheers', 'common', 'free'], ['e_laugh', 'LOL', 'common', 'free'], ['e_wink', 'Wink', 'common', 'free'], ['e_cool', 'Cool', 'common', 'free'],
+  ['e_tongue', 'Bleh', 'common', [4, 'free']], ['e_sweat', 'Yikes', 'common'], ['e_cry', 'Waah', 'common', [11, 'free']], ['e_sleep', 'Zzz', 'common'],
+  ['e_angry', 'Grr', 'rare', [16, 'free']], ['e_drunk', 'Wasted', 'rare'], ['e_heart', 'Love It', 'rare', [28, 'free']], ['e_shock', 'No Way', 'rare'], ['e_smirk', 'Smug', 'rare'], ['e_tears', 'Tears of Joy', 'rare'], ['e_nerd', 'Actually', 'rare'], ['e_party', 'Party Time', 'rare', [22, 'prem']],
+  ['e_money', 'Cha-Ching', 'epic', [30, 'prem']], ['e_skull', 'Dead', 'epic'], ['e_fire', 'On Fire', 'epic', [45, 'prem']], ['e_ghost', 'Boo', 'epic'], ['e_star', 'Starstruck', 'epic'], ['e_dizzy', 'Spinning', 'epic'],
+  ['e_king', 'Big King', 'legendary', [70, 'prem']], ['e_devil', 'Naughty', 'legendary'], ['e_angel', 'Holy Shot', 'legendary']
+].map((e, i) => ({ id: e[0], n: e[1], r: e[2], free: e[3] === 'free', pass: Array.isArray(e[3]) ? e[3] : null, price: e[3] === 'free' ? 0 : ({ common: 700, rare: 2000, epic: 5000, legendary: 12000 }[e[2]] + 25 * i) }));
+const EMOTE_DEF = Object.fromEntries(EMOTES.map(e => [e.id, e]));
+const emoteOwned = (u, id) => { const d = EMOTE_DEF[id]; if (!d) return false; if (d.free || isCreator(u) || (u.emotesBought || []).includes(id)) return true; return !!(d.pass && realLv(u) >= d.pass[0] && (d.pass[1] !== 'prem' || hasPremium(u))); };
+const emotesView = u => EMOTES.map(e => ({ id: e.id, n: e.n, r: e.r, price: e.price, pass: e.pass, free: e.free, own: emoteOwned(u, e.id) }));
+function dayPick(salt, pool, n) {       // the same picks for everyone all day (US Eastern day)
+  let h = 2166136261; for (const ch of etParts().key + salt) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const a = pool.slice(), out = []; while (out.length < n && a.length) { h = Math.imul(h ^ 0x9e3779b9, 16777619) >>> 0; h ^= h >>> 15; out.push(a.splice(h % a.length, 1)[0]); } return out;
+}
+const DAILY_OFF = 0.8;
+const dailyPicks = () => ({ emotes: dayPick('e', EMOTES.filter(e => !e.free), 2), items: dayPick('i', ITEMS.filter(i => !i.free), 6) });
+const shopDaily = u => { const P = dailyPicks(), pr = p => Math.round(p * DAILY_OFF); return {
+  emotes: P.emotes.map(e => ({ id: e.id, n: e.n, r: e.r, price: pr(e.price), was: e.price, own: emoteOwned(u, e.id) })),
+  items: P.items.map(d => ({ id: d.id, k: d.k, n: d.n, c: d.c, g: d.g || null, r: d.r, price: pr(d.price), was: d.price, own: itemOwned(u, d.id) })) }; };
 /* ---- premium track + cosmetics (premium and cosmetics are given by the creator for now) ---- */
 const SETS = ['ember', 'glacier', 'volt', 'void', 'aurora', 'crown'];      // matching ring + level bubble sets, unlocked on the premium track
 const COS_B = SETS.concat(['wood', 'grass', 'snake', 'zebra', 'leopard', 'tiger', 'camo', 'carbon', 'marble', 'lava', 'ice', 'galaxy', 'neon', 'gold', 'brick', 'waves']);
@@ -232,7 +289,8 @@ function refundJoe(u) {                  // one-time: gives joe back what he pai
   if (Array.isArray(u.cards)) u.cards = u.cards.filter(c => c.id !== 'asshole');
 }
 /* ---- objectives: 10 progression stages, 3 daily tasks, and Season 1 (6 games x 4). None of them involve drinking ---- */
-const XPW_K = 0.35 / 3;   // top slice (3:1) pays 0.35 XP per gem; every other slice scales from it
+const XPW_MAX = 1500, XPW_DAILY = 3;         // one spin costs at most 1,500 bottlecaps, three spins a day
+const XPW_K = 0.133 / 3;   // top slice (3:1) pays 0.133 XP per gem (38% of the old 0.35); every other slice scales from it
 const XPW_LAYOUT = [3, 'D', 0.5, 1.25, 0.2, 2, 'D', 0.8, 1/3, 4/3, 0.75], XPW_W = [3.75, 10, 42.5/3, 7.5, 42.5/3, 3.75, 10, 7.5, 42.5/3, 7.5, 7.5];   // payout = bet x ratio (3:1, 2:1, 1:2, 1:3, 1:5, 5:4, 4:5, 4:3, 3:4); doubles 20% total
 const OBJ_XP = [40, 70, 100, 130, 160, 200, 240, 280, 320, 370], OBJ_YEAR = 2027, OBJ_MONTH = 0;
 const OBJ_WEEKS = Array.from({ length: 10 }, () => [1, 32]).map(([a, b]) => [Date.UTC(OBJ_YEAR, OBJ_MONTH, a, 5), Date.UTC(OBJ_YEAR, OBJ_MONTH, b, 5)]);      // US Eastern (EST) midnight
@@ -251,9 +309,9 @@ const OBJ_PRIZE = [                       // what finishing all 6 tasks of a sta
   [{ k: 'chest', t: 'champion', n: 1 }, { k: 'chest', t: 'epic', n: 1 }],
   [{ k: 'chest', t: 'champion', n: 1 }, { k: 'chest', t: 'legendary', n: 1 }],
   [{ k: 'chest', t: 'champion', n: 2 }],
-  [{ k: 'chest', t: 'champion', n: 2 }, { k: 'chest', t: 'epic', n: 1 }, { k: 'tok', t: 'wild', n: 5 }],
-  [{ k: 'chest', t: 'champion', n: 2 }, { k: 'chest', t: 'legendary', n: 1 }, { k: 'tok', t: 'auto', n: 1 }],
-  [{ k: 'chest', t: 'champion', n: 3 }, { k: 'chest', t: 'epic', n: 2 }, { k: 'tok', t: 'auto', n: 1 }, { k: 'tok', t: 'wild', n: 3 }, { k: 'myth', n: 1 }]
+  [{ k: 'chest', t: 'champion', n: 2 }, { k: 'chest', t: 'epic', n: 1 }],
+  [{ k: 'chest', t: 'champion', n: 2 }, { k: 'chest', t: 'legendary', n: 1 }],
+  [{ k: 'chest', t: 'champion', n: 3 }, { k: 'chest', t: 'epic', n: 2 }]
 ];
 const MYTH_PICKS = ['wild', 'asshole'];
 function grantPrize(u, list) {
@@ -404,9 +462,7 @@ const boostView = u => { permSync(u); return u.boost && u.boost.until > Date.now
 const CHEST_PRICE = 120, bulkDisc = n => n >= 50 ? .10 : n >= 30 ? .08 : n >= 15 ? .065 : 0, bulkCost = n => Math.round(CHEST_PRICE * n * (1 - bulkDisc(n)));
 const SHOP = [
   { id: 'boost2', name: '2x XP booster', desc: 'Permanent. Doubles the XP you earn.', cost: 8000 },
-  { id: 'boost3', name: '3x XP booster', desc: 'Permanent. Triples the XP you earn.', cost: 50000 },
-  { id: 'tokwild', name: 'Wild token', desc: '5 card uses to put on any card you like.', cost: 2500 },
-  { id: 'tokauto', name: 'Upgrade token', desc: 'One free level on any card.', cost: 6000 }
+  { id: 'boost3', name: '3x XP booster', desc: 'Permanent. Triples the XP you earn.', cost: 50000 }
 ];
 
 const SPIN_COINS = 25;                                                              // every spin also pays this automatically
@@ -465,17 +521,17 @@ function chestOpen(u, timed) { if (timed) return timedChestOpen(u); syncBoost(u)
 function chestRoll(u, T, minCards) {
   const caps = rint(T.caps[0], T.caps[1], 5), xp = rint(T.xp[0], T.xp[1], 5); let boost = null, cards = [];
   if (Math.random() < T.boostP) boost = +(T.boost[0] + .25 * Math.floor(Math.random() * ((T.boost[1] - T.boost[0]) / .25 + 1))).toFixed(2);
-  if (minCards || Math.random() < .6) { const n = Math.max(minCards || 0, +wpick({ 1: 75, 2: 20, 3: 5 })); for (let k = 0; k < n; k++) cards = cards.concat(chestCard(u, wpick(T.cards))); }   // 60% of chests hold cards; tier decides the rarity odds
+  if (!CARDS_OFF && (minCards || Math.random() < .6)) { const n = Math.max(minCards || 0, +wpick({ 1: 75, 2: 20, 3: 5 })); for (let k = 0; k < n; k++) cards = cards.concat(chestCard(u, wpick(T.cards))); }   // 60% of chests hold cards; tier decides the rarity odds
   if (caps) u.coinBonus = (u.coinBonus || 0) + caps; if (xp) u.xpBonus = (u.xpBonus || 0) + xp;
   if (boost) addMult(u, boost);
   return { tier: T.id, caps, xp, boost, cards };
 }
 const SCHEST = {      // pick your tier: each always holds gems, XP and at least one card (champion at least two); prices climb with rarity
-  rare: { cost: 250, name: 'Rare Chest', desc: 'Gems, XP and a guaranteed card', min: 1 },
-  epic: { cost: 500, name: 'Epic Chest', desc: 'Better gems, XP, cards and boosters', min: 1 },
-  legendary: { cost: 1000, name: 'Legendary Chest', desc: 'Big rewards with top-tier cards', min: 1 },
-  champion: { cost: 2500, name: 'Champion Chest', desc: 'The best regular chest: 2+ cards with big legendary and champion chances', min: 2 },
-  mega: { cost: 12500, name: 'Mega Champion Chest', desc: '5x the Champion Chest: 5+ top cards, champions, huge XP and gems', min: 5 }
+  rare: { cost: 250, name: 'Rare Chest', desc: 'Bottlecaps and XP', min: 0 },
+  epic: { cost: 500, name: 'Epic Chest', desc: 'More bottlecaps and XP, and boosters', min: 0 },
+  legendary: { cost: 1000, name: 'Legendary Chest', desc: 'Big bottlecap and XP rewards', min: 0 },
+  champion: { cost: 2500, name: 'Champion Chest', desc: 'The best regular chest: huge bottlecaps and XP', min: 0 },
+  mega: { cost: 12500, name: 'Mega Champion Chest', desc: '5x the Champion Chest: giant bottlecap and XP rewards', min: 0 }
 };
 function shopChestOpen(u, kind) { syncBoost(u); return chestRoll(u, CHEST_TIERS.find(t => t.id === kind), SCHEST[kind].min); }
 const CARD_COOLDOWN = 4 * 3600e3, CARD_GAME_MAX = 2, BEER_SEC = 60;      // the same card once per 4 hours; two cards per player per game; 60 seconds of drinking = 1 beer
@@ -608,14 +664,18 @@ function beerRank(u) {
   if (Date.now() - _br.t > 4000) { const m = {}; Object.values(DB.users).map(x => ({ x, xp: Lv.xpOf(x, gst, gxs) })).filter(r => r.xp > 0).sort((a, b) => (b.xp - a.xp) || ((a.x.created || 0) - (b.x.created || 0))).forEach((r, i) => { m[key(r.x.username)] = i + 1; }); _br = { t: Date.now(), m }; }
   return _br.m[key(u.username)] || null;
 }
-const cosm = u => ({ cb: null, cl: null, pm: hasPremium(u), creator: isCreator(u), god: isCreator(u) && !!u.god, badgePick: null, br: beerRank(u), tag: (!isCreator(u) && u.tag) ? String(u.tag) : null, ctext: isCreator(u) && u.creatorText ? String(u.creatorText) : null, pv: u.photo ? (u.photoV || 1) : 0, lv: shownLv(u) });
+const cosm = u => ({ nc: itemSel(u).name, cb: null, cl: null, pm: hasPremium(u), creator: isCreator(u), god: isCreator(u) && !!u.god, badgePick: null, br: beerRank(u), tag: (!isCreator(u) && u.tag) ? String(u.tag) : null, ctext: isCreator(u) && u.creatorText ? String(u.creatorText) : null, pv: u.photo ? (u.photoV || 1) : 0, lv: shownLv(u) });
 const r9of = u => { const L = (u.glog || []).filter(e => e.kind === 'golf' && e.counted && e.gh === 9); return { n: L.length, low: L.length ? Math.min(...L.map(e => e.gs)) : null, avg: L.length ? L.reduce((a, e) => a + e.gs, 0) / L.length : null }; };
 const cardsPub = u => (u.cards || []).filter(c => c.left > 0).map(c => ({ id: c.id, left: c.left, uses: c.uses }));
 const pub = (u, viewer) => (u.private && u !== viewer)
   ? Object.assign({ username: u.username, avaColor: u.avaColor || null, private: true, stats: null }, cosm(u))
   : Object.assign({ username: u.username, avaColor: u.avaColor || null, private: !!u.private, stats: u.stats, golf: u.golf || blankGolf(), gx: gxs(u), r9: r9of(u), cards: cardsPub(u), deck: (Array.isArray(u.deck) ? u.deck : []).filter(id => (u.cards || []).some(c => c.id === id)), seen: u.seenCards || [] }, cosm(u));
 function meView(u) {
-  seasonRoll(u); resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } freshStart(u); syncSpins(u); freshStart3(u); lvPay(u); launchGrant(u); redoCreatorChests(u); redoCreatorChests2(u); resetCreatorNow(u); creatorGems1000(u); trimCreatorCards(u); refundJoe(u); freshCreator5(u); freshCreator6(u); rankGemReset(u); upgradeXpBackfill(u); henryTokens1(u); henryMaxCards1(u); henryPlus1(u); grant25(u); resetAll7(u); passSync(u); syncBoost(u); tokSync(u);
+  const m = meView0(u); if (CARDS_OFF && m && m.cardAll) { Object.assign(m, { deals: [], deck: [], tok: { auto: 0, wild: 0 }, p7pick: false, mythPick: null, cards: [], cardCatalog: [], cardAll: [], seen: [], cardLv: {}, cardLast: {}, cardInfo: {}, cardStats: {}, cardBonus: [], shop: [], sellPer: {} }); m.items = itemsView(u); m.itemSel = itemSel(u); m.emotes = emotesView(u); m.xpwLeft = Math.max(0, XPW_DAILY - (u.xpwDay === etParts().key ? (u.xpwN || 0) : 0)); m.xpwMax = XPW_MAX; m.nc = itemSel(u).name; m.sdaily = shopDaily(u); m.avaColor = u.avaColor || null; }
+  return m;
+}
+function meView0(u) {
+  seasonRoll(u); resetCreatorRewards(u); welcomeToThree(u); resetCreatorXpCaps(u); wipeCreatorCards(u); restoreCreatorLevelCards(u); wipeCreatorXp(u); if (!u.capsZero) { u.capsZero = 1; u.coinOffset = 0; u.coinOffset = -coinsOf(u); } freshStart(u); syncSpins(u); freshStart3(u); lvPay(u); launchGrant(u); redoCreatorChests(u); redoCreatorChests2(u); resetCreatorNow(u); creatorGems1000(u); trimCreatorCards(u); refundJoe(u); freshCreator5(u); freshCreator6(u); rankGemReset(u); henryPlus1(u); bottleReset1(u); grant25(u); resetAll7(u); passSync(u); syncBoost(u); tokSync(u);
   const list = a => a.map(user).filter(Boolean).map(x => pub(x, u));
   resetTestCards(u); cardsV2(u); cardsClean(u); const xp0 = Lv.xpOf(u, gst, gxs), real = Lv.levelOf(xp0), cards = Lv.syncCards(u, real), L0 = shownLv(u), L = L0 || 1, xp = L === real ? xp0 : Lv.xpFor(L);
   return { deals: (() => { const got = u.dealDay === etParts().key ? (u.dealGot || []) : []; return dealsOf().map(d => ({ ...d, bought: got.includes(d.slot) })); })(), deck: Array.isArray(u.deck) ? u.deck : [], tok: (tokSync(u), { auto: (u.tok || {}).auto || 0, wild: (u.tok || {}).wild || 0 }), p7pick: hasPremium(u) && !u.p7 && !u.ass7, obj: objView(u), mythPick: u.mythPick ? MYTH_PICKS : null, orders: isCreator(u) ? (DB.orders || []).filter(o => o.status === 'pending').length : 0, packs: PACKS, games: gamesOwned(u), gameLock: GAME_LOCK, gamePrice: GAME_PRICE, gameAll: GAME_ALL, prices: { prem: PREM_PRICE, plus: PLUS_PRICE }, plus: !!u.plusCard, skipCost: realLv(u) < 75 ? skipCost(realLv(u) + 1) : 0, pq: u.pq || {}, passMajor: Lv.PASS.major, passMinor: Lv.PASS.minor, premChests: Object.fromEntries(Array.from({ length: 15 }, (_, i) => [5 * (i + 1), premChestAt(5 * (i + 1))])), prem: hasPremium(u), cosOwn: cosOwned(u), cosB: cosShown(u, 'b'), cosL: cosShown(u, 'l'), premCos: PREM_COS, streak: streakView(u), wheel: wheelView(u), god: isCreator(u) && !!u.god, tokens: tokenAts.map(at => ({ at, m: lvMult(at), own: real >= at && hasPremium(u) })), level: { xp, xpReal: xp0, L, real, zero: L0 === 0, forced: L !== real, cur: Lv.xpFor(L), next: L >= Lv.MAXL ? null : Lv.xpFor(L + 1) }, cards: cards.map(c => ({ ...c })), cardCatalog: Lv.CATALOG, season: { n: seasonNow(), endsAt: seasonNow() === 1 ? SEASON2_AT : 0 }, cardBonus: Lv.bonusFor(seasonNow()), cardAll: Lv.ALL().filter(c => !c.s || c.s <= seasonNow()).map(c => { const tr = Lv.tracksOfId(c.id); return ({ ...c, tr, tv: Object.fromEntries(tr.map(k => [k, [0, 1, 2, 3, 4, 5, 6].map(l => Lv.valOf(c.id, k, l))])), rar: Lv.rarOf(c.id), kind: Lv.PASS.major.includes(c.id) ? 'major' : Lv.PASS.minor.includes(c.id) ? 'minor' : 'special', at: Lv.PASS.major.includes(c.id) ? 5 * (Lv.PASS.major.indexOf(c.id) + 1) : Lv.PASS.minor.includes(c.id) ? 3 + 5 * Lv.PASS.minor.indexOf(c.id) : 0 }); }), seen: u.seenCards || [], chest: spinView(u), xpBonus: u.xpBonus || 0, coins: coinsOf(u), shop: SHOP, boostInv: u.boostInv || [], mults: multsView(u), multSell: Object.fromEntries(MULT_TIERS.map(m => [m, Math.round(usePrice(m) * .25)])), bulkTiers: [[15, 6.5], [30, 8], [50, 10]], chestPrice: CHEST_PRICE, sellPer: SELL, schest: Object.entries(SCHEST).map(([id, g]) => ({ id, ...g })), boost: boostView(u), cardLv: u.cardLv || {}, cardLast: u.cardLast || {}, cardInfo: Object.fromEntries((u.seenCards || []).map(id => [id, cardInfoOf(u, id)])), cardStats: cardStatsView(u), username: u.username, avaColor: u.avaColor || null, private: !!u.private, dryDefault: !!u.dryDefault, stats: u.stats, golf: gst(u), gx: gxs(u), towerSets: u.towerSets || [], ...cosm(u),
@@ -699,9 +759,9 @@ function roomView(r, who) {
     game.deck = deck.map(c => ({ r: c.r })).sort((a, b) => a.r - b.r);      // composition only (for hints) — never the order
     }
   }
-  return { code: r.code, v: r.v, kind: r.kind || 'deathbox', host: r.host, opts: r.opts, game, notice: r.notice || null, cardEv: r.cardEv || null, defEv: r.defEv || null, effects: (r.effects || []).map(e => ({ by: e.by, id: e.id, targets: e.targets, line: e.line })), skipEv: r.skipEv || null, loadout: (who && r.loadout && r.loadout[who]) || [], token: (who && r.tokenOn && r.tokenOn[who]) || 0, cardPending: r.cardPending ? { seq: r.cardPending.seq, by: r.cardPending.by, id: r.cardPending.id, sec: r.cardPending.sec, targets: r.cardPending.targets, closed: r.cardPending.closed, whole: !!r.cardPending.whole, noDefend: !!r.cardPending.noDefend } : null, cardUsed: r.cardUse && r.game && r.cardUse[r.game.gid] || null,
+  return { code: r.code, v: r.v, kind: r.kind || 'deathbox', host: r.host, opts: r.opts, game, notice: r.notice || null, emo: r.emo || [], cardEv: r.cardEv || null, defEv: r.defEv || null, effects: (r.effects || []).map(e => ({ by: e.by, id: e.id, targets: e.targets, line: e.line })), skipEv: r.skipEv || null, loadout: (who && r.loadout && r.loadout[who]) || [], token: (who && r.tokenOn && r.tokenOn[who]) || 0, cardPending: r.cardPending ? { seq: r.cardPending.seq, by: r.cardPending.by, id: r.cardPending.id, sec: r.cardPending.sec, targets: r.cardPending.targets, closed: r.cardPending.closed, whole: !!r.cardPending.whole, noDefend: !!r.cardPending.noDefend } : null, cardUsed: r.cardUse && r.game && r.cardUse[r.game.gid] || null,
     players: r.players.map(p => { const u = p.test ? null : user(p.name);
-      return { id: p.id, name: p.name, test: !!p.test, bot: !!p.bot, avaColor: u ? (u.avaColor || null) : null,
+      return { id: p.id, name: p.name, test: !!p.test, bot: !!p.bot, avaColor: u ? (u.avaColor || null) : null, nc: u ? itemSel(u).name : null,
         private: !!(u && u.private), stats: (u && !u.private) ? u.stats : null, ...(u ? cosm(u) : { creator: false, badgePick: null }) }; }) };
 }
 function deleteRoom(code) {
@@ -855,6 +915,27 @@ async function api(req, res, url) {
   const tok = (req.headers.authorization || '').replace(/^Bearer /, ''), me = user(DB.tokens[tok]);
   if (!me) return fail(res, 401, 'Signed out');
 
+  if (CARDS_OFF && (/^\/(card|token)\//.test(p) || p === '/shop/deal' || p === '/deck/save')) return fail(res, 410, 'Cards have been removed from Bargo.');
+  if (p === '/item/buy') {
+    const id = String(b.id || ''), d = ITEM_DEF[id]; if (!d) return fail(res, 400, 'Unknown item.'); if (itemOwned(me, id)) return fail(res, 400, 'You already have that.');
+    if (!d.price) return fail(res, 400, 'Not for sale.');
+    if (coinsOf(me) < d.price) return fail(res, 400, 'Not enough bottlecaps.');
+    me.coinSpent = (me.coinSpent || 0) + d.price; me.itemsBought = (me.itemsBought || []).concat([id]); save(); return send(res, 200, { me: meView(me), bought: id });
+  }
+  if (p === '/daily/buy') {
+    const kind = b.kind === 'emote' ? 'emote' : 'item', id = String(b.id || ''), P = dailyPicks(), V = shopDaily(me);
+    const row = (kind === 'emote' ? V.emotes : V.items).find(x => x.id === id); if (!row || !(kind === 'emote' ? P.emotes : P.items).some(x => x.id === id)) return fail(res, 400, 'That isn’t in today’s shop.');
+    if (row.own) return fail(res, 400, 'You already have that.'); if (coinsOf(me) < row.price) return fail(res, 400, 'Not enough bottlecaps.');
+    me.coinSpent = (me.coinSpent || 0) + row.price; if (kind === 'emote') me.emotesBought = (me.emotesBought || []).concat([id]); else me.itemsBought = (me.itemsBought || []).concat([id]); save(); return send(res, 200, { me: meView(me), bought: id });
+  }
+  if (p === '/emote/buy') {
+    const id = String(b.id || ''), d = EMOTE_DEF[id]; if (!d) return fail(res, 400, 'Unknown emote.'); if (emoteOwned(me, id)) return fail(res, 400, 'You already have that.');
+    if (coinsOf(me) < d.price) return fail(res, 400, 'Not enough bottlecaps.'); me.coinSpent = (me.coinSpent || 0) + d.price; me.emotesBought = (me.emotesBought || []).concat([id]); save(); return send(res, 200, { me: meView(me), bought: id });
+  }
+  if (p === '/item/select') {
+    const id = String(b.id || ''), d = ITEM_DEF[id]; if (!d || !itemOwned(me, id)) return fail(res, 400, 'You don’t have that yet.');
+    me.itemSel = Object.assign({}, me.itemSel || {}, { [d.k]: id }); if (d.k === 'ava') me.avaColor = d.c; save(); return send(res, 200, { me: meView(me) });
+  }
   if (p === '/chest/board') {
     syncSpins(me); if (!spinView(me).ready) return fail(res, 400, 'No chests ready right now.');
     const tier = chestTierOf(me); save(); return send(res, 200, { tier });
@@ -864,7 +945,7 @@ async function api(req, res, url) {
     const m = +b.m, tr = String(b.track || ''); if (!MULT_TIERS.includes(m)) return fail(res, 400, 'Unknown multiplier.'); multsView(me);
     if (!me.seenMult.includes(m)) return fail(res, 400, 'Get that multiplier first.');
     const st = mState(me, m), cost = multCost(m, tr, st); if (cost == null) return fail(res, 400, 'That upgrade is already maxed out.');
-    if (coinsOf(me) < cost) return fail(res, 400, 'Not enough gems.');
+    if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottlecaps.');
     me.coinSpent = (me.coinSpent || 0) + cost; if (tr === 'd') st.d++; else if (tr === 'p') st.p++; else { st.ub++; addMult(me, m); }
     save(); return send(res, 200, { me: meView(me) });
   }
@@ -888,7 +969,7 @@ async function api(req, res, url) {
     const plus = !!b.skip, have = hasPremium(me), cost = plus ? (have ? PLUS_PRICE - PREM_PRICE : PLUS_PRICE) : PREM_PRICE;
     if (have && !plus) return fail(res, 400, 'You already have premium.');
     if (plus && me.plusCard) return fail(res, 400, 'You already have Premium+.');
-    if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' gems.');
+    if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' bottlecaps.');
     me.coinSpent = (me.coinSpent || 0) + cost; if (!have) { me.premium = true; me.premG2 = 0; }
     if (plus) { const to = Math.min(75, realLv(me) + 15); me.xpBonus = (me.xpBonus || 0) + Math.max(0, Lv.xpFor(to) - Lv.xpOf(me, gst, gxs)); me.plusCard = 1; }
     passSync(me); save(); return send(res, 200, { me: meView(me) });
@@ -901,13 +982,13 @@ async function api(req, res, url) {
   if (p === '/level/skip') {
     const L = realLv(me); if (L >= 75) return fail(res, 400, 'You are already at the top level.');
     const T = Math.min(75, Math.max(L + 1, Math.floor(+b.to) || L + 1)); let cost = 0; for (let i = L + 1; i <= T; i++) cost += skipCost(i);
-    if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' gems.');
+    if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' bottlecaps.');
     me.coinSpent = (me.coinSpent || 0) + cost; me.xpBonus = (me.xpBonus || 0) + Math.max(0, Lv.xpFor(T) - Lv.xpOf(me, gst, gxs)); passSync(me); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/game/unlock') {
     const ids = b.all ? Object.keys(GAME_LOCK) : [String(b.id || '')]; if (!ids.every(g => GAME_LOCK[g])) return fail(res, 400, 'Unknown game.');
     const need = ids.filter(g => !gamesOwned(me).includes(g)); if (!need.length) return fail(res, 400, 'Already unlocked.');
-    const cost = b.all ? GAME_ALL : GAME_PRICE; if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' gems.');
+    const cost = b.all ? GAME_ALL : GAME_PRICE; if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' bottlecaps.');
     me.coinSpent = (me.coinSpent || 0) + cost; me.games = gamesOwned(me).concat(need); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/store/order') {             // a player pressed checkout on a gem pack: the creator sees it and adds the gems
@@ -922,7 +1003,7 @@ async function api(req, res, url) {
   }
   if (p === '/shop/deal') {
     const ds = dealsOf(), d = ds.find(x => x.slot === Math.floor(+b.slot)); if (!d) return fail(res, 400, 'Unknown card.');
-    if (me.dealDay !== d.key) { me.dealDay = d.key; me.dealGot = []; } if (me.dealGot.includes(d.slot)) return fail(res, 400, 'You already bought that card today.'); if (coinsOf(me) < d.price) return fail(res, 400, 'Not enough gems.');
+    if (me.dealDay !== d.key) { me.dealDay = d.key; me.dealGot = []; } if (me.dealGot.includes(d.slot)) return fail(res, 400, 'You already bought that card today.'); if (coinsOf(me) < d.price) return fail(res, 400, 'Not enough bottlecaps.');
     me.coinSpent = (me.coinSpent || 0) + d.price; me.dealGot.push(d.slot); Lv.syncCards(me, realLv(me));
     me.cardLv = me.cardLv || {}; if (!Array.isArray(me.seenCards)) me.seenCards = []; if (!me.seenCards.includes(d.id)) me.seenCards.push(d.id);
     const had = Lv.lvOfCard(me, d.id); if (d.lvl > had) { Lv.setCardLv(me, d.id, d.lvl); Lv.grantCard(me, d.id, Math.max(1, Lv.usesAtLv(d.id, d.lvl) - (had ? Lv.usesAtLv(d.id, had) : 0))); } else Lv.grantCard(me, d.id, Lv.startUses(d.id));
@@ -937,7 +1018,7 @@ async function api(req, res, url) {
   if (p === '/token/upgrade') {
     tokSync(me); if (!((me.tok || {}).auto > 0)) return fail(res, 400, 'You have no upgrade tokens.');
     const id = String(b.id || ''), def = Lv.defOf(id); if (!def || !(me.seenCards || []).includes(id)) return fail(res, 400, 'Discover that card first.'); if (!Lv.canUp(id)) return fail(res, 400, 'That card can’t be upgraded.');
-    const T = Lv.levelsOf(me, id), pickK = String(b.track || ''), low = pickK ? (Lv.tracksOfId(id).includes(pickK) && T[pickK] < 6 ? pickK : null) : Lv.tracksOfId(id).filter(k => T[k] < 6).sort((x, y) => T[x] - T[y])[0]; if (!low) return fail(res, 400, 'All three tracks are maxed. Use the top-level upgrade with gems.');
+    const T = Lv.levelsOf(me, id), pickK = String(b.track || ''), low = pickK ? (Lv.tracksOfId(id).includes(pickK) && T[pickK] < 6 ? pickK : null) : Lv.tracksOfId(id).filter(k => T[k] < 6).sort((x, y) => T[x] - T[y])[0]; if (!low) return fail(res, 400, 'All three tracks are maxed. Use the top-level upgrade with bottlecaps.');
     me.tok.auto--; Lv.cardT(me, id)[low]++; if (low === 'U') Lv.grantCard(me, id, 1); Lv.syncLv(me, id);
     save(); return send(res, 200, { me: meView(me) });
   }
@@ -982,7 +1063,7 @@ async function api(req, res, url) {
   }
   if (p === '/schest/open') {
     const k = String(b.kind || ''), G = SCHEST[k]; if (!G) return fail(res, 400, 'Unknown chest.'); const n = Math.floor(+b.n || 1); if (!(n >= 1 && n <= 50)) return fail(res, 400, 'Pick 1 to 50 chests.');
-    const cost = Math.round(G.cost * n * (1 - bulkDisc(n))); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough gems.');
+    const cost = Math.round(G.cost * n * (1 - bulkDisc(n))); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottlecaps.');
     me.coinSpent = (me.coinSpent || 0) + cost;
     const out = { tier: k, caps: 0, xp: 0, boost: null, boosts: [], cards: [], cost, n };
     for (let i = 0; i < n; i++) { const r = shopChestOpen(me, k); out.caps += r.caps; out.xp += r.xp; if (r.boost) out.boosts.push(r.boost);
@@ -997,7 +1078,7 @@ async function api(req, res, url) {
   }
   if (p === '/shop/bulk') {
     const n = Math.floor(+b.n); if (!(n >= 1 && n <= 50)) return fail(res, 400, 'Pick 1 to 50 chests.');
-    const cost = bulkCost(n); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough gems.');
+    const cost = bulkCost(n); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottlecaps.');
     me.coinSpent = (me.coinSpent || 0) + cost; me.bonusSpins = (me.bonusSpins || 0) + n; save(); return send(res, 200, { me: meView(me), bought: n, cost });
   }
   if (p === '/card/sell') {
@@ -1009,9 +1090,10 @@ async function api(req, res, url) {
     return send(res, 200, { me: meView(me), gain, sold: n });
   }
   if (p === '/wheel/xp') {            // the gem store XP wheel: every slice is XP; two Double slices (20% together) double every slice and respin
-    const bet = Math.floor(+b.bet / 50) * 50; if (!(bet >= 50) || bet > 20000000) return fail(res, 400, 'Pick 50 to 20,000,000 gems.');
-    if (coinsOf(me) < bet) return fail(res, 400, 'You need ' + bet.toLocaleString('en-US') + ' gems.');
-    const unit = bet * XPW_K; me.coinSpent = (me.coinSpent || 0) + bet;
+    const bet = Math.floor(+b.bet / 50) * 50; if (!(bet >= 50) || bet > XPW_MAX) return fail(res, 400, 'Pick 50 to ' + XPW_MAX.toLocaleString('en-US') + ' bottlecaps.');
+    { const dk = etParts().key; if (me.xpwDay !== dk) { me.xpwDay = dk; me.xpwN = 0; } if ((me.xpwN || 0) >= XPW_DAILY) return fail(res, 400, 'You’ve used your ' + XPW_DAILY + ' XP wheel spins for today. Come back tomorrow.'); }
+    if (coinsOf(me) < bet) return fail(res, 400, 'You need ' + bet.toLocaleString('en-US') + ' bottlecaps.');
+    const unit = bet * XPW_K; me.coinSpent = (me.coinSpent || 0) + bet; me.xpwN = (me.xpwN || 0) + 1;
     const W = XPW_W.slice(), spins = []; let dbl = 0, xp = 0;
     for (let g = 0; g < 8; g++) {
       const tw = W.reduce((a, w, i) => a + (XPW_LAYOUT[i] === 'D' && dbl >= 3 ? 0 : w), 0); let r = Math.random() * tw, idx = 0;
@@ -1025,7 +1107,7 @@ async function api(req, res, url) {
   }
   if (p === '/shop/buy') {
     const it = SHOP.find(x => x.id === String(b.item || '')); if (!it) return fail(res, 400, 'Unknown item.');
-    if (coinsOf(me) < it.cost) return fail(res, 400, 'Not enough gems.');
+    if (coinsOf(me) < it.cost) return fail(res, 400, 'Not enough bottlecaps.');
     me.coinSpent = (me.coinSpent || 0) + it.cost;
     me.tok = me.tok || {}; if (it.id === 'tokwild') me.tok.wild = (me.tok.wild || 0) + 5; else if (it.id === 'tokauto') me.tok.auto = (me.tok.auto || 0) + 1; else addMult(me, +it.id.slice(5));
     save(); return send(res, 200, { me: meView(me), bought: it.id });
@@ -1037,7 +1119,7 @@ async function api(req, res, url) {
     const k = String(b.track || ''), ks = Lv.tracksOfId(id), T = Lv.levelsOf(me, id), lvl = Lv.lvOfCard(me, id); let cost;
     if (k === 'top') { if (!ks.every(x => T[x] >= 6)) return fail(res, 400, 'Max all three tracks first.'); cost = Lv.topCost(id, lvl); if (cost == null) return fail(res, 400, 'That card is already at the top level.'); }
     else { if (!ks.includes(k)) return fail(res, 400, 'Unknown upgrade.'); if (T[k] >= 6) return fail(res, 400, 'That track is maxed.'); cost = Lv.trkCost(id, k, T[k]); }
-    if (coinsOf(me) < cost) return fail(res, 400, 'Not enough gems.');
+    if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottlecaps.');
     me.coinSpent = (me.coinSpent || 0) + cost; me.xpBonus = (me.xpBonus || 0) + Math.round(cost * UPGRADE_XP); me.cardGems = (me.cardGems || 0) + cost; const t = Lv.cardT(me, id);
     if (k === 'top') { t.top = (t.top || 0) + 1; Lv.syncLv(me, id); if (lvl + 1 >= 7) { let c7 = (me.cards || []).find(x => x.id === id); if (!c7) { me.cards = me.cards || []; c7 = { id, lvl: 0, uses: 0, left: 0 }; me.cards.push(c7); } c7.left = c7.uses = 99999; } }
     else { t[k]++; if (k === 'U') Lv.grantCard(me, id, 1); Lv.syncLv(me, id); }
@@ -1047,7 +1129,7 @@ async function api(req, res, url) {
     if (me.god) return fail(res, 400, 'Turn off unlimited cards to do that with your real cards.');                   // get a used-up card back at its current level; higher levels cost more
     const id = String(b.id || ''), def = Lv.defOf(id); if (!def || !(me.seenCards || []).includes(id)) return fail(res, 400, 'Discover that card first.');
     const own = (me.cards || []).find(c => c.id === id); if (own && own.left > 0) return fail(res, 400, 'You still have uses left.');
-    const cost = Lv.buyCost(id, Lv.lvOfCard(me, id)); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough gems.');
+    const cost = Lv.buyCost(id, Lv.lvOfCard(me, id)); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottlecaps.');
     me.coinSpent = (me.coinSpent || 0) + cost; me.xpBonus = (me.xpBonus || 0) + Math.round(cost * UPGRADE_XP); me.cardGems = (me.cardGems || 0) + cost; Lv.grantCard(me, id, Lv.startUses(id)); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/card/scrap') {
@@ -1095,7 +1177,7 @@ async function api(req, res, url) {
   }
   if (p === '/leaderboard') {              // top 10 by total XP, plus the asker's own row and true rank
     const all = Object.values(DB.users).map(x => ({ x, xp: Lv.xpOf(x, gst, gxs) })).sort((a, b) => (b.xp - a.xp) || ((a.x.created || 0) - (b.x.created || 0)));
-    const row = (r, i) => ({ rank: i + 1, username: r.x.username, xp: r.xp, lv: shownLv(r.x), avaColor: r.x.avaColor || null, cb: cosShown(r.x, 'b'), cl: cosShown(r.x, 'l'), pv: r.x.photo ? (r.x.photoV || 1) : 0 });
+    const row = (r, i) => ({ rank: i + 1, username: r.x.username, xp: r.xp, lv: shownLv(r.x), avaColor: r.x.avaColor || null, nc: itemSel(r.x).name, cb: cosShown(r.x, 'b'), cl: cosShown(r.x, 'l'), pv: r.x.photo ? (r.x.photoV || 1) : 0 });
     const mi = all.findIndex(r => r.x === me);
     return send(res, 200, { top: all.slice(0, 10).map(row), me: mi >= 0 ? row(all[mi], mi) : null, total: all.length });
   }
@@ -1376,6 +1458,11 @@ async function api(req, res, url) {
     const tk = +b.token || 0; r.tokenOn = r.tokenOn || {};
     if (tk) { if (!tokenAts.some(at => lvMult(at) === tk && realLv(me) >= at && hasPremium(me))) return fail(res, 400, 'Tokens are part of the premium pass.'); r.tokenOn[me.username] = tk; } else delete r.tokenOn[me.username]; touch(r); save(); return send(res, 200, { room: roomView(r, me.username) });
   }
+  if (p === '/room/emote') {
+    const id = String(b.id || ''); if (!emoteOwned(me, id)) return fail(res, 400, 'You don’t have that emote yet.');
+    const now = Date.now(); if (now - (me.emoAt || 0) < 2500) return fail(res, 429, 'Easy, one emote at a time.'); me.emoAt = now;
+    r.emo = (r.emo || []).slice(-7); r.emo.push({ seq: ((r.emo[r.emo.length - 1] || {}).seq || 0) + 1, from: me.username, id, ts: now }); touch(r); return send(res, 200, { ok: true });
+  }
   if (p === '/room/opts') {
     if (!host() || r.game) return fail(res, 403, 'Only the host can change rules before the game starts.');
     if (r.kind === 'deathbox') { if (typeof b.reshuffle === 'boolean') r.opts.reshuffle = b.reshuffle; if (typeof b.hints === 'boolean') r.opts.hints = b.hints; }
@@ -1588,7 +1675,7 @@ const server = http.createServer(async (req, res) => {
 setInterval(() => { if (seasonNow() > 1) Object.values(DB.users).forEach(seasonRoll); }, 60e3);
 setInterval(() => { const cut = Date.now() - 12 * 3600e3; Object.values(DB.rooms).forEach(r => { if ((r.touched || 0) < cut) deleteRoom(r.code); }); }, 600000).unref();
 load().then(() => {
-  try { Object.values(DB.users).forEach(u => { rankGemReset(u); upgradeXpBackfill(u); henryTokens1(u); henryMaxCards1(u); henryPlus1(u); }); save(); } catch (e) { console.error('reset failed:', e.message); }
+  try { Object.values(DB.users).forEach(u => { rankGemReset(u); henryPlus1(u); bottleReset1(u); }); save(); } catch (e) { console.error('reset failed:', e.message); }
   if (!DB.flags) DB.flags = {};
   Object.values(DB.users).forEach(u => { u.private = false; });                 // every profile is public now
   if (!DB.flags.purgedDb) {                                   // one-time clean-up of the @db… accounts
