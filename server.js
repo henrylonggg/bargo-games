@@ -203,7 +203,7 @@ function useSpin(u) {
 const baseXp = u => Lv.xpOf(u, gst, gxs) - (u.xpBonus || 0);
 const playCoins = u => Math.floor(Math.max(0, baseXp(u)) / 10);                  // playing earns coins automatically: 1 per 10 XP of play
 
-/* ---- Items: avatar colors, app backgrounds, bottlecap colors. Unlocked three ways: free, a battle pass level (free or Premium track), or bought with bottlecaps ---- */
+/* ---- Items: avatar colors, app backgrounds, tab colors. Unlocked three ways: free, a battle pass level (free or Premium track), or bought with tabs ---- */
 const ITEMS0 = [
   { id: 'a_royal', k: 'ava', n: 'Royal', c: '#3d7bff', free: 1 }, { id: 'a_sky', k: 'ava', n: 'Sky', c: '#38bdf8', free: 1 }, { id: 'a_slate', k: 'ava', n: 'Slate', c: '#94a3b8', free: 1 }, { id: 'a_snow', k: 'ava', n: 'Snow', c: '#f5f5f4', free: 1 },
   { id: 'a_teal', k: 'ava', n: 'Teal', c: '#22d3ee', pass: [3, 'free'] }, { id: 'a_indigo', k: 'ava', n: 'Indigo', c: '#6366f1', pass: [6, 'free'] }, { id: 'a_violet', k: 'ava', n: 'Violet', c: '#a855f7', pass: [9, 'prem'] },
@@ -238,7 +238,7 @@ const ITEMS0 = [
   { id: 'c_red', k: 'cap', n: 'Red cap', c: '#ff4d68', price: 1500 }, { id: 'c_green', k: 'cap', n: 'Green cap', c: '#2bf09a', price: 1500 }, { id: 'c_purple', k: 'cap', n: 'Purple cap', c: '#a855f7', pass: [40, 'prem'] },
   { id: 'c_rainbow', k: 'cap', n: 'Rainbow cap', c: '#ff8ad8', price: 8000 }
 ];
-const THEMES = [{"id": "th_midnight", "n": "Midnight", "r": "common", "c": "#02040f", "g": "#4a63ff", "a": "#7b8cff", "b": "#2f3fb8", "cap": ["#dfe4ff", "#7b8cff", "#2f3fb8"], "hue": 232, "fx": "stars", "pass_": null, "free": true}, {"id": "th_slate", "n": "Storm", "r": "common", "c": "#0a0f1a", "g": "#64748b", "a": "#9fb0c8", "b": "#52627a", "cap": ["#eef2f7", "#9fb0c8", "#52627a"], "hue": 212, "fx": "rain", "pass_": [15, "free"], "free": false}, {"id": "th_lagoon", "n": "Lagoon", "r": "common", "c": "#021a1a", "g": "#14b8a6", "a": "#2dd4bf", "b": "#0f766e", "cap": ["#d2fff6", "#2dd4bf", "#0f766e"], "hue": 174, "fx": "bubbles", "pass_": null, "free": false}, {"id": "th_clay", "n": "Clay", "r": "common", "c": "#140a06", "g": "#fb7d5b", "a": "#ff9a7a", "b": "#b5482a", "cap": ["#ffe0d4", "#ff9a7a", "#8e3216"], "hue": 14, "fx": "dust", "pass_": [25, "free"], "free": false}, {"id": "th_moss", "n": "Moss", "r": "common", "c": "#060e05", "g": "#84cc16", "a": "#a3e635", "b": "#4d7c0f", "cap": ["#efffc4", "#a3e635", "#3f6212"], "hue": 86, "fx": "curtain", "pass_": null, "free": false}, {"id": "th_ocean", "n": "Deep Ocean", "r": "rare", "c": "#03121f", "g": "#0fa3c9", "a": "#38c6ee", "b": "#0a6e94", "cap": ["#d6f6ff", "#38c6ee", "#0a6e94"], "hue": 195, "fx": "waves", "pass_": [45, "free"], "free": false}, {"id": "th_plum", "n": "Plum", "r": "rare", "c": "#14061a", "g": "#d946ef", "a": "#e879f9", "b": "#86198f", "cap": ["#fbd9ff", "#e879f9", "#86198f"], "hue": 292, "fx": "sparks", "pass_": null, "free": false}, {"id": "th_ember", "n": "Ember", "r": "rare", "c": "#140a04", "g": "#f97316", "a": "#fb923c", "b": "#b45309", "cap": ["#ffe4c7", "#fb923c", "#92400e"], "hue": 27, "fx": "embers", "pass_": null, "free": false}, {"id": "th_arctic", "n": "Arctic", "r": "rare", "c": "#04141f", "g": "#7dd3fc", "a": "#a5e4ff", "b": "#2f86b8", "cap": ["#effaff", "#a5e4ff", "#2f86b8"], "hue": 200, "fx": "snow", "pass_": null, "free": false}, {"id": "th_blood", "n": "Blood Moon", "r": "rare", "c": "#120206", "g": "#e11d48", "a": "#fb4d6d", "b": "#9f1239", "cap": ["#ffd0da", "#fb4d6d", "#7f0f2c"], "hue": 348, "fx": "lava", "pass_": null, "free": false}, {"id": "th_jade", "n": "Jade", "r": "epic", "c": "#031410", "g": "#34d399", "a": "#4ee8b0", "b": "#0f8a63", "cap": ["#d4fff0", "#4ee8b0", "#0b6a4c"], "hue": 160, "fx": "curtain", "pass_": [75, "prem"], "free": false}, {"id": "th_nebula", "n": "Nebula", "r": "epic", "c": "#0d0620", "g": "#a855f7", "a": "#c084fc", "b": "#6b21a8", "cap": ["#f0dcff", "#c084fc", "#581c87"], "hue": 272, "fx": "stars", "pass_": [120, "prem"], "free": false}, {"id": "th_goldrush", "n": "Gold Rush", "r": "epic", "c": "#120d02", "g": "#ffc861", "a": "#ffd987", "b": "#b47a14", "cap": ["#fff3c4", "#ffd987", "#8a5a08"], "hue": 44, "fx": "dust", "pass_": [150, "prem"], "free": false}, {"id": "th_toxic", "n": "Toxic", "r": "epic", "c": "#07100a", "g": "#b6ff2e", "a": "#c6ff5c", "b": "#5a9a00", "cap": ["#f2ffc9", "#c6ff5c", "#3f6b00"], "hue": 78, "fx": "bubbles", "pass_": null, "free": false}, {"id": "th_rose", "n": "Rosewood", "r": "epic", "c": "#160610", "g": "#ff5ca8", "a": "#ff86be", "b": "#a01d5a", "cap": ["#ffd9ec", "#ff86be", "#80123f"], "hue": 330, "fx": "sparks", "pass_": null, "free": false}, {"id": "th_inferno", "n": "Inferno", "r": "legendary", "c": "#0b0302", "g": "#ff4d1a", "a": "#ff7a33", "b": "#b3200c", "cap": ["#ffe2a8", "#ff7a1f", "#8a1a00"], "hue": 20, "fx": "embers", "pass_": [300, "prem"], "free": false}, {"id": "th_glacier", "n": "Glacier", "r": "legendary", "c": "#02101c", "g": "#58c8ff", "a": "#7fe0ff", "b": "#1f6fd0", "cap": ["#eafcff", "#7fe0ff", "#1f6fd0"], "hue": 200, "fx": "snow", "pass_": null, "free": false}, {"id": "th_emerald", "n": "Emerald Dynasty", "r": "legendary", "c": "#021209", "g": "#2bf09a", "a": "#39f0a0", "b": "#0a7a45", "cap": ["#d6ffe9", "#2bf09a", "#0a7a45"], "hue": 150, "fx": "curtain", "pass_": [500, "prem"], "free": false}, {"id": "th_royal", "n": "Royal Gold", "r": "legendary", "c": "#0c0802", "g": "#ffc861", "a": "#ffd987", "b": "#b87410", "cap": ["#fff3c4", "#ffc861", "#a8660f"], "hue": 42, "fx": "dust", "pass_": null, "free": false}, {"id": "th_neon", "n": "Neon Nights", "r": "legendary", "c": "#0a0220", "g": "#ff3df0", "a": "#ff5cf0", "b": "#6a1bd6", "cap": ["#ffd6fb", "#ff3df0", "#5b1aa8"], "hue": 300, "fx": "grid", "pass_": [700, "prem"], "free": false}, {"id": "th_space", "n": "Deep Space", "r": "legendary", "c": "#02030d", "g": "#6aa8ff", "a": "#9cc4ff", "b": "#3b5fd6", "cap": ["#e8f1ff", "#9cc4ff", "#2a45a8"], "hue": 222, "fx": "stars", "pass_": [600, "prem"], "free": false}, {"id": "th_phoenix", "n": "Phoenix", "r": "champion", "c": "#1a0400", "g": "#ff5a1f", "a": "#ffa23a", "b": "#d41f0a", "cap": ["#fff3b0", "#ffb02e", "#c2200a"], "hue": 22, "fx": "phoenix", "pass_": null, "free": false}, {"id": "th_zero", "n": "Absolute Zero", "r": "champion", "c": "#020b1c", "g": "#5ee7ff", "a": "#9af0ff", "b": "#2a7fe8", "cap": ["#f0fdff", "#7fe7ff", "#2a7fe8"], "hue": 192, "fx": "zero", "pass_": null, "free": false}, {"id": "th_thunder", "n": "Thunderlord", "r": "champion", "c": "#0a0420", "g": "#8b5cff", "a": "#b79cff", "b": "#5b21d6", "cap": ["#f3ecff", "#a78bfa", "#5b21d6"], "hue": 262, "fx": "thunder", "pass_": null, "free": false}].map(t => ({ ...t, pass: t.pass_ }));      // every background is a full-app theme; each one also comes as a bundle with a matching avatar color, name color and bottlecap
+const THEMES = [{"id": "th_midnight", "n": "Midnight", "r": "common", "c": "#02040f", "g": "#4a63ff", "a": "#7b8cff", "b": "#2f3fb8", "cap": ["#dfe4ff", "#7b8cff", "#2f3fb8"], "hue": 232, "fx": "stars", "pass_": null, "free": true}, {"id": "th_slate", "n": "Storm", "r": "common", "c": "#0a0f1a", "g": "#64748b", "a": "#9fb0c8", "b": "#52627a", "cap": ["#eef2f7", "#9fb0c8", "#52627a"], "hue": 212, "fx": "rain", "pass_": [15, "free"], "free": false}, {"id": "th_lagoon", "n": "Lagoon", "r": "common", "c": "#021a1a", "g": "#14b8a6", "a": "#2dd4bf", "b": "#0f766e", "cap": ["#d2fff6", "#2dd4bf", "#0f766e"], "hue": 174, "fx": "bubbles", "pass_": null, "free": false}, {"id": "th_clay", "n": "Clay", "r": "common", "c": "#140a06", "g": "#fb7d5b", "a": "#ff9a7a", "b": "#b5482a", "cap": ["#ffe0d4", "#ff9a7a", "#8e3216"], "hue": 14, "fx": "dust", "pass_": [25, "free"], "free": false}, {"id": "th_moss", "n": "Moss", "r": "common", "c": "#060e05", "g": "#84cc16", "a": "#a3e635", "b": "#4d7c0f", "cap": ["#efffc4", "#a3e635", "#3f6212"], "hue": 86, "fx": "curtain", "pass_": null, "free": false}, {"id": "th_ocean", "n": "Deep Ocean", "r": "rare", "c": "#03121f", "g": "#0fa3c9", "a": "#38c6ee", "b": "#0a6e94", "cap": ["#d6f6ff", "#38c6ee", "#0a6e94"], "hue": 195, "fx": "waves", "pass_": [45, "free"], "free": false}, {"id": "th_plum", "n": "Plum", "r": "rare", "c": "#14061a", "g": "#d946ef", "a": "#e879f9", "b": "#86198f", "cap": ["#fbd9ff", "#e879f9", "#86198f"], "hue": 292, "fx": "sparks", "pass_": null, "free": false}, {"id": "th_ember", "n": "Ember", "r": "rare", "c": "#140a04", "g": "#f97316", "a": "#fb923c", "b": "#b45309", "cap": ["#ffe4c7", "#fb923c", "#92400e"], "hue": 27, "fx": "embers", "pass_": null, "free": false}, {"id": "th_arctic", "n": "Arctic", "r": "rare", "c": "#04141f", "g": "#7dd3fc", "a": "#a5e4ff", "b": "#2f86b8", "cap": ["#effaff", "#a5e4ff", "#2f86b8"], "hue": 200, "fx": "snow", "pass_": null, "free": false}, {"id": "th_blood", "n": "Blood Moon", "r": "rare", "c": "#120206", "g": "#e11d48", "a": "#fb4d6d", "b": "#9f1239", "cap": ["#ffd0da", "#fb4d6d", "#7f0f2c"], "hue": 348, "fx": "lava", "pass_": null, "free": false}, {"id": "th_jade", "n": "Jade", "r": "epic", "c": "#031410", "g": "#34d399", "a": "#4ee8b0", "b": "#0f8a63", "cap": ["#d4fff0", "#4ee8b0", "#0b6a4c"], "hue": 160, "fx": "curtain", "pass_": [75, "prem"], "free": false}, {"id": "th_nebula", "n": "Nebula", "r": "epic", "c": "#0d0620", "g": "#a855f7", "a": "#c084fc", "b": "#6b21a8", "cap": ["#f0dcff", "#c084fc", "#581c87"], "hue": 272, "fx": "stars", "pass_": [120, "prem"], "free": false}, {"id": "th_goldrush", "n": "Gold Rush", "r": "epic", "c": "#120d02", "g": "#ffc861", "a": "#ffd987", "b": "#b47a14", "cap": ["#fff3c4", "#ffd987", "#8a5a08"], "hue": 44, "fx": "dust", "pass_": [150, "prem"], "free": false}, {"id": "th_toxic", "n": "Toxic", "r": "epic", "c": "#07100a", "g": "#b6ff2e", "a": "#c6ff5c", "b": "#5a9a00", "cap": ["#f2ffc9", "#c6ff5c", "#3f6b00"], "hue": 78, "fx": "bubbles", "pass_": null, "free": false}, {"id": "th_rose", "n": "Rosewood", "r": "epic", "c": "#160610", "g": "#ff5ca8", "a": "#ff86be", "b": "#a01d5a", "cap": ["#ffd9ec", "#ff86be", "#80123f"], "hue": 330, "fx": "sparks", "pass_": null, "free": false}, {"id": "th_inferno", "n": "Inferno", "r": "legendary", "c": "#0b0302", "g": "#ff4d1a", "a": "#ff7a33", "b": "#b3200c", "cap": ["#ffe2a8", "#ff7a1f", "#8a1a00"], "hue": 20, "fx": "embers", "pass_": [300, "prem"], "free": false}, {"id": "th_glacier", "n": "Glacier", "r": "legendary", "c": "#02101c", "g": "#58c8ff", "a": "#7fe0ff", "b": "#1f6fd0", "cap": ["#eafcff", "#7fe0ff", "#1f6fd0"], "hue": 200, "fx": "snow", "pass_": null, "free": false}, {"id": "th_emerald", "n": "Emerald Dynasty", "r": "legendary", "c": "#021209", "g": "#2bf09a", "a": "#39f0a0", "b": "#0a7a45", "cap": ["#d6ffe9", "#2bf09a", "#0a7a45"], "hue": 150, "fx": "curtain", "pass_": [500, "prem"], "free": false}, {"id": "th_royal", "n": "Royal Gold", "r": "legendary", "c": "#0c0802", "g": "#ffc861", "a": "#ffd987", "b": "#b87410", "cap": ["#fff3c4", "#ffc861", "#a8660f"], "hue": 42, "fx": "dust", "pass_": null, "free": false}, {"id": "th_neon", "n": "Neon Nights", "r": "legendary", "c": "#0a0220", "g": "#ff3df0", "a": "#ff5cf0", "b": "#6a1bd6", "cap": ["#ffd6fb", "#ff3df0", "#5b1aa8"], "hue": 300, "fx": "grid", "pass_": [700, "prem"], "free": false}, {"id": "th_space", "n": "Deep Space", "r": "legendary", "c": "#02030d", "g": "#6aa8ff", "a": "#9cc4ff", "b": "#3b5fd6", "cap": ["#e8f1ff", "#9cc4ff", "#2a45a8"], "hue": 222, "fx": "stars", "pass_": [600, "prem"], "free": false}, {"id": "th_phoenix", "n": "Phoenix", "r": "champion", "c": "#1a0400", "g": "#ff5a1f", "a": "#ffa23a", "b": "#d41f0a", "cap": ["#fff3b0", "#ffb02e", "#c2200a"], "hue": 22, "fx": "phoenix", "pass_": null, "free": false}, {"id": "th_zero", "n": "Absolute Zero", "r": "champion", "c": "#020b1c", "g": "#5ee7ff", "a": "#9af0ff", "b": "#2a7fe8", "cap": ["#f0fdff", "#7fe7ff", "#2a7fe8"], "hue": 192, "fx": "zero", "pass_": null, "free": false}, {"id": "th_thunder", "n": "Thunderlord", "r": "champion", "c": "#0a0420", "g": "#8b5cff", "a": "#b79cff", "b": "#5b21d6", "cap": ["#f3ecff", "#a78bfa", "#5b21d6"], "hue": 262, "fx": "thunder", "pass_": null, "free": false}].map(t => ({ ...t, pass: t.pass_ }));      // every background is a full-app theme; each one also comes as a bundle with a matching avatar color, name color and tab
 const ITEMS = ITEMS0.filter(d => d.k !== 'bg' || d.id === 'b_navy').concat(...THEMES.map(t => [
   { id: t.id, k: 'bg', n: t.n, c: t.c, g: t.g, fx: 1, th: { a: t.a, b: t.b, cap: t.cap, hue: t.hue, fx: t.fx, ...(t.r === 'champion' ? { art: t.id.slice(3) } : {}) }, rr: t.r, ...(t.free ? { free: 1 } : {}), ...(t.pass ? { pass: t.pass } : {}) },
   { id: 'tha_' + t.id.slice(3), k: 'ava', n: t.n, c: t.a, rr: t.r, bundle: t.id },
@@ -304,7 +304,7 @@ const PACKS = [{ id: 'p1', price: '0.99', gems: 1000, bonus: 200 }, { id: 'p2', 
 const GAME_LOCK = { tower: 30, kings: 45 }, GAME_PRICE = 4000, GAME_ALL = 7500;      // games locked behind the pass: free at this premium level, or pay gems
 const GATE_START = +process.env.GATE_START_MS || Date.UTC(2027, 0, 4, 5);        // the pass locks start Monday Jan 4 2027 (US Eastern midnight); until then every game is open
 const gamesOwned = u => (Date.now() < GATE_START || isCreator(u)) ? Object.keys(GAME_LOCK) : (Array.isArray(u.games) ? u.games : []).filter(x => GAME_LOCK[x]);
-const PREM_PRICE = 11000, PLUS_PRICE = 20000, skipCost = i => i <= 20 ? 450 : i <= 40 ? 800 : i <= 75 ? 1200 : 1500;      // bottlecaps to skip INTO level i
+const PREM_PRICE = 11000, PLUS_PRICE = 20000, skipCost = i => i <= 20 ? 450 : i <= 40 ? 800 : i <= 75 ? 1200 : 1500;      // tabs to skip INTO level i
 const premChestAt = L => (L % 5 || L > 75) ? null : L === 75 ? 'champion' : (L === 25 || L === 50) ? 'legendary' : ((L / 5) % 2 ? 'rare' : 'epic');      // premium: a chest every 5 levels, rare and epic taking turns
 const freeChestAt = L => L === 50 ? 'rare' : L === 75 ? 'epic' : null;                                          // free track: a chest every 10 levels (random tier) with these two set
 const hasPremium = u => !!u.premium;
@@ -317,7 +317,7 @@ function refundJoe(u) {                  // one-time: gives joe back what he pai
   if (Array.isArray(u.cards)) u.cards = u.cards.filter(c => c.id !== 'asshole');
 }
 /* ---- objectives: 10 progression stages, 3 daily tasks, and Season 1 (6 games x 4). None of them involve drinking ---- */
-const XPW_MAX = 1500, XPW_DAILY = 3;         // one spin costs at most 1,500 bottlecaps, three spins a day
+const XPW_MAX = 1500, XPW_DAILY = 3;         // one spin costs at most 1,500 tabs, three spins a day
 const XPW_K = 0.133 / 3;   // top slice (3:1) pays 0.133 XP per gem (38% of the old 0.35); every other slice scales from it
 const XPW_LAYOUT = [{ t: 'xp', m: .5, w: 18 }, { t: 'xp', m: 2, w: 6 }, { t: 'rare', w: 10 }, { t: 'xp', m: .75, w: 16 }, { t: 'xp', m: 4, w: 4 }, { t: 'pass', w: 2 }, { t: 'xp', m: 1, w: 14 }, { t: 'xp', m: 3, w: 5 }, { t: 'epic', w: 5 }, { t: 'xp', m: 1.25, w: 10 }, { t: 'xp', m: 6, w: 2 }, { t: 'xp', m: 1.5, w: 8 }];   // 12 equal slices; odds: Premium pass 2%, rare chest 10%, epic chest 5%, XP slices share the other 83%
 const XPW_PASS_DUP_XP = 250;                                   // someone who already owns the pass gets this instead
@@ -494,11 +494,11 @@ function chestRoll(u, T) {
   return { tier: T.id, caps, xp, boost };
 }
 const SCHEST = {      // pick your tier: each always holds gems, XP and at least one card (champion at least two); prices climb with rarity
-  rare: { cost: 250, name: 'Rare Chest', desc: 'Bottlecaps and XP', min: 0 },
-  epic: { cost: 500, name: 'Epic Chest', desc: 'More bottlecaps and XP, and boosters', min: 0 },
-  legendary: { cost: 1000, name: 'Legendary Chest', desc: 'Big bottlecap and XP rewards', min: 0 },
-  champion: { cost: 2500, name: 'Champion Chest', desc: 'The best regular chest: huge bottlecaps and XP', min: 0 },
-  mega: { cost: 12500, name: 'Mega Champion Chest', desc: '5x the Champion Chest: giant bottlecap and XP rewards', min: 0 }
+  rare: { cost: 250, name: 'Rare Chest', desc: 'Tabs and XP', min: 0 },
+  epic: { cost: 500, name: 'Epic Chest', desc: 'More tabs and XP, and boosters', min: 0 },
+  legendary: { cost: 1000, name: 'Legendary Chest', desc: 'Big tab and XP rewards', min: 0 },
+  champion: { cost: 2500, name: 'Champion Chest', desc: 'The best regular chest: huge tabs and XP', min: 0 },
+  mega: { cost: 12500, name: 'Mega Champion Chest', desc: '5x the Champion Chest: giant tab and XP rewards', min: 0 }
 };
 function shopChestOpen(u, kind) { syncBoost(u); return chestRoll(u, CHEST_TIERS.find(t => t.id === kind)); }
 const CARD_COOLDOWN = 4 * 3600e3, CARD_GAME_MAX = 2, BEER_SEC = 60;      // the same card once per 4 hours; two cards per player per game; 60 seconds of drinking = 1 beer
@@ -858,7 +858,7 @@ async function api(req, res, url) {
 
   if (p === '/mystery/open') {
     const T = { basic: { price: 1500, w: { common: 50, rare: 33, epic: 14, legendary: 3 } }, rare: { price: 4500, w: { rare: 50, epic: 40, legendary: 10 } }, legend: { price: 14000, w: { epic: 34, legendary: 63, champion: 3 } } }[String(b.tier || '')];
-    if (!T) return fail(res, 400, 'Unknown box.'); if (coinsOf(me) < T.price) return fail(res, 400, 'You need ' + T.price.toLocaleString('en-US') + ' bottlecaps.');
+    if (!T) return fail(res, 400, 'Unknown box.'); if (coinsOf(me) < T.price) return fail(res, 400, 'You need ' + T.price.toLocaleString('en-US') + ' tabs.');
     const pool = ITEMS.filter(d => !d.free && !itemOwned(me, d.id)).map(d => ({ kind: 'item', id: d.id, r: d.r })).concat(EMOTES.filter(e => !e.free && !emoteOwned(me, e.id)).map(e => ({ kind: 'emote', id: e.id, r: e.r })));
     if (!pool.length) return fail(res, 400, 'You already own everything.');
     const order = ['common', 'rare', 'epic', 'legendary', 'champion']; let r = wpick(T.w), pick = null;
@@ -871,12 +871,12 @@ async function api(req, res, url) {
   if (p === '/item/buy') {
     const id = String(b.id || ''), d = ITEM_DEF[id]; if (!d) return fail(res, 400, 'Unknown item.'); if (itemOwned(me, id)) return fail(res, 400, 'You already have that.');
     if (!d.price) return fail(res, 400, 'Not for sale.');
-    if (coinsOf(me) < d.price) return fail(res, 400, 'Not enough bottlecaps.');
+    if (coinsOf(me) < d.price) return fail(res, 400, 'Not enough tabs.');
     me.coinSpent = (me.coinSpent || 0) + d.price; me.itemsBought = (me.itemsBought || []).concat([id]); save(); return send(res, 200, { me: meView(me), bought: id });
   }
-  if (p === '/daily/buy') {            // today's three bundles: theme + avatar color + name color + bottlecap, 250 bottlecaps each
+  if (p === '/daily/buy') {            // today's three bundles: theme + avatar color + name color + tab, 250 tabs each
     const id = String(b.id || ''), V = shopDaily(me), row = V.bundles.find(x => x.id === id); if (!row) return fail(res, 400, 'That isn’t in today’s shop.');
-    if (row.own) return fail(res, 400, 'You already have that bundle.'); if (coinsOf(me) < row.price) return fail(res, 400, 'You need ' + row.price.toLocaleString('en-US') + ' bottlecaps.');
+    if (row.own) return fail(res, 400, 'You already have that bundle.'); if (coinsOf(me) < row.price) return fail(res, 400, 'You need ' + row.price.toLocaleString('en-US') + ' tabs.');
     me.coinSpent = (me.coinSpent || 0) + row.price; me.itemsBought = Array.isArray(me.itemsBought) ? me.itemsBought : [];
     row.items.forEach(x => { if (!itemOwned(me, x) && !me.itemsBought.includes(x)) me.itemsBought.push(x); });
     passSync(me); save(); return send(res, 200, { me: meView(me), bought: id, items: row.items });
@@ -888,7 +888,7 @@ async function api(req, res, url) {
   }
   if (p === '/emote/buy') {
     const id = String(b.id || ''), d = EMOTE_DEF[id]; if (!d) return fail(res, 400, 'Unknown emote.'); if (emoteOwned(me, id)) return fail(res, 400, 'You already have that.');
-    if (coinsOf(me) < d.price) return fail(res, 400, 'Not enough bottlecaps.'); me.coinSpent = (me.coinSpent || 0) + d.price; me.emotesBought = (me.emotesBought || []).concat([id]); save(); return send(res, 200, { me: meView(me), bought: id });
+    if (coinsOf(me) < d.price) return fail(res, 400, 'Not enough tabs.'); me.coinSpent = (me.coinSpent || 0) + d.price; me.emotesBought = (me.emotesBought || []).concat([id]); save(); return send(res, 200, { me: meView(me), bought: id });
   }
   if (p === '/item/select') {
     const id = String(b.id || ''), d = ITEM_DEF[id]; if (!d || !itemOwned(me, id)) return fail(res, 400, 'You don’t have that yet.');
@@ -903,7 +903,7 @@ async function api(req, res, url) {
     const m = +b.m, tr = String(b.track || ''); if (!MULT_TIERS.includes(m)) return fail(res, 400, 'Unknown multiplier.'); multsView(me);
     if (!me.seenMult.includes(m)) return fail(res, 400, 'Get that multiplier first.');
     const st = mState(me, m), cost = multCost(m, tr, st); if (cost == null) return fail(res, 400, 'That upgrade is already maxed out.');
-    if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottlecaps.');
+    if (coinsOf(me) < cost) return fail(res, 400, 'Not enough tabs.');
     me.coinSpent = (me.coinSpent || 0) + cost; if (tr === 'd') st.d++; else if (tr === 'p') st.p++; else { st.ub++; addMult(me, m); }
     save(); return send(res, 200, { me: meView(me) });
   }
@@ -927,7 +927,7 @@ async function api(req, res, url) {
     const plus = !!b.skip, have = hasPremium(me), cost = plus ? (have ? PLUS_PRICE - PREM_PRICE : PLUS_PRICE) : PREM_PRICE;
     if (have && !plus) return fail(res, 400, 'You already have premium.');
     if (plus && me.plusCard) return fail(res, 400, 'You already have Premium+.');
-    if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' bottlecaps.');
+    if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' tabs.');
     me.coinSpent = (me.coinSpent || 0) + cost; if (!have) { me.premium = true; me.premG2 = 0; }
     if (plus) { const to = Math.min(75, realLv(me) + 15); me.xpBonus = (me.xpBonus || 0) + Math.max(0, Lv.xpFor(to) - Lv.xpOf(me, gst, gxs)); me.plusCard = 1; }
     passSync(me); save(); return send(res, 200, { me: meView(me) });
@@ -935,13 +935,13 @@ async function api(req, res, url) {
   if (p === '/level/skip') {
     const L = realLv(me); if (L >= 750) return fail(res, 400, 'You are already at the top of the pass.');
     const T = Math.min(750, Math.max(L + 1, Math.floor(+b.to) || L + 1)); let cost = 0; for (let i = L + 1; i <= T; i++) cost += skipCost(i);
-    if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' bottlecaps.');
+    if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' tabs.');
     me.coinSpent = (me.coinSpent || 0) + cost; me.xpBonus = (me.xpBonus || 0) + Math.max(0, Lv.xpFor(T) - Lv.xpOf(me, gst, gxs)); passSync(me); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/game/unlock') {
     const ids = b.all ? Object.keys(GAME_LOCK) : [String(b.id || '')]; if (!ids.every(g => GAME_LOCK[g])) return fail(res, 400, 'Unknown game.');
     const need = ids.filter(g => !gamesOwned(me).includes(g)); if (!need.length) return fail(res, 400, 'Already unlocked.');
-    const cost = b.all ? GAME_ALL : GAME_PRICE; if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' bottlecaps.');
+    const cost = b.all ? GAME_ALL : GAME_PRICE; if (coinsOf(me) < cost) return fail(res, 400, 'You need ' + cost.toLocaleString('en-US') + ' tabs.');
     me.coinSpent = (me.coinSpent || 0) + cost; me.games = gamesOwned(me).concat(need); save(); return send(res, 200, { me: meView(me) });
   }
   if (p === '/store/order') {             // a player pressed checkout on a gem pack: the creator sees it and adds the gems
@@ -985,7 +985,7 @@ async function api(req, res, url) {
   }
   if (p === '/schest/open') {
     const k = String(b.kind || ''), G = SCHEST[k]; if (!G) return fail(res, 400, 'Unknown chest.'); const n = Math.floor(+b.n || 1); if (!(n >= 1 && n <= 50)) return fail(res, 400, 'Pick 1 to 50 chests.');
-    const cost = Math.round(G.cost * n * (1 - bulkDisc(n))); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottlecaps.');
+    const cost = Math.round(G.cost * n * (1 - bulkDisc(n))); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough tabs.');
     me.coinSpent = (me.coinSpent || 0) + cost;
     const out = { tier: k, caps: 0, xp: 0, boost: null, boosts: [], cost, n };
     for (let i = 0; i < n; i++) { const r = shopChestOpen(me, k); out.caps += r.caps; out.xp += r.xp; if (r.boost) out.boosts.push(r.boost);
@@ -1000,13 +1000,13 @@ async function api(req, res, url) {
   }
   if (p === '/shop/bulk') {
     const n = Math.floor(+b.n); if (!(n >= 1 && n <= 50)) return fail(res, 400, 'Pick 1 to 50 chests.');
-    const cost = bulkCost(n); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough bottlecaps.');
+    const cost = bulkCost(n); if (coinsOf(me) < cost) return fail(res, 400, 'Not enough tabs.');
     me.coinSpent = (me.coinSpent || 0) + cost; me.bonusSpins = (me.bonusSpins || 0) + n; save(); return send(res, 200, { me: meView(me), bought: n, cost });
   }
   if (p === '/wheel/xp') {            // the gem store XP wheel: every slice is XP; two Double slices (20% together) double every slice and respin
-    const bet = Math.floor(+b.bet / 50) * 50; if (!(bet >= 50) || bet > XPW_MAX) return fail(res, 400, 'Pick 50 to ' + XPW_MAX.toLocaleString('en-US') + ' bottlecaps.');
+    const bet = Math.floor(+b.bet / 50) * 50; if (!(bet >= 50) || bet > XPW_MAX) return fail(res, 400, 'Pick 50 to ' + XPW_MAX.toLocaleString('en-US') + ' tabs.');
     { const dk = etParts().key; if (me.xpwDay !== dk) { me.xpwDay = dk; me.xpwN = 0; } if ((me.xpwN || 0) >= XPW_DAILY) return fail(res, 400, 'You’ve used your ' + XPW_DAILY + ' XP wheel spins for today. Come back tomorrow.'); }
-    if (coinsOf(me) < bet) return fail(res, 400, 'You need ' + bet.toLocaleString('en-US') + ' bottlecaps.');
+    if (coinsOf(me) < bet) return fail(res, 400, 'You need ' + bet.toLocaleString('en-US') + ' tabs.');
     const unit = bet * XPW_K; me.coinSpent = (me.coinSpent || 0) + bet; me.xpwN = (me.xpwN || 0) + 1;
     let x = Math.random() * 100, idx = 0; for (let i = 0; i < XPW_LAYOUT.length; i++) { if ((x -= XPW_LAYOUT[i].w) < 0) { idx = i; break; } }
     const S = XPW_LAYOUT[idx]; let xp = 0, caps = 0, kind = S.t;
@@ -1018,7 +1018,7 @@ async function api(req, res, url) {
   }
   if (p === '/shop/buy') {
     const it = SHOP.find(x => x.id === String(b.item || '')); if (!it) return fail(res, 400, 'Unknown item.');
-    if (coinsOf(me) < it.cost) return fail(res, 400, 'Not enough bottlecaps.');
+    if (coinsOf(me) < it.cost) return fail(res, 400, 'Not enough tabs.');
     me.coinSpent = (me.coinSpent || 0) + it.cost;
     addMult(me, +it.id.slice(5));
     save(); return send(res, 200, { me: meView(me), bought: it.id });
@@ -1078,7 +1078,7 @@ async function api(req, res, url) {
       if (Array.isArray(b.own)) t.cosOwn = [...new Set(b.own.map(String).filter(x => COS_ALL.includes(x)))];
       passSync(t); save(); return send(res, 200, { premium: !!t.premium, own: cosOwned(t) });
     }
-    if (p === '/admin/items') {            // the creator can give or take any customization (avatar, name, background, bottlecap color); emotes are not included
+    if (p === '/admin/items') {            // the creator can give or take any customization (avatar, name, background, tab color); emotes are not included
       const list = ITEMS.filter(d => !d.free).map(d => d.id); t.itemsBought = Array.isArray(t.itemsBought) ? t.itemsBought : [];
       if (b.all === true) t.itemsBought = list.slice(); else if (b.all === false) t.itemsBought = [];
       else { const id = String(b.id || ''); if (!list.includes(id)) return fail(res, 400, 'Unknown item.'); const has = t.itemsBought.includes(id); if (b.on && !has) t.itemsBought.push(id); else if (!b.on && has) t.itemsBought = t.itemsBought.filter(x => x !== id); }
