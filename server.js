@@ -973,7 +973,7 @@ async function api(req, res, url) {
     return send(res, 200, { me: meView(me), gain, sold: n });
   }
   if (p === '/wheel/xp') {            // the gem store XP wheel: every slice is XP; two Double slices (20% together) double every slice and respin
-    const bet = Math.floor(+b.bet / 50) * 50; if (!(bet >= 50) || bet > 25000) return fail(res, 400, 'Pick 50 to 25,000 gems.');
+    const bet = Math.floor(+b.bet / 50) * 50; if (!(bet >= 50) || bet > 1000000) return fail(res, 400, 'Pick 50 to 1,000,000 gems.');
     if (coinsOf(me) < bet) return fail(res, 400, 'You need ' + bet.toLocaleString('en-US') + ' gems.');
     const unit = bet * XPW_K; me.coinSpent = (me.coinSpent || 0) + bet;
     const W = XPW_W.slice(), spins = []; let dbl = 0, xp = 0;

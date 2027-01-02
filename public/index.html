@@ -4360,7 +4360,8 @@ Object.assign(ACTIONS,{
 const XPW_K=0.7/3, XPW=[3,'D',0.5,1.25,0.2,2,'D',0.8,1/3,4/3,0.75], XPN=XPW.length, XPA=360/XPW.length, XPW_COL=['#ff5a6e','#ffc83a','#3ab0ff','#2bf09a','#b48cff','#ff8a3c'];
 const xpwFmt=v=>v>=10000?(v/1000).toFixed(v>=100000?0:1).replace('.0','')+'K':v>=1000?(Math.round(v/10)/100).toString().replace(/0+$/,'')+'K':String(v);
 const xpwVal=(bet,m,dbl)=>Math.max(1,Math.round(bet*XPW_K*m*Math.pow(2,dbl||0)));
-function xpwBetMax(){ return Math.max(50,Math.min(25000,Math.floor((profile.coins||0)/50)*50)); }
+const xpwBet=(v,mx)=>{ v=+v; if(v>=1000||mx<=50) return mx; return Math.min(mx,Math.max(50,Math.round(50*Math.pow(mx/50,v/1000)/50)*50)); }, xpwPos=(b,mx)=>mx<=50?0:Math.round(1000*Math.log(Math.max(50,b)/50)/Math.log(mx/50));
+function xpwBetMax(){ return Math.max(50,Math.min(1000000,Math.floor((profile.coins||0)/50)*50)); }
 function xpwWheel(bet){
   const R=138, cx=150, cy=150; let s='';
   XPW.forEach((m,i)=>{ const a0=(i*XPA-90)*Math.PI/180, a1=((i+1)*XPA-90)*Math.PI/180, x0=cx+R*Math.cos(a0), y0=cy+R*Math.sin(a0), x1=cx+R*Math.cos(a1), y1=cy+R*Math.sin(a1), d=m==='D', fill=d?'url(#xpwg)':XPW_COL[i%XPW_COL.length];
@@ -4373,11 +4374,11 @@ function xpwHtml(){
   return `<div class="xpw"><div class="xpwh"><b class="d">XP Wheel</b><span>Every slice is XP. Land a ×2 and the whole wheel doubles.</span></div>
     <div class="xpwbox"><div class="xpwptr"></div>${xpwWheel(bet)}</div>
     <div class="xpwtop" id="xpwtop">Top prize <b>${xpwFmt(xpwVal(bet,3,0))} XP</b></div>
-    <input id="xpws" class="xpws" type="range" min="50" max="${mx}" step="50" value="${bet}" ${can?'':'disabled'} aria-label="Gems to spend">
+    <input id="xpws" class="xpws" type="range" min="0" max="1000" step="1" value="${xpwPos(bet,mx)}" ${can?'':'disabled'} aria-label="Gems to spend">
     <div class="xpwrow"><span>50</span><b id="xpwb">${COIN_SVG} ${bet.toLocaleString()}</b><span>${mx.toLocaleString()}</span></div>
     <button class="btn xpgo" id="xpgo" data-act="xpwspin" ${can?'':'disabled'}>${COIN_SVG} SPIN FOR ${bet.toLocaleString()}</button></div>`;
 }
-document.addEventListener('input',e=>{ const t=e.target; if(!t||t.id!=='xpws'||ui.xpSpin) return; const bet=ui.xpBet=+t.value;
+document.addEventListener('input',e=>{ const t=e.target; if(!t||t.id!=='xpws'||ui.xpSpin) return; const bet=ui.xpBet=xpwBet(t.value,xpwBetMax());
   XPW.forEach((m,i)=>{ if(m!=='D'){ const el=document.getElementById('xpwl'+i); if(el) el.textContent=xpwFmt(xpwVal(bet,m,0)); } });
   const b=document.getElementById('xpwb'); if(b) b.innerHTML=COIN_SVG+' '+bet.toLocaleString(); const g=document.getElementById('xpgo'); if(g) g.innerHTML=COIN_SVG+' SPIN FOR '+bet.toLocaleString(); const tp=document.getElementById('xpwtop'); if(tp) tp.innerHTML='Top prize <b>'+xpwFmt(xpwVal(bet,3,0))+' XP</b>'; });
 function xpwTurn(idx){ const cur=ui.xpRot||0, off=(Math.random()*XPA*.5)-XPA*.25, base=-(idx*XPA+XPA/2)+off; const t=cur+1800+((((base-cur)%360)+360)%360); ui.xpRot=t;
@@ -4393,7 +4394,7 @@ Object.assign(ACTIONS,{
     for(const sp of r.spins){ xpwTurn(sp.idx); await sleep(4400); if(r.layout[sp.idx]==='D'){ try{ SFX.done&&SFX.done(); buzz([30,30,60]); }catch(_){} toast('DOUBLE! The whole wheel doubles'); await xpwDouble(bet,sp.dbl+1); await sleep(350); } }
     try{ SFX.done&&SFX.done(); buzz([40,30,90]); }catch(_){} toast('+'+r.xp.toLocaleString()+' XP'); applyMe(r.me); render();
     const c2=document.querySelector('.updc b'); if(c2) c2.textContent=(profile.coins||0).toLocaleString(); ui.xpBet=Math.min(ui.xpBet,xpwBetMax());
-    ui.xpSpin=false; const b2=document.getElementById('xpgo'), s2=document.getElementById('xpws'); if(b2) b2.disabled=(profile.coins||0)<50; if(s2){ s2.disabled=(profile.coins||0)<50; s2.max=xpwBetMax(); s2.value=ui.xpBet; s2.dispatchEvent(new Event('input')); }
+    ui.xpSpin=false; const b2=document.getElementById('xpgo'), s2=document.getElementById('xpws'); if(b2) b2.disabled=(profile.coins||0)<50; if(s2){ s2.disabled=(profile.coins||0)<50; s2.max=1000; s2.value=xpwPos(ui.xpBet,xpwBetMax()); s2.dispatchEvent(new Event('input')); }
   }
 });
 
